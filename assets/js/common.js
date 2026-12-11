@@ -305,7 +305,7 @@
     $$("[data-wa]").forEach(a => a.href = waLink(""));
     const ig = igLink();
     $$("[data-ig], [data-ig-only]").forEach(el => { el.hidden = !ig; if (ig && el.tagName === "A") el.href = ig; });
-    const yr = new Date().getFullYear(); $$("[data-year]").forEach(y => y.textContent = yr);
+    const yr = new Date().getFullYear(); $$("[data-year]").forEach(y => y.textContent = yr.toLocaleString(y.closest(".logo-ar") ? "ar-EG" : "en-US", { useGrouping: false }));
 
     $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); onLang(); };
     $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };

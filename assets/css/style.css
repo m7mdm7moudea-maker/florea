@@ -313,7 +313,7 @@ html[dir="ltr"] .occ span svg{scale:-1 1}
 .custom .sec-head p.muted{margin-top:12px;max-width:34em}
 .builder{counter-reset:step}
 .builder fieldset{position:relative;border:0;margin:0;padding:0 0 26px;padding-inline-start:50px;min-width:0;counter-increment:step}
-.builder fieldset::before{content:counter(step);position:absolute;inset-inline-start:0;top:-3px;width:34px;height:34px;border-radius:50%;background:var(--plum);color:var(--ivory);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;line-height:1}
+.builder fieldset::before{content:counter(step);position:absolute;inset-inline-start:0;top:-3px;width:34px;height:34px;border-radius:50%;background:var(--plum);color:var(--ivory);display:grid;place-items:center;font-family:var(--display);font-variant-numeric:lining-nums;font-weight:700;font-size:17px;line-height:1}
 html[lang="ar"] .builder fieldset::before{content:counter(step,arabic-indic);padding-bottom:3px}
 .builder fieldset::after{content:"";position:absolute;inset-inline-start:16px;top:37px;bottom:3px;border-inline-start:2px dashed var(--stitch)}
 .builder fieldset:last-child{padding-bottom:0}

@@ -314,6 +314,14 @@ check('instagram-hidden-when-empty', () => {
   return errors;
 });
 
+/* cross-page anchors: after start() renders, the hash target is scrolled into view (content is built async) */
+check('hash-scroll-after-render', () => {
+  const js = read('assets/js/app.js'), errors = [];
+  if (!/location\.hash[\s\S]{0,200}getElementById[\s\S]{0,300}scrollIntoView/.test(js)) errors.push('app.js: start() must scrollIntoView the location.hash target after rendering');
+  if (!/scroll-padding-top/.test(read('assets/css/style.css'))) errors.push('style.css: html needs scroll-padding-top for the sticky header');
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;
