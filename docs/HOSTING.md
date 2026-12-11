@@ -37,3 +37,23 @@
 - **اتأكد بعد الرفع:** `curl -I https://florea-admin.rafeeqbooks.com/up` (200)، و`curl https://florea-admin.rafeeqbooks.com/api/catalog` بيرجّع JSON، و`curl -I https://florea-admin.rafeeqbooks.com/sitemap.xml` (200).
 - **بعد أول استيراد اللوحة هي المصدر الوحيد للكتالوج:** أي تعديل في `data/catalog.json` (بما فيه الثيم) مابيوصلش للمتجر الشغّال.
 - عدّل من شاشة «شكل الموقع» في اللوحة، واستخدم زرار النسخة الاحتياطية عشان تحدّث النسخة الثابتة اللي المتجر بيرجع لها لو الـ API وقع.
+
+## لوحة التحكم والـ API (اتنشروا ١٢ ديسمبر ٢٠٢٦)
+
+- **العنوان:** `https://florea-admin.rafeeqbooks.com`. الصب دومين مجلده `~/florea/backend/public`، ونسخة PHP `ea-php83`، وشهادة AutoSSL.
+- **القاعدة:** `rafeeq63_florea`، والمستخدم بنفس الاسم، على نفس نظام `rafeeq63_rafeeq` و`rafeeq63_sumu`. الباسوورد اتولّد عشوائي جوه صفحة cPanel، واتكتب في `~/florea/backend/.env` بس. ومحدش شافه.
+- **`.env`:** على السيرفر بس، ومش في git. `florea:init-env` ولّد `APP_KEY` و`SETUP_TOKEN` في أول deploy.
+- **النشر من هنا ورايح:**
+  1. `git push origin main`.
+  2. cPanel، Git Version Control، florea: «Update from Remote»، وبعدها «Deploy HEAD Commit». أو بالـ API: `VersionControl/update` وبعده `VersionControlDeployment/create`.
+  3. «Deploy» بيشغّل `.cpanel.yml`: composer، وmigrate، وimport-catalog `--if-empty` (عمره ما يكتب فوق تعديلات اللوحة)، وstorage:link، وprune-uploads، والكاشات.
+  - تعديلات المتجر بس (HTML/CSS/JS) يكفيها «Update from Remote».
+- **cPanel بيعدّل `backend/public/.htaccess` و`.user.ini`** لما نسخة PHP تتغير. النسخ اللي في الريبو مطابقة لكلامه، و`php.ini` و`cgi-bin` متجاهلين. لو اتغيّروا تاني والـ update رفض («could not contact the remote repository»)، رجّع الملفين لنسخة الريبو بـ `Fileman/save_file_content` كـ urlencoded، لأن FormData بيحوّل نهايات السطور لـ CRLF.
+- **الكاش:** ملفات CSS/JS عليها `?v=` في الـ HTML، وبتترجع `no-cache`. فأي نشر بيوصل للزوار على طول. ولما تغيّر JS أو CSS، حدّث رقم `?v=` في `index.html` و`product.html` و`track.html`.
+- **اتأكد بعد النشر (١٢ ديسمبر):**
+  - `/up` بيرجّع 200، و`/api/catalog` فيه 41 منتج وفيه `settings.theme`.
+  - `/admin` بيروح لصفحة الدخول، و`/admin/setup` من غير توكن بيرجّع 404.
+  - `/.env` و`/php.ini` و`/.user.ini` و`/storage/logs/laravel.log` بيرجّعوا 404.
+  - الـ CORS بيرد على المتجر بس.
+  - المتجر بيقرا من الـ API (`FL.catalogSource = "api"`).
+- **أول أدمن:** Mohamed بيفتح File Manager على `florea/backend/.env`، وينسخ `SETUP_TOKEN`، ويفتح `https://florea-admin.rafeeqbooks.com/admin/setup?token=…`، ويكتب بياناته بنفسه. وبعدها الصفحة بتتقفل.
