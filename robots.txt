@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://m7mdm7moudea-maker.github.io/laffora/sitemap.xml

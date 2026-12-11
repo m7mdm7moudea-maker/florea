@@ -1,0 +1,262 @@
+/* Laffora shared code: data helpers, i18n strings, cart, header. Used by index.html and product.html */
+(() => {
+  const C = window.LAFFORA;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const IMG = id => `assets/img/products/${id}-800.webp`;
+  const small = src => src.replace(/-800\.webp$/, "-400.webp");
+  const srcset = src => /-800\.webp$/.test(src) ? `${small(src)} 400w, ${src} 800w` : "";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  /* ---------- i18n ---------- */
+  const EN = {
+    skip: "Skip to content", menu: "Menu", cart: "Gift bag",
+    promo: "Offers", mainnav: "Main navigation", logo: "Laffora", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
+    workshop: "From the workshop", links: "Links", wa: "WhatsApp", close: "Close",
+    nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
+    hero_eyebrow: "Handmade to order in Egypt",
+    hero_title: "Made by hand…<br><em>for someone on your mind</em>",
+    hero_sub: "Chenille flowers that never wilt, glowing flower lamps, keepsake frames and crochet. Every piece is made for you, in the colours and words you choose.",
+    hero_cta: "Find their gift", hero_cta2: "Design a custom gift",
+    t1: "Handmade", t1s: "Each piece is made when you order", t2: "Your colours, your words", t2s: "Pick the palette, write the card",
+    t3: "Flowers that last", t3s: "A keepsake for years", t4: "All of Egypt", t4s: "Delivered to the door",
+    cats_eyebrow: "Shop by kind", cats_title: "Find the gift that's so them",
+    shop_eyebrow: "The shop", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
+    occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
+    cu_eyebrow: "Design yours", cu_title: "A gift nobody else has", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a sketch before we start.",
+    cu_type: "1. Kind of gift", cu_colors: "2. Colours (up to 3)", cu_occ: "3. Occasion", cu_msg: "4. Card message",
+    cu_msg_ph: "e.g. Happy birthday to my favourite person 🤍", cu_send: "Send my design on WhatsApp", cu_pv_default: "Your words will appear here…",
+    how_eyebrow: "How to order", how_title: "Four steps to their door",
+    s1: "Choose your gift", s1p: "From the shop, or design one in your colours.", s2: "Send us the order", s2p: "One tap sends every detail to us on WhatsApp.",
+    s3: "Confirm with a deposit", s3p: "50% now, the rest on delivery. We send a photo before wrapping.", s4: "Receive and smile", s4p: "Wrapped and delivered to any governorate.",
+    n1: "Deposit", n1p: "Orders are confirmed with a 50% deposit so we can start. Rush orders may need full payment.",
+    n2: "Shipping", n2p: "We deliver across Egypt. Cost and timing depend on the governorate and are confirmed when you order.",
+    n3: "Making time", n3p: "Most gifts are ready in 3–7 days. Tell us if your date is close and we'll try to make it.",
+    st_eyebrow: "Our story", st_title: "Someone in every fold",
+    st_p1: "Laffora started with a simple idea: the best gift is the one that shows you thought about the person. So every flower is shaped by hand and every ribbon tied to fit the story.",
+    st_p2: "Nothing sits on a shelf. We listen first, choose the colours together, and send you a photo before the gift leaves us.",
+    st_cta: "See our work on Instagram",
+    faq_eyebrow: "FAQ", faq_title: "Before you ask", faq_sub: "Can't find your question? Message us on WhatsApp.",
+    cta_title: "Someone on your mind right now?", cta_sub: "Tell us who and what for, and we'll suggest the gift.", cta_wa: "Chat on WhatsApp", cta_ig: "Instagram",
+    f_about: "Handmade flowers and gifts, made to order in Egypt.",
+    m_colors: "Colours you'd like (optional)", m_colors_ph: "e.g. pink and white", m_card: "Card message (optional)",
+    add: "Add to bag", order_now: "Order it now on WhatsApp",
+    cart_title: "Gift bag", subtotal: "Total", ship_note: "Shipping depends on the governorate and is confirmed with you.",
+    f_name: "Name", f_phone: "Mobile number", f_gov: "Governorate", f_date: "Needed by (optional)", f_notes: "Notes",
+    send_wa: "Send order on WhatsApp", copy_ig: "Copy order for Instagram"
+  };
+  const AR = {}; // filled from the HTML on load
+  const UI = {
+    ar: { all: "الكل", best: "الأكثر طلباً", quick: "أضف للسلة", added: "اتضافت للسلة 🤍", empty: "السلة لسه فاضية", emptyCta: "اختار هدية",
+      deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام",
+      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => `${n} قطعة`,
+      faq: [
+        ["الورد بيدبل؟", "لأ، الورد معمول بالشنيل والكروشيه فبيفضل زي ما هو سنين. بعيد عن المية والشمس المباشرة."],
+        ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، ونبعتلك صورة قبل التغليف."],
+        ["الطلب بياخد قد إيه؟", "أغلب الطلبات من ٣ لـ٧ أيام شغل، وبعدها الشحن حسب المحافظة."],
+        ["بتوصلوا فين؟", "لكل محافظات مصر. مصاريف الشحن ومدته بنأكدها معاك وقت الطلب."],
+        ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ (إنستاباي أو فودافون كاش)، والباقي عند الاستلام."],
+        ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
+      ] },
+    en: { all: "All", best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
+      deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram",
+      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => `${n} items`,
+      faq: [
+        ["Do the flowers wilt?", "No. They're made of chenille and crochet, so they stay as they are for years. Keep them away from water and direct sun."],
+        ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we send a photo before wrapping."],
+        ["How long does it take?", "Most orders take 3–7 working days, then shipping depends on your governorate."],
+        ["Where do you deliver?", "All governorates in Egypt. Shipping cost and time are confirmed when you order."],
+        ["How do I pay?", "A 50% deposit confirms the order (InstaPay or Vodafone Cash); the rest is paid on delivery."],
+        ["Can I order something that's not listed?", "Of course. Send us a photo or idea from “Design yours” and we'll tell you how we can make it."]
+      ] }
+  };
+  const COLORS = [
+    { c: "#E8A9B5", ar: "بينك", en: "Pink" }, { c: "#F7EFE5", ar: "أوف وايت", en: "Ivory", tick: "#341D2E" },
+    { c: "#B9A2CF", ar: "ليلك", en: "Lilac" }, { c: "#7A1F35", ar: "بورجندي", en: "Burgundy" },
+    { c: "#C8323C", ar: "أحمر", en: "Red" }, { c: "#F1D36B", ar: "أصفر", en: "Yellow" },
+    { c: "#9FB8D8", ar: "بيبي بلو", en: "Baby blue" }, { c: "#7F9A6A", ar: "أخضر زيتي", en: "Sage" },
+    { c: "#FFFFFF", ar: "أبيض", en: "White", tick: "#341D2E" }, { c: "#2B2B2B", ar: "أسود", en: "Black" }
+  ];
+
+  const state = {
+    lang: localStorage.getItem("lf-lang") || "ar",
+    filter: "all",
+    cart: JSON.parse(localStorage.getItem("lf-cart") || "[]"),
+    build: { type: null, colors: [], occ: null },
+    modal: null, qty: 1
+  };
+  const L = () => state.lang;
+  const u = () => UI[L()];
+  const tx = o => o[L()];
+  const pName = p => L() === "ar" ? p.ar : p.en;
+  const catOf = id => C.categories.find(c => c.id === id);
+  const money = n => new Intl.NumberFormat(L() === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
+  const waLink = text => `https://wa.me/${C.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+  const igLink = `https://instagram.com/${C.instagram}`;
+  const save = () => localStorage.setItem("lf-cart", JSON.stringify(state.cart));
+
+  /* ---------- toast ---------- */
+  let tt;
+  const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); };
+
+  /* product images: config `images` array, falling back to the single legacy image */
+  const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
+
+  /* product card (store grid + related products) */
+  const cardHTML = (p, i = 0) => `
+      <article class="card enter" style="--i:${i}">
+        <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">
+          ${p.best ? `<span class="badge">${u().best}</span>` : ""}
+          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000">
+        </a>
+        <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${u().quick}</button></div>
+        <div class="card-body">
+          <div><h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3><span class="card-cat">${tx(catOf(p.cat))}</span></div>
+          <span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
+        </div>
+      </article>`;
+  const bindCards = root => $$("[data-add]", root).forEach(b => b.onclick = () => addToCart(b.dataset.add, 1));
+
+  /* ---------- language (shared part) ---------- */
+  function applyI18n() {
+    const lang = L();
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    $$("[data-i18n]").forEach(el => { const k = el.dataset.i18n; el.innerHTML = lang === "ar" ? AR[k] : (EN[k] ?? AR[k]); });
+    $$("[data-i18n-ph]").forEach(el => { const k = el.dataset.i18nPh; el.placeholder = lang === "ar" ? AR["ph_" + k] : EN[k]; });
+    $$("[data-i18n-aria]").forEach(el => { const k = el.dataset.i18nAria; el.setAttribute("aria-label", lang === "ar" ? AR["aria_" + k] : EN[k]); });
+    document.documentElement.classList.remove("i18n-pending");
+    const lb = $("#lang-btn"); lb.textContent = lang === "ar" ? "EN" : "عربي"; lb.lang = lang === "ar" ? "en" : "ar";
+  }
+
+  /* ---------- cart ---------- */
+  function addToCart(id, qty, colors = "", card = "") {
+    const ex = state.cart.find(l => l.id === id && l.colors === colors && l.card === card);
+    if (ex) ex.qty += qty; else state.cart.push({ id, qty, colors, card });
+    save(); renderCart(); toast(u().added);
+    const c = $("#cart-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  }
+  function renderCart() {
+    const n = state.cart.reduce((a, l) => a + l.qty, 0);
+    const cc = $("#cart-count"); cc.hidden = !n; cc.textContent = n;
+    const lines = $("#cart-lines");
+    if (!state.cart.length) {
+      lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${$("#shop") ? "#shop" : "index.html#shop"}" data-close-cart>${u().emptyCta}</a></div>`;
+      $("#cart-form").hidden = true;
+    } else {
+      lines.innerHTML = state.cart.map((l, i) => {
+        const p = C.products.find(x => x.id === l.id);
+        return `<div class="line"><img src="${small(IMG(p.id))}" alt="" width="76" height="92">
+          <div><h3>${esc(pName(p))}</h3>
+            ${l.colors ? `<small>${u().colors}: ${esc(l.colors)}</small>` : ""}${l.card ? `<small>${u().card}: «${esc(l.card)}»</small>` : ""}
+            <div class="qty"><button type="button" data-dec="${i}" aria-label="${u().dec}">−</button><output>${l.qty}</output><button type="button" data-inc="${i}" aria-label="${u().inc}">+</button></div></div>
+          <div style="text-align:end"><span class="price">${money(p.price * l.qty)}</span><br><button class="rm" type="button" data-rm="${i}">${u().remove}</button></div></div>`;
+      }).join("");
+      $("#cart-form").hidden = false;
+      const total = state.cart.reduce((a, l) => a + C.products.find(x => x.id === l.id).price * l.qty, 0);
+      $("#c-total").textContent = money(total);
+      $("#c-dep-label").textContent = u().deposit(C.depositPercent);
+      $("#c-dep").textContent = money(Math.ceil(total * C.depositPercent / 100));
+    }
+    $$("[data-inc]").forEach(b => b.onclick = () => { state.cart[b.dataset.inc].qty++; save(); renderCart(); });
+    $$("[data-dec]").forEach(b => b.onclick = () => { const l = state.cart[b.dataset.dec]; if (--l.qty < 1) state.cart.splice(b.dataset.dec, 1); save(); renderCart(); });
+    $$("[data-rm]").forEach(b => b.onclick = () => { state.cart.splice(b.dataset.rm, 1); save(); renderCart(); });
+    $$("#cart-lines [data-close-cart]").forEach(b => b.onclick = closeCart);
+  }
+  function orderText() {
+    const ar = L() === "ar";
+    const total = state.cart.reduce((a, l) => a + C.products.find(x => x.id === l.id).price * l.qty, 0);
+    const out = [ar ? "أهلاً لافورا 🤍 عايز/ة أطلب:" : "Hi Laffora 🤍 I'd like to order:", ""];
+    state.cart.forEach(l => {
+      const p = C.products.find(x => x.id === l.id);
+      out.push(`• ${pName(p)} × ${l.qty} — ${money(p.price * l.qty)}`);
+      if (l.colors) out.push(`   ${u().colors}: ${l.colors}`);
+      if (l.card) out.push(`   ${u().card}: «${l.card}»`);
+    });
+    out.push("", `${ar ? "الإجمالي" : "Total"}: ${money(total)}`, `${u().deposit(C.depositPercent)}: ${money(Math.ceil(total * C.depositPercent / 100))}`, "");
+    out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
+    out.push(`${ar ? "الموبايل" : "Mobile"}: ${$("#c-phone").value.trim()}`);
+    out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
+    if ($("#c-date").value) out.push(`${ar ? "محتاجها يوم" : "Needed by"}: ${$("#c-date").value}`);
+    if ($("#c-notes").value.trim()) out.push(`${ar ? "ملاحظات" : "Notes"}: ${$("#c-notes").value.trim()}`);
+    return out.join("\n");
+  }
+  /* Egyptian mobile: 01[0125]xxxxxxxx, optionally with +20 / 0020 / 20 prefix; Arabic-Indic digits allowed */
+  const normPhone = v => v.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\s\-().]/g, "");
+  const phoneOk = v => /^(?:\+?20|0020|0)?1[0125]\d{8}$/.test(normPhone(v));
+  function validCart() {
+    let first = null, phoneBad = false;
+    ["#c-name", "#c-phone", "#c-gov"].forEach(s => {
+      const el = $(s), empty = !el.value.trim(), bad = empty || (s === "#c-phone" && !phoneOk(el.value));
+      if (bad && !empty) phoneBad = true;
+      el.closest(".field").classList.toggle("invalid", bad);
+      el.setAttribute("aria-invalid", bad);
+      if (bad && !first) first = el;
+    });
+    if (first) { toast(first.id === "c-phone" && phoneBad ? u().phone : u().fill); first.focus(); }
+    return !first;
+  }
+  /* modal handling: page behind the drawer is inert, focus moves in, Tab wraps, focus returns on close */
+  const BEHIND = ".skip, .promo, #header, main, .footer, .wa-float";
+  const openCart = () => {
+    const c = $("#cart"); if (c.classList.contains("open")) return;
+    c.classList.add("open"); c.setAttribute("aria-hidden", "false"); document.body.classList.add("cart-open"); document.body.style.overflow = "hidden";
+    $("#cart-btn").setAttribute("aria-expanded", "true");
+    $$(BEHIND).forEach(e => e.inert = true);
+    setTimeout(() => $(".cart-head [data-close-cart]").focus({ preventScroll: true }), 30);
+  };
+  const closeCart = () => {
+    const c = $("#cart"); if (!c.classList.contains("open")) return;
+    c.classList.remove("open"); c.setAttribute("aria-hidden", "true"); document.body.classList.remove("cart-open"); document.body.style.overflow = "";
+    $("#cart-btn").setAttribute("aria-expanded", "false");
+    $$(BEHIND).forEach(e => e.inert = false);
+    $("#cart-btn").focus({ preventScroll: true });
+  };
+  const trapTab = e => {
+    if (e.key !== "Tab" || !$("#cart").classList.contains("open")) return;
+    const f = $$("button, a[href], input, select, textarea", $(".cart-panel")).filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  };
+
+  function renderPromo() {
+    const t = C.promo && tx(C.promo);
+    $("#promo").hidden = !t;
+    if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
+  }
+  function renderGov() {
+    $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + C.governorates.map(g => `<option>${g}</option>`).join("");
+  }
+
+  /* wires header, language toggle and cart drawer. onLang() re-renders the page. */
+  function initCommon(onLang) {
+    $$("[data-i18n]").forEach(el => AR[el.dataset.i18n] = el.innerHTML);
+    $$("[data-i18n-ph]").forEach(el => AR["ph_" + el.dataset.i18nPh] = el.placeholder);
+    $$("[data-i18n-aria]").forEach(el => AR["aria_" + el.dataset.i18nAria] = el.getAttribute("aria-label"));
+    $$("[data-wa]").forEach(a => a.href = waLink(""));
+    $$("[data-ig]").forEach(a => a.href = igLink);
+    const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
+
+    $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; localStorage.setItem("lf-lang", state.lang); onLang(); };
+    $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };
+    const closeMenu = back => { const n = $("#drawer-nav"); if (!n.classList.contains("open")) return; n.classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); if (back) $("#menu-btn").focus(); };
+    $$("#drawer-nav a").forEach(a => a.addEventListener("click", () => { $("#drawer-nav").classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); }));
+    $("#cart-btn").onclick = openCart;
+    $$("[data-close-cart]").forEach(b => b.onclick = closeCart);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#cart").classList.contains("open")) closeCart(); else closeMenu(true); } trapTab(e); });
+    $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) window.open(waLink(orderText()), "_blank", "noopener"); });
+    $("#copy-order").onclick = async () => {
+      if (!validCart()) return;
+      try { await navigator.clipboard.writeText(orderText()); toast(u().copied); window.open(igLink, "_blank", "noopener"); }
+      catch { toast(u().copied); }
+    };
+    $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
+    const hdr = $("#header");
+    addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 10), { passive: true });
+  }
+
+  window.LF = { C, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, money, waLink, igLink, save, toast,
+    imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon };
+})();
