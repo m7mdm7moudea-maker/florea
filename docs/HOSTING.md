@@ -35,3 +35,5 @@
 - **لوج الـ deploy:** `~/.cpanel/logs/` (أحدث ملف `build.log`)، ولوج اللوحة في `backend/storage/logs/`.
 - **أول أدمن:** من `/admin/setup?token=` بـ `SETUP_TOKEN` اللي اتولّد في `.env`، وMohamed بيكتب الباسوورد بنفسه.
 - **اتأكد بعد الرفع:** `curl -I https://florea-admin.rafeeqbooks.com/up` (200)، و`curl https://florea-admin.rafeeqbooks.com/api/catalog` بيرجّع JSON، و`curl -I https://florea-admin.rafeeqbooks.com/sitemap.xml` (200).
+- **بعد أول استيراد اللوحة هي المصدر الوحيد للكتالوج:** أي تعديل في `data/catalog.json` (بما فيه الثيم) مابيوصلش للمتجر الشغّال.
+- عدّل من شاشة «شكل الموقع» في اللوحة، واستخدم زرار النسخة الاحتياطية عشان تحدّث النسخة الثابتة اللي المتجر بيرجع لها لو الـ API وقع.

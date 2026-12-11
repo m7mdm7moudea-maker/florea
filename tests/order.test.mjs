@@ -183,3 +183,17 @@ test('a second click while sending is ignored', async () => {
   assert.equal(calls.length, 1);
   assert.equal(opened.length, 1);
 });
+
+test('unregistered fallback asks for an already uploaded frame photo', async () => {
+  const { FL, popup } = setup({ fetchImpl: () => reply(500, {}) });
+  FL.state.cart[0].photo = 'pending/' + 'a'.repeat(40) + '.webp';
+  await FL.submitOrder('wa');
+  assert.match(decoded(popup.location.href), /ابعت الصورة على واتساب بعد الطلب/);
+});
+
+test('closed blank tab falls back to location.href', async () => {
+  const { FL, win, popup } = setup({ fetchImpl: () => reply(201, { code: 'FL-0010' }) });
+  popup.closed = true;
+  await FL.submitOrder('wa');
+  assert.ok(win.location.href.startsWith('https://wa.me/'));
+});

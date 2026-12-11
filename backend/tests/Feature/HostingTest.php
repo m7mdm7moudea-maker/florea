@@ -26,6 +26,15 @@ class HostingTest extends TestCase
         $this->assertMatchesRegularExpression('/RewriteCond %\{HTTPS\} !=on/', $h);
     }
 
+    public function test_backend_path_is_blocked_inside_public_htaccess(): void
+    {
+        $h = file_get_contents(public_path('.htaccess'));
+        $cond = strpos($h, 'RewriteCond %{REQUEST_URI} ^/backend/ [NC]');
+        $this->assertNotFalse($cond);
+        $this->assertStringContainsString('RewriteRule ^ - [R=404,L]', $h);
+        $this->assertLessThan(strpos($h, 'RewriteCond %{HTTPS}'), $cond);
+    }
+
     public function test_bare_admin_path_is_routed_to_laravel_although_public_admin_is_a_folder(): void
     {
         $h = file_get_contents(public_path('.htaccess'));

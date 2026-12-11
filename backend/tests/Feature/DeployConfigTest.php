@@ -45,6 +45,7 @@ class DeployConfigTest extends TestCase
         }
         // storage:link must stay idempotent (a second deploy must not fail on an existing link)
         $this->assertStringContainsString('[ -L public/storage ] ||', $y);
+        $this->assertStringContainsString('florea:init-env && $PHP artisan migrate --force && $PHP artisan florea:import-catalog --if-empty', $y);
         $this->assertStringStartsWith("---\ndeployment:\n  tasks:\n", $y);
     }
 

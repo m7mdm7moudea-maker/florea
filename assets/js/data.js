@@ -6,7 +6,8 @@
   const TIMEOUT_MS = 8000;
   let pending = null;
 
-  const valid = c => c && typeof c === "object" && c.settings && Array.isArray(c.categories) && Array.isArray(c.products) && Array.isArray(c.occasions);
+  const valid = c => c && typeof c === "object" && c.settings && typeof c.settings.whatsapp === "string" && Array.isArray(c.settings.governorates) && c.settings.governorates.length &&
+    Array.isArray(c.categories) && c.categories.length && Array.isArray(c.products) && c.products.length && Array.isArray(c.occasions);
 
   /* fetch + parse JSON, aborting after ms; any failure rejects */
   const getJson = (url, ms) => {

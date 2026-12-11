@@ -256,7 +256,7 @@
       out.push(`• ${pName(p)} × ${l.qty} — ${moneyText(p.price * l.qty)}`);
       if (l.colors) out.push(`   ${u().colors}: ${l.colors}`);
       if (l.card) out.push(`   ${u().card}: «${l.card}»`);
-      if (l.photoLater) out.push(`   ${u().photoLine}: ${u().photoLater}`);
+      if (l.photoLater || (opts.unregistered && l.photo)) out.push(`   ${u().photoLine}: ${u().photoLater}`);
     });
     if (total || !hasCustom) out.push("", `${ar ? "الإجمالي" : "Total"}: ${moneyText(total)}`, `${u().deposit(pct)}: ${moneyText(FL.deposit(total, pct))}`);
     if (hasCustom) out.push("", u().priceNote);

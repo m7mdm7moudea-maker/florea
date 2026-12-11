@@ -66,7 +66,7 @@
       const text = FL.orderText(code ? { code } : { unregistered: true });
       if (wa) {
         const url = FL.waLink(text);
-        if (w) w.location.href = url; else window.location.href = url;
+        if (w && !w.closed) w.location.href = url; else window.location.href = url;
         if (code) done(code);
         return;
       }

@@ -7,7 +7,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const good = (tag) => ({ settings: { theme: { mood: 'romantic', season: 'none', scheme: 'auto' } }, categories: [], occasions: [], products: [{ id: tag }] });
+const good = (tag) => ({ settings: { whatsapp: '201000000000', governorates: ['القاهرة'], theme: { mood: 'romantic', season: 'none', scheme: 'auto' } }, categories: [{ id: 'c' }], occasions: [], products: [{ id: tag }] });
 const reply = (status, body) => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });
 
 function load({ api, stat, search = '', timeout = 50 }) {
@@ -76,4 +76,13 @@ test('theme query with unsafe values is ignored', async () => {
   const c = await FL.loadCatalog();
   assert.deepEqual({ ...c.settings.theme }, { mood: 'romantic', season: 'none', scheme: 'auto' });
   assert.notEqual(FL.themePreview, true);
+});
+
+test('falls back when api catalog is empty (no products, categories or governorates)', async () => {
+  for (const mut of [c => { c.products = []; }, c => { c.categories = []; }, c => { c.settings.governorates = []; }, c => { delete c.settings.whatsapp; }]) {
+    const bad = good('from-api'); mut(bad);
+    const { FL } = load({ api: () => reply(200, bad), stat: () => reply(200, good('from-static')) });
+    await FL.loadCatalog();
+    assert.equal(FL.catalogSource, 'static');
+  }
 });
