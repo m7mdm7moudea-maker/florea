@@ -7,7 +7,7 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # never serve repo internals if they ever get uploaded
-RewriteRule ^(\.git|docs|scripts|tests|\.claude|\.superpowers)(/|$) - [R=404,L]
+RewriteRule ^(\.git|docs|scripts|tests|backend|\.claude|\.superpowers)(/|$) - [R=404,L]
 RewriteRule (^|/)\.(?!well-known) - [R=404,L]
 RewriteRule ^README\.md$ - [R=404,L]
 

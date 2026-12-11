@@ -1,3 +1,16 @@
 *.zip
 Thumbs.db
 .DS_Store
+
+# backend (Laravel)
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.production.example
+backend/vendor/
+backend/public/php.ini
+backend/database/*.sqlite
+backend/database/*.sqlite-journal
+backend/storage/logs/*.log
+backend/.phpunit.cache/
+backend/.phpunit.result.cache

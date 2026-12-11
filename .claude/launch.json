@@ -4,8 +4,24 @@
     {
       "name": "florida-site",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8140"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8140"
+      ],
       "port": 8140,
+      "autoPort": false
+    },
+    {
+      "name": "florea-backend",
+      "runtimeExecutable": "php",
+      "runtimeArgs": [
+        "artisan",
+        "serve",
+        "--port=8150"
+      ],
+      "cwd": "backend",
+      "port": 8150,
       "autoPort": false
     }
   ]

@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const checks = [];
@@ -324,6 +325,23 @@ check('hash-scroll-after-render', () => {
   const js = read('assets/js/app.js'), errors = [];
   if (!/location\.hash[\s\S]{0,200}getElementById[\s\S]{0,300}scrollIntoView/.test(js)) errors.push('app.js: start() must scrollIntoView the location.hash target after rendering');
   if (!/scroll-padding-top/.test(read('assets/css/style.css'))) errors.push('style.css: html needs scroll-padding-top for the sticky header');
+  return errors;
+});
+
+/* backend/ lives inside this repo: Apache must never serve it from the store host, and no secrets may be tracked */
+check('htaccess-blocks-backend', () => {
+  const m = read('.htaccess').match(/RewriteRule \^\(([^)]*)\)[^\n]*R=404/);
+  return m && m[1].split('|').includes('backend') ? [] : ['root .htaccess: the 404 RewriteRule must include backend'];
+});
+
+check('no-secrets-tracked', () => {
+  const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  const errors = [];
+  for (const f of files) {
+    const base = f.split('/').pop();
+    if (/^\.env(\.|$)/.test(base) && !base.endsWith('.example')) errors.push(`${f}: tracked env file`);
+    if (/^backend\/vendor\//.test(f)) errors.push(`${f}: vendor must not be tracked`);
+  }
   return errors;
 });
 
