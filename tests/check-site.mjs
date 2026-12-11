@@ -31,7 +31,7 @@ check('local-refs-exist', () => {
     if (!existsSync(target)) errors.push(`${file}: ${ref}`);
   };
   for (const f of [...list('', ['.html']), ...list('assets/css', ['.css'])]) {
-    const s = read(f);
+    const s = read(f).replace(/url\(\s*"data:[^"]*"\s*\)|url\(\s*'data:[^']*'\s*\)/g, ''); /* inline SVGs reference their own ids (href='#g'), not files */
     for (const m of s.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/g)) test(f, m[1]);
     for (const m of s.matchAll(/\bsrcset\s*=\s*["']([^"']*)["']/g)) m[1].split(',').forEach(c => test(f, c.trim().split(/\s+/)[0]));
     for (const m of s.matchAll(/url\(\s*["']?([^"')]*)["']?\s*\)/g)) test(f, m[1]);
@@ -343,6 +343,67 @@ check('no-secrets-tracked', () => {
     if (/^backend\/vendor\//.test(f)) errors.push(`${f}: vendor must not be tracked`);
   }
   return errors;
+});
+
+
+/* themes (docs/themes.md): data contract, attributes before first paint, guarded storage, size budget */
+const MOODS = ['romantic', 'night', 'spring'], SEASONS = ['none', 'ramadan', 'valentine', 'mothers-day', 'graduation', 'winter'], SCHEMES = ['auto', 'light', 'dark'];
+const headScript = f => { const s = read(f), head = s.slice(0, s.indexOf('</head>')), i = head.indexOf('<script>'); return i < 0 ? '' : head.slice(i, head.indexOf('</script>', i)); };
+
+check('theme-defaults', () => {
+  let c;
+  try { c = catalog(); } catch (e) { return [e.message]; }
+  const t = c.settings && c.settings.theme, errors = [];
+  if (!t || typeof t !== 'object') return ['catalog settings.theme missing'];
+  if (!MOODS.includes(t.mood)) errors.push(`settings.theme.mood must be one of ${MOODS} (got ${t.mood})`);
+  if (!SEASONS.includes(t.season)) errors.push(`settings.theme.season must be one of ${SEASONS} (got ${t.season})`);
+  if (!SCHEMES.includes(t.scheme)) errors.push(`settings.theme.scheme must be one of ${SCHEMES} (got ${t.scheme})`);
+  const js = read('assets/js/theme.js'), occ = new Set(c.occasions.map(o => o.id));
+  for (const s of SEASONS.slice(1)) {
+    const m = js.match(new RegExp(`["']?${s}["']?\\s*:\\s*\\{\\s*occ:\\s*"([^"]+)"`));
+    if (!m) { errors.push(`theme.js: season ${s} has no occasion`); continue; }
+    if (!occ.has(m[1])) errors.push(`theme.js: season ${s} promotes unknown occasion ${m[1]}`);
+    else if (!existsSync(join(ROOT, `assets/img/occ/${m[1]}-social-portrait.webp`))) errors.push(`missing assets/img/occ/${m[1]}-social-portrait.webp`);
+    if (!new RegExp(`html\\[data-season=${s}\\]\\{`).test(read('assets/css/themes.css'))) errors.push(`themes.css: no rule for season ${s}`);
+  }
+  for (const m of MOODS.slice(1)) if (!new RegExp(`html\\[data-mood=${m}\\]\\{`).test(read('assets/css/themes.css'))) errors.push(`themes.css: no rule for mood ${m}`);
+  return errors;
+});
+
+check('theme-no-flash', () => {
+  const errors = [];
+  for (const f of ['index.html', 'product.html']) {
+    const s = read(f), sc = headScript(f);
+    if (!/<html\b[^>]*data-mood="romantic"[^>]*data-season="none"[^>]*data-scheme="light"/.test(s)) errors.push(`${f}: <html> needs data-mood/season/scheme defaults (no-JS)`);
+    for (const a of ['mood', 'season', 'scheme']) if (!new RegExp(`dataset\\.${a}\\s*=`).test(sc)) errors.push(`${f}: head script must set data-${a} before paint`);
+    if (!/URLSearchParams/.test(sc) || !/fl-scheme/.test(sc) || !/fl-theme/.test(sc) || !/prefers-color-scheme/.test(sc)) errors.push(`${f}: head script must read URL params, fl-scheme, fl-theme and prefers-color-scheme`);
+    const st = s.indexOf('assets/css/style.css'), th = s.indexOf('assets/css/themes.css');
+    if (th < 0 || th < st) errors.push(`${f}: themes.css must load after style.css`);
+    const c = s.indexOf('assets/js/common.js'), t = s.indexOf('assets/js/theme.js'), pg = Math.max(s.indexOf('assets/js/app.js'), s.indexOf('assets/js/product.js'));
+    if (t < 0 || t < c || t > pg) errors.push(`${f}: theme.js must load after common.js and before the page script`);
+    const b = s.match(/<button\b[^>]*id="scheme-btn"[^>]*>/);
+    if (!b || !/aria-pressed=/.test(b[0]) || !/data-i18n-aria="scheme"/.test(b[0])) errors.push(`${f}: #scheme-btn needs aria-pressed and a translated label`);
+  }
+  if (!/scheme: "Dark mode"/.test(read('assets/js/common.js'))) errors.push('common.js: EN.scheme label missing');
+  return errors;
+});
+
+check('scheme-storage-guarded', () => {
+  const errors = [];
+  const lines = [...['index.html', 'product.html'].map(f => [f, headScript(f)]), ...list('assets/js', ['.js']).map(f => [f, read(f)])];
+  for (const [f, s] of lines) s.split(/\r?\n/).forEach((l, i) => {
+    if (/^\s*(\/\*|\/\/)/.test(l)) return;
+    for (const m of l.matchAll(/localStorage\.(?:get|set)Item\(\s*["'](fl-scheme|fl-theme)["']/g)) {
+      const before = l.slice(0, m.index);
+      if (!/try\s*\{[^}]*$/.test(before)) errors.push(`${f}:${i + 1}: ${m[1]} storage outside try`);
+    }
+  });
+  return errors;
+});
+
+check('theme-budget', () => {
+  const kb = ['assets/css/themes.css', 'assets/js/theme.js'].reduce((a, f) => a + statSync(join(ROOT, f)).size, 0) + Buffer.byteLength(headScript('index.html').replace(/^[\s\S]*?\}\)\(\);/, ''));
+  return kb < 25 * 1024 ? [] : [`themes add ${(kb / 1024).toFixed(1)} KB (limit 25 KB)`];
 });
 
 let failed = 0;

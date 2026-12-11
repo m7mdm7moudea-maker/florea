@@ -27,11 +27,14 @@
   }
 
   /* ---------- hero ---------- */
-  const SLIDES = ["chenille-tulips", "gift-arrangement", "makers-studio", "seasonal-gifting"];
-  let slide = 0, slideTimer, heroMore = false, hovering = false, paused = false;
+  const BASE = ["chenille-tulips", "gift-arrangement", "makers-studio", "seasonal-gifting"];
+  /* an active season adds its occasion photo as slide 2 (theme.js sets FL.theme before the first render) */
+  const seasonSlides = () => FL.theme && FL.theme.occ ? [BASE[0], "occ:" + FL.theme.occ, ...BASE.slice(1)] : BASE;
+  let SLIDES = BASE, slide = 0, slideTimer, heroMore = false, hovering = false, paused = false;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const heroPic = (i, d) => {
     const s = SLIDES[i];
+    if (s.startsWith("occ:")) return `<picture data-d="${d}" class="season-pic${i === slide ? " on" : ""}"><img src="assets/img/occ/${s.slice(4)}-social-portrait.webp" alt="" width="1080" height="1350"></picture>`;
     return `<picture data-d="${d}" class="${i === slide ? "on" : ""}">
       <source media="(max-width:767px)" srcset="assets/img/hero/${s}-mobile.webp">
       <source media="(min-width:1400px)" srcset="assets/img/hero/${s}-${d}-1920.webp">
@@ -47,6 +50,7 @@
   }
   function renderHero() {
     const d = L() === "ar" ? "rtl" : "ltr", box = $("#hero-slides"), f = box.firstElementChild;
+    SLIDES = seasonSlides();
     if (!(f && f.dataset.d === d)) box.innerHTML = heroPic(0, d);
     while (box.children.length > 1) box.lastElementChild.remove();
     if (heroMore) addMoreSlides();
@@ -146,7 +150,10 @@
 
   /* ---------- occasions ---------- */
   function renderOcc() {
-    $("#occ-rail").innerHTML = FL.catalog.occasions.map(o => `<button class="occ" type="button" data-occ="${o.id}">
+    /* the season's occasion leads the rail, framed and marked with the season's charm */
+    const feat = FL.theme && FL.theme.occ, list = [...FL.catalog.occasions].sort((a, b) => (b.id === feat) - (a.id === feat));
+    $("#occ-rail").classList.toggle("has-feat", list[0]?.id === feat);
+    $("#occ-rail").innerHTML = list.map(o => `<button class="occ${o.id === feat ? " occ-feat" : ""}" type="button" data-occ="${o.id}">${o.id === feat ? '<i class="occ-charm" aria-hidden="true"></i>' : ""}
       <img src="assets/img/occ/${o.id}-480.webp" srcset="assets/img/occ/${o.id}-480.webp 480w, assets/img/occ/${o.id}-social-portrait.webp 1080w" sizes="(max-width:700px) 200px, 280px" alt="" loading="lazy" width="1080" height="1350">
       <span>${esc(tx(o))}<svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>`).join("");
     $$("#occ-rail .occ").forEach(b => b.onclick = () => {

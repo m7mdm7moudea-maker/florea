@@ -13,7 +13,7 @@
   const BRAND = window.FLOREA.brand;
   const SLOGAN = { ar: "ورد يزهر للأبد", en: "Forever in Bloom" };
   const EN = {
-    skip: "Skip to content", menu: "Menu", cart: "Gift bag", search: "Search", favs: "Favourites",
+    skip: "Skip to content", menu: "Menu", cart: "Gift bag", search: "Search", favs: "Favourites", scheme: "Dark mode",
     promo: "Offers", mainnav: "Main navigation", logo: "Floréa", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
     workshop: "From the workshop", links: "Links", wa: "WhatsApp", ig: "Instagram", close: "Close",
     nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
@@ -273,7 +273,8 @@
   };
 
   function renderPromo() {
-    const t = FL.catalog.settings.promo && tx(FL.catalog.settings.promo);
+    /* an active season (theme.js) brings its own line; otherwise the catalog promo */
+    const t = (FL.seasonPromo && FL.seasonPromo()) || (FL.catalog.settings.promo && tx(FL.catalog.settings.promo));
     $("#promo").hidden = !t;
     if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
   }
