@@ -163,6 +163,7 @@
     $$("[data-i18n-aria]").forEach(el => { const k = el.dataset.i18nAria; el.setAttribute("aria-label", lang === "ar" ? AR["aria_" + k] : EN[k]); });
     document.documentElement.classList.remove("i18n-pending");
     const lb = $("#lang-btn"); lb.textContent = lang === "ar" ? "EN" : "عربي"; lb.lang = lang === "ar" ? "en" : "ar";
+    if (FL.syncFavs) FL.syncFavs(); /* the favourites button label carries a count that was just reset */
   }
 
   /* ---------- cart ---------- */

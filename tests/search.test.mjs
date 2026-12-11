@@ -47,6 +47,12 @@ t('toggleFav adds', () => { eq(FL.toggleFav('tulip'), true); eq(FL.favs.has('tul
 t('toggleFav removes', () => { eq(FL.toggleFav('tulip'), false); eq(FL.favs.has('tulip'), false); eq(store['fl-favs'], '[]'); });
 t('favs persisted key', () => { FL.toggleFav('lamp'); eq(JSON.parse(store['fl-favs']).join(), 'lamp'); });
 
+t('fav of a discontinued product is ignored', () => {
+  FL.favs.add('ghost');
+  eq(FL.favProducts().map(p => p.id).join(), 'lamp');
+  eq(FL.search('ghost').length, 0);
+});
+
 // تخزين تالف ما يكسرش الصفحة
 {
   const store2 = { 'fl-favs': '{oops' };

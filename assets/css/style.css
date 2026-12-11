@@ -497,3 +497,4 @@ html[lang="en"] .s-txt b{font-size:20px;line-height:1.2}
   .lang-btn{height:34px}
   .sdlg{margin-top:12px;max-height:calc(100dvh - 24px)}
 }
+.s-count.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-height:0}

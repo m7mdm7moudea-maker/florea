@@ -48,7 +48,10 @@
     return on;
   }
 
-  Object.assign(FL, { normalize, search, favs, toggleFav, isFav: id => favs.has(id) });
+  /* favourite products that still exist in the catalog (stored ids of discontinued products are ignored) */
+  const favProducts = () => FL.catalog ? FL.catalog.products.filter(p => favs.has(p.id)) : [];
+
+  Object.assign(FL, { normalize, search, favs, toggleFav, favProducts, isFav: id => favs.has(id) });
 
   /* ---------- UI ---------- */
   function initSearch() {
@@ -59,7 +62,7 @@
       <img src="${esc(small(imgsOf(p)[0]))}" alt="" width="64" height="80" loading="lazy" onerror="window.FL&&FL.imgFallback(this)">
       <span class="s-txt"><b>${esc(pName(p))}</b><small>${esc(tx(catOf(p.cat)))}</small><span class="price">${money(p.price)}</span></span></a>${heart(p.id, pName(p))}</li>`;
 
-    const empty = (msg, cta) => `<div class="s-empty"><img src="assets/img/empty-wishlist.svg" alt="" width="160" height="160"><p>${esc(msg)}</p>${cta ? `<a class="btn btn-dark" href="index.html#shop">${esc(u().emptyCta)}</a>` : ""}</div>`;
+    const empty = (msg, cta) => `<div class="s-empty"><img src="assets/img/empty-wishlist.svg" alt="" width="160" height="160"><p aria-hidden="true">${esc(msg)}</p>${cta ? `<a class="btn btn-dark" href="index.html#shop">${esc(u().emptyCta)}</a>` : ""}</div>`;
 
     function build() {
       dlg = document.createElement("dialog");
@@ -80,7 +83,14 @@
       });
       dlg.addEventListener("click", e => {
         const b = e.target.closest("[data-fav]");
-        if (b) toggleFav(b.dataset.fav);
+        if (b) {
+          const inList = mode === "favs" && $("#s-body", dlg).contains(b), idx = inList ? $$("#s-body [data-fav]", dlg).indexOf(b) : -1;
+          toggleFav(b.dataset.fav); /* re-renders the list, which drops the focused heart */
+          if (inList) {
+            const hearts = $$("#s-body [data-fav]", dlg);
+            (hearts[Math.min(idx, hearts.length - 1)] || $("#s-close", dlg)).focus();
+          }
+        }
         else if (e.target.closest("a")) dlg.close(); /* same-page links (#shop) must not leave the modal open */
       });
     }
@@ -98,15 +108,17 @@
       const body = $("#s-body", dlg), count = $("#s-count", dlg);
       let list, msg = "";
       if (mode === "favs") {
-        list = FL.catalog.products.filter(p => favs.has(p.id));
+        list = favProducts();
         if (!list.length) msg = empty(u().favEmpty, true);
       } else {
         const q = $("#s-input", dlg).value;
-        if (!normalize(q)) { body.innerHTML = `<p class="s-hint muted">${esc(u().searchHint)}</p>`; count.textContent = ""; return; }
+        if (!normalize(q)) { body.innerHTML = `<p class="s-hint muted">${esc(u().searchHint)}</p>`; count.textContent = ""; count.classList.remove("sr"); return; }
         list = search(q);
         if (!list.length) msg = empty(u().noResults, true);
       }
-      count.textContent = list.length ? u().count(list.length) : "";
+      /* the count line is the live region: it also carries the empty-state text so screen readers announce it */
+      count.textContent = list.length ? u().count(list.length) : (mode === "favs" ? u().favEmpty : u().noResults);
+      count.classList.toggle("sr", !list.length);
       body.innerHTML = msg || `<ul class="s-list">${list.map(item).join("")}</ul>`;
     }
 
@@ -123,11 +135,13 @@
     /* keeps every heart on the page, the header count and an open favourites list in step */
     function sync() {
       $$("[data-fav]").forEach(b => b.setAttribute("aria-pressed", favs.has(b.dataset.fav)));
-      const n = [...favs].filter(id => prodOf(id)).length, c = $("#fav-count");
+      const n = favProducts().length, c = $("#fav-count");
       if (c) { c.hidden = !n; c.textContent = n; }
+      const fb = $("#fav-btn"), ar = FL.L() === "ar", base = ar ? FL.AR.aria_favs : FL.EN.favs;
+      if (fb && base) fb.setAttribute("aria-label", n ? `${base} (${ar ? n.toLocaleString("ar-EG") : n})` : base);
       if (dlg && dlg.open && mode === "favs") renderBody();
     }
-    FL.onFavChange = sync;
+    FL.onFavChange = sync; FL.syncFavs = sync;
 
     $("#search-btn").onclick = e => open("search", e.currentTarget);
     $("#fav-btn").onclick = e => open("favs", e.currentTarget);
