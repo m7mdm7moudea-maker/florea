@@ -79,7 +79,7 @@
   <h2 id="h-items">اللي في الطلب</h2>
   @foreach ($order->items as $it)
     <article class="oitem">
-      <header><strong>{{ $it->name_snapshot }}</strong><span class="muted">× {{ Fmt::num($it->qty) }}</span></header>
+      <header><strong>{{ $it->name_snapshot }}</strong><bdi class="muted">× {{ Fmt::num($it->qty) }}</bdi></header>
       @if ($it->kind === 'custom' && ! empty($it->spec['text']))<p>{{ $it->spec['text'] }}</p>@endif
       @if (! empty($it->colors))<p><span class="muted">الألوان:</span> {{ $it->colors }}</p>@endif
       @if (! empty($it->spec['colors']))<p><span class="muted">الألوان:</span> {{ implode('، ', $it->spec['colors']) }}</p>@endif
@@ -88,7 +88,7 @@
       @if ($it->photo_path)<p><a class="btn btn--sm" href="{{ url('/admin/orders/'.$order->id.'/items/'.$it->id.'/photo') }}" target="_blank" rel="noopener">افتح صورة البرواز</a></p>@endif
       <p class="oitem__price">
         @if ($it->unit_price === null)<span class="badge badge--cream">السعر لسه هيتحدد</span>
-        @else {{ Fmt::money($it->unit_price) }} للواحدة · <strong>{{ Fmt::money($it->unit_price * $it->qty) }}</strong>@endif
+        @else <bdi>{{ Fmt::money($it->unit_price) }}</bdi> للواحدة · <strong><bdi>{{ Fmt::money($it->unit_price * $it->qty) }}</bdi></strong>@endif
       </p>
       @include('admin.orders.partials.item-form', ['order' => $order, 'it' => $it])
     </article>

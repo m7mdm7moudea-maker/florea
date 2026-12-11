@@ -21,6 +21,10 @@ ErrorDocument 404 default
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
+    # public/admin/ holds the dashboard's CSS/JS, so /admin is a real folder: send the bare path to Laravel
+    # (otherwise Apache answers 403/404 for the dashboard home and every login redirect to /admin).
+    RewriteRule ^admin/?$ index.php [L]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$

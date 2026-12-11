@@ -20,6 +20,8 @@
     <label for="q">ابحث بالكود أو الاسم أو التليفون</label>
     <input type="search" id="q" name="q" value="{{ $f['q'] }}" placeholder="اكتب الكود أو الاسم أو التليفون" autocomplete="off">
   </div>
+  <details class="more-filters" @if ($f['status'] !== '' || $f['source'] !== '' || $f['sort'] === 'new') open @endif>
+  <summary>فلتر وترتيب</summary>
   <div class="row row--3">
     <div class="field"><label for="status">الحالة</label>
       <select id="status" name="status"><option value="">كل الحالات</option>@foreach (OrderStatus::cases() as $s)<option value="{{ $s->value }}" @selected($f['status'] === $s->value)>{{ $s->label() }}</option>@endforeach</select></div>
@@ -28,6 +30,7 @@
     <div class="field"><label for="sort">الترتيب</label>
       <select id="sort" name="sort"><option value="due" @selected($f['sort'] === 'due')>بتاريخ التسليم</option><option value="new" @selected($f['sort'] === 'new')>الأحدث</option></select></div>
   </div>
+  </details>
   <div class="actions"><button type="submit" class="btn btn--primary btn--sm">دوّر</button>@if ($filtered)<a class="btn btn--sm" href="{{ url('/admin/orders') }}">امسح الفلتر</a>@endif</div>
 </form>
 

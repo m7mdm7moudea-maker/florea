@@ -201,11 +201,8 @@ bdi{unicode-bidi:isolate}
 .ocard__meta{color:var(--muted);font-size:15px}
 .ocard__money{margin-top:2px}
 @media (min-width:1024px){
-  .ocard{grid-template-columns:150px minmax(0,1fr) 220px 200px;align-items:center;gap:14px}
-  .ocard__top{display:contents}
-  .ocard__top .code{justify-self:start}
-  .ocard__top .badge{grid-column:3}
-  .ocard__top .badge+.badge{grid-column:3}
+  .ocard{grid-template-columns:minmax(230px,auto) minmax(0,1fr) minmax(0,1.3fr) minmax(130px,auto);align-items:center;gap:14px}
+  .ocard__money{justify-self:end;text-align:end}
 }
 .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0 4px}
 .kv{display:grid;gap:0;margin:0}
@@ -243,3 +240,7 @@ section.card+section.card,section.card+details.card{margin-top:14px}
 .tile small{color:var(--muted);font-size:13.5px;line-height:1.4}
 .section{display:grid;gap:12px}
 .late{color:var(--error)}
+.more-filters{margin-bottom:12px}
+.more-filters>summary{display:flex;align-items:center;min-height:44px;color:var(--mauve);font-weight:600}
+.more-filters>summary::after{content:"▾";margin-inline-start:8px}
+.more-filters[open]>summary::after{content:"▴"}
