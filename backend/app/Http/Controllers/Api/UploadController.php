@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class UploadController extends Controller
+{
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'photo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $file = $request->file('photo');
+        $ext = match ($file->guessExtension()) {
+            'png' => 'png',
+            'webp' => 'webp',
+            default => 'jpg',
+        };
+        $name = Str::random(40).'.'.$ext;
+        $file->storeAs('order-photos/pending', $name, 'local');
+
+        return response()->json(['photo' => 'pending/'.$name], 201);
+    }
+}

@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\OrderSource;
+use App\Enums\OrderStatus;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderEvent;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\DueDate;
+use App\Support\Money;
+use App\Support\Phone;
+use App\Support\Today;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+
+class OrderPlacer
+{
+    public const PHOTO_PATTERN = '#^pending/[A-Za-z0-9]{40}\.(jpg|jpeg|png|webp)$#';
+
+    /**
+     * One data shape for the public API and the admin form (admin passes $by and may add
+     * customer.address, shipping_fee, discount and item unit_price).
+     *
+     * @param array{client_ref?:?string, customer:array, items:array, shipping_fee?:int, discount?:int} $data
+     */
+    public function place(array $data, OrderSource $source, ?User $by = null): Order
+    {
+        $ref = $data['client_ref'] ?? null;
+        if ($ref !== null && ($existing = Order::where('client_ref', $ref)->first())) {
+            return $existing;
+        }
+
+        try {
+            return DB::transaction(fn () => $this->create($data, $source, $by));
+        } catch (UniqueConstraintViolationException $e) {
+            // A concurrent retry with the same client_ref won the race: hand back its order.
+            if ($ref !== null && ($existing = Order::where('client_ref', $ref)->first())) {
+                return $existing;
+            }
+            throw $e;
+        }
+    }
+
+    private function create(array $data, OrderSource $source, ?User $by): Order
+    {
+        $settings = Setting::current();
+        $customer = $data['customer'];
+        $isAdmin = $by !== null;
+
+        $rows = [];
+        $itemsTotal = 0;
+        $maxLead = 0;
+        $pending = false;
+        $photoMissing = false;
+
+        foreach ($data['items'] as $item) {
+            $qty = (int) $item['qty'];
+            $photo = $this->acceptPhoto($item['photo'] ?? null, $photoMissing);
+            if (($item['kind'] ?? 'product') === 'custom') {
+                $spec = $this->cleanSpec($item['spec'] ?? []);
+                $price = $isAdmin && isset($item['unit_price']) ? (int) $item['unit_price'] : null;
+                $maxLead = max($maxLead, (int) config('florea.custom_lead_days'));
+                $rows[] = [
+                    'kind' => 'custom', 'product_id' => null,
+                    'name_snapshot' => 'هدية مخصوصة: '.$this->categoryName($spec['type'] ?? ''),
+                    'unit_price' => $price, 'qty' => $qty,
+                    'colors' => null, 'card_text' => $spec['card'] ?? null,
+                    'photo_path' => $photo, 'spec' => $spec,
+                ];
+            } else {
+                $product = Product::findOrFail($item['product_id']);
+                $price = $isAdmin && isset($item['unit_price']) ? (int) $item['unit_price'] : (int) $product->price;
+                $maxLead = max($maxLead, (int) $product->lead_days);
+                $rows[] = [
+                    'kind' => 'product', 'product_id' => $product->id,
+                    'name_snapshot' => $product->name_ar,
+                    'unit_price' => $price, 'qty' => $qty,
+                    'colors' => $item['colors'] ?? null, 'card_text' => $item['card_text'] ?? null,
+                    'photo_path' => $photo, 'spec' => null,
+                ];
+            }
+            $last = $rows[array_key_last($rows)];
+            if ($last['unit_price'] === null) {
+                $pending = true;
+            } else {
+                $itemsTotal += $last['unit_price'] * $qty;
+            }
+        }
+
+        $shipping = $isAdmin ? max(0, (int) ($data['shipping_fee'] ?? 0)) : 0;
+        $discount = $isAdmin ? max(0, (int) ($data['discount'] ?? 0)) : 0;
+        if (! $pending && $discount > $itemsTotal + $shipping) {
+            throw ValidationException::withMessages(['discount' => 'الخصم أكبر من إجمالي الطلب.']);
+        }
+
+        $wanted = ! empty($customer['wanted_date']) ? CarbonImmutable::parse($customer['wanted_date']) : null;
+        $due = DueDate::compute($wanted, $maxLead, Today::date());
+
+        $order = Order::create([
+            'client_ref' => $data['client_ref'] ?? null,
+            'source' => $source,
+            'status' => OrderStatus::New,
+            'customer_name' => trim($customer['name']),
+            'phone' => Phone::normalize($customer['phone']) ?? $customer['phone'],
+            'governorate' => $customer['governorate'],
+            'address' => $isAdmin ? ($customer['address'] ?? null) : null,
+            'wanted_date' => $wanted?->toDateString(),
+            'due_date' => $due['due']->toDateString(),
+            'rush' => $due['rush'],
+            'shipping_fee' => $shipping,
+            'discount' => $discount,
+            'deposit_due' => Money::deposit($itemsTotal, (int) $settings->deposit_percent),
+            'price_pending' => $pending,
+            'notes' => $customer['notes'] ?? null,
+        ]);
+        $order->update(['code' => 'FL-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT)]);
+
+        foreach ($rows as $row) {
+            $order->items()->create($row);
+        }
+
+        $this->event($order, $isAdmin ? 'اتسجّل من اللوحة' : 'طلب من الموقع', $by);
+        if ($photoMissing) {
+            $this->event($order, 'صورة البرواز ماوصلتش، اطلبها على واتساب', $by);
+        }
+
+        return $order;
+    }
+
+    private function event(Order $order, string $note, ?User $by): void
+    {
+        OrderEvent::create([
+            'order_id' => $order->id, 'status' => OrderStatus::New->value,
+            'at' => now(), 'note' => $note, 'user_id' => $by?->id,
+        ]);
+    }
+
+    private function acceptPhoto(mixed $token, bool &$missing): ?string
+    {
+        if ($token === null || $token === '') {
+            return null;
+        }
+        if (is_string($token) && preg_match(self::PHOTO_PATTERN, $token)
+            && Storage::disk('local')->exists('order-photos/'.$token)) {
+            return $token;
+        }
+        $missing = true;
+
+        return null;
+    }
+
+    private function cleanSpec(mixed $spec): array
+    {
+        $spec = is_array($spec) ? $spec : [];
+        $colors = array_values(array_filter(
+            array_map(fn ($c) => is_string($c) ? trim($c) : '', (array) ($spec['colors'] ?? []))
+        ));
+
+        return [
+            'type' => (string) ($spec['type'] ?? ''),
+            'colors' => $colors,
+            'occ' => (string) ($spec['occ'] ?? ''),
+            'card' => (string) ($spec['card'] ?? ''),
+        ];
+    }
+
+    private function categoryName(string $type): string
+    {
+        return Category::find($type)?->name_ar ?? $type;
+    }
+}
