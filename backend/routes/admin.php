@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\MoreController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\SetupController;
 use App\Http\Middleware\NoIndex;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,12 @@ Route::middleware(NoIndex::class)->group(function () {
 
 Route::middleware(['auth', NoIndex::class])->group(function () {
     Route::get('more', MoreController::class)->name('more');
+
+    Route::resource('products', ProductController::class)->except(['show']);
+    Route::post('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+    Route::post('products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');
+    Route::put('products/{product}/images', [ProductImageController::class, 'reorder'])->name('products.images.reorder');
+    Route::delete('products/{product}/images/{index}', [ProductImageController::class, 'destroy'])->whereNumber('index')->name('products.images.destroy');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     // Stubs: Task 6 (dashboard) and Task 14 (badge) replace these.
