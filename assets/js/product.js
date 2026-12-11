@@ -9,11 +9,19 @@
       card: "كلام الكارت (اختياري)", add: "أضف للشنطة", wa: "اطلبها دلوقتي على واتساب", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
+      accOrder: "الطلب والعربون", accShip: "الشحن ومدة التنفيذ", accCare: "العناية بالقطعة",
+      ship: "مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب.",
+      time: "المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.",
+      care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLORIDA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
       card: "Card message (optional)", add: "Add to bag", wa: "Order it now on WhatsApp", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
+      accOrder: "Ordering and deposit", accShip: "Shipping and making time", accCare: "Looking after it",
+      ship: "Shipping cost depends on the governorate you choose when you order, and we confirm the other details with you on WhatsApp.",
+      time: "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first.",
+      care: "To look after your piece, keep it away from water and direct sun.",
       nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLORIDA.brand.en}` }
   };
   const t = () => T[L()];
@@ -71,7 +79,7 @@
     document.getElementById("ld-product")?.remove();
     $("#pdp").innerHTML = `<div class="pdp-nf"><img src="assets/img/deco/gift-box.svg" alt="" width="90" height="90">
       <h1>${t().nfTitle}</h1><p class="muted">${t().nfText}</p><a class="btn btn-dark" href="index.html#shop">${t().nfCta}</a></div>`;
-    $("#related").hidden = true;
+    $("#related").hidden = true; barIO?.disconnect(); document.body.classList.remove("has-buybar");
   }
 
   function renderProduct() {
@@ -79,6 +87,8 @@
     idx = Math.min(idx, imgs.length - 1);
     const desc = L() === "ar" ? p.dAr : p.dEn;
     setSeo(p, name, desc, imgs);
+    const acc = (title, body, open) => `<details${open ? " open" : ""}><summary>${title}<i></i></summary><div class="faq-a">${body}</div></details>`;
+    const notes = tt.notes(FL.catalog.settings.depositPercent);
     $("#pdp").innerHTML = `
       <nav class="crumbs" aria-label="${L() === "ar" ? "مسار الصفحة" : "Breadcrumb"}"><ol>
         <li><a href="index.html#shop">${tt.home}</a></li>
@@ -90,7 +100,8 @@
             <div class="g-track" id="g-track">${imgs.map((src, i) => `<div class="g-slide" role="group" aria-roledescription="slide" aria-label="${tt.of(i + 1, imgs.length)}" data-i="${i}">
               <img src="${src}" alt="${esc(name)}${i ? " · " + (i + 1) : ""}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="window.FL&&FL.imgFallback(this)"></div>`).join("")}</div>
             ${many ? `<button class="g-btn g-prev" type="button" aria-label="${tt.prev}">${chev}</button><button class="g-btn g-next" type="button" aria-label="${tt.next}">${chev}</button>
-            <span class="g-count" aria-hidden="true" id="g-count"></span>` : ""}
+            <span class="g-count" aria-hidden="true" id="g-count"></span>
+            <span class="g-dots" aria-hidden="true" id="g-dots">${imgs.map(() => "<i></i>").join("")}</span>` : ""}
             ${p.best ? `<span class="badge">${u().best}</span>` : ""}
           </div>
           ${many ? `<ul class="g-thumbs" aria-label="${tt.thumbs}">${imgs.map((src, i) => `<li><button type="button" data-t="${i}" aria-label="${tt.of(i + 1, imgs.length)}" aria-current="${i === idx}"><img src="${small(src)}" alt="" loading="lazy" width="120" height="150" onerror="window.FL&&FL.imgFallback(this)"></button></li>`).join("")}</ul>` : ""}
@@ -100,22 +111,33 @@
           <div class="pdp-title"><h1>${esc(name)}</h1>${FL.heartHTML(p.id, name)}</div>
           <p class="price pdp-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
           <p class="muted pdp-desc">${esc(desc)}</p>
-          <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
-          <label class="field"><span>${tt.card}</span><input id="p-card" type="text" maxlength="160"></label>
-          <div class="qty-row">
-            <div class="qty" role="group" aria-label="${tt.qty}"><button type="button" id="p-minus" aria-label="${u().dec}">−</button><output id="p-qty" aria-live="polite">${FL.num(qty)}</output><button type="button" id="p-plus" aria-label="${u().inc}">+</button></div>
-            <button class="btn btn-dark grow" type="button" id="p-add">${tt.add}</button>
+          <div class="pdp-form">
+            <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
+            <label class="field"><span>${tt.card}</span><input id="p-card" type="text" maxlength="160"></label>
+            <div class="qty-row">
+              <div class="qty" role="group" aria-label="${tt.qty}"><button type="button" id="p-minus" aria-label="${u().dec}">−</button><output id="p-qty" aria-live="polite">${FL.num(qty)}</output><button type="button" id="p-plus" aria-label="${u().inc}">+</button></div>
+              <button class="btn btn-dark grow" type="button" id="p-add">${tt.add}</button>
+            </div>
+            <button class="btn btn-outline wide" type="button" id="p-wa"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/><path d="M9 9.5c.3 1.6 1.9 3.6 4 4.5l1.2-1.1 1.8.8c-.2 1-1 1.6-2 1.5-3-.3-6-3.4-6.2-6.2 0-1 .6-1.7 1.5-1.9l.8 1.8Z"/></svg>${tt.wa}</button>
           </div>
-          <button class="btn btn-outline wide" type="button" id="p-wa">${tt.wa}</button>
-          <button class="btn btn-outline wide" type="button" id="p-share">${tt.share}</button>
-          <ul class="pdp-notes">${tt.notes(FL.catalog.settings.depositPercent).map(n => `<li>${n}</li>`).join("")}</ul>
+          <button class="btn-text" type="button" id="p-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v8h14v-8"/></svg>${tt.share}</button>
+          <div class="faq-list pdp-acc">
+            ${acc(tt.accOrder, `<ul class="pdp-notes"><li>${notes[0]}</li><li>${notes[1]}</li></ul>`, true)}
+            ${acc(tt.accShip, `<p>${tt.ship}</p><p>${tt.time}</p>`)}
+            ${acc(tt.accCare, `<p>${tt.care}</p>`)}
+          </div>
         </div>
+      </div>
+      <div class="buybar" id="buybar" hidden>
+        <div class="buybar-txt"><b>${esc(name)}</b><span class="price">${money(p.price)}</span></div>
+        <button class="btn btn-dark" type="button" id="bb-add">${tt.add}</button>
       </div>`;
     bindGallery(imgs.length);
     FL.$$("#pdp [data-fav]").forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
     $("#p-plus").onclick = () => $("#p-qty").textContent = FL.num(++qty);
     $("#p-minus").onclick = () => $("#p-qty").textContent = FL.num(qty = Math.max(1, qty - 1));
-    $("#p-add").onclick = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim());
+    $("#p-add").onclick = $("#bb-add").onclick = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim());
+    watchBuyBar();
     $("#p-wa").onclick = () => {
       const ar = L() === "ar", c = $("#p-colors").value.trim(), k = $("#p-card").value.trim();
       const msg = [ar ? `أهلاً ${brandName()} 🤍 عايز/ة أطلب:` : `Hi ${brandName()} 🤍 I'd like to order:`, `• ${pName(p)} × ${qty} — ${moneyText(p.price * qty)}`,
@@ -140,6 +162,7 @@
       idx = i;
       $$(".g-thumbs button", g).forEach((b, j) => b.setAttribute("aria-current", j === i));
       $("#g-count").textContent = `${i + 1} / ${n}`;
+      $$("#g-dots i", g).forEach((d, j) => d.classList.toggle("on", j === i));
       $(".g-prev", g).disabled = i === 0; $(".g-next", g).disabled = i === n - 1;
       slides.forEach((s, j) => s.toggleAttribute("aria-hidden", j !== i));
     };
@@ -164,6 +187,19 @@
       e.preventDefault();
     });
     go(idx, false);
+  }
+
+  /* small screens: once the main add button scrolls out of view, a slim bar keeps price and add-to-bag in reach */
+  let barIO;
+  function watchBuyBar() {
+    barIO?.disconnect();
+    const bar = $("#buybar"), btn = $("#p-add");
+    if (!bar || !btn || !("IntersectionObserver" in window)) return;
+    barIO = new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+      bar.hidden = !show; document.body.classList.toggle("has-buybar", show);
+    });
+    barIO.observe(btn);
   }
 
   function renderRelated() {
