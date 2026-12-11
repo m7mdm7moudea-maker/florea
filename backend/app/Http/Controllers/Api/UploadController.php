@@ -27,7 +27,11 @@ class UploadController extends Controller
 
         // Lottery cleanup, so no cron is needed.
         if (random_int(1, 100) <= (int) config('florea.uploads.prune_lottery_percent')) {
-            app(UploadPruner::class)->prune();
+            try {
+                app(UploadPruner::class)->prune();
+            } catch (\Throwable $e) {
+                report($e); // cleanup must never turn a stored upload into an error
+            }
         }
 
         return response()->json(['photo' => 'pending/'.$name], 201);

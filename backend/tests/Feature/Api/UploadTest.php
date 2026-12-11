@@ -101,4 +101,20 @@ class UploadTest extends TestCase
 
         Storage::disk('local')->assertMissing('order-photos/'.$orphan);
     }
+
+    public function test_pruner_failure_does_not_break_a_stored_upload(): void
+    {
+        Storage::fake('local');
+        config(['florea.uploads.prune_lottery_percent' => 100]);
+        $this->app->bind(\App\Services\UploadPruner::class, fn () => new class extends \App\Services\UploadPruner {
+            public function prune(?int $days = null): int
+            {
+                throw new \RuntimeException('disk gone');
+            }
+        });
+
+        $res = $this->post('/api/uploads', ['photo' => UploadedFile::fake()->image('a.jpg')], ['Accept' => 'application/json'])->assertCreated();
+
+        Storage::disk('local')->assertExists('order-photos/'.$res->json('photo'));
+    }
 }
