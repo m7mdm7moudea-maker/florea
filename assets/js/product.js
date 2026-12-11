@@ -8,12 +8,12 @@
     ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض",
       card: "كلام الكارت (اختياري)", add: "أضف للشنطة", wa: "اطلبها دلوقتي على واتساب", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
-      notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "توصيل لكل محافظات مصر"],
+      notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLORIDA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
       card: "Card message (optional)", add: "Add to bag", wa: "Order it now on WhatsApp", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
-      notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Delivered across Egypt"],
+      notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
       nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLORIDA.brand.en}` }
   };
   const t = () => T[L()];

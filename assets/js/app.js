@@ -10,8 +10,8 @@
     const lang = L();
     document.title = lang === "ar" ? `${brandName()} | ورد وهدايا هاند ميد` : `${brandName()} | Handmade flowers & gifts`;
     const seo = lang === "ar"
-      ? { desc: `${brandName()}: بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد حسب الطلب. توصيل لكل محافظات مصر.`, ogd: `${SLOGAN.ar}. هدايا هاند ميد بتتعمل بالطلب في مصر.`, loc: "ar_EG", alt: "en_US" }
-      : { desc: `${brandName()}: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order and delivered across Egypt.`, ogd: `${SLOGAN.en}. Handmade gifts, made to order in Egypt.`, loc: "en_US", alt: "ar_EG" };
+      ? { desc: `${brandName()}: بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد حسب الطلب في مصر.`, ogd: `${SLOGAN.ar}. هدايا هاند ميد بتتعمل بالطلب في مصر.`, loc: "ar_EG", alt: "en_US" }
+      : { desc: `${brandName()}: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order in Egypt.`, ogd: `${SLOGAN.en}. Handmade gifts, made to order in Egypt.`, loc: "en_US", alt: "ar_EG" };
     const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
     setMeta('meta[name="description"]', seo.desc);
     setMeta('meta[property="og:description"]', seo.ogd);
@@ -19,6 +19,8 @@
     setMeta('meta[property="og:title"]', document.title);
     setMeta('meta[name="twitter:title"]', document.title);
     setMeta('meta[property="og:site_name"]', brandName());
+    const ld = document.getElementById("ld-store");
+    if (ld) { try { const j = JSON.parse(ld.textContent); j.name = brandName(); j.description = lang === "ar" ? `${SLOGAN.ar}. ورد شنيل وأباجورات ورد وبراويز وكروشيه هاند ميد بتتعمل بالطلب في مصر.` : `${SLOGAN.en}. Handmade chenille flowers, flower lamps, keepsake frames and crochet, made to order in Egypt.`; ld.textContent = JSON.stringify(j, null, 2); } catch {} }
     setMeta('meta[property="og:locale"]', seo.loc);
     setMeta('meta[property="og:locale:alternate"]', seo.alt);
     splitTitle(); renderAll();

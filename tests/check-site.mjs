@@ -154,10 +154,16 @@ check('bdi-prices', () => {
   return errors;
 });
 
+check('no-unsupported-claims', () => {
+  const errors = [], re = /توصيل لكل|لكل محافظات|لكل المحافظات|الدفع كامل|سنين|for years|across Egypt|All governorates|full payment|delivered to/i;
+  for (const f of [...list('', ['.html']), ...list('assets/js', ['.js'])]) read(f).split(/\r?\n/).forEach((l, i) => { if (re.test(l)) errors.push(`${f}:${i + 1}: ${l.trim().slice(0, 70)}`); });
+  return errors;
+});
+
 check('no-mixed-brand', () => {
   const errors = [];
   for (const f of list('', ['.html'])) read(f).split(/\r?\n/).forEach((l, i) => {
-    const t = l.replace(/<script[\s\S]*$/, '');
+    const t = l;
     if (/فلوريدا/.test(t) && /Florida/.test(t)) errors.push(`${f}:${i + 1}: both brand names on one line`);
     if (/فلوريدا\s*[·|\-–—/]\s*Florida|Florida\s*[·|\-–—/]\s*فلوريدا/.test(l)) errors.push(`${f}:${i + 1}: separator between brand names`);
   });
@@ -185,8 +191,16 @@ check('brand-emblem', () => {
 });
 
 check('slogan', () => {
-  const c = read('assets/js/common.js');
-  return ['ورد يزهر للأبد', 'Forever in Bloom'].filter(x => !c.includes(x)).map(x => `common.js missing slogan: ${x}`);
+  const c = read('assets/js/common.js'), errors = [];
+  for (const x of ['ورد يزهر للأبد', 'Forever in Bloom']) if (!c.includes(x)) errors.push(`common.js missing slogan: ${x}`);
+  const en = (c.match(/const EN = \{[\s\S]*?\n  \};/) || [''])[0];
+  if (!en) errors.push('EN dictionary not found');
+  if (/[\u0600-\u06FF]/.test(en)) errors.push('EN dictionary contains Arabic text');
+  if (en.includes('ورد يزهر للأبد')) errors.push('Arabic slogan inside EN dictionary');
+  const ui = (c.match(/const UI = \{[\s\S]*?\n  \};/) || [''])[0], ar = (ui.match(/\n    ar: \{[\s\S]*?\n    en: \{/) || [''])[0], enUi = ui.slice(ui.indexOf('\n    en: {'));
+  if (/Forever in Bloom/.test(ar)) errors.push('English slogan inside UI.ar');
+  if (/ورد يزهر للأبد/.test(enUi)) errors.push('Arabic slogan inside UI.en');
+  return errors;
 });
 
 let failed = 0;
