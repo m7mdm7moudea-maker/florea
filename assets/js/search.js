@@ -6,7 +6,8 @@
   const KEY = "fl-favs";
 
   /* ---------- text normalisation ---------- */
-  /* strips tashkeel and tatweel, folds alef forms, alef maqsura and taa marbuta, lower-cases, collapses spaces */
+  /* strips tashkeel and tatweel, folds alef forms, alef maqsura and taa marbuta, lower-cases, collapses spaces,
+     and drops a leading definite article (ال) from words longer than 3 letters, on the query and the products alike */
   const normalize = s => String(s == null ? "" : s)
     .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
     .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
@@ -14,20 +15,37 @@
     .replace(/\u0629/g, "\u0647")
     .toLowerCase()
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .split(" ").map(w => w.length > 3 ? w.replace(/^\u0627\u0644/, "") : w).join(" ");
 
-  /* every word of the query must appear in the name or description (either language) */
+  /* a query word also matches these alternatives (normalised forms): colloquial words and category plurals -> the word used in product names */
+  // synonyms:begin
+  const SYN = {
+    "لمبه": ["اباجوره"], "لمبات": ["اباجوره"], "اباجورات": ["اباجوره"],
+    "هدايا": ["هديه"], "ورود": ["ورد"], "بوكيهات": ["بوكيه"], "براويز": ["برواز"], "شالات": ["شال"]
+  };
+  // synonyms:end
+  const alternatives = w => {
+    const alts = [w].concat(SYN[w] || []);
+    if (/^[a-z]{4,}s$/.test(w)) alts.push(w.slice(0, -1), w.slice(0, -2)); /* frames -> frame, boxes -> box */
+    return alts;
+  };
+
+  /* every word of the query must appear (or one of its alternatives) in the name, description or category (either language) */
   const haystacks = new WeakMap();
   const hay = p => {
     let h = haystacks.get(p);
-    if (!h) haystacks.set(p, h = normalize([p.ar, p.en, p.dAr, p.dEn].join(" ")));
+    if (!h) {
+      const c = FL.catalog && FL.catalog.categories ? FL.catalog.categories.find(x => x.id === p.cat) : null;
+      haystacks.set(p, h = normalize([p.ar, p.en, p.dAr, p.dEn, c && c.ar, c && c.en].join(" ")));
+    }
     return h;
   };
   function search(query) {
     const q = typeof query === "string" ? normalize(query) : "";
     if (!q || !FL.catalog) return [];
-    const words = q.split(" ");
-    return FL.catalog.products.filter(p => { const h = hay(p); return words.every(w => h.includes(w)); });
+    const words = q.split(" ").map(alternatives);
+    return FL.catalog.products.filter(p => { const h = hay(p); return words.every(alts => alts.some(a => h.includes(a))); });
   }
 
   /* ---------- favourites ---------- */

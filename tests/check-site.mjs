@@ -88,6 +88,15 @@ check('lang-before-paint', () => {
   return errors;
 });
 
+check('storage-guarded', () => {
+  const errors = [];
+  for (const f of list('assets/js', ['.js'])) read(f).split(/\r?\n/).forEach((l, i) => {
+    if (!/\blocalStorage\b/.test(l) || /^\s*(\/\*|\/\/)/.test(l)) return;
+    if (!/\btry\s*\{/.test(l)) errors.push(`${f}:${i + 1}: localStorage used outside try/catch`);
+  });
+  return errors;
+});
+
 check('fl-storage-keys', () => {
   const errors = [];
   for (const f of list('assets/js', ['.js'])) read(f).split(/\r?\n/).forEach((l, i) => { if (/["']lf-/.test(l)) errors.push(`${f}:${i + 1}`); });
@@ -221,7 +230,7 @@ check('search-favs', () => {
   if (existsSync(join(ROOT, 'assets/js/search.js'))) {
     const s = read('assets/js/search.js');
     if (!/"fl-favs"|'fl-favs'/.test(s)) errors.push('search.js must store favourites under fl-favs');
-    if (/[\u0600-\u06FF]/.test(s.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').replace(/\[[^\]]*\\u06[^\]]*\]/g, ''))) errors.push('search.js: Arabic literal outside the normalisation (UI strings belong in common.js UI/EN)');
+    if (/[\u0600-\u06FF]/.test(s.replace(/\/\/ synonyms:begin[\s\S]*?\/\/ synonyms:end/, '').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').replace(/\[[^\]]*\\u06[^\]]*\]/g, ''))) errors.push('search.js: Arabic literal outside the normalisation (UI strings belong in common.js UI/EN)');
   } else errors.push('missing assets/js/search.js');
   const c = read('assets/js/common.js');
   const heart = (c.match(/const heartHTML[^\n]*/) || [''])[0], card = c.slice(c.indexOf('const cardHTML'), c.indexOf('const bindCards'));

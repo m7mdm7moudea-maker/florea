@@ -6,11 +6,19 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = {
-  settings: {}, categories: [], occasions: [],
+  settings: {}, occasions: [],
+  categories: [
+    { id: 'bouquets', ar: 'بوكيهات شنيل', en: 'Chenille bouquets' },
+    { id: 'lamps', ar: 'أباجورات ورد', en: 'Flower lamps' },
+    { id: 'frames', ar: 'براويز بتفاصيلك', en: 'Personalized frames' },
+    { id: 'boxes', ar: 'علب هدايا', en: 'Gift boxes' }
+  ],
   products: [
     { id: 'tulip', cat: 'bouquets', ar: 'بوكيه توليب', en: 'Tulip bouquet', dAr: 'توليب شنيل بألوان هادية', dEn: 'Chenille tulips in soft colours', price: 400 },
     { id: 'lamp', cat: 'lamps', ar: 'لمبة أباجورة', en: 'Bedside lamp', dAr: 'إضاءة دافية للسهرة', dEn: 'Warm glow for the evening', price: 900 },
-    { id: 'frame', cat: 'frames', ar: 'إطار صورة', en: 'Photo frame', dAr: 'إطار مزيّن بالورد', dEn: 'A frame dressed in flowers', price: 300 }
+    { id: 'frame', cat: 'frames', ar: 'إطار صورة', en: 'Photo frame', dAr: 'إطار مزيّن بالورد', dEn: 'A frame dressed in flowers', price: 300 },
+    { id: 'box', cat: 'boxes', ar: 'بوكس مفتوح', en: 'Open box', dAr: 'علبة بشريط', dEn: 'A box with a ribbon', price: 500 },
+    { id: 'gift', cat: 'boxes', ar: 'هدية مغلفة', en: 'Wrapped present', dAr: 'بختم شمع', dEn: 'With a wax seal', price: 600 }
   ]
 };
 const store = {};
@@ -40,6 +48,15 @@ t('description ar', () => eq(ids('اضاءه'), 'lamp'));
 t('description en', () => eq(ids('evening'), 'lamp'));
 t('all words must match', () => { eq(ids('توليب شنيل'), 'tulip'); eq(ids('توليب اباجورة'), ''); });
 t('no match', () => eq(ids('xyz'), ''));
+t('lamba (colloquial) finds the lamp', () => { eq(ids('لمبة'), 'lamp'); eq(ids('لمبه'), 'lamp'); eq(ids('لمبات'), 'lamp'); });
+t('category names find their products', () => {
+  eq(ids('أباجورات'), 'lamp'); eq(ids('براويز'), 'frame'); eq(ids('بوكيهات'), 'tulip'); eq(ids('شنيل'), 'tulip');
+  eq(ids('علب'), 'box,gift'); eq(ids('هدايا'), 'box,gift');
+});
+t('definite article is ignored', () => { eq(ids('الأباجورة'), 'lamp'); eq(ids('التوليب'), 'tulip'); eq(ids('البرواز'), ''); eq(ids('الاطار'), 'frame'); });
+t('english plural and category words', () => { eq(ids('frames'), 'frame'); eq(ids('lamps'), 'lamp'); eq(ids('boxes'), 'box,gift'); eq(ids('bouquets'), 'tulip'); eq(ids('gift boxes'), 'box,gift'); });
+t('synonym + second word', () => { eq(ids('لمبة اضاءه'), 'lamp'); eq(ids('هدايا شمع'), 'gift'); eq(ids('لمبة شمع'), ''); });
+t('short words keep their ال', () => { eq(FL.normalize('الف'), 'الف'); eq(FL.normalize('الورد'), 'ورد'); });
 t('normalize exposed', () => eq(FL.normalize('  أُباجُورة  ٱ '), 'اباجوره ا'));
 
 t('favs start empty', () => { eq(FL.favs.size, 0); });
@@ -64,6 +81,16 @@ t('fav of a discontinued product is ignored', () => {
   const w3 = { FL: { catalog }, localStorage: ls2 };
   vm.runInContext(readFileSync(resolve(ROOT, 'assets/js/search.js'), 'utf8'), vm.createContext({ window: w3, localStorage: ls2, console }));
   t('only string ids kept', () => eq([...w3.FL.favs].join(), 'a,b'));
+}
+
+// تخزين محجوب (SecurityError) ما يكسرش البحث والمفضّلة
+{
+  const blocked = { get localStorage() { throw new Error('SecurityError'); } };
+  const w4 = { FL: { catalog } };
+  Object.defineProperty(w4, 'localStorage', { get() { throw new Error('SecurityError'); } });
+  vm.runInContext(readFileSync(resolve(ROOT, 'assets/js/search.js'), 'utf8'), vm.createContext({ window: w4, console }));
+  t('blocked storage: favs empty', () => eq(w4.FL.favs.size, 0));
+  t('blocked storage: toggle works in memory', () => { eq(w4.FL.toggleFav('tulip'), true); eq(w4.FL.isFav('tulip'), true); });
 }
 
 if (failed) process.exit(1);
