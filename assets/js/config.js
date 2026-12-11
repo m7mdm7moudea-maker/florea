@@ -5,7 +5,7 @@
 
 window.FLOREA = {
   /* الرابط الأساسي للموقع من غير / في الآخر (بيتستخدم في الـ SEO وخريطة الموقع) */
-  siteUrl: "https://m7mdm7moudea-maker.github.io/florea",
+  siteUrl: "https://florea.rafeeqbooks.com",
   /* اسم البراند */
   brand: { ar: "فلوريا", en: "Floréa" },
   /* مكان ملف الكتالوج */

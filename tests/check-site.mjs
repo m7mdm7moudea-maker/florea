@@ -238,7 +238,7 @@ check('search-favs', () => {
   return errors;
 });
 
-const SITE = 'https://m7mdm7moudea-maker.github.io/florea';
+const SITE = 'https://florea.rafeeqbooks.com';
 
 check('share-pages', () => {
   const errors = [];
