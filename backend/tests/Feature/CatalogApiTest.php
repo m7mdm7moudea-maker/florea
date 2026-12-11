@@ -97,4 +97,35 @@ class CatalogApiTest extends TestCase
         $this->withHeaders(['Origin' => 'https://evil.example'])->get('/api/catalog')
             ->assertHeaderMissing('Access-Control-Allow-Origin');
     }
+
+    public function test_preflight_options_from_store_origin_is_allowed(): void
+    {
+        $res = $this->options('/api/catalog', [], [
+            'Origin' => 'http://localhost:8140',
+            'Access-Control-Request-Method' => 'GET',
+        ]);
+
+        $res->assertHeader('Access-Control-Allow-Origin', 'http://localhost:8140');
+        $methods = $res->headers->get('Access-Control-Allow-Methods');
+        $this->assertStringContainsString('GET', $methods);
+        $this->assertStringContainsString('POST', $methods);
+        $this->assertSame('false', $res->headers->get('Access-Control-Allow-Credentials', 'false'));
+    }
+
+    public function test_preflight_options_from_other_origin_gets_no_cors_header(): void
+    {
+        $this->options('/api/catalog', [], [
+            'Origin' => 'https://evil.example',
+            'Access-Control-Request-Method' => 'GET',
+        ])->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
+    public function test_cacheable_catalog_varies_on_origin(): void
+    {
+        foreach ([[], ['Origin' => 'http://localhost:8140'], ['Origin' => 'https://evil.example']] as $headers) {
+            $res = $this->withHeaders($headers)->get('/api/catalog');
+            $this->assertStringContainsString('public', $res->headers->get('Cache-Control'));
+            $this->assertContains('origin', array_map('strtolower', array_map('trim', explode(',', implode(',', $res->headers->all('vary'))))));
+        }
+    }
 }
