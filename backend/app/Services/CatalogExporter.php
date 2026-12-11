@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use App\Models\Occasion;
+use App\Models\Product;
+use App\Models\Setting;
+
+class CatalogExporter
+{
+    /** @return array<string, mixed> */
+    public function toArray(): array
+    {
+        $s = Setting::current();
+        $categories = Category::query()->where('visible', true)->orderBy('sort')->orderBy('id')->get();
+
+        return [
+            'settings' => [
+                'whatsapp' => (string) $s->whatsapp,
+                'instagram' => (string) $s->instagram,
+                'depositPercent' => (int) $s->deposit_percent,
+                'governorates' => array_values($s->governorates ?? []),
+                'promo' => ['ar' => (string) $s->promo_ar, 'en' => (string) $s->promo_en],
+                'theme' => [
+                    'mood' => $s->theme['mood'] ?? config('florea.theme.default.mood'),
+                    'season' => $s->theme['season'] ?? config('florea.theme.default.season'),
+                    'scheme' => $s->theme['scheme'] ?? config('florea.theme.default.scheme'),
+                ],
+            ],
+            'categories' => $categories->map(fn ($c) => [
+                'id' => $c->id,
+                'icon' => $c->icon,
+                'ar' => $c->name_ar,
+                'en' => $c->name_en,
+            ])->values()->all(),
+            'products' => Product::query()
+                ->where('visible', true)
+                ->whereIn('category_id', $categories->pluck('id'))
+                ->orderBy('sort')->orderBy('id')->get()
+                ->map(fn ($p) => [
+                    'id' => $p->id,
+                    'cat' => $p->category_id,
+                    'ar' => $p->name_ar,
+                    'en' => $p->name_en,
+                    'dAr' => $p->desc_ar,
+                    'dEn' => $p->desc_en,
+                    'price' => (int) $p->price,
+                    'old' => $p->old_price === null ? null : (int) $p->old_price,
+                    'best' => (bool) $p->best,
+                    'leadDays' => (int) $p->lead_days,
+                    'images' => array_values($p->images ?? []),
+                ])->values()->all(),
+            'occasions' => Occasion::query()->orderBy('sort')->orderBy('id')->get()
+                ->map(fn ($o) => ['id' => $o->id, 'ar' => $o->name_ar, 'en' => $o->name_en])
+                ->values()->all(),
+        ];
+    }
+
+    public function toJson(): string
+    {
+        return $this->encode($this->toArray());
+    }
+
+    /** @param array<string, mixed> $data Two-space pretty JSON, unescaped unicode and slashes, trailing newline. */
+    public function encode(array $data): string
+    {
+        $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $json = preg_replace_callback('/^ +/m', fn ($m) => str_repeat(' ', intdiv(strlen($m[0]), 2)), $json);
+
+        return $json."\n";
+    }
+}
