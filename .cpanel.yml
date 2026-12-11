@@ -1,0 +1,15 @@
+---
+deployment:
+  tasks:
+    - export HOME=/home/rafeeq63
+    - export PHP=/opt/cpanel/ea-php83/root/usr/bin/php
+    - export APP=/home/rafeeq63/florea/backend
+    - cd $APP && $PHP /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction
+    - cd $APP && $PHP artisan florea:init-env
+    - cd $APP && $PHP artisan migrate --force
+    - cd $APP && $PHP artisan florea:import-catalog --if-empty
+    - cd $APP && ( [ -L public/storage ] || $PHP artisan storage:link )
+    - cd $APP && $PHP artisan florea:prune-uploads
+    - cd $APP && $PHP artisan config:cache
+    - cd $APP && $PHP artisan route:cache
+    - cd $APP && $PHP artisan view:cache
