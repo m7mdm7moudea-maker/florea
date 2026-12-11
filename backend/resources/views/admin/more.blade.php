@@ -1,0 +1,25 @@
+@extends('admin.layout')
+@section('title', 'المزيد')
+@section('content')
+@php
+    $icons = [
+        'customers' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/>',
+        'categories' => '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+        'settings' => '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+        'theme' => '<path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.2-2.4-2.6-2.1-2 .5-4.4-1.8-3.9-3.9C15 4.600 13.700 3 12 3z"/><circle cx="8.500" cy="12" r="1"/><circle cx="12" cy="16.500" r="1"/><circle cx="15.500" cy="12.500" r="1"/>',
+        'backup' => '<path d="M12 4v11M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+        'logout' => '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
+    ];
+@endphp
+<div class="page-head"><div><h1>المزيد</h1><p class="lede">الإعدادات والأدوات اللي مش بتحتاجها كل يوم.</p></div></div>
+<div class="menu">
+  <a href="{{ url('/admin/customers') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['customers'] !!}</svg></span><span><strong>العملاء</strong><small>مين اشترى منك وكام مرة</small></span></a>
+  <a href="{{ url('/admin/categories') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['categories'] !!}</svg></span><span><strong>الفئات</strong><small>اسم الفئة وترتيبها وإظهارها</small></span></a>
+  <a href="{{ url('/admin/settings') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['settings'] !!}</svg></span><span><strong>الإعدادات</strong><small>واتساب، العربون، المحافظات</small></span></a>
+  <a href="{{ url('/admin/theme') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['theme'] !!}</svg></span><span><strong>شكل الموقع</strong><small>المزاج والموسم والفاتح أو الداكن</small></span></a>
+  <a href="{{ url('/admin/catalog-backup') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['backup'] !!}</svg></span><span><strong>حدّث النسخة الاحتياطية</strong><small>نزّل catalog.json بآخر تعديلاتك</small></span></a>
+  <form method="post" action="{{ url('/admin/logout') }}">@csrf
+    <button type="submit" class="danger"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['logout'] !!}</svg></span><span><strong>تسجيل الخروج</strong><small>اخرج من اللوحة على الجهاز ده</small></span></button>
+  </form>
+</div>
+@endsection

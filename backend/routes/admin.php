@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\MoreController;
 use App\Http\Controllers\Admin\SetupController;
 use App\Http\Middleware\NoIndex;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,7 @@ Route::middleware(NoIndex::class)->group(function () {
 });
 
 Route::middleware(['auth', NoIndex::class])->group(function () {
+    Route::get('more', MoreController::class)->name('more');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     // Stubs: Task 6 (dashboard) and Task 14 (badge) replace these.
