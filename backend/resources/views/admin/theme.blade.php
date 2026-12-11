@@ -27,15 +27,15 @@
 <form method="post" action="{{ url('/admin/theme') }}" data-ajax class="stack" id="theme-form">
   @csrf @method('PUT')
   @foreach ($labels as $key => $group)
-    <fieldset class="card" style="border:0;margin:0;min-width:0">
-      <legend style="padding:0;margin-bottom:10px"><h2>{{ $group['title'] }}</h2></legend>
-      <div class="opts" role="radiogroup">
+    <div class="card">
+      <h2 id="g-{{ $key }}" style="margin-bottom:12px">{{ $group['title'] }}</h2>
+      <div class="opts" role="radiogroup" aria-labelledby="g-{{ $key }}">
         @foreach ($options[$key] as $val)
           <label class="opt"><input type="radio" name="{{ $key }}" value="{{ $val }}" @checked(old($key, $theme[$key]) === $val)><span>{{ $group['items'][$val][0] ?? $val }}<small>{{ $group['items'][$val][1] ?? '' }}</small></span></label>
         @endforeach
       </div>
       @error($key)<p class="field-error" role="alert" style="margin-top:8px">{{ $message }}</p>@enderror
-    </fieldset>
+    </div>
   @endforeach
   <div class="card stack">
     <a class="btn btn--block" id="preview" href="{{ $storeUrl }}/?mood={{ $theme['mood'] }}&amp;season={{ $theme['season'] }}&amp;scheme={{ $theme['scheme'] }}" target="_blank" rel="noopener" data-store="{{ $storeUrl }}">عاين على الموقع (بيفتح في تاب جديد)</a>
