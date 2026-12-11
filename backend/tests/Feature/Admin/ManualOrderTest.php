@@ -176,4 +176,27 @@ class ManualOrderTest extends TestCase
         $this->patchJson("/admin/orders/{$o->id}/items/{$item->id}", ['qty' => 21])->assertStatus(422)->assertJsonValidationErrors('qty');
         $this->patchJson("/admin/orders/{$o->id}/items/{$item->id}", ['unit_price' => -1])->assertStatus(422)->assertJsonValidationErrors('unit_price');
     }
+
+    public function test_deposit_follows_new_prices_when_not_hand_edited(): void
+    {
+        Setting::current()->update(['deposit_percent' => 30]);
+        $o = $this->existing(['deposit_due' => 150, 'price_pending' => true]); // 500 item -> rule deposit 150
+        $custom = $o->items()->create(['kind' => 'custom', 'product_id' => null, 'name_snapshot' => 'مخصوص', 'unit_price' => null, 'qty' => 1]);
+
+        $this->patchJson("/admin/orders/{$o->id}/items/{$custom->id}", ['unit_price' => 1000])->assertOk();
+
+        $this->assertSame(450, $o->fresh()->deposit_due);
+        $this->assertDatabaseHas('order_events', ['order_id' => $o->id, 'note' => 'اتحدّث العربون المطلوب من 150 لـ 450 جنيه']);
+    }
+
+    public function test_hand_edited_deposit_is_kept_on_reprice(): void
+    {
+        Setting::current()->update(['deposit_percent' => 30]);
+        $o = $this->existing(['deposit_due' => 200]); // not the rule's 150: edited by hand
+        $item = $o->items()->first();
+
+        $this->patchJson("/admin/orders/{$o->id}/items/{$item->id}", ['unit_price' => 1000])->assertOk();
+
+        $this->assertSame(200, $o->fresh()->deposit_due);
+    }
 }

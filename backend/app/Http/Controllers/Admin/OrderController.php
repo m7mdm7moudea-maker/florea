@@ -131,8 +131,9 @@ class OrderController extends Controller
         ], ['*.integer' => 'اكتب رقم صحيح (من غير كسور).', '*.min' => 'الرقم مايكونش بالسالب.', 'qty.max' => 'الكمية لحد ٢٠ بس.']);
 
         DB::transaction(function () use ($item, $order, $data, $repricer) {
+            $old = (int) Order::query()->withMoney()->findOrFail($order->id)->items_total;
             $item->update($data);
-            $repricer->sync($order);
+            $repricer->sync($order, $old);
         });
 
         return $this->done($request, 'اتحفظ البند', url('/admin/orders/'.$order->id));
