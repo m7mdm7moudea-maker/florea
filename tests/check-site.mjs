@@ -137,7 +137,11 @@ check('catalog-size', () => {
   let c;
   try { c = catalog(); } catch (e) { return [e.message]; }
   const errors = [];
-  if (c.products.length !== 21) errors.push(`expected 21 products, got ${c.products.length}`);
+  if (c.products.length < 21) errors.push(`expected at least 21 products, got ${c.products.length}`);
+  for (const cat of c.categories) {
+    const n = c.products.filter(p => p.cat === cat.id).length;
+    if (n < 3) errors.push(`category ${cat.id} has ${n} products (min 3)`);
+  }
   if (c.categories.length !== 7) errors.push(`expected 7 categories, got ${c.categories.length}`);
   return errors;
 });
@@ -268,7 +272,8 @@ check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
   const errors = [];
-  if (locs.length !== 22) errors.push(`expected 22 URLs, got ${locs.length}`);
+  const expected = catalog().products.length + 1;
+  if (locs.length !== expected) errors.push(`expected ${expected} URLs (home + one per product), got ${locs.length}`);
   for (const l of locs) if (!l.startsWith(SITE)) errors.push(`not under siteUrl: ${l}`);
   return errors;
 });

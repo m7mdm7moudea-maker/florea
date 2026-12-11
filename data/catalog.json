@@ -131,6 +131,54 @@
       ]
     },
     {
+      "id": "bouquet-sunflower",
+      "cat": "bouquets",
+      "ar": "بوكيه عباد الشمس شنيل",
+      "en": "Chenille sunflower bouquet",
+      "dAr": "تلات وردات عباد شمس شنيل بقلب بني منفوش، ومعاهم فروع بيضاء صغيرة، ملفوفين بورق كريمي وشريطة ساتان بلون البرقوق.",
+      "dEn": "Three chenille sunflowers with fuzzy brown centres and tiny white sprigs, wrapped in cream paper with a plum satin ribbon.",
+      "price": 610,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/bouquet-sunflower-800.webp",
+        "assets/img/products/bouquet-sunflower-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-peony",
+      "cat": "bouquets",
+      "ar": "بوكيه بيوني شنيل",
+      "en": "Chenille peony bouquet",
+      "dAr": "بيوني شنيل وردي فاتح منفوش مع براعم كريمي وورق أخضر، ملفوف بورق عاجي وفيونكة ساتان موف.",
+      "dEn": "Fluffy blush chenille peonies with cream buds and green leaves, wrapped in ivory paper with a mauve satin bow.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-peony-800.webp",
+        "assets/img/products/bouquet-peony-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-mini",
+      "cat": "bouquets",
+      "ar": "بوكيه ميني توليب",
+      "en": "Mini tulip bouquet",
+      "dAr": "تلات وردات توليب شنيل ليلكي في قرطاس ورق كريمي صغير، ومعاهم كارت تكتب عليه اللي نفسك فيه.",
+      "dEn": "Three lilac chenille tulips in a small cream paper cone, with a blank tag for your words.",
+      "price": 290,
+      "old": null,
+      "best": false,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/bouquet-mini-800.webp",
+        "assets/img/products/bouquet-mini-square.webp"
+      ]
+    },
+    {
       "id": "lamp-tulip",
       "cat": "lamps",
       "ar": "أباجورة توليب مضيئة",
@@ -176,6 +224,54 @@
       "images": [
         "assets/img/products/lamp-unlit-800.webp",
         "assets/img/products/lamp-unlit-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-dome",
+      "cat": "lamps",
+      "ar": "وردة في قبة إزاز منوّرة",
+      "en": "Glowing rose in a glass dome",
+      "dAr": "وردة شنيل عنابي جوه قبة إزاز على قاعدة خشب، وحوالين الساق إضاءة دافية صغيرة.",
+      "dEn": "A burgundy chenille rose under a glass dome on a wooden base, with tiny warm lights around the stem.",
+      "price": 780,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/lamp-dome-800.webp",
+        "assets/img/products/lamp-dome-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-daisy",
+      "cat": "lamps",
+      "ar": "أباجورة ديزي",
+      "en": "Daisy lamp",
+      "dAr": "أباجورة على شكل باقة ديزي شنيل أبيض بقلب أصفر، بتنوّر بهدوء من جوه، على قاعدة خشب صغيرة.",
+      "dEn": "A lamp shaped like a cluster of white chenille daisies with yellow centres, glowing softly, on a small wooden base.",
+      "price": 740,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/lamp-daisy-800.webp",
+        "assets/img/products/lamp-daisy-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-bud",
+      "cat": "lamps",
+      "ar": "نايت لايت براعم توليب",
+      "en": "Tulip bud night light",
+      "dAr": "تلات براعم توليب شنيل وردي فاتح بتنوّر نور دافي، في أصيص سيراميك كريمي صغير.",
+      "dEn": "Three pale pink chenille tulip buds with a warm glow, in a small cream ceramic pot.",
+      "price": 560,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/lamp-bud-800.webp",
+        "assets/img/products/lamp-bud-square.webp"
       ]
     },
     {
@@ -227,6 +323,54 @@
       ]
     },
     {
+      "id": "frame-heart",
+      "cat": "frames",
+      "ar": "برواز قلب ورد",
+      "en": "Flower heart frame",
+      "dAr": "برواز أبيض بعمق، جواه قلب معمول من ورد شنيل صغير بالوردي والليلكي والكريمي.",
+      "dEn": "A white shadow-box frame holding a heart made of small chenille flowers in pink, lilac and cream.",
+      "price": 540,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/frame-heart-800.webp",
+        "assets/img/products/frame-heart-square.webp"
+      ]
+    },
+    {
+      "id": "frame-wreath",
+      "cat": "frames",
+      "ar": "برواز إكليل كروشيه",
+      "en": "Crochet wreath frame",
+      "dAr": "برواز خشب طبيعي فيه كارت كريمي يتكتب عليه اسم أو تاريخ، وحواليه إكليل ورد كروشيه.",
+      "dEn": "A natural wood frame with a cream card for a name or date, circled by a small crochet flower wreath.",
+      "price": 520,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/frame-wreath-800.webp",
+        "assets/img/products/frame-wreath-square.webp"
+      ]
+    },
+    {
+      "id": "frame-baby",
+      "cat": "frames",
+      "ar": "برواز ذكرى المولود",
+      "en": "Newborn keepsake frame",
+      "dAr": "برواز ذكرى للمولود: جزمة كروشيه صغيرة كريمي وحواليها ورد شنيل وردي فاتح، في برواز أبيض.",
+      "dEn": "A newborn keepsake: tiny cream crochet shoes framed with small blush chenille flowers in a white frame.",
+      "price": 580,
+      "old": null,
+      "best": false,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/frame-baby-800.webp",
+        "assets/img/products/frame-baby-square.webp"
+      ]
+    },
+    {
       "id": "shawl-ivory",
       "cat": "shawls",
       "ar": "شال كروشيه كريمي",
@@ -272,6 +416,38 @@
       "images": [
         "assets/img/products/shawl-rose-800.webp",
         "assets/img/products/shawl-rose-square.webp"
+      ]
+    },
+    {
+      "id": "shawl-plum",
+      "cat": "shawls",
+      "ar": "شال كروشيه برقوقي",
+      "en": "Plum crochet shawl",
+      "dAr": "شال كروشيه بلون البرقوق الغامق، بطرف دانتيل مموّج.",
+      "dEn": "A deep plum crochet shawl with a scalloped lace edge.",
+      "price": 920,
+      "old": null,
+      "best": false,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/shawl-plum-800.webp",
+        "assets/img/products/shawl-plum-square.webp"
+      ]
+    },
+    {
+      "id": "shawl-granny",
+      "cat": "shawls",
+      "ar": "شال مربعات جراني",
+      "en": "Granny-square shawl",
+      "dAr": "شال مربعات كروشيه بالوردي الفاتح والليلكي والكريمي.",
+      "dEn": "A granny-square crochet shawl in blush, lilac and cream.",
+      "price": 990,
+      "old": null,
+      "best": false,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/shawl-granny-800.webp",
+        "assets/img/products/shawl-granny-square.webp"
       ]
     },
     {
@@ -323,6 +499,54 @@
       ]
     },
     {
+      "id": "crochet-sunflower",
+      "cat": "crochet",
+      "ar": "عباد شمس كروشيه في أصيص",
+      "en": "Potted crochet sunflower",
+      "dAr": "وردة عباد شمس كروشيه بورق أخضر، في أصيص فخار صغير.",
+      "dEn": "A crochet sunflower with green leaves in a small terracotta pot.",
+      "price": 360,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/crochet-sunflower-800.webp",
+        "assets/img/products/crochet-sunflower-square.webp"
+      ]
+    },
+    {
+      "id": "crochet-tulips",
+      "cat": "crochet",
+      "ar": "باقة توليب كروشيه",
+      "en": "Crochet tulip bunch",
+      "dAr": "خمس وردات توليب كروشيه بالوردي والأبيض والليلكي، متربوطين بخيط طبيعي.",
+      "dEn": "Five crochet tulips in pink, white and lilac, tied with natural twine.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/crochet-tulips-800.webp",
+        "assets/img/products/crochet-tulips-square.webp"
+      ]
+    },
+    {
+      "id": "crochet-charms",
+      "cat": "crochet",
+      "ar": "ميداليات ورد كروشيه",
+      "en": "Crochet flower charms",
+      "dAr": "طقم أربع ميداليات كروشيه صغيرة: توليب وديزي ووردة وقلب، بحلقات دهبي.",
+      "dEn": "A set of four small crochet charms — tulip, daisy, rose and heart — on gold rings.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/crochet-charms-800.webp",
+        "assets/img/products/crochet-charms-square.webp"
+      ]
+    },
+    {
       "id": "gift-classic",
       "cat": "gift-boxes",
       "ar": "بوكس هدية بتوليب",
@@ -371,6 +595,54 @@
       ]
     },
     {
+      "id": "box-heart",
+      "cat": "gift-boxes",
+      "ar": "علبة قلب ورد",
+      "en": "Heart box of roses",
+      "dAr": "علبة على شكل قلب لونها وردي فاتح، مليانة ورد شنيل وردي وكريمي وعنابي.",
+      "dEn": "A blush heart-shaped box filled with chenille roses in pink, cream and burgundy.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/box-heart-800.webp",
+        "assets/img/products/box-heart-square.webp"
+      ]
+    },
+    {
+      "id": "box-mini",
+      "cat": "gift-boxes",
+      "ar": "علبة ميني بتوليبة",
+      "en": "Mini tulip box",
+      "dAr": "علبة عاجي صغيرة فيها توليبة شنيل ليلكي وكارت صغير تكتب عليه كلمتك، وشريطة موف.",
+      "dEn": "A small ivory box with one lilac chenille tulip, a little card for your note and a mauve ribbon.",
+      "price": 320,
+      "old": null,
+      "best": false,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/box-mini-800.webp",
+        "assets/img/products/box-mini-square.webp"
+      ]
+    },
+    {
+      "id": "box-crochet",
+      "cat": "gift-boxes",
+      "ar": "بوكس هدية كروشيه",
+      "en": "Crochet gift box",
+      "dAr": "بوكس كرافت فيه تلات وردات توليب كروشيه وطقم كوسترات كروشيه وشريطة ساتان.",
+      "dEn": "A kraft box with three crochet tulips, a set of crochet coasters and a satin ribbon.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/box-crochet-800.webp",
+        "assets/img/products/box-crochet-square.webp"
+      ]
+    },
+    {
       "id": "custom-gift",
       "cat": "custom",
       "ar": "علبة قطيفة بورد شنيل",
@@ -416,6 +688,54 @@
       "images": [
         "assets/img/products/custom-keepsake-800.webp",
         "assets/img/products/custom-keepsake-square.webp"
+      ]
+    },
+    {
+      "id": "custom-graduation",
+      "cat": "custom",
+      "ar": "هدية تخرّج",
+      "en": "Graduation gift",
+      "dAr": "بوكيه شنيل بألوان كليتك ومعاه قبعة تخرّج كروشيه صغيرة. قولنا الألوان ونعملها.",
+      "dEn": "A chenille bouquet in your college colours with a tiny crochet graduation cap. Tell us the colours.",
+      "price": 640,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/custom-graduation-800.webp",
+        "assets/img/products/custom-graduation-square.webp"
+      ]
+    },
+    {
+      "id": "custom-colors",
+      "cat": "custom",
+      "ar": "بوكيه بألوانك",
+      "en": "Bouquet in your colours",
+      "dAr": "إنت بتختار الألوان وإحنا بنشكّل البوكيه، ومعاه قلب كروشيه صغير على الشريطة.",
+      "dEn": "You choose the colours, we shape the bouquet, with a small crochet heart on the ribbon.",
+      "price": 600,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/custom-colors-800.webp",
+        "assets/img/products/custom-colors-square.webp"
+      ]
+    },
+    {
+      "id": "custom-pair",
+      "cat": "custom",
+      "ar": "بوكيهين للاتنين",
+      "en": "Matching pair bouquets",
+      "dAr": "بوكيهين ميني متطابقين، واحد وردي وواحد ليلكي، متربوطين بشريطة واحدة.",
+      "dEn": "Two matching mini bouquets, one blush and one lilac, tied together with one ribbon.",
+      "price": 520,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/custom-pair-800.webp",
+        "assets/img/products/custom-pair-square.webp"
       ]
     }
   ],
