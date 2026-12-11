@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MoreController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SetupController;
+use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Middleware\NoIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +26,14 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
     Route::get('more', MoreController::class)->name('more');
 
     Route::resource('products', ProductController::class)->except(['show']);
+    Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::get('settings', [SettingsController::class, 'edit'])->name('settings');
+    Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('theme', [ThemeController::class, 'edit'])->name('theme');
+    Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
+    Route::get('catalog-backup', BackupController::class)->name('backup');
     Route::post('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
     Route::post('products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');
     Route::put('products/{product}/images', [ProductImageController::class, 'reorder'])->name('products.images.reorder');

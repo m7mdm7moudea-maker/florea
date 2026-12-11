@@ -128,7 +128,7 @@ check('catalog-valid', () => {
     if (!Number.isInteger(p.leadDays) || p.leadDays < 1 || p.leadDays > 30) errors.push(`${p.id}: leadDays must be an integer 1-30`);
     for (const k of ['ar', 'en', 'dAr', 'dEn']) if (typeof p[k] !== 'string' || !p[k].trim()) errors.push(`${p.id}: ${k} is empty`);
     if (!Array.isArray(p.images) || !p.images.length) errors.push(`${p.id}: images missing`);
-    for (const img of p.images || []) if (!existsSync(join(ROOT, img))) errors.push(`${p.id}: image not on disk: ${img}`);
+    for (const img of p.images || []) if (!/^https:\/\//.test(img) && !existsSync(join(ROOT, img))) errors.push(`${p.id}: image not on disk: ${img}`); // dashboard uploads are absolute https URLs on the admin host
   }
   for (const k of ['settings', 'occasions']) if (!c[k]) errors.push(`missing ${k}`);
   return errors;

@@ -96,8 +96,8 @@ class ProductController extends Controller
         $rules = [
             'name_ar' => ['required', 'string', 'max:120'],
             'name_en' => ['required', 'string', 'max:120'],
-            'desc_ar' => ['nullable', 'string', 'max:2000'],
-            'desc_en' => ['nullable', 'string', 'max:2000'],
+            'desc_ar' => ['required', 'string', 'max:2000'],
+            'desc_en' => ['required', 'string', 'max:2000'],
             'price' => ['required', 'integer', 'min:0', 'max:100000'],
             'old_price' => ['nullable', 'integer', 'gt:price', 'max:100000'],
             'lead_days' => ['required', 'integer', 'min:1', 'max:60'],

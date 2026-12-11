@@ -15,4 +15,14 @@ trait Responds
 
         return redirect($redirect)->with('status', $message);
     }
+
+    /** Stay on the same page: a toast for admin.js, a flash redirect for plain posts. */
+    protected function saved(Request $request, string $message, string $back)
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message]);
+        }
+
+        return redirect($back)->with('status', $message);
+    }
 }
