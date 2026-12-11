@@ -58,6 +58,11 @@ check('logo-per-language', () => {
   const css = read('assets/css/style.css').replace(/\s+/g, ' ');
   if (!css.includes('html[lang="ar"] .logo-en, html[lang="en"] .logo-ar { display: none }') && !css.includes('html[lang="ar"] .logo-en,html[lang="en"] .logo-ar{display:none}')) errors.push('style.css: missing per-language logo rule');
   for (const n of ['ar', 'ar-white', 'en', 'en-white']) if (!existsSync(join(ROOT, `assets/img/logo/${n}.svg`))) errors.push(`missing assets/img/logo/${n}.svg`);
+  for (const f of list('assets/img/logo', ['.svg'])) {
+    const s = read(f);
+    if (f.endsWith('-white.svg') && /#482d43|#2d202c/i.test(s)) errors.push(`${f}: dark colour in white logo`);
+    if (/[\u0600-\u06FF]/.test(s.match(/<(title|desc)[\s\S]*?<\/(title|desc)>/g)?.join('') || '') && /Florida/.test(s.match(/<(title|desc)[\s\S]*?<\/(title|desc)>/g)?.join('') || '')) errors.push(`${f}: mixed-language metadata`);
+  }
   return errors;
 });
 
