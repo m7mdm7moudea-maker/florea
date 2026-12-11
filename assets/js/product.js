@@ -37,7 +37,7 @@
   function setSeo(p, name, desc, imgs) {
     const ar = L() === "ar", title = t().pageTitle(name);
     const url = absUrl(`product.html?id=${encodeURIComponent(p.id)}`);
-    const image = absUrl(imgs[0]);
+    const image = absUrl(`assets/img/og/${p.id}.jpg`); /* 1200x630 share image, matches the static og:image:width/height */
     document.title = title;
     setMeta('meta[name="description"]', desc);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
@@ -97,7 +97,7 @@
         </div>
         <div class="pdp-info">
           <p class="eyebrow dark">${tx(catOf(p.cat))}</p>
-          <h1>${esc(name)}</h1>
+          <div class="pdp-title"><h1>${esc(name)}</h1>${FL.heartHTML(p.id, name)}</div>
           <p class="price pdp-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
           <p class="muted pdp-desc">${esc(desc)}</p>
           <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
@@ -112,6 +112,7 @@
         </div>
       </div>`;
     bindGallery(imgs.length);
+    FL.$$("#pdp [data-fav]").forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
     $("#p-plus").onclick = () => $("#p-qty").textContent = ++qty;
     $("#p-minus").onclick = () => $("#p-qty").textContent = qty = Math.max(1, qty - 1);
     $("#p-add").onclick = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim());

@@ -446,6 +446,8 @@ html[dir="ltr"] .g-prev svg,html[dir="rtl"] .g-next svg{transform:scaleX(-1)}
 .g-thumbs button[aria-current="true"]{border-color:var(--plum);opacity:1}
 .g-thumbs img{width:100%;height:100%;object-fit:cover}
 .pdp-info{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--header) + 20px)}
+.pdp-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pdp-title .fav{position:static;flex:none;background:transparent;border:1px solid var(--line)}
 .pdp-info h1{font-size:clamp(30px,3.6vw,46px)}
 .pdp-price{font-size:24px}
 .pdp-desc{font-size:16.5px}
