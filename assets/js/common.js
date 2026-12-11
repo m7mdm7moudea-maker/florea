@@ -321,7 +321,9 @@
     };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
     const hdr = $("#header");
-    addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 10), { passive: true });
+    /* the WhatsApp bubble waits until the first screen (which has its own CTA) is scrolled away */
+    const onScroll = () => { hdr.classList.toggle("scrolled", scrollY > 10); document.body.classList.toggle("past-top", scrollY > 360); };
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
   }
 
   /* shown instead of the page when the catalog can't be loaded: friendly message plus a retry button */
