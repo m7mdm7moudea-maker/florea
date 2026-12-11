@@ -17,11 +17,12 @@ class ProductImageController extends Controller
     {
         $rules = [];
         foreach (self::SIZES as $size) {
-            $rules['w'.$size] = ['required', 'file', 'mimetypes:image/webp', 'max:3072'];
+            $rules['w'.$size] = ['required', 'file', 'mimetypes:image/webp,image/jpeg', 'max:3072', 'dimensions:max_width=1300,max_height=4000'];
         }
         $request->validate($rules, [
             'required' => 'لازم ترفع الصورة بالمقاسات التلاتة.',
-            'mimetypes' => 'الصورة لازم تكون WebP.',
+            'mimetypes' => 'الصورة لازم تكون WebP أو JPG.',
+            'dimensions' => 'الصورة مقاسها كبير. صغّرها الأول.',
             'max' => 'الصورة أكبر من 3 ميجا.',
             'uploaded' => 'الصورة ماترفعتش. جرّب تاني.',
         ]);
@@ -34,7 +35,15 @@ class ProductImageController extends Controller
         $stem = 'products/'.$product->id.'/'.Str::random(20);
         $disk = Storage::disk('public');
         foreach (self::SIZES as $size) {
-            $disk->putFileAs('products/'.$product->id, $request->file('w'.$size), basename($stem).'-'.$size.'.webp');
+            $path = 'products/'.$product->id.'/'.basename($stem).'-'.$size.'.webp';
+            $file = $request->file('w'.$size);
+            $bytes = $this->asWebp($file->getRealPath(), (string) $file->getMimeType());
+            if ($bytes === null) {
+                $disk->delete(array_map(fn ($z) => 'products/'.$product->id.'/'.basename($stem).'-'.$z.'.webp', self::SIZES));
+
+                return response()->json(['message' => 'ماقدرناش نجهّز الصورة.', 'errors' => ['w800' => ['ماقدرناش نجهّز الصورة. جرّب صورة تانية.']]], 422);
+            }
+            $disk->put($path, $bytes);
         }
 
         $images[] = rtrim((string) config('app.url'), '/').'/storage/'.$stem.'-800.webp';
@@ -87,5 +96,26 @@ class ProductImageController extends Controller
         }
 
         return substr($rel, 0, -strlen('-800.webp'));
+    }
+
+    /** WebP bytes as-is, or a JPEG converted with GD; null when GD cannot do it. */
+    private function asWebp(string $path, string $mime): ?string
+    {
+        if ($mime === 'image/webp') {
+            return (string) file_get_contents($path);
+        }
+        if (! function_exists('imagewebp') || ! function_exists('imagecreatefromjpeg')) {
+            return null;
+        }
+        $img = @imagecreatefromjpeg($path);
+        if ($img === false) {
+            return null;
+        }
+        ob_start();
+        $ok = imagewebp($img, null, 85);
+        $out = (string) ob_get_clean();
+        imagedestroy($img);
+
+        return $ok && $out !== '' ? $out : null;
     }
 }

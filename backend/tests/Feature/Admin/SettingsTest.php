@@ -172,4 +172,13 @@ class SettingsTest extends TestCase
             $this->assertNotEmpty($row['images']);
         }
     }
+
+    public function test_category_ids_must_be_kebab_case(): void
+    {
+        $ok = ['name_ar' => 'فئة', 'name_en' => 'Cat', 'sort' => 1, 'icon' => 'gift-tag', 'visible' => 1];
+        foreach (['a--b', '-x', 'x-'] as $bad) {
+            $this->postJson('/admin/categories', $ok + ['id' => $bad])->assertJsonValidationErrors('id');
+        }
+        $this->postJson('/admin/categories', $ok + ['id' => 'fresh-cat-2'])->assertOk();
+    }
 }

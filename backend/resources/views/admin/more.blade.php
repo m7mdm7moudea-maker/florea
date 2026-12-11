@@ -17,7 +17,7 @@
   <a href="{{ url('/admin/categories') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['categories'] !!}</svg></span><span><strong>الفئات</strong><small>اسم الفئة وترتيبها وإظهارها</small></span></a>
   <a href="{{ url('/admin/settings') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['settings'] !!}</svg></span><span><strong>الإعدادات</strong><small>واتساب، العربون، المحافظات</small></span></a>
   <a href="{{ url('/admin/theme') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['theme'] !!}</svg></span><span><strong>شكل الموقع</strong><small>المزاج والموسم والفاتح أو الداكن</small></span></a>
-  <a href="{{ url('/admin/catalog-backup') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['backup'] !!}</svg></span><span><strong>حدّث النسخة الاحتياطية</strong><small>نزّل catalog.json بآخر تعديلاتك</small></span></a>
+  <a href="{{ url('/admin/catalog-backup') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['backup'] !!}</svg></span><span><strong>حدّث النسخة الاحتياطية</strong><small>نزّل catalog.json بآخر تعديلاتك. حط الملف مكان <bdi class="code">data/catalog.json</bdi> في الريبو واعمله commit.</small></span></a>
   <form method="post" action="{{ url('/admin/logout') }}">@csrf
     <button type="submit" class="danger"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['logout'] !!}</svg></span><span><strong>تسجيل الخروج</strong><small>اخرج من اللوحة على الجهاز ده</small></span></button>
   </form>

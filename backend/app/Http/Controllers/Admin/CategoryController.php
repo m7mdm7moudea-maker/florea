@@ -24,7 +24,7 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules() + [
-            'id' => ['required', 'string', 'regex:/^[a-z0-9-]+$/', 'max:60', Rule::unique('categories', 'id')],
+            'id' => ['required', 'string', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'max:60', Rule::unique('categories', 'id')],
         ], $this->messages());
         $data['visible'] = $request->boolean('visible');
         $data['sort'] = (int) ($data['sort'] ?? 0);
@@ -58,7 +58,7 @@ class CategoryController extends Controller
     private function messages(): array
     {
         return [
-            'id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بس.',
+            'id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا gift-boxes).',
             'id.unique' => 'الكود ده مستخدم قبل كده.',
             'icon.in' => 'اختار أيقونة من القايمة.',
         ];

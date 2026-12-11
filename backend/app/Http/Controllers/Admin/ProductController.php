@@ -43,7 +43,7 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules(null));
+        $data = $request->validate($this->rules(null), ['id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).']);
         $data['visible'] = false; // a product with no images is never public
         $data['best'] = $request->boolean('best');
         $data['images'] = [];
@@ -113,7 +113,7 @@ class ProductController extends Controller
             'category_id' => ['required', 'string', Rule::exists('categories', 'id')],
         ];
         if ($product === null) {
-            $rules['id'] = ['required', 'string', 'regex:/^[a-z0-9-]{2,60}$/', Rule::unique('products', 'id')];
+            $rules['id'] = ['required', 'string', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'min:2', 'max:60', Rule::unique('products', 'id')];
         }
 
         return $rules;

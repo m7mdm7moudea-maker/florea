@@ -52,7 +52,11 @@ document.addEventListener('click', function (e) {
   b.disabled = true;
   FA.request(b.dataset.url, { body: { field: b.dataset.toggle } }).then(function (r) {
     if (r.status === 401 || r.status === 419) { location.href = '/admin/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
-    if (!r.ok) { FA.toast('ماقدرناش نحفظ، النت ممكن يكون فصل', 'error'); return; }
+    if (!r.ok) {
+      var m = r.data && r.data.message;
+      FA.toast(r.status < 500 && m ? m : 'ماقدرناش نحفظ، النت ممكن يكون فصل', 'error');
+      return;
+    }
     var d = r.data;
     card.dataset.hidden = d.visible ? 'false' : 'true';
     var v = card.querySelector('[data-state="visible"]');

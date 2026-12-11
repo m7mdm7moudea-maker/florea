@@ -256,4 +256,40 @@ class ProductsTest extends TestCase
         $this->postJson('/admin/products/bouquet-tulip/toggle', ['field' => 'visible'])->assertJson(['visible' => false]);
         $this->postJson('/admin/products/bouquet-tulip/toggle', ['field' => 'visible'])->assertStatus(422);
     }
+
+    public function test_jpeg_upload_is_converted_to_webp_files(): void
+    {
+        Storage::fake('public');
+        $this->post('/admin/products/bouquet-tulip/images', [
+            'w1200' => UploadedFile::fake()->image('a.jpg', 1200, 1500),
+            'w800' => UploadedFile::fake()->image('b.jpg', 800, 1000),
+            'w400' => UploadedFile::fake()->image('c.jpg', 400, 500),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $imgs = Product::find('bouquet-tulip')->images;
+        $url = end($imgs);
+        $rel = substr($url, strlen('https://florea-admin.example.test/storage/'));
+        foreach (['-1200', '-800', '-400'] as $size) {
+            $bytes = Storage::disk('public')->get(str_replace('-800.webp', $size.'.webp', $rel));
+            $this->assertSame('RIFF', substr($bytes, 0, 4));
+            $this->assertSame('WEBP', substr($bytes, 8, 4));
+        }
+    }
+
+    public function test_validation_messages_are_arabic(): void
+    {
+        $r = $this->postJson('/admin/products', $this->payload(['category_id' => $this->firstCategory(), 'price' => 500, 'old_price' => 400]));
+        $msg = $r->json('errors.old_price.0');
+        $this->assertMatchesRegularExpression('/\p{Arabic}/u', $msg);
+        $this->assertDoesNotMatchRegularExpression('/[A-Za-z]{4,}/', $msg);
+    }
+
+    public function test_ids_must_be_kebab_case(): void
+    {
+        $cat = $this->firstCategory();
+        foreach (['a--b', '-x', 'x-', 'ab-'] as $bad) {
+            $this->postJson('/admin/products', $this->payload(['id' => $bad, 'category_id' => $cat]))->assertJsonValidationErrors('id');
+        }
+        $this->postJson('/admin/products', $this->payload(['id' => 'a-b-2', 'category_id' => $cat]))->assertOk();
+    }
 }

@@ -19,10 +19,14 @@
       img.src = url;
     });
   }
+  /* WebP when the browser can encode it; iOS Safari silently returns PNG, so fall back to JPEG (the server converts). */
   function toBlob(canvas) {
     return new Promise(function (resolve, reject) {
       canvas.toBlob(function (b) {
-        if (b && b.type === "image/webp") resolve(b); else reject(new Error("webp"));
+        if (b && b.type === "image/webp") return resolve(b);
+        canvas.toBlob(function (j) {
+          if (j && j.type === "image/jpeg") resolve(j); else reject(new Error("webp"));
+        }, "image/jpeg", 0.85);
       }, "image/webp", 0.85);
     });
   }
@@ -116,9 +120,9 @@
       say("بنجهّز الصورة " + (done + 1) + " من " + n + "…");
       return FA.resizeToWebp(file).then(function (s) {
         var fd = new FormData();
-        fd.append("w1200", s.w1200, "i-1200.webp");
-        fd.append("w800", s.w800, "i-800.webp");
-        fd.append("w400", s.w400, "i-400.webp");
+        ["w1200", "w800", "w400"].forEach(function (k) {
+          fd.append(k, s[k], "i-" + k.slice(1) + (s[k].type === "image/jpeg" ? ".jpg" : ".webp"));
+        });
         say("بنرفع الصورة " + (done + 1) + " من " + n + "…");
         return FA.request(base, { body: fd });
       }).then(function (r) {

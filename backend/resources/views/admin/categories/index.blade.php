@@ -35,7 +35,7 @@
 <form method="post" action="{{ url('/admin/categories') }}" data-ajax class="card stack">
   @csrf
   <h2>زوّد فئة جديدة</h2>
-  <div class="field"><label for="new-id">الكود (بالإنجليزي)</label><input type="text" id="new-id" name="id" dir="ltr" autocapitalize="off" autocomplete="off" pattern="[a-z0-9\-]+" required><p class="hint">حروف صغيرة وأرقام وشرطة، مثلًا gift-boxes. مش بيتغيّر بعد كده.</p></div>
+  <div class="field"><label for="new-id">الكود (بالإنجليزي)</label><input type="text" id="new-id" name="id" dir="ltr" autocapitalize="off" autocomplete="off" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="60" required><p class="hint">حروف صغيرة وأرقام وشرطة، مثلًا gift-boxes. مش بيتغيّر بعد كده.</p></div>
   <div class="row row--2">
     <div class="field"><label for="new-ar">الاسم بالعربي</label><input type="text" id="new-ar" name="name_ar" maxlength="80" required></div>
     <div class="field"><label for="new-en">الاسم بالإنجليزي</label><input type="text" id="new-en" name="name_en" dir="ltr" maxlength="80" required></div>

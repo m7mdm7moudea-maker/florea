@@ -17,7 +17,7 @@
   <div class="field">
     <label for="id">الكود (بالإنجليزي)</label>
     @if ($isNew)
-      <input type="text" id="id" name="id" value="{{ $v('id') }}" dir="ltr" inputmode="latin" autocapitalize="off" autocomplete="off" pattern="[a-z0-9\-]{2,60}" required>
+      <input type="text" id="id" name="id" value="{{ $v('id') }}" dir="ltr" inputmode="latin" autocapitalize="off" autocomplete="off" pattern="[a-z0-9]+(-[a-z0-9]+)*" minlength="2" maxlength="60" required>
       <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة بس، مثلًا rose-box. مش هيتغيّر بعد كده.</p>
     @else
       <input type="text" id="id" value="{{ $product->id }}" dir="ltr" disabled>
