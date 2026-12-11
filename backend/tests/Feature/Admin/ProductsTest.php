@@ -71,6 +71,16 @@ class ProductsTest extends TestCase
         $this->post('/admin/products', $this->payload(['category_id' => $this->firstCategory()]))
             ->assertRedirect('/admin/products/rose-box/edit');
 
+        $this->assertFalse((bool) Product::find('rose-box')->visible);
+        $this->assertNull(collect($this->getJson('/api/catalog')->json('products'))->firstWhere('id', 'rose-box'), 'no image yet: never public');
+
+        $this->postJson('/admin/products/rose-box/toggle', ['field' => 'visible'])->assertStatus(422)->assertJsonValidationErrors('visible');
+        $this->putJson('/admin/products/rose-box', $this->payload(['category_id' => $this->firstCategory(), 'visible' => 1]))->assertStatus(422)->assertJsonValidationErrors('visible');
+
+        Storage::fake('public');
+        $this->upload('rose-box')->assertOk();
+        $this->postJson('/admin/products/rose-box/toggle', ['field' => 'visible'])->assertJson(['visible' => true]);
+
         $row = collect($this->getJson('/api/catalog')->json('products'))->firstWhere('id', 'rose-box');
         $this->assertNotNull($row);
         $this->assertSame(700, $row['price']);
@@ -112,7 +122,11 @@ class ProductsTest extends TestCase
         $cat = $this->firstCategory();
         $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'price' => 100001]))->assertJsonValidationErrors('price');
         $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'lead_days' => 0]))->assertJsonValidationErrors('lead_days');
-        $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'lead_days' => 61]))->assertJsonValidationErrors('lead_days');
+        $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'lead_days' => 31]))->assertJsonValidationErrors('lead_days');
+        $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'price' => 0]))->assertJsonValidationErrors('price');
+        $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'desc_ar' => '']))->assertJsonValidationErrors('desc_ar');
+        $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'desc_en' => '']))->assertJsonValidationErrors('desc_en');
+        $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'lead_days' => 30]))->assertOk();
         $this->postJson('/admin/products', $this->payload(['category_id' => 'nope']))->assertJsonValidationErrors('category_id');
         $this->postJson('/admin/products', $this->payload(['category_id' => $cat, 'name_ar' => '']))->assertJsonValidationErrors('name_ar');
     }
@@ -231,5 +245,15 @@ class ProductsTest extends TestCase
 
         $this->deleteJson('/admin/products/bouquet-tulip/images/0')->assertOk();
         Storage::disk('public')->assertExists('products/other/aaaaaaaaaaaaaaaaaaaa-800.webp');
+    }
+
+    public function test_product_without_images_is_excluded_from_catalog_and_backup(): void
+    {
+        Product::where('id', 'bouquet-tulip')->update(['images' => []]);
+
+        $this->assertNull(collect($this->getJson('/api/catalog')->json('products'))->firstWhere('id', 'bouquet-tulip'));
+        $this->assertStringNotContainsString('"id": "bouquet-tulip"', app(CatalogExporter::class)->toJson());
+        $this->postJson('/admin/products/bouquet-tulip/toggle', ['field' => 'visible'])->assertJson(['visible' => false]);
+        $this->postJson('/admin/products/bouquet-tulip/toggle', ['field' => 'visible'])->assertStatus(422);
     }
 }

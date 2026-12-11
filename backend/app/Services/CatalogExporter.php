@@ -38,6 +38,7 @@ class CatalogExporter
                 ->where('visible', true)
                 ->whereIn('category_id', $categories->pluck('id'))
                 ->orderBy('sort')->orderBy('id')->get()
+                ->filter(fn ($p) => ! empty($p->images)) // never public without an image
                 ->map(fn ($p) => [
                     'id' => $p->id,
                     'cat' => $p->category_id,

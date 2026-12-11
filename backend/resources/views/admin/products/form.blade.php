@@ -39,16 +39,21 @@
   </div>
 
   <div class="row row--3">
-    <div class="field"><label for="price">السعر (جنيه)</label><input type="number" id="price" name="price" value="{{ $v('price', 0) }}" min="0" max="100000" step="1" inputmode="numeric" required>@error('price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+    <div class="field"><label for="price">السعر (جنيه)</label><input type="number" id="price" name="price" value="{{ $v('price', '') }}" min="1" max="100000" step="1" inputmode="numeric" required>@error('price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
     <div class="field"><label for="old_price">السعر القديم</label><input type="number" id="old_price" name="old_price" value="{{ $v('old_price') }}" min="1" max="100000" step="1" inputmode="numeric"><p class="hint">اختياري، لازم يكون أكبر من السعر.</p>@error('old_price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
-    <div class="field"><label for="lead_days">أيام التجهيز</label><input type="number" id="lead_days" name="lead_days" value="{{ $v('lead_days', 3) }}" min="1" max="60" step="1" inputmode="numeric" required>@error('lead_days')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+    <div class="field"><label for="lead_days">أيام التجهيز</label><input type="number" id="lead_days" name="lead_days" value="{{ $v('lead_days', 3) }}" min="1" max="30" step="1" inputmode="numeric" required>@error('lead_days')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
   </div>
 
   <div class="field"><label for="desc_ar">الوصف بالعربي</label><textarea id="desc_ar" name="desc_ar" maxlength="2000">{{ $v('desc_ar') }}</textarea>@error('desc_ar')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
   <div class="field"><label for="desc_en">الوصف بالإنجليزي</label><textarea id="desc_en" name="desc_en" dir="ltr" maxlength="2000">{{ $v('desc_en') }}</textarea>@error('desc_en')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
 
   <div class="stitch"></div>
-  <label class="check"><input type="checkbox" name="visible" value="1" @checked((bool) $v('visible', false))> ظاهر في المتجر@if ($isNew) <span class="muted">(فعّله بعد ما تضيف صورة)</span>@endif</label>
+  @if ($isNew)
+    <p class="hint muted">المنتج بيتعمل مخفي. ضيف صورة بعد الحفظ وبعدين فعّله.</p>
+  @else
+    <label class="check"><input type="checkbox" name="visible" value="1" @checked((bool) $v('visible', false))> ظاهر في المتجر</label>
+    @error('visible')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+  @endif
   <label class="check"><input type="checkbox" name="best" value="1" @checked((bool) $v('best', false))> من الأكثر طلبًا</label>
 
   <div><button type="submit" class="btn btn--primary btn--block">{{ $isNew ? 'ضيف المنتج' : 'احفظ التعديلات' }}</button></div>
