@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\MoreController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderPhotoController;
@@ -13,6 +15,7 @@ use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SetupController;
 use App\Http\Controllers\Admin\ThemeController;
+use App\Http\Controllers\Admin\TodayController;
 use App\Http\Middleware\NoIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +56,8 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
     Route::get('orders/{order}/items/{item}/photo', [OrderPhotoController::class, 'show'])->whereNumber(['order', 'item'])->name('orders.items.photo');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Stubs: Task 6 (dashboard) and Task 14 (badge) replace these.
-    Route::get('/', fn () => response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>لوحة فلوريا</title><p>أهلًا بيك في لوحة فلوريا</p>'))->name('home');
-    Route::get('badge', fn () => response()->json(['new_orders' => 0]))->name('badge');
+    Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('customers/{phone}', [CustomerController::class, 'show'])->where('phone', '[0-9]{11}')->name('customers.show');
+    Route::get('badge', BadgeController::class)->name('badge');
+    Route::get('/', TodayController::class)->name('home');
 });

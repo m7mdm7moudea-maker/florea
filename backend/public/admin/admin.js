@@ -334,8 +334,8 @@
     FA.restoreDraft();
     var badge = document.querySelectorAll("[data-badge]");
     if (badge.length && document.body.dataset.badgeUrl) {
-      FA.poll(document.body.dataset.badgeUrl, 30000, function (d) {
-        var n = d && d.new_orders ? d.new_orders : 0;
+      FA.poll(document.body.dataset.badgeUrl, 60000, function (d) {
+        var n = d && d.new ? d.new : 0;
         badge.forEach(function (el) { el.hidden = !n; el.textContent = n; });
       });
     }
