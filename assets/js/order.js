@@ -1,0 +1,131 @@
+/* Floréa orders: every order from the bag goes through FL.submitOrder.
+   It opens the WhatsApp window on the click itself (iOS Safari and in-app browsers block window.open after a network wait),
+   registers the order with the dashboard API, then points that window at WhatsApp. If registration fails or is slow the
+   message goes out anyway, marked «اتبعت من غير تسجيل». The customer never sees a technical error and an order is never lost. */
+(() => {
+  const FL = window.FL;
+
+  /* deposit = pct of the items total, rounded UP to the nearest 5, never above the total (same as the dashboard's Money::deposit) */
+  FL.deposit = (itemsTotal, pct) => itemsTotal > 0 && pct > 0 ? Math.min(itemsTotal, Math.ceil(itemsTotal * pct / 500) * 5) : 0;
+
+  const uuid = () => {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    const h = n => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+    return `${h(8)}-${h(4)}-4${h(3)}-${"89ab"[Math.floor(Math.random() * 4)]}${h(3)}-${h(12)}`;
+  };
+  const store = (k, v) => { try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch { return null; } };
+
+  /* the same click (or a retry of it) keeps one client_ref until the order is registered or the bag/form changes */
+  function refFor(sig) {
+    let saved = null;
+    try { saved = JSON.parse(store("fl-ref")); } catch { saved = null; }
+    if (saved && saved.sig === sig && typeof saved.ref === "string") return saved.ref;
+    const ref = uuid();
+    store("fl-ref", JSON.stringify({ sig, ref }));
+    return ref;
+  }
+
+  const val = id => { const el = FL.$("#" + id); return el ? el.value : ""; };
+
+  /* prices are never sent: the server prices every line itself */
+  FL.orderPayload = () => {
+    const items = FL.state.cart.map(l => l.kind === "custom"
+      ? { kind: "custom", qty: 1, spec: { type: l.spec.type, colors: l.spec.colors || [], occ: l.spec.occ || "", card: l.spec.card || "" } }
+      : Object.assign({ kind: "product", product_id: l.id, qty: l.qty }, l.colors ? { colors: l.colors } : {}, l.card ? { card_text: l.card } : {}, l.photo ? { photo: l.photo } : {}));
+    const customer = { name: val("c-name").trim(), phone: FL.normPhone(val("c-phone")), governorate: val("c-gov") };
+    if (val("c-date")) customer.wanted_date = val("c-date");
+    if (val("c-notes").trim()) customer.notes = val("c-notes").trim();
+    const body = { customer, items };
+    return Object.assign({ client_ref: refFor(JSON.stringify(body)) }, body);
+  };
+
+  const busy = on => {
+    const b = FL.$("#cart-form button[type=submit]");
+    if (!b) return;
+    b.disabled = on;
+    if (on) { b.dataset.label = b.textContent; b.textContent = FL.u().sending; } else if (b.dataset.label) b.textContent = b.dataset.label;
+  };
+
+  let sending = false;
+
+  /* kind: "wa" | "ig". Resolves when the message has been handed to WhatsApp / the clipboard. */
+  FL.submitOrder = async kind => {
+    if (sending) return;
+    sending = true;
+    const wa = kind === "wa", igUrl = FL.igLink();
+    /* before any await: the click is still a user gesture */
+    let w = null;
+    if (wa || igUrl) { try { w = window.open("", "_blank"); } catch { w = null; } }
+    busy(true);
+    try {
+      let code = null;
+      try {
+        const r = await FL.api("/orders", FL.orderPayload(), window.FLOREA.orderTimeoutMs || 8000);
+        if (r && (r.status === 200 || r.status === 201) && r.json && typeof r.json.code === "string") code = r.json.code;
+      } catch { code = null; }
+      const text = FL.orderText(code ? { code } : { unregistered: true });
+      if (wa) {
+        const url = FL.waLink(text);
+        if (w) w.location.href = url; else window.location.href = url;
+        if (code) done(code);
+        return;
+      }
+      /* Instagram has no prefilled message: copy the text, then open the profile */
+      try {
+        await navigator.clipboard.writeText(text);
+        FL.showCopyFallback(null);
+        FL.toast(FL.u().copied);
+        if (w) w.location.href = igUrl;
+        if (code) done(code);
+      } catch {
+        if (w) { try { w.close(); } catch { /* nothing to close */ } }
+        FL.showCopyFallback(text); /* never say "copied" unless it really was */
+      }
+    } finally {
+      busy(false);
+      sending = false;
+    }
+  };
+
+  /* registered: empty the bag, remember the code for the "your order is registered" panel */
+  function done(code) {
+    FL.state.cart = [];
+    FL.state.done = code;
+    store("fl-ref", "");
+    FL.save();
+    FL.renderCart();
+  }
+
+  /* ---- frame photo: shrink in the browser (2000px WebP, JPEG where WebP can't be encoded), then POST /api/uploads ---- */
+  const MAX_SIDE = 2000;
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => {
+          if (b && b.type === "image/webp") return resolve(b);
+          c.toBlob(j => j ? resolve(j) : reject(new Error("encode")), "image/jpeg", 0.85);
+        }, "image/webp", 0.85);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+      img.src = url;
+    });
+  }
+  /* -> "pending/xxxx.webp" or null (the page then tells the customer to send the photo on WhatsApp) */
+  FL.uploadPhoto = async file => {
+    try {
+      const blob = await shrink(file), fd = new FormData();
+      fd.append("photo", blob, blob.type === "image/webp" ? "photo.webp" : "photo.jpg");
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const r = await fetch(window.FLOREA.apiUrl + "/uploads", { method: "POST", body: fd, headers: { Accept: "application/json" }, signal: ctl.signal });
+        const j = r.status === 201 ? await r.json() : null;
+        return j && typeof j.photo === "string" ? j.photo : null;
+      } finally { clearTimeout(timer); }
+    } catch { return null; }
+  };
+})();

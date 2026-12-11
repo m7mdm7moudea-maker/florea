@@ -6,7 +6,7 @@
 
   const T = {
     ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض",
-      card: "كلام الكارت (اختياري)", add: "أضف للشنطة", wa: "اطلبها دلوقتي على واتساب", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
+      card: "كلام الكارت (اختياري)", photo: "صورة البرواز (اختياري)", add: "أضف للشنطة", wa: "اطلبها دلوقتي", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
       accOrder: "الطلب والعربون", accShip: "الشحن ومدة التنفيذ", accCare: "العناية بالقطعة",
@@ -15,7 +15,7 @@
       care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLOREA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
-      card: "Card message (optional)", add: "Add to bag", wa: "Order it now on WhatsApp", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
+      card: "Card message (optional)", photo: "Frame photo (optional)", add: "Add to bag", wa: "Order it now", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
       accOrder: "Ordering and deposit", accShip: "Shipping and making time", accCare: "Looking after it",
@@ -28,6 +28,8 @@
   const id = new URLSearchParams(location.search).get("id");
   let product;
   let idx = 0, qty = 1;
+  /* frame photo: null | {busy} | {path} | {failed}; survives a language switch re-render */
+  let photo = null;
   const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
   function related() {
@@ -74,6 +76,25 @@
     s.textContent = JSON.stringify(ld).replace(/</g, "\\u003c");
   }
 
+  /* frames only: pick a photo, it is shrunk and uploaded right away; a failed upload tells the customer to send it on WhatsApp */
+  function photoStatus() {
+    const st = $("#p-photo-status"); if (!st) return;
+    st.textContent = !photo ? "" : photo.busy ? u().photoWait : photo.path ? u().photoOk : u().photoLater;
+    ["#p-add", "#bb-add", "#p-wa"].forEach(s => { const b = $(s); if (b) b.disabled = !!(photo && photo.busy); });
+  }
+  function bindPhoto() {
+    const inp = $("#p-photo"); if (!inp) return;
+    photoStatus();
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) { photo = null; photoStatus(); return; }
+      photo = { busy: true }; photoStatus();
+      const path = await FL.uploadPhoto(f);
+      photo = path ? { path } : { failed: true };
+      photoStatus();
+    };
+  }
+
   function renderNotFound() {
     document.title = t().nfTitle + " | " + brandName();
     if (!document.querySelector('meta[name="robots"]')) {
@@ -117,6 +138,7 @@
           <div class="pdp-form">
             <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
             <label class="field"><span>${tt.card}</span><input id="p-card" type="text" maxlength="160"></label>
+            ${p.cat === "frames" ? `<label class="field"><span>${tt.photo}</span><input id="p-photo" type="file" accept="image/*"></label><small class="muted" id="p-photo-status" role="status" aria-live="polite"></small>` : ""}
             <div class="qty-row">
               <div class="qty" role="group" aria-label="${tt.qty}"><button type="button" id="p-minus" aria-label="${u().dec}">−</button><output id="p-qty" aria-live="polite">${FL.num(qty)}</output><button type="button" id="p-plus" aria-label="${u().inc}">+</button></div>
               <button class="btn btn-dark grow" type="button" id="p-add">${tt.add}</button>
@@ -139,14 +161,13 @@
     FL.$$("#pdp [data-fav]").forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
     $("#p-plus").onclick = () => $("#p-qty").textContent = FL.num(++qty);
     $("#p-minus").onclick = () => $("#p-qty").textContent = FL.num(qty = Math.max(1, qty - 1));
-    $("#p-add").onclick = $("#bb-add").onclick = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim());
+    const add = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim(),
+      photo && photo.path ? { photo: photo.path } : photo && photo.failed ? { photoLater: true } : {});
+    $("#p-add").onclick = $("#bb-add").onclick = add;
     watchBuyBar();
-    $("#p-wa").onclick = () => {
-      const ar = L() === "ar", c = $("#p-colors").value.trim(), k = $("#p-card").value.trim();
-      const msg = [ar ? `أهلاً ${brandName()} 🤍 عايز/ة أطلب:` : `Hi ${brandName()} 🤍 I'd like to order:`, `• ${pName(p)} × ${qty} — ${moneyText(p.price * qty)}`,
-        c ? `${u().colors}: ${c}` : "", k ? `${u().card}: «${k}»` : "", shareUrl(p)].filter(Boolean).join("\n");
-      window.open(waLink(msg), "_blank", "noopener");
-    };
+    /* "order it now" puts the piece in the bag and opens it: the bag form is the one way to order, so every order is registered */
+    $("#p-wa").onclick = () => { add(); FL.openCart(); };
+    bindPhoto();
     $("#p-share").onclick = async () => {
       const url = shareUrl(p), title = `${pName(p)} | ${brandName()}`;
       try {

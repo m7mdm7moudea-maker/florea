@@ -28,7 +28,7 @@
     occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
     cu_eyebrow: "Design yours", cu_title: "Your idea, made by hand", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a design preview before we start.",
     cu_type: "Kind of gift", cu_colors: "Colours (up to 3)", cu_occ: "Occasion", cu_msg: "Card message",
-    cu_msg_ph: "e.g. Happy birthday to my favourite person 🤍", cu_send: "Send my design on WhatsApp", cu_pv_default: "A few words make it yours…",
+    cu_msg_ph: "e.g. Happy birthday to my favourite person 🤍", cu_send: "Add my design to the bag", cu_pv_default: "A few words make it yours…",
     how_eyebrow: "How to order", how_title: "Four steps to their door",
     s1: "Choose your gift", s1p: "From the shop, or design one in your colours.", s2: "Send us the order", s2p: "One tap sends every detail to us on WhatsApp.",
     s3: "Confirm with a deposit", s3p: "50% now, the rest on delivery. We confirm the other details with you on WhatsApp.", s4: "Receive and smile", s4p: "We confirm the delivery date and method with you on WhatsApp.",
@@ -56,7 +56,7 @@
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
       count: n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} نتايج` : `${n.toLocaleString("ar-EG")} نتيجة`,
-      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
+      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك بالكود والموبايل.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
       faq: [
         ["الورد بيدبل؟", "الشنيل والكروشيه مش بيدبلوا زي الورد الطبيعي. وللحفاظ عليهم، خليهم بعيد عن المية والشمس المباشرة."],
         ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، وبنأكد التفاصيل معاك على واتساب."],
@@ -71,7 +71,7 @@
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
       count: n => n === 1 ? "1 result" : `${n} results`,
-      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
+      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order with the code and your mobile.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
       faq: [
         ["Do the flowers wilt?", "Chenille and crochet don't wilt like fresh flowers. To look after them, keep them away from water and direct sun."],
         ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we confirm the details with you on WhatsApp."],
@@ -121,7 +121,8 @@
   /* drops cart lines whose product no longer exists in the catalog (old cart, or edited storage), silently */
   function sanitizeCart() {
     const before = state.cart.length;
-    state.cart = state.cart.filter(l => l && typeof l === "object" && prodOf(l.id) && Number.isFinite(l.qty) && l.qty >= 1);
+    state.cart = state.cart.filter(l => l && typeof l === "object" && Number.isFinite(l.qty) && l.qty >= 1 &&
+      (l.kind === "custom" ? l.spec && typeof l.spec === "object" && catOf(l.spec.type) : prodOf(l.id)));
     if (state.cart.length !== before) save();
   }
   /* a missing product photo falls back to the placeholder, once */
@@ -176,33 +177,55 @@
   }
 
   /* ---------- cart ---------- */
-  function addToCart(id, qty, colors = "", card = "") {
-    const ex = state.cart.find(l => l.id === id && l.colors === colors && l.card === card);
-    if (ex) ex.qty += qty; else state.cart.push({ id, qty, colors, card });
+  function addToCart(id, qty, colors = "", card = "", extra = {}) {
+    const ex = state.cart.find(l => l.kind !== "custom" && l.id === id && l.colors === colors && l.card === card && l.photo === extra.photo && !!l.photoLater === !!extra.photoLater);
+    state.done = null;
+    if (ex) ex.qty += qty; else state.cart.push(Object.assign({ id, qty, colors, card }, extra.photo ? { photo: extra.photo } : {}, extra.photoLater ? { photoLater: true } : {}));
     save(); renderCart(); toast(u().added);
     const c = $("#cart-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
   }
+  /* a custom design joins the bag as one line with no price (it is quoted on WhatsApp) */
+  function addCustom(spec) {
+    state.done = null;
+    state.cart.push({ kind: "custom", qty: 1, spec });
+    save(); renderCart(); toast(u().added);
+  }
+  const isCustom = l => l.kind === "custom";
+  /* spec stores Arabic colour/occasion names (the dashboard reads them); show them in the current language */
+  const colorLabel = n => { const c = COLORS.find(x => x.ar === n); return c ? tx(c) : n; };
+  const occLabel = n => { const o = FL.catalog.occasions.find(x => x.ar === n); return o ? tx(o) : n; };
+  const itemsTotal = () => state.cart.reduce((a, l) => a + (isCustom(l) ? 0 : prodOf(l.id).price * l.qty), 0);
   function renderCart() {
     const n = state.cart.reduce((a, l) => a + l.qty, 0);
     const cc = $("#cart-count"); cc.hidden = !n; cc.textContent = num(n);
     const lines = $("#cart-lines");
-    if (!state.cart.length) {
+    if (!state.cart.length && state.done) {
+      lines.innerHTML = `<div class="empty-cart order-done" role="status"><img src="assets/img/deco/gift-box.svg" alt=""><h3>${u().doneTitle(esc(state.done))}</h3><p>${u().doneText}</p><br>
+        <a class="btn btn-dark" href="track.html?code=${encodeURIComponent(state.done)}">${u().track}</a></div>`;
+      $("#cart-form").hidden = true;
+    } else if (!state.cart.length) {
       lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${$("#shop") ? "#shop" : "index.html#shop"}" data-close-cart>${u().emptyCta}</a></div>`;
       $("#cart-form").hidden = true;
     } else {
       lines.innerHTML = state.cart.map((l, i) => {
+        if (isCustom(l)) {
+          const sp = l.spec, bits = [sp.colors && sp.colors.length ? `${u().colors}: ${esc(sp.colors.map(colorLabel).join(L() === "ar" ? "، " : ", "))}` : "", sp.occ ? `${u().occ}: ${esc(occLabel(sp.occ))}` : "", sp.card ? `${u().card}: «${esc(sp.card)}»` : ""].filter(Boolean);
+          return `<div class="line"><img src="${small(IMG((FL.catalog.products.find(x => x.cat === sp.type) || FL.catalog.products[0]).id))}" alt="" width="76" height="92" onerror="window.FL&&FL.imgFallback(this)">
+          <div><h3>${u().custom}: ${esc(tx(catOf(sp.type)))}</h3>${bits.map(b => `<small>${b}</small>`).join("")}</div>
+          <div style="text-align:end"><span class="price pending">${u().pricePending}</span><br><button class="rm" type="button" data-rm="${i}">${u().remove}</button></div></div>`;
+        }
         const p = prodOf(l.id);
         return `<div class="line"><img src="${small(imgsOf(p)[0])}" alt="" width="76" height="92" onerror="window.FL&&FL.imgFallback(this)">
           <div><h3>${esc(pName(p))}</h3>
-            ${l.colors ? `<small>${u().colors}: ${esc(l.colors)}</small>` : ""}${l.card ? `<small>${u().card}: «${esc(l.card)}»</small>` : ""}
+            ${l.colors ? `<small>${u().colors}: ${esc(l.colors)}</small>` : ""}${l.card ? `<small>${u().card}: «${esc(l.card)}»</small>` : ""}${l.photo ? `<small>${u().photoLine} ✓</small>` : l.photoLater ? `<small>${u().photoLater}</small>` : ""}
             <div class="qty"><button type="button" data-dec="${i}" aria-label="${u().dec}">−</button><output>${num(l.qty)}</output><button type="button" data-inc="${i}" aria-label="${u().inc}">+</button></div></div>
           <div style="text-align:end"><span class="price">${money(p.price * l.qty)}</span><br><button class="rm" type="button" data-rm="${i}">${u().remove}</button></div></div>`;
       }).join("");
       $("#cart-form").hidden = false;
-      const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
-      $("#c-total").innerHTML = money(total);
-      $("#c-dep-label").textContent = u().deposit(FL.catalog.settings.depositPercent);
-      $("#c-dep").innerHTML = money(Math.ceil(total * FL.catalog.settings.depositPercent / 100));
+      const total = itemsTotal(), pct = FL.catalog.settings.depositPercent, hasCustom = state.cart.some(isCustom);
+      $("#c-total").innerHTML = total || !hasCustom ? money(total) + (hasCustom ? ` <small>+ ${u().pricePending}</small>` : "") : u().pricePending;
+      $("#c-dep-label").textContent = u().deposit(pct);
+      $("#c-dep").innerHTML = total || !hasCustom ? money(FL.deposit(total, pct)) : "—";
     }
     $$("[data-inc]").forEach(b => b.onclick = () => { state.cart[b.dataset.inc].qty++; save(); renderCart(); });
     $$("[data-dec]").forEach(b => b.onclick = () => { const l = state.cart[b.dataset.dec]; if (--l.qty < 1) state.cart.splice(b.dataset.dec, 1); save(); renderCart(); });
@@ -214,22 +237,37 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), d = m && new Date(+m[1], +m[2] - 1, +m[3]);
     return d && !isNaN(d) ? d.toLocaleDateString(L() === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" }) : v;
   };
-  function orderText() {
-    const ar = L() === "ar";
-    const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
-    const out = [ar ? `أهلاً ${brandName()} 🤍 عايز/ة أطلب:` : `Hi ${brandName()} 🤍 I'd like to order:`, ""];
+  /* opts: {code} for a registered order, {unregistered:true} when the order could not be registered and is sent anyway */
+  function orderText(opts = {}) {
+    const ar = L() === "ar", total = itemsTotal(), hasCustom = state.cart.some(isCustom), pct = FL.catalog.settings.depositPercent;
+    const out = [];
+    if (opts.code) out.push(`${u().orderNo(opts.code)} 🤍`);
+    out.push(ar ? `أهلاً ${brandName()} 🤍 عايز/ة أطلب:` : `Hi ${brandName()} 🤍 I'd like to order:`, "");
     state.cart.forEach(l => {
+      if (isCustom(l)) {
+        const sp = l.spec;
+        out.push(`• ${u().custom}: ${tx(catOf(sp.type))} — ${u().pricePending}`);
+        if (sp.colors && sp.colors.length) out.push(`   ${u().colors}: ${sp.colors.map(colorLabel).join(ar ? "، " : ", ")}`);
+        if (sp.occ) out.push(`   ${u().occ}: ${occLabel(sp.occ)}`);
+        if (sp.card) out.push(`   ${u().card}: «${sp.card}»`);
+        return;
+      }
       const p = prodOf(l.id);
       out.push(`• ${pName(p)} × ${l.qty} — ${moneyText(p.price * l.qty)}`);
       if (l.colors) out.push(`   ${u().colors}: ${l.colors}`);
       if (l.card) out.push(`   ${u().card}: «${l.card}»`);
+      if (l.photoLater) out.push(`   ${u().photoLine}: ${u().photoLater}`);
     });
-    out.push("", `${ar ? "الإجمالي" : "Total"}: ${moneyText(total)}`, `${u().deposit(FL.catalog.settings.depositPercent)}: ${moneyText(Math.ceil(total * FL.catalog.settings.depositPercent / 100))}`, "");
+    if (total || !hasCustom) out.push("", `${ar ? "الإجمالي" : "Total"}: ${moneyText(total)}`, `${u().deposit(pct)}: ${moneyText(FL.deposit(total, pct))}`);
+    if (hasCustom) out.push("", u().priceNote);
+    out.push("");
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
     out.push(`${ar ? "الموبايل" : "Mobile"}: ${normPhone($("#c-phone").value)}`); /* Latin digits so WhatsApp turns it into a link */
     out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
     if ($("#c-date").value) out.push(`${ar ? "محتاجها يوم" : "Needed by"}: ${dateText($("#c-date").value)}`);
     if ($("#c-notes").value.trim()) out.push(`${ar ? "ملاحظات" : "Notes"}: ${$("#c-notes").value.trim()}`);
+    if (opts.code) out.push("", `${u().trackLine}: ${window.FLOREA.siteUrl}/track.html?code=${opts.code}`);
+    if (opts.unregistered) out.push("", u().unregistered);
     return out.join("\n");
   }
   /* Egyptian mobile: 01[0125]xxxxxxxx, optionally with +20 / 0020 / 20 prefix; Arabic-Indic digits allowed */
@@ -315,16 +353,9 @@
     $("#cart-btn").onclick = openCart;
     $$("[data-close-cart]").forEach(b => b.onclick = closeCart);
     document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#cart").classList.contains("open")) closeCart(); else closeMenu(true); } trapTab(e); });
-    $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) window.open(waLink(orderText()), "_blank", "noopener"); });
-    $("#copy-order").onclick = async () => {
-      if (!validCart()) return;
-      const text = orderText();
-      try {
-        await navigator.clipboard.writeText(text);
-        showCopyFallback(null);
-        toast(u().copied); if (igLink()) window.open(igLink(), "_blank", "noopener");
-      } catch { showCopyFallback(text); } /* never say "copied" unless it really was */
-    };
+    /* every order goes through FL.submitOrder (order.js): it opens the WhatsApp window on this click, registers the order, then fills the window in */
+    $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) FL.submitOrder("wa"); });
+    $("#copy-order").onclick = () => { if (validCart()) FL.submitOrder("ig"); };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
     const hdr = $("#header");
     /* the WhatsApp bubble waits until the first screen (which has its own CTA) is scrolled away */
@@ -355,6 +386,6 @@
     render();
   }
 
-  Object.assign(window.FL, { num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
+  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
     imgsOf, heartHTML, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

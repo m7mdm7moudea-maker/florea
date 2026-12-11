@@ -196,15 +196,14 @@
     e.preventDefault();
     const b = state.build;
     if (!b.type) { toast(u().pick); $("#b-type").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    const ar = L() === "ar";
-    const lines = [
-      ar ? `أهلاً ${brandName()} 🤍 عايز/ة أصمم هدية مخصوص:` : `Hi ${brandName()} 🤍 I'd like a custom gift:`,
-      `• ${ar ? "النوع" : "Kind"}: ${tx(catOf(b.type))}`,
-      b.colors.length ? `• ${ar ? "الألوان" : "Colours"}: ${b.colors.map(i => tx(COLORS[i])).join("، ")}` : "",
-      b.occ ? `• ${ar ? "المناسبة" : "Occasion"}: ${tx(FL.catalog.occasions.find(o => o.id === b.occ))}` : "",
-      $("#b-msg").value.trim() ? `• ${ar ? "كلام الكارت" : "Card"}: «${$("#b-msg").value.trim()}»` : ""
-    ].filter(Boolean);
-    window.open(waLink(lines.join("\n")), "_blank", "noopener");
+    /* the dashboard reads Arabic names (colours, occasion); the bag shows them in the current language */
+    FL.addCustom({
+      type: b.type,
+      colors: b.colors.map(i => COLORS[i].ar),
+      occ: b.occ ? FL.catalog.occasions.find(o => o.id === b.occ).ar : "",
+      card: $("#b-msg").value.trim()
+    });
+    FL.openCart();
   }
 
   /* ---------- misc renders ---------- */

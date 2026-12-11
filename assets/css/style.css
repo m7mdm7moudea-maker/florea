@@ -727,3 +727,8 @@ html[lang="en"] .s-txt b{font-size:20px;line-height:1.2}
 .track-items{margin:0;padding-inline-start:20px}
 .track-note,.track-bal{margin-top:18px;padding:12px 14px;border-radius:var(--r-sm);background:var(--ivory)}
 .track-bal.over{border:1px solid var(--olive)}
+
+/* bag: custom line price note and the "order registered" panel */
+.line .price.pending{font-size:.8rem;font-weight:500;color:var(--muted)}
+.order-done h3{margin:.4rem 0}
+.totals small{font-size:.75rem}
