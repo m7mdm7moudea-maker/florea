@@ -12,6 +12,10 @@ html.vt-reveal::view-transition-old(root),html.vt-reveal::view-transition-new(ro
 /* ---------- moods, light ---------- */
 /* night: champagne paper, deep aubergine, copper-rose ink, rose-gold hairlines */
 html[data-mood=night]{--paper:#FBF6F0;--ivory:#F3E8DF;--blush:#F0E0D7;--ink:#2A1A27;--muted:#67525E;--line:#E3D3C8;--ctl:#8C7480;--plum:#331F31;--plum-2:#45293F;--mauve:#8A4A42;--rose:#DDA591;--cream:#EFDCC6;--focus:#6E4A80;--stitch:rgba(170,110,95,.5);--soft:0 26px 50px -30px rgba(51,31,49,.55);--mount:rgba(160,96,84,.6);--sh:33,19,32;--sh2:20,11,19;--charm:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.5 17.5 12 12 21.5 6.5 12Z'/><circle cx='2.5' cy='12' r='1.4'/><circle cx='21.5' cy='12' r='1.4'/></svg>")}
+/* spring: lilac, mint and blush mists in turn, violet-plum, butter badges, sage thread */
+html[data-mood=spring]{--paper:#FFFBF8;--ivory:#F5F0F9;--blush:#FBE3EA;--muted:#64566A;--line:#E4DAE6;--ctl:#8E7D96;--plum:#4A3160;--plum-2:#5B3F72;--mauve:#76508C;--rose:#F2A5BD;--cream:#FCE7A2;--olive:#56714A;--focus:#6A4A90;--stitch:rgba(86,113,74,.5);--soft:0 24px 48px -28px rgba(74,49,96,.4);--mist-b:#EEF4EA;--mist-c:#FCEFF2;--sh:74,49,96;--sh2:44,29,58;--charm:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.9 2.9m7 7 2.9 2.9m0-12.8-2.9 2.9m-7 7-2.9 2.9' stroke='black' stroke-width='4.2' stroke-linecap='round'/><circle cx='12' cy='12' r='3.2'/></svg>")}
+html[data-mood=spring] .custom{--ivory:var(--mist-b);background:var(--ivory)}
+html[data-mood=spring] :is(.story,.gallery,.faq){--ivory:var(--mist-c);background:var(--ivory)}
 html:not([data-mood=romantic]) .hero-shade{background:linear-gradient(180deg,rgba(var(--sh),.97),rgba(var(--sh),.92) 34%,rgba(var(--sh),.66) 46%,rgba(var(--sh),0) 64%),linear-gradient(0deg,rgba(var(--sh2),.92),rgba(var(--sh2),.72) 22%,rgba(var(--sh2),0) 46%)}
 @media (min-width:768px){html:not([data-mood=romantic]) .hero-shade{background:linear-gradient(var(--dir,270deg),rgba(var(--sh2),.88),rgba(var(--sh2),.8) 50%,rgba(var(--sh2),0) 84%),linear-gradient(0deg,rgba(var(--sh2),.5),transparent 32%)}}
 /* night mounts: a double rose-gold rule */
@@ -51,9 +55,14 @@ html[data-mood=night][data-scheme=dark] .occasions{background:radial-gradient(90
 html[data-mood=night][data-scheme=dark] :is(.btn-dark,.chips button[aria-pressed=true],.builder fieldset::before,.step-ic::after){background:linear-gradient(135deg,#F6DCCF,#E3AE9C) #ECC4B4;border-color:transparent}
 html[data-mood=night][data-scheme=dark] .btn-dark:hover{background:linear-gradient(135deg,#FBE7DD,#EDBCAB) #F3D0C2}
 
+/* spring, dark: a night garden. Violet ground, lilac ink, sage thread */
+html[data-mood=spring][data-scheme=dark]{--paper:#1C1824;--ivory:#26212F;--blush:#322A3D;--white:#221D2A;--ink:#F3EEF6;--muted:#C9BFD4;--ctl:#9789A6;--plum:#E4D4F3;--mauve:#CDB3EA;--rose:#F3A7C0;--cream:#F3DE9C;--focus:#D9C6F2;--olive:#B5CFA2;--stitch:rgba(181,207,162,.45);--deep:#2E2542;--deep-2:#14111A;--deep-3:#3C3054;--mount:rgba(205,179,234,.55);--mist-b:#1F2A2A;--mist-c:#2C2031}
+
 /* ---------- charms: the hero thread ends in one, eyebrows and the grid divider wear one ---------- */
 html:not([data-mood=romantic][data-season=none]) .hero-title::after{width:124px;background:var(--rose);mask:var(--thread) 0 50%/102px 14px no-repeat,var(--charm) 100% 50%/15px no-repeat}
 html[dir=rtl]:not([data-mood=romantic][data-season=none]) .hero-title::after{mask-position:100% 50%,0 50%}
+html[data-mood=spring] .eyebrow::before,html:not([data-season=none]) .eyebrow::before{width:34px;height:15px;border:0;opacity:.9;background:currentColor;mask:var(--charm) 100% 50%/15px no-repeat,linear-gradient(90deg,black 55%,transparent 0) 0 50%/6px 2px repeat-x}
+html[dir=rtl][data-mood=spring] .eyebrow::before,html[dir=rtl]:not([data-season=none]) .eyebrow::before{mask-position:0 50%,0 50%}
 html:not([data-mood=romantic][data-season=none]) .grid-head{position:relative}
 html:not([data-mood=romantic][data-season=none]) .grid-head::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;background:var(--mauve);mask:var(--charm) 50%/contain no-repeat}
 html:not([data-mood=romantic][data-season=none]) .promo-track span::after{content:"";width:12px;height:12px;background:var(--rose);mask:var(--charm) 50%/contain no-repeat}
