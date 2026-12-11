@@ -9,6 +9,15 @@
 html[data-scheme=dark] .scheme-btn .i-sun{position:static;opacity:1;transform:none}
 html.vt-reveal::view-transition-old(root),html.vt-reveal::view-transition-new(root){animation:none;mix-blend-mode:normal}
 
+/* ---------- moods, light ---------- */
+/* night: champagne paper, deep aubergine, copper-rose ink, rose-gold hairlines */
+html[data-mood=night]{--paper:#FBF6F0;--ivory:#F3E8DF;--blush:#F0E0D7;--ink:#2A1A27;--muted:#67525E;--line:#E3D3C8;--ctl:#8C7480;--plum:#331F31;--plum-2:#45293F;--mauve:#8A4A42;--rose:#DDA591;--cream:#EFDCC6;--focus:#6E4A80;--stitch:rgba(170,110,95,.5);--soft:0 26px 50px -30px rgba(51,31,49,.55);--mount:rgba(160,96,84,.6);--sh:33,19,32;--sh2:20,11,19;--charm:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.5 17.5 12 12 21.5 6.5 12Z'/><circle cx='2.5' cy='12' r='1.4'/><circle cx='21.5' cy='12' r='1.4'/></svg>")}
+html:not([data-mood=romantic]) .hero-shade{background:linear-gradient(180deg,rgba(var(--sh),.97),rgba(var(--sh),.92) 34%,rgba(var(--sh),.66) 46%,rgba(var(--sh),0) 64%),linear-gradient(0deg,rgba(var(--sh2),.92),rgba(var(--sh2),.72) 22%,rgba(var(--sh2),0) 46%)}
+@media (min-width:768px){html:not([data-mood=romantic]) .hero-shade{background:linear-gradient(var(--dir,270deg),rgba(var(--sh2),.88),rgba(var(--sh2),.8) 50%,rgba(var(--sh2),0) 84%),linear-gradient(0deg,rgba(var(--sh2),.5),transparent 32%)}}
+/* night mounts: a double rose-gold rule */
+html[data-mood=night] .card-img::after{border-color:var(--mount);box-shadow:inset 0 0 0 3px var(--blush),inset 0 0 0 4px var(--mount)}
+html[data-mood=night] .eyebrow::before{border-top:1px solid}
+
 /* ---------- dark scheme: romantic night, plum velvet ---------- */
 html[data-scheme=dark]{color-scheme:dark;--paper:#271725;--ivory:#331F31;--blush:#432A40;--white:#2E1C2C;--ink:#F5EAE2;--muted:#D2BECA;--line:rgba(245,234,226,.16);--ctl:#A08A9B;--stitch:rgba(228,166,178,.42);--plum:#F2D0D8;--mauve:#EFB0BF;--rose:#E4A6B2;--cream:#EBCB9F;--focus:#D7BDEB;--error:#FF9DAE;--success:#9ED3AE;--deep:#3F2540;--deep-2:#170D16;--deep-3:#50304D;--on-deep:#F7EFE7;--soft:0 26px 50px -24px rgba(0,0,0,.75);--mount:rgba(228,166,178,.5);--fuzz:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .9 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 /* bands that are dark in every scheme keep light-on-dark tokens */
@@ -32,3 +41,19 @@ html[data-scheme=dark] .card-img::after{border-color:var(--mount)}
 html[data-scheme=dark] :is(.card-img,.g-slide,.gallery-track,.story-media) img{filter:brightness(.92) saturate(.96)}
 html[data-scheme=dark] .header .logo-ar{content:url(../img/logo/ar-white.svg)}
 html[data-scheme=dark] .header .logo-en{content:url(../img/logo/en-white.svg)}
+
+/* night, dark: the showcase. Midnight aubergine, champagne and rose-gold, mounts that glow, warm light from above */
+html[data-mood=night][data-scheme=dark]{--paper:#140B13;--ivory:#1D111C;--blush:#2A1827;--white:#1A0F19;--ink:#F6ECE4;--muted:#CDB9BF;--ctl:#9E8590;--plum:#F0CDBE;--mauve:#E9B39F;--rose:#E7A99A;--cream:#E8C9A8;--focus:#E6C3B4;--stitch:rgba(231,169,154,.4);--deep:#241422;--deep-2:#0C060B;--deep-3:#33202F;--mount:rgba(233,179,159,.7);--glow:0 0 0 1px rgba(233,179,159,.24),0 22px 56px -26px rgba(231,169,154,.5)}
+html[data-mood=night][data-scheme=dark] body{background:radial-gradient(120% 40% at 50% 0,rgba(231,169,154,.12),transparent 70%) no-repeat,var(--fuzz),var(--paper)}
+html[data-mood=night][data-scheme=dark] .card-img{background:radial-gradient(130% 90% at 50% 0,#3A2235,var(--blush) 70%);box-shadow:var(--glow)}
+html[data-mood=night][data-scheme=dark] :is(.preview-card,.card-custom){box-shadow:var(--glow)}
+html[data-mood=night][data-scheme=dark] .occasions{background:radial-gradient(90% 70% at 50% 100%,rgba(231,169,154,.14),transparent 70%),var(--plum)}
+html[data-mood=night][data-scheme=dark] :is(.btn-dark,.chips button[aria-pressed=true],.builder fieldset::before,.step-ic::after){background:linear-gradient(135deg,#F6DCCF,#E3AE9C) #ECC4B4;border-color:transparent}
+html[data-mood=night][data-scheme=dark] .btn-dark:hover{background:linear-gradient(135deg,#FBE7DD,#EDBCAB) #F3D0C2}
+
+/* ---------- charms: the hero thread ends in one, eyebrows and the grid divider wear one ---------- */
+html:not([data-mood=romantic][data-season=none]) .hero-title::after{width:124px;background:var(--rose);mask:var(--thread) 0 50%/102px 14px no-repeat,var(--charm) 100% 50%/15px no-repeat}
+html[dir=rtl]:not([data-mood=romantic][data-season=none]) .hero-title::after{mask-position:100% 50%,0 50%}
+html:not([data-mood=romantic][data-season=none]) .grid-head{position:relative}
+html:not([data-mood=romantic][data-season=none]) .grid-head::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;background:var(--mauve);mask:var(--charm) 50%/contain no-repeat}
+html:not([data-mood=romantic][data-season=none]) .promo-track span::after{content:"";width:12px;height:12px;background:var(--rose);mask:var(--charm) 50%/contain no-repeat}
