@@ -434,6 +434,8 @@ check('config-api', () => {
   return errors;
 });
 
+check('robots-backend-sitemap', () => /^Sitemap: https:\/\/florea-admin\.rafeeqbooks\.com\/sitemap\.xml\s*$/m.test(read('robots.txt')) ? [] : ['robots.txt: missing the florea-admin Sitemap line']);
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;

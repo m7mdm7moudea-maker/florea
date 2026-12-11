@@ -17,6 +17,7 @@ foreach ($defaults as $key => $fallback) {
 }
 
 return [
+    'brand_ar' => 'فلوريا',
     'store_url' => env('STORE_URL', 'http://localhost:8140'),
     'store_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('STORE_ORIGINS', 'http://localhost:8140'))))),
     'setup_token' => env('SETUP_TOKEN'),

@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://florea.rafeeqbooks.com/sitemap.xml
+Sitemap: https://florea-admin.rafeeqbooks.com/sitemap.xml
