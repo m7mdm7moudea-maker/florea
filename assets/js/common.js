@@ -51,7 +51,7 @@
   const AR = {}; // filled from the HTML on load
   const UI = {
     ar: { all: "الكل", best: "الأكثر طلباً", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
-      deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام",
+      deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام", copyFail: "ماقدرناش ننسخ الطلب تلقائي. انسخ النص اللي تحت بإيدك وابعته لنا على انستجرام.",
       searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
@@ -66,7 +66,7 @@
         ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
       ] },
     en: { all: "All", best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
-      deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram",
+      deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram", copyFail: "We couldn't copy your order automatically. Copy the text below yourself and send it to us on Instagram.",
       searchTitle: "Find your gift", favTitle: "Your favourites", close: "Close", favItem: "Favourite",
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
@@ -270,6 +270,21 @@
     $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${g}</option>`).join("");
   }
 
+  /* copy failed (blocked clipboard, in-app browsers): show the order in a selectable box with a clear message. null hides the box. */
+  function showCopyFallback(text) {
+    let box = $("#copy-fallback");
+    if (text == null) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = document.createElement("div"); box.id = "copy-fallback"; box.className = "copy-fallback"; box.setAttribute("role", "alert");
+      box.innerHTML = `<p></p><textarea readonly rows="9" dir="auto"></textarea>`;
+      $("#copy-order").after(box);
+    }
+    box.hidden = false;
+    $("p", box).textContent = u().copyFail;
+    const ta = $("textarea", box); ta.value = text; ta.setAttribute("aria-label", u().copyFail);
+    ta.focus(); ta.select();
+  }
+
   /* wires header, language toggle and cart drawer. onLang() re-renders the page. */
   function initCommon(onLang) {
     sanitizeCart();
@@ -290,8 +305,12 @@
     $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) window.open(waLink(orderText()), "_blank", "noopener"); });
     $("#copy-order").onclick = async () => {
       if (!validCart()) return;
-      try { await navigator.clipboard.writeText(orderText()); toast(u().copied); window.open(igLink(), "_blank", "noopener"); }
-      catch { toast(u().copied); }
+      const text = orderText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showCopyFallback(null);
+        toast(u().copied); window.open(igLink(), "_blank", "noopener");
+      } catch { showCopyFallback(text); } /* never say "copied" unless it really was */
     };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
     const hdr = $("#header");
