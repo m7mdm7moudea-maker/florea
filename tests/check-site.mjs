@@ -94,6 +94,57 @@ check('fl-storage-keys', () => {
   return errors;
 });
 
+const catalog = () => JSON.parse(read('data/catalog.json'));
+
+check('catalog-valid', () => {
+  const errors = [];
+  let c;
+  try { c = catalog(); } catch (e) { return [`data/catalog.json: ${e.message}`]; }
+  const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  const ids = (arr, what) => {
+    const seen = new Set();
+    for (const x of arr || []) {
+      if (!kebab.test(x.id || '')) errors.push(`${what} id not kebab-case: ${x.id}`);
+      if (seen.has(x.id)) errors.push(`${what} id duplicated: ${x.id}`);
+      seen.add(x.id);
+    }
+    return seen;
+  };
+  const catIds = ids(c.categories, 'category');
+  ids(c.products, 'product');
+  for (const p of c.products || []) {
+    if (!catIds.has(p.cat)) errors.push(`${p.id}: unknown cat ${p.cat}`);
+    if (typeof p.price !== 'number' || !(p.price > 0)) errors.push(`${p.id}: price must be a number > 0`);
+    if (!Number.isInteger(p.leadDays) || p.leadDays < 1 || p.leadDays > 30) errors.push(`${p.id}: leadDays must be an integer 1-30`);
+    for (const k of ['ar', 'en', 'dAr', 'dEn']) if (typeof p[k] !== 'string' || !p[k].trim()) errors.push(`${p.id}: ${k} is empty`);
+    if (!Array.isArray(p.images) || !p.images.length) errors.push(`${p.id}: images missing`);
+    for (const img of p.images || []) if (!existsSync(join(ROOT, img))) errors.push(`${p.id}: image not on disk: ${img}`);
+  }
+  for (const k of ['settings', 'occasions']) if (!c[k]) errors.push(`missing ${k}`);
+  return errors;
+});
+
+check('catalog-size', () => {
+  let c;
+  try { c = catalog(); } catch (e) { return [e.message]; }
+  const errors = [];
+  if (c.products.length !== 21) errors.push(`expected 21 products, got ${c.products.length}`);
+  if (c.categories.length !== 7) errors.push(`expected 7 categories, got ${c.categories.length}`);
+  return errors;
+});
+
+check('no-config-data', () => {
+  const s = read('assets/js/config.js');
+  return ['products', 'categories'].filter(k => new RegExp(`\\b${k}\\b`).test(s)).map(k => `config.js still mentions ${k}`);
+});
+
+check('ls-prefix', () => {
+  const errors = [];
+  for (const f of [...list('assets/js', ['.js']), ...list('scripts', ['.js', '.mjs'])])
+    read(f).split(/\r?\n/).forEach((l, i) => { if (l.includes('"lf-')) errors.push(`${f}:${i + 1}`); });
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;

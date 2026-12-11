@@ -1,34 +1,35 @@
-/* Laffora product page: product.html?id=<id> */
+/* Florida product page: product.html?id=<id> */
 (() => {
-  const { C, $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, waLink, imgsOf, cardHTML, bindCards,
-    applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon } = window.LF;
+  const FL = window.FL;
+  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, waLink, imgsOf, cardHTML, bindCards,
+    applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon } = FL;
 
   const T = {
     ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض",
       card: "كلام الكارت (اختياري)", add: "أضف للسلة", wa: "اطلبها دلوقتي على واتساب", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
-      notes: ["معمولة بالإيد مخصوص ليك", `عربون ${Number(C.depositPercent).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "توصيل لكل محافظات مصر"],
+      notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "توصيل لكل محافظات مصر"],
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | لافورا` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
       card: "Card message (optional)", add: "Add to bag", wa: "Order it now on WhatsApp", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
-      notes: ["Handmade to order, just for you", `${C.depositPercent}% deposit confirms your order, the rest on delivery`, "Delivered across Egypt"],
+      notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Delivered across Egypt"],
       nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | Laffora` }
   };
   const t = () => T[L()];
   const id = new URLSearchParams(location.search).get("id");
-  const product = C.products.find(p => p.id === id);
+  let product;
   let idx = 0, qty = 1;
   const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
   function related() {
-    const same = C.products.filter(p => p.cat === product.cat && p.id !== product.id);
-    const rest = C.products.filter(p => p.cat !== product.cat).sort((a, b) => (b.best | 0) - (a.best | 0));
+    const same = FL.catalog.products.filter(p => p.cat === product.cat && p.id !== product.id);
+    const rest = FL.catalog.products.filter(p => p.cat !== product.cat).sort((a, b) => (b.best | 0) - (a.best | 0));
     return [...same, ...rest].slice(0, 4);
   }
 
   /* ---------- SEO: title, description, canonical, OG/Twitter, JSON-LD Product ---------- */
-  const absUrl = path => new URL(path, C.siteUrl + "/").href;
+  const absUrl = path => new URL(path, window.FLORIDA.siteUrl + "/").href;
   const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
 
   const shareUrl = p => absUrl(`p/${encodeURIComponent(p.id)}.html`);
@@ -52,7 +53,7 @@
     const ld = {
       "@context": "https://schema.org", "@type": "Product",
       name, description: desc, url, image: imgs.map(absUrl), productID: p.id,
-      brand: { "@type": "Brand", name: "Laffora" }
+      brand: { "@type": "Brand", name: window.FLORIDA.brand.en }
     };
     if (typeof p.price === "number" && p.price > 0)
       ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/MadeToOrder", itemCondition: "https://schema.org/NewCondition" };
@@ -86,12 +87,12 @@
         <div class="pdp-gallery" role="group" aria-roledescription="carousel" aria-label="${tt.gallery}" tabindex="0" id="g">
           <div class="g-main">
             <div class="g-track" id="g-track">${imgs.map((src, i) => `<div class="g-slide" role="group" aria-roledescription="slide" aria-label="${tt.of(i + 1, imgs.length)}" data-i="${i}">
-              <img src="${src}" alt="${esc(name)}${i ? " · " + (i + 1) : ""}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false"></div>`).join("")}</div>
+              <img src="${src}" alt="${esc(name)}${i ? " · " + (i + 1) : ""}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="FL.imgFallback(this)"></div>`).join("")}</div>
             ${many ? `<button class="g-btn g-prev" type="button" aria-label="${tt.prev}">${chev}</button><button class="g-btn g-next" type="button" aria-label="${tt.next}">${chev}</button>
             <span class="g-count" aria-hidden="true" id="g-count"></span>` : ""}
             ${p.best ? `<span class="badge">${u().best}</span>` : ""}
           </div>
-          ${many ? `<ul class="g-thumbs" aria-label="${tt.thumbs}">${imgs.map((src, i) => `<li><button type="button" data-t="${i}" aria-label="${tt.of(i + 1, imgs.length)}" aria-current="${i === idx}"><img src="${small(src)}" alt="" loading="lazy" width="120" height="150"></button></li>`).join("")}</ul>` : ""}
+          ${many ? `<ul class="g-thumbs" aria-label="${tt.thumbs}">${imgs.map((src, i) => `<li><button type="button" data-t="${i}" aria-label="${tt.of(i + 1, imgs.length)}" aria-current="${i === idx}"><img src="${small(src)}" alt="" loading="lazy" width="120" height="150" onerror="FL.imgFallback(this)"></button></li>`).join("")}</ul>` : ""}
         </div>
         <div class="pdp-info">
           <p class="eyebrow dark">${tx(catOf(p.cat))}</p>
@@ -106,7 +107,7 @@
           </div>
           <button class="btn btn-outline wide" type="button" id="p-wa">${tt.wa}</button>
           <button class="btn btn-outline wide" type="button" id="p-share">${tt.share}</button>
-          <ul class="pdp-notes">${tt.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+          <ul class="pdp-notes">${tt.notes(FL.catalog.settings.depositPercent).map(n => `<li>${n}</li>`).join("")}</ul>
         </div>
       </div>`;
     bindGallery(imgs.length);
@@ -120,7 +121,7 @@
       window.open(waLink(msg), "_blank", "noopener");
     };
     $("#p-share").onclick = async () => {
-      const url = shareUrl(p), title = `${pName(p)} | ${C.brand[L()]}`;
+      const url = shareUrl(p), title = `${pName(p)} | ${window.FLORIDA.brand[L()]}`;
       try {
         if (navigator.share) await navigator.share({ title, url });
         else { await navigator.clipboard.writeText(url); toast(t().copied); }
@@ -177,8 +178,11 @@
     product ? renderProduct() : renderNotFound();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function start() {
+    product = FL.prodOf(id);
     initCommon(render);
     render();
-  });
+  }
+
+  Promise.all([FL.loadCatalog(), FL.domReady()]).then(start, FL.showLoadError);
 })();

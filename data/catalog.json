@@ -1,0 +1,479 @@
+{
+  "settings": {
+    "whatsapp": "201000000000",
+    "instagram": "florida",
+    "depositPercent": 50,
+    "governorates": [
+      "القاهرة",
+      "الجيزة",
+      "الإسكندرية",
+      "القليوبية",
+      "الشرقية",
+      "الدقهلية",
+      "الغربية",
+      "المنوفية",
+      "البحيرة",
+      "كفر الشيخ",
+      "دمياط",
+      "بورسعيد",
+      "الإسماعيلية",
+      "السويس",
+      "الفيوم",
+      "بني سويف",
+      "المنيا",
+      "أسيوط",
+      "سوهاج",
+      "قنا",
+      "الأقصر",
+      "أسوان",
+      "البحر الأحمر",
+      "مطروح",
+      "شمال سيناء",
+      "جنوب سيناء",
+      "الوادي الجديد"
+    ],
+    "promo": {
+      "ar": "ورد يزهر للأبد · كل هدية بتتعمل بالإيد مخصوص ليك · توصيل لكل محافظات مصر · عربون ٥٠٪ لتأكيد الطلب",
+      "en": "Forever in Bloom · Every gift is handmade to order · Delivery across Egypt · 50% deposit confirms your order"
+    }
+  },
+  "categories": [
+    {
+      "id": "bouquets",
+      "icon": "chenille-tulip",
+      "ar": "بوكيهات شنيل",
+      "en": "Chenille bouquets"
+    },
+    {
+      "id": "lamps",
+      "icon": "tulip-lamp",
+      "ar": "أباجورات ورد",
+      "en": "Flower lamps"
+    },
+    {
+      "id": "frames",
+      "icon": "mini-frame",
+      "ar": "براويز بتفاصيلك",
+      "en": "Personalized frames"
+    },
+    {
+      "id": "shawls",
+      "icon": "yarn-ball",
+      "ar": "شالات كروشيه",
+      "en": "Crochet shawls"
+    },
+    {
+      "id": "crochet",
+      "icon": "crochet-rose",
+      "ar": "ورد كروشيه",
+      "en": "Crochet blooms"
+    },
+    {
+      "id": "gift-boxes",
+      "icon": "open-gift-box",
+      "ar": "علب هدايا",
+      "en": "Gift boxes"
+    },
+    {
+      "id": "custom",
+      "icon": "gift-tag",
+      "ar": "هدايا بتفاصيلك",
+      "en": "Custom gifts"
+    }
+  ],
+  "products": [
+    {
+      "id": "bouquet-tulip",
+      "cat": "bouquets",
+      "ar": "بوكيه توليب شنيل",
+      "en": "Chenille tulip bouquet",
+      "dAr": "توليب شنيل بدرجات الوردي والليلكي مع زهور صغيرة بيضاء، ملفوف بورق كريمي وشريطة ساتان موف.",
+      "dEn": "Chenille tulips in pink and lilac with tiny white sprigs, wrapped in cream paper and tied with a mauve satin ribbon.",
+      "price": 590,
+      "old": null,
+      "best": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/bouquet-tulip-800.webp",
+        "assets/img/products/bouquet-tulip-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-rose",
+      "cat": "bouquets",
+      "ar": "بوكيه ورد شنيل",
+      "en": "Chenille rose bouquet",
+      "dAr": "ورد شنيل وردي وبورجندي مع لافندر وزهور صغيرة، في ورق كريمي وشريطة برقوقي غامقة.",
+      "dEn": "Pink and burgundy chenille roses with lavender and small blooms, in cream paper with a deep plum ribbon.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/bouquet-rose-800.webp",
+        "assets/img/products/bouquet-rose-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-lily",
+      "cat": "bouquets",
+      "ar": "بوكيه ليليوم شنيل",
+      "en": "Chenille lily bouquet",
+      "dAr": "ليليوم شنيل أبيض وليلكي على سيقان وأوراق خضرا، ومعاه براعم لسه مقفولة.",
+      "dEn": "White and lilac chenille lilies on green stems and leaves, with a few buds still closed.",
+      "price": 620,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/bouquet-lily-800.webp",
+        "assets/img/products/bouquet-lily-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-tulip",
+      "cat": "lamps",
+      "ar": "أباجورة توليب مضيئة",
+      "en": "Glowing tulip lamp",
+      "dAr": "أباجورة على شكل توليبة بإضاءة دافية، بقاعدة قطيفة زيتي وورقتين خضرا، تتحط جنب السرير.",
+      "dEn": "A tulip-shaped lamp with a warm glow, on an olive velvet base with two green leaves, for the bedside.",
+      "price": 760,
+      "old": null,
+      "best": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/lamp-tulip-800.webp",
+        "assets/img/products/lamp-tulip-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-lilac",
+      "cat": "lamps",
+      "ar": "أباجورة توليب ليلكي",
+      "en": "Lilac tulip lamp",
+      "dAr": "توليبة ليلكي بإضاءة بنفسجي ناعمة، على ساق دهبي وورقتين، وتتحط على ترابيزة جنب السرير.",
+      "dEn": "A lilac tulip lamp with a soft violet glow, on a golden stem with two leaves, for a bedside table.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/lamp-lilac-800.webp",
+        "assets/img/products/lamp-lilac-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-unlit",
+      "cat": "lamps",
+      "ar": "أباجورة توليب كريمي",
+      "en": "Cream tulip lamp",
+      "dAr": "توليبة كريمي من قماش ناعم على قاعدة قطيفة زيتي، شكلها هادي حتى وهي مطفية.",
+      "dEn": "A cream tulip lamp in soft fabric on an olive velvet base, calm to look at even when switched off.",
+      "price": 700,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/lamp-unlit-800.webp",
+        "assets/img/products/lamp-unlit-square.webp"
+      ]
+    },
+    {
+      "id": "frame-classic",
+      "cat": "frames",
+      "ar": "برواز خشب فاتح",
+      "en": "Light wood frame",
+      "dAr": "برواز خشب فاتح بمكان فاضي للصورة اللي بتحبها، وعليه باقة صغيرة من ورد شنيل وشريطة وردي.",
+      "dEn": "A light wood frame with room for the photo you love, topped with a small chenille bouquet and a pink ribbon.",
+      "price": 460,
+      "old": null,
+      "best": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/frame-classic-800.webp",
+        "assets/img/products/frame-classic-square.webp"
+      ]
+    },
+    {
+      "id": "frame-lilac",
+      "cat": "frames",
+      "ar": "برواز كريمي بورد ليلكي",
+      "en": "Cream frame with lilac blooms",
+      "dAr": "برواز كريمي واسع عليه فروع ورد ليلكي ووردي، ومكان فاضي للصورة اللي تختارها.",
+      "dEn": "A wide cream frame with sprigs of lilac and pink flowers, and an empty space for the photo you choose.",
+      "price": 510,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/frame-lilac-800.webp",
+        "assets/img/products/frame-lilac-square.webp"
+      ]
+    },
+    {
+      "id": "frame-plum",
+      "cat": "frames",
+      "ar": "برواز خشب بشريطة برقوقي",
+      "en": "Wood frame with plum ribbon",
+      "dAr": "برواز خشب دافي بشريطة برقوقي وتوليبة كريمي صغيرة في النص، وجنبه ورد.",
+      "dEn": "A warm wood frame with a plum ribbon and a small cream tulip at the centre, flowers beside it.",
+      "price": 480,
+      "old": null,
+      "best": false,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/frame-plum-800.webp",
+        "assets/img/products/frame-plum-square.webp"
+      ]
+    },
+    {
+      "id": "shawl-ivory",
+      "cat": "shawls",
+      "ar": "شال كروشيه كريمي",
+      "en": "Ivory crochet shawl",
+      "dAr": "شال كروشيه دانتيل كريمي بحواف برقوقي متدرجة، وعليه ورد كروشيه صغير على الأطراف.",
+      "dEn": "A cream lace crochet shawl with plum edges and small crochet flowers along the borders.",
+      "price": 890,
+      "old": null,
+      "best": true,
+      "leadDays": 10,
+      "images": [
+        "assets/img/products/shawl-ivory-800.webp",
+        "assets/img/products/shawl-ivory-square.webp"
+      ]
+    },
+    {
+      "id": "shawl-lilac",
+      "cat": "shawls",
+      "ar": "شال كروشيه ليلكي",
+      "en": "Lilac crochet shawl",
+      "dAr": "شال كروشيه ليلكي بغرز مخرمة وحواف متدرجة برقوقي، عليه ورد صغير بالوردي والكريمي.",
+      "dEn": "A lilac crochet shawl in open stitches with scalloped plum edges and small pink and cream flowers.",
+      "price": 960,
+      "old": null,
+      "best": false,
+      "leadDays": 10,
+      "images": [
+        "assets/img/products/shawl-lilac-800.webp",
+        "assets/img/products/shawl-lilac-square.webp"
+      ]
+    },
+    {
+      "id": "shawl-rose",
+      "cat": "shawls",
+      "ar": "شال كروشيه وردي",
+      "en": "Rose crochet shawl",
+      "dAr": "شال مثلث كروشيه وردي بغرز مخرمة وحواف ليلكي، عليه ورد كروشيه صغير.",
+      "dEn": "A triangle crochet shawl in rose pink with open stitches, lilac edges and small crochet flowers.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "leadDays": 10,
+      "images": [
+        "assets/img/products/shawl-rose-800.webp",
+        "assets/img/products/shawl-rose-square.webp"
+      ]
+    },
+    {
+      "id": "crochet-bloom",
+      "cat": "crochet",
+      "ar": "وردة وديزي كروشيه",
+      "en": "Crochet rose and daisy",
+      "dAr": "وردة كروشيه ليلكي وديزي وردي بسيقان وأوراق خضرا، على قماش كتان جنب كرة صوف.",
+      "dEn": "A lilac crochet rose and a pink daisy with green stems and leaves, on linen beside a ball of yarn.",
+      "price": 340,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/crochet-bloom-800.webp",
+        "assets/img/products/crochet-bloom-square.webp"
+      ]
+    },
+    {
+      "id": "crochet-heart",
+      "cat": "crochet",
+      "ar": "قلب كروشيه وردي",
+      "en": "Pink crochet heart",
+      "dAr": "قلب كروشيه وردي بغرز مرصوصة، على قماش كتان جنب كرة صوف وورد.",
+      "dEn": "A pink crochet heart in tight stitches, on linen beside a ball of yarn and flowers.",
+      "price": 280,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/crochet-heart-800.webp",
+        "assets/img/products/crochet-heart-square.webp"
+      ]
+    },
+    {
+      "id": "crochet-daisy",
+      "cat": "crochet",
+      "ar": "فازة ديزي كروشيه",
+      "en": "Crochet daisy vase",
+      "dAr": "ديزي كروشيه أبيض بقلب أصفر مع فروع لافندر، متحطوطين في فازة كريمي صغيرة.",
+      "dEn": "White crochet daisies with yellow centres and lavender, in a small cream vase.",
+      "price": 330,
+      "old": null,
+      "best": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/crochet-daisy-800.webp",
+        "assets/img/products/crochet-daisy-square.webp"
+      ]
+    },
+    {
+      "id": "gift-classic",
+      "cat": "gift-boxes",
+      "ar": "بوكس هدية بتوليب",
+      "en": "Tulip gift box",
+      "dAr": "بوكس كريمي بشريطة وردي واسعة، وجواه توليب ليلكي ووردي ملفوف بورق ناعم.",
+      "dEn": "A cream box tied with a pink ribbon, holding lilac and pink tulips wrapped in soft paper.",
+      "price": 680,
+      "old": null,
+      "best": false,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/gift-classic-800.webp",
+        "assets/img/products/gift-classic-square.webp"
+      ]
+    },
+    {
+      "id": "box-closed",
+      "cat": "gift-boxes",
+      "ar": "بوكس برقوقي بفيونكة",
+      "en": "Plum box with bow",
+      "dAr": "بوكس برقوقي مقفول بفيونكة ساتان كريمي كبيرة، وفي نصها توليبة صغيرة متثبتة.",
+      "dEn": "A closed plum box with a cream satin bow and a small tulip tucked in the middle.",
+      "price": 640,
+      "old": null,
+      "best": false,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/box-closed-800.webp",
+        "assets/img/products/box-closed-square.webp"
+      ]
+    },
+    {
+      "id": "box-open",
+      "cat": "gift-boxes",
+      "ar": "بوكس مفتوح بتوليب",
+      "en": "Open tulip box",
+      "dAr": "بوكس كريمي مفتوح فيه توليب برقوقي ووردي وكريمي على ورق ناعم، ومعاه كارت فاضي.",
+      "dEn": "An open cream box with plum, pink and cream tulips on soft tissue, and a blank card beside them.",
+      "price": 740,
+      "old": null,
+      "best": false,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/box-open-800.webp",
+        "assets/img/products/box-open-square.webp"
+      ]
+    },
+    {
+      "id": "custom-gift",
+      "cat": "custom",
+      "ar": "علبة قطيفة بورد شنيل",
+      "en": "Velvet box with chenille flowers",
+      "dAr": "علبة قطيفة برقوقي بشريطة ساتان وورد شنيل فوقها، ومعاها كارت فاضي لكلامك.",
+      "dEn": "A plum velvet box with a satin ribbon and chenille flowers on top, with a blank card for your words.",
+      "price": 560,
+      "old": null,
+      "best": false,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/custom-gift-800.webp",
+        "assets/img/products/custom-gift-square.webp"
+      ]
+    },
+    {
+      "id": "custom-initial",
+      "cat": "custom",
+      "ar": "فازة ورد بتاج فاضي",
+      "en": "Flower vase with blank tag",
+      "dAr": "ورد شنيل في فازة كريمي مضلعة بشريطة موف وتاج بيضاوي فاضي ممكن نكتب عليه اسمك.",
+      "dEn": "Chenille flowers in a ribbed cream vase with a mauve ribbon and a blank oval tag for a name.",
+      "price": 480,
+      "old": null,
+      "best": false,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/custom-initial-800.webp",
+        "assets/img/products/custom-initial-square.webp"
+      ]
+    },
+    {
+      "id": "custom-keepsake",
+      "cat": "custom",
+      "ar": "هدية مغلفة بختم شمع",
+      "en": "Wrapped gift with wax seal",
+      "dAr": "هدية في ورق كريمي بشريطة موف وختم شمع وردي وفرع ورد ليلكي، ومعاها كارت فاضي.",
+      "dEn": "A gift in cream paper with a mauve ribbon, a pink wax seal and a lilac flower sprig, with a blank card.",
+      "price": 590,
+      "old": null,
+      "best": false,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/custom-keepsake-800.webp",
+        "assets/img/products/custom-keepsake-square.webp"
+      ]
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "ar": "عيد ميلاد",
+      "en": "Birthday"
+    },
+    {
+      "id": "engagement",
+      "ar": "خطوبة",
+      "en": "Engagement"
+    },
+    {
+      "id": "graduation",
+      "ar": "تخرج",
+      "en": "Graduation"
+    },
+    {
+      "id": "anniversary",
+      "ar": "ذكرى سنوية",
+      "en": "Anniversary"
+    },
+    {
+      "id": "valentine",
+      "ar": "فالنتاين",
+      "en": "Valentine's"
+    },
+    {
+      "id": "mothers-day",
+      "ar": "عيد الأم",
+      "en": "Mother's Day"
+    },
+    {
+      "id": "friendship",
+      "ar": "لصاحبتك",
+      "en": "Friendship"
+    },
+    {
+      "id": "ramadan-eid",
+      "ar": "رمضان والعيد",
+      "en": "Ramadan & Eid"
+    },
+    {
+      "id": "thank-you",
+      "ar": "شكرًا",
+      "en": "Thank you"
+    },
+    {
+      "id": "just-because",
+      "ar": "من غير مناسبة",
+      "en": "Just because"
+    },
+    {
+      "id": "congratulations",
+      "ar": "مبروك",
+      "en": "Congratulations"
+    }
+  ]
+}

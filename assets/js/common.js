@@ -1,6 +1,7 @@
-/* Laffora shared code: data helpers, i18n strings, cart, header. Used by index.html and product.html */
+/* Florida shared code: data helpers, i18n strings, cart, header. Used by index.html and product.html.
+   Loaded after data.js; the catalog arrives asynchronously (FL.loadCatalog), so nothing here reads FL.catalog at load time. */
 (() => {
-  const C = window.LAFFORA;
+  const FL = window.FL;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const IMG = id => `assets/img/products/${id}-800.webp`;
@@ -78,10 +79,13 @@
     { c: "#FFFFFF", ar: "أبيض", en: "White", tick: "#341D2E" }, { c: "#2B2B2B", ar: "أسود", en: "Black" }
   ];
 
+  function readCart() {
+    try { const c = JSON.parse(localStorage.getItem("fl-cart") || "[]"); return Array.isArray(c) ? c : []; } catch { return []; }
+  }
   const state = {
     lang: localStorage.getItem("fl-lang") || "ar",
     filter: "all",
-    cart: JSON.parse(localStorage.getItem("fl-cart") || "[]"),
+    cart: readCart(),
     build: { type: null, colors: [], occ: null },
     modal: null, qty: 1
   };
@@ -89,11 +93,23 @@
   const u = () => UI[L()];
   const tx = o => o[L()];
   const pName = p => L() === "ar" ? p.ar : p.en;
-  const catOf = id => C.categories.find(c => c.id === id);
+  const catOf = id => FL.catalog.categories.find(c => c.id === id);
+  const prodOf = id => FL.catalog.products.find(p => p.id === id);
   const money = n => new Intl.NumberFormat(L() === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
-  const waLink = text => `https://wa.me/${C.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
-  const igLink = `https://instagram.com/${C.instagram}`;
+  const waLink = text => `https://wa.me/${FL.catalog.settings.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+  const igLink = () => `https://instagram.com/${FL.catalog.settings.instagram}`;
   const save = () => localStorage.setItem("fl-cart", JSON.stringify(state.cart));
+  /* drops cart lines whose product no longer exists in the catalog (old cart, or edited storage), silently */
+  function sanitizeCart() {
+    const before = state.cart.length;
+    state.cart = state.cart.filter(l => l && typeof l === "object" && prodOf(l.id) && Number.isFinite(l.qty) && l.qty >= 1);
+    if (state.cart.length !== before) save();
+  }
+  /* a missing product photo falls back to the placeholder, once */
+  const imgFallback = img => {
+    if (img.dataset.fb) return;
+    img.dataset.fb = "1"; img.removeAttribute("srcset"); img.src = "assets/img/placeholder.svg";
+  };
 
   /* ---------- toast ---------- */
   let tt;
@@ -107,7 +123,7 @@
       <article class="card enter" style="--i:${i}">
         <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">
           ${p.best ? `<span class="badge">${u().best}</span>` : ""}
-          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000">
+          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="FL.imgFallback(this)">
         </a>
         <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${u().quick}</button></div>
         <div class="card-body">
@@ -145,18 +161,18 @@
       $("#cart-form").hidden = true;
     } else {
       lines.innerHTML = state.cart.map((l, i) => {
-        const p = C.products.find(x => x.id === l.id);
-        return `<div class="line"><img src="${small(IMG(p.id))}" alt="" width="76" height="92">
+        const p = prodOf(l.id);
+        return `<div class="line"><img src="${small(imgsOf(p)[0])}" alt="" width="76" height="92" onerror="FL.imgFallback(this)">
           <div><h3>${esc(pName(p))}</h3>
             ${l.colors ? `<small>${u().colors}: ${esc(l.colors)}</small>` : ""}${l.card ? `<small>${u().card}: «${esc(l.card)}»</small>` : ""}
             <div class="qty"><button type="button" data-dec="${i}" aria-label="${u().dec}">−</button><output>${l.qty}</output><button type="button" data-inc="${i}" aria-label="${u().inc}">+</button></div></div>
           <div style="text-align:end"><span class="price">${money(p.price * l.qty)}</span><br><button class="rm" type="button" data-rm="${i}">${u().remove}</button></div></div>`;
       }).join("");
       $("#cart-form").hidden = false;
-      const total = state.cart.reduce((a, l) => a + C.products.find(x => x.id === l.id).price * l.qty, 0);
+      const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
       $("#c-total").textContent = money(total);
-      $("#c-dep-label").textContent = u().deposit(C.depositPercent);
-      $("#c-dep").textContent = money(Math.ceil(total * C.depositPercent / 100));
+      $("#c-dep-label").textContent = u().deposit(FL.catalog.settings.depositPercent);
+      $("#c-dep").textContent = money(Math.ceil(total * FL.catalog.settings.depositPercent / 100));
     }
     $$("[data-inc]").forEach(b => b.onclick = () => { state.cart[b.dataset.inc].qty++; save(); renderCart(); });
     $$("[data-dec]").forEach(b => b.onclick = () => { const l = state.cart[b.dataset.dec]; if (--l.qty < 1) state.cart.splice(b.dataset.dec, 1); save(); renderCart(); });
@@ -165,15 +181,15 @@
   }
   function orderText() {
     const ar = L() === "ar";
-    const total = state.cart.reduce((a, l) => a + C.products.find(x => x.id === l.id).price * l.qty, 0);
+    const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
     const out = [ar ? "أهلاً لافورا 🤍 عايز/ة أطلب:" : "Hi Laffora 🤍 I'd like to order:", ""];
     state.cart.forEach(l => {
-      const p = C.products.find(x => x.id === l.id);
+      const p = prodOf(l.id);
       out.push(`• ${pName(p)} × ${l.qty} — ${money(p.price * l.qty)}`);
       if (l.colors) out.push(`   ${u().colors}: ${l.colors}`);
       if (l.card) out.push(`   ${u().card}: «${l.card}»`);
     });
-    out.push("", `${ar ? "الإجمالي" : "Total"}: ${money(total)}`, `${u().deposit(C.depositPercent)}: ${money(Math.ceil(total * C.depositPercent / 100))}`, "");
+    out.push("", `${ar ? "الإجمالي" : "Total"}: ${money(total)}`, `${u().deposit(FL.catalog.settings.depositPercent)}: ${money(Math.ceil(total * FL.catalog.settings.depositPercent / 100))}`, "");
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
     out.push(`${ar ? "الموبايل" : "Mobile"}: ${$("#c-phone").value.trim()}`);
     out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
@@ -222,21 +238,22 @@
   };
 
   function renderPromo() {
-    const t = C.promo && tx(C.promo);
+    const t = FL.catalog.settings.promo && tx(FL.catalog.settings.promo);
     $("#promo").hidden = !t;
     if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
   }
   function renderGov() {
-    $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + C.governorates.map(g => `<option>${g}</option>`).join("");
+    $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${g}</option>`).join("");
   }
 
   /* wires header, language toggle and cart drawer. onLang() re-renders the page. */
   function initCommon(onLang) {
+    sanitizeCart();
     $$("[data-i18n]").forEach(el => AR[el.dataset.i18n] = el.innerHTML);
     $$("[data-i18n-ph]").forEach(el => AR["ph_" + el.dataset.i18nPh] = el.placeholder);
     $$("[data-i18n-aria]").forEach(el => AR["aria_" + el.dataset.i18nAria] = el.getAttribute("aria-label"));
     $$("[data-wa]").forEach(a => a.href = waLink(""));
-    $$("[data-ig]").forEach(a => a.href = igLink);
+    $$("[data-ig]").forEach(a => a.href = igLink());
     const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
 
     $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; localStorage.setItem("fl-lang", state.lang); onLang(); };
@@ -249,7 +266,7 @@
     $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) window.open(waLink(orderText()), "_blank", "noopener"); });
     $("#copy-order").onclick = async () => {
       if (!validCart()) return;
-      try { await navigator.clipboard.writeText(orderText()); toast(u().copied); window.open(igLink, "_blank", "noopener"); }
+      try { await navigator.clipboard.writeText(orderText()); toast(u().copied); window.open(igLink(), "_blank", "noopener"); }
       catch { toast(u().copied); }
     };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
@@ -257,6 +274,27 @@
     addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 10), { passive: true });
   }
 
-  window.LF = { C, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, money, waLink, igLink, save, toast,
-    imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon };
+  /* shown instead of the page when the catalog can't be loaded: friendly message plus a retry button */
+  const LOAD_ERR = {
+    ar: { msg: "مش قادرين نحمّل المنتجات دلوقتي.", retry: "حاول تاني", toggle: "EN" },
+    en: { msg: "We couldn't load the gifts right now.", retry: "Try again", toggle: "عربي" }
+  };
+  function showLoadError() {
+    console.error("catalog load failed");
+    const main = $("#main"); if (!main) return;
+    const render = () => {
+      const t = LOAD_ERR[L()];
+      document.documentElement.lang = L(); document.documentElement.dir = L() === "ar" ? "rtl" : "ltr";
+      document.documentElement.classList.remove("i18n-pending");
+      main.innerHTML = `<div class="pdp-nf" role="alert"><img src="assets/img/placeholder.svg" alt="" width="120" height="120"><p>${t.msg}</p><button class="btn btn-dark" type="button" id="load-retry">${t.retry}</button></div>`;
+      $("#load-retry").onclick = () => location.reload();
+      const lb = $("#lang-btn"); if (lb) lb.textContent = t.toggle;
+    };
+    const lb = $("#lang-btn");
+    if (lb) lb.onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; try { localStorage.setItem("fl-lang", state.lang); } catch {} render(); };
+    render();
+  }
+
+  Object.assign(window.FL, { $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, waLink, igLink, save, toast,
+    imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

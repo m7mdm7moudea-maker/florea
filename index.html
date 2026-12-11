@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>(function(){var d=document.documentElement,l='ar';try{if(localStorage.getItem('fl-lang')==='en')l='en'}catch(e){}d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(l==='en'){d.classList.add('i18n-pending');setTimeout(function(){d.classList.remove('i18n-pending')},3000)}var h='assets/img/hero/plum-tulips-',r=l==='ar'?'rtl':'ltr';[[h+'mobile.webp','(max-width:767px)'],[h+r+'-1280.webp','(min-width:768px) and (max-width:1399px)'],[h+r+'-1920.webp','(min-width:1400px)']].forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.href=x[0];k.media=x[1];document.head.appendChild(k)});})();</script>
+<script>(function(){var d=document.documentElement,l='ar';try{if(localStorage.getItem('fl-lang')==='en')l='en'}catch(e){}d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(l==='en'){d.classList.add('i18n-pending');setTimeout(function(){d.classList.remove('i18n-pending')},3000)}var h='assets/img/hero/chenille-tulips-',r=l==='ar'?'rtl':'ltr';[[h+'mobile.webp','(max-width:767px)'],[h+r+'-1280.webp','(min-width:768px) and (max-width:1399px)'],[h+r+'-1920.webp','(min-width:1400px)']].forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.href=x[0];k.media=x[1];document.head.appendChild(k)});})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لافورا | ورد وهدايا هاند ميد</title>
 <meta name="description" content="لافورا — بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد مخصوص ليك. توصيل لكل محافظات مصر.">
@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
 <script defer src="assets/js/config.js"></script>
+<script defer src="assets/js/data.js"></script>
 <script defer src="assets/js/common.js"></script>
 <script defer src="assets/js/app.js"></script>
 </head>
@@ -90,7 +91,7 @@
   <!-- HERO -->
   <section class="hero" id="top">
     <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
-    <script>(function(){var r=document.documentElement.dir==='rtl'?'rtl':'ltr',s='assets/img/hero/plum-tulips-';document.getElementById('hero-slides').innerHTML='<picture class="on" data-d="'+r+'"><source media="(max-width:767px)" srcset="'+s+'mobile.webp"><source media="(min-width:1400px)" srcset="'+s+r+'-1920.webp"><img src="'+s+r+'-1280.webp" alt="" fetchpriority="high" width="1280" height="720"></picture>'})();</script>
+    <script>(function(){var r=document.documentElement.dir==='rtl'?'rtl':'ltr',s='assets/img/hero/chenille-tulips-';document.getElementById('hero-slides').innerHTML='<picture class="on" data-d="'+r+'"><source media="(max-width:767px)" srcset="'+s+'mobile.webp"><source media="(min-width:1400px)" srcset="'+s+r+'-1920.webp"><img src="'+s+r+'-1280.webp" alt="" fetchpriority="high" width="1280" height="720"></picture>'})();</script>
     <div class="hero-shade"></div>
     <img class="float f1" src="assets/img/deco/chenille-tulip.svg" alt="" aria-hidden="true">
     <img class="float f2" src="assets/img/deco/crochet-heart.svg" alt="" aria-hidden="true">
@@ -112,8 +113,8 @@
   <section class="trust" id="trust">
     <div class="wrap trust-row">
       <div class="trust-item"><img src="assets/img/deco/craft-scissors.svg" alt=""><div><b data-i18n="t1">معمولة بالإيد</b><span data-i18n="t1s">كل قطعة بتتعمل لما تطلبها</span></div></div>
-      <div class="trust-item"><img src="assets/img/deco/abstract-ribbon-petal.svg" alt=""><div><b data-i18n="t2">بألوانك وكلامك</b><span data-i18n="t2s">اختار الألوان واكتب الكارت</span></div></div>
-      <div class="trust-item"><img src="assets/img/deco/botanical-sprig.svg" alt=""><div><b data-i18n="t3">ورد ما بيدبلش</b><span data-i18n="t3s">ذكرى بتفضل سنين</span></div></div>
+      <div class="trust-item"><img src="assets/img/deco/curved-ribbon.svg" alt=""><div><b data-i18n="t2">بألوانك وكلامك</b><span data-i18n="t2s">اختار الألوان واكتب الكارت</span></div></div>
+      <div class="trust-item"><img src="assets/img/deco/tulip-sprig.svg" alt=""><div><b data-i18n="t3">ورد ما بيدبلش</b><span data-i18n="t3s">ذكرى بتفضل سنين</span></div></div>
       <div class="trust-item"><img src="assets/img/deco/gift-box.svg" alt=""><div><b data-i18n="t4">لكل المحافظات</b><span data-i18n="t4s">توصيل لحد باب البيت</span></div></div>
     </div>
   </section>
@@ -195,9 +196,9 @@
 
       <div class="preview reveal" aria-live="polite">
         <div class="preview-card" id="preview-card">
-          <div class="preview-img"><img id="pv-img" src="assets/img/products/blush-tulips-800.webp" alt="" width="800" height="1000" loading="lazy"></div>
+          <div class="preview-img"><img id="pv-img" src="assets/img/products/bouquet-tulip-800.webp" alt="" onerror="FL.imgFallback(this)" width="800" height="1000" loading="lazy"></div>
           <div class="preview-tag">
-            <img src="assets/img/logo/symbol.svg" alt="" class="pv-mark">
+            <img src="assets/img/deco/florida-petal.svg" alt="" class="pv-mark">
             <p class="pv-msg" id="pv-msg" data-i18n="cu_pv_default">كلامك هيظهر هنا…</p>
             <div class="pv-dots" id="pv-dots"></div>
             <span class="pv-occ" id="pv-occ"></span>
@@ -232,9 +233,9 @@
   <section class="section story" id="story">
     <div class="wrap story-grid">
       <div class="story-media">
-        <img class="s-a reveal" src="assets/img/life/making-flowers-480.webp" srcset="assets/img/life/making-flowers-480.webp 480w, assets/img/life/making-flowers-960.webp 960w" sizes="(max-width:860px) 60vw, 28vw" alt="" loading="lazy" width="960" height="1200">
-        <img class="s-b reveal" src="assets/img/life/tying-a-ribbon-480.webp" srcset="assets/img/life/tying-a-ribbon-480.webp 480w, assets/img/life/tying-a-ribbon-960.webp 960w" sizes="(max-width:860px) 60vw, 28vw" alt="" loading="lazy" width="960" height="1200">
-        <img class="s-seal" src="assets/img/logo/symbol.svg" alt="" aria-hidden="true">
+        <img class="s-a reveal" src="assets/img/life/life-desk-480.webp" srcset="assets/img/life/life-desk-480.webp 480w, assets/img/life/life-desk-960.webp 960w" sizes="(max-width:860px) 60vw, 28vw" alt="" loading="lazy" width="960" height="1200">
+        <img class="s-b reveal" src="assets/img/life/life-ribbon-480.webp" srcset="assets/img/life/life-ribbon-480.webp 480w, assets/img/life/life-ribbon-960.webp 960w" sizes="(max-width:860px) 60vw, 28vw" alt="" loading="lazy" width="960" height="1200">
+        <img class="s-seal" src="assets/img/deco/florida-petal.svg" alt="" aria-hidden="true">
       </div>
       <div class="story-copy reveal">
         <p class="eyebrow dark" data-i18n="st_eyebrow">حكايتنا</p>
@@ -265,7 +266,7 @@
 
   <!-- CTA -->
   <section class="cta">
-    <img class="cta-pattern" src="assets/img/deco/gift-wrap-repeat-dark.svg" alt="" aria-hidden="true">
+    <img class="cta-pattern" src="assets/img/deco/wrapping-paper.svg" alt="" aria-hidden="true">
     <div class="wrap cta-inner reveal">
       <h2 data-i18n="cta_title">في حد في بالك دلوقتي؟</h2>
       <p data-i18n="cta_sub">قولنا مين ومناسبة إيه، وإحنا نقترح عليك الهدية.</p>
