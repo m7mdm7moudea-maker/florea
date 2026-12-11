@@ -9,6 +9,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # never serve repo internals if they ever get uploaded
 RewriteRule ^(\.git|docs|scripts|tests|\.claude|\.superpowers)(/|$) - [R=404,L]
 RewriteRule (^|/)\.(?!well-known) - [R=404,L]
+RewriteRule ^README\.md$ - [R=404,L]
 
 ErrorDocument 404 /index.html
 
