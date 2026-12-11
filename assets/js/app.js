@@ -100,14 +100,14 @@
       const n = FL.catalog.products.filter(p => p.cat === c.id).length;
       return `<a class="cat reveal" style="--d:${i * 60}ms" href="#shop" data-cat="${c.id}">
         <img class="ph" src="${small(imgsOf(first)[0])}" srcset="${srcset(imgsOf(first)[0])}" sizes="(max-width:1100px) 200px, 14vw" alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
-        <div class="cat-body"><img src="assets/img/deco/${c.icon}.svg" alt=""><b>${tx(c)}</b><small>${u().items(n)}</small></div></a>`;
+        <div class="cat-body"><img src="assets/img/deco/${c.icon}.svg" alt=""><b>${esc(tx(c))}</b><small>${u().items(n)}</small></div></a>`;
     }).join("");
     $$("#cat-rail .cat").forEach(a => a.onclick = () => { state.filter = a.dataset.cat; renderShop(); });
   }
 
   /* ---------- shop ---------- */
   function renderShop() {
-    const tabs = [{ id: "all", label: u().all }, ...FL.catalog.categories.map(c => ({ id: c.id, label: tx(c) }))];
+    const tabs = [{ id: "all", label: u().all }, ...FL.catalog.categories.map(c => ({ id: c.id, label: esc(tx(c)) }))];
     $("#filters").innerHTML = tabs.map(t => `<button type="button" data-f="${t.id}" aria-pressed="${state.filter === t.id}">${t.label}</button>`).join("");
     $$("#filters button").forEach(b => b.onclick = () => { state.filter = b.dataset.f; renderShop(); });
     $("#shop h2").textContent = state.filter === "all" ? (L() === "ar" ? AR.shop_title : EN.shop_title) : tx(catOf(state.filter));
@@ -121,7 +121,7 @@
   function renderOcc() {
     $("#occ-rail").innerHTML = FL.catalog.occasions.map(o => `<button class="occ" type="button" data-occ="${o.id}">
       <img src="assets/img/occ/${o.id}-480.webp" srcset="assets/img/occ/${o.id}-480.webp 480w, assets/img/occ/${o.id}-social-portrait.webp 1080w" sizes="(max-width:700px) 230px, 300px" alt="" loading="lazy" width="1080" height="1350">
-      <span>${tx(o)}<svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>`).join("");
+      <span>${esc(tx(o))}<svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>`).join("");
     $$("#occ-rail .occ").forEach(b => b.onclick = () => {
       state.build.occ = b.dataset.occ; renderBuilder(); $("#custom").scrollIntoView({ behavior: "smooth" });
     });
@@ -131,9 +131,9 @@
   /* ---------- custom builder ---------- */
   function renderBuilder() {
     const b = state.build;
-    $("#b-type").innerHTML = FL.catalog.categories.map(c => `<button type="button" data-v="${c.id}" aria-pressed="${b.type === c.id}">${tx(c)}</button>`).join("");
+    $("#b-type").innerHTML = FL.catalog.categories.map(c => `<button type="button" data-v="${c.id}" aria-pressed="${b.type === c.id}">${esc(tx(c))}</button>`).join("");
     $("#b-colors").innerHTML = COLORS.map((c, i) => `<button type="button" data-v="${i}" style="--c:${c.c};${c.tick ? "--tick:" + c.tick : ""}" aria-pressed="${b.colors.includes(i)}" aria-label="${tx(c)}" title="${tx(c)}"></button>`).join("");
-    $("#b-occ").innerHTML = FL.catalog.occasions.map(o => `<button type="button" data-v="${o.id}" aria-pressed="${b.occ === o.id}">${tx(o)}</button>`).join("");
+    $("#b-occ").innerHTML = FL.catalog.occasions.map(o => `<button type="button" data-v="${o.id}" aria-pressed="${b.occ === o.id}">${esc(tx(o))}</button>`).join("");
     $$("#b-type button").forEach(x => x.onclick = () => { b.type = x.dataset.v; renderBuilder(); });
     $$("#b-colors button").forEach(x => x.onclick = () => {
       const v = +x.dataset.v; const k = b.colors.indexOf(v);

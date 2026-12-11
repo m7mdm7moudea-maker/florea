@@ -82,7 +82,7 @@
     $("#pdp").innerHTML = `
       <nav class="crumbs" aria-label="${L() === "ar" ? "مسار الصفحة" : "Breadcrumb"}"><ol>
         <li><a href="index.html#shop">${tt.home}</a></li>
-        <li><a href="index.html?cat=${p.cat}#shop">${tx(catOf(p.cat))}</a></li>
+        <li><a href="index.html?cat=${esc(p.cat)}#shop">${esc(tx(catOf(p.cat)))}</a></li>
         <li aria-current="page">${esc(name)}</li></ol></nav>
       <div class="pdp">
         <div class="pdp-gallery" role="group" aria-roledescription="carousel" aria-label="${tt.gallery}" tabindex="0" id="g">
@@ -96,14 +96,14 @@
           ${many ? `<ul class="g-thumbs" aria-label="${tt.thumbs}">${imgs.map((src, i) => `<li><button type="button" data-t="${i}" aria-label="${tt.of(i + 1, imgs.length)}" aria-current="${i === idx}"><img src="${small(src)}" alt="" loading="lazy" width="120" height="150" onerror="window.FL&&FL.imgFallback(this)"></button></li>`).join("")}</ul>` : ""}
         </div>
         <div class="pdp-info">
-          <p class="eyebrow dark">${tx(catOf(p.cat))}</p>
+          <p class="eyebrow dark">${esc(tx(catOf(p.cat)))}</p>
           <div class="pdp-title"><h1>${esc(name)}</h1>${FL.heartHTML(p.id, name)}</div>
           <p class="price pdp-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
           <p class="muted pdp-desc">${esc(desc)}</p>
           <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
           <label class="field"><span>${tt.card}</span><input id="p-card" type="text" maxlength="160"></label>
           <div class="qty-row">
-            <div class="qty" role="group" aria-label="${tt.qty}"><button type="button" id="p-minus" aria-label="${u().dec}">−</button><output id="p-qty" aria-live="polite">${qty}</output><button type="button" id="p-plus" aria-label="${u().inc}">+</button></div>
+            <div class="qty" role="group" aria-label="${tt.qty}"><button type="button" id="p-minus" aria-label="${u().dec}">−</button><output id="p-qty" aria-live="polite">${FL.num(qty)}</output><button type="button" id="p-plus" aria-label="${u().inc}">+</button></div>
             <button class="btn btn-dark grow" type="button" id="p-add">${tt.add}</button>
           </div>
           <button class="btn btn-outline wide" type="button" id="p-wa">${tt.wa}</button>
@@ -113,8 +113,8 @@
       </div>`;
     bindGallery(imgs.length);
     FL.$$("#pdp [data-fav]").forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
-    $("#p-plus").onclick = () => $("#p-qty").textContent = ++qty;
-    $("#p-minus").onclick = () => $("#p-qty").textContent = qty = Math.max(1, qty - 1);
+    $("#p-plus").onclick = () => $("#p-qty").textContent = FL.num(++qty);
+    $("#p-minus").onclick = () => $("#p-qty").textContent = FL.num(qty = Math.max(1, qty - 1));
     $("#p-add").onclick = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim());
     $("#p-wa").onclick = () => {
       const ar = L() === "ar", c = $("#p-colors").value.trim(), k = $("#p-card").value.trim();

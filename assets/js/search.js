@@ -154,7 +154,7 @@
     function sync() {
       $$("[data-fav]").forEach(b => b.setAttribute("aria-pressed", favs.has(b.dataset.fav)));
       const n = favProducts().length, c = $("#fav-count");
-      if (c) { c.hidden = !n; c.textContent = n; }
+      if (c) { c.hidden = !n; c.textContent = FL.num ? FL.num(n) : n; }
       const fb = $("#fav-btn"), ar = FL.L() === "ar", base = ar ? FL.AR.aria_favs : FL.EN.favs;
       if (fb && base) fb.setAttribute("aria-label", n ? `${base} (${ar ? n.toLocaleString("ar-EG") : n})` : base);
       if (dlg && dlg.open && mode === "favs") renderBody();

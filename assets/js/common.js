@@ -15,7 +15,7 @@
   const EN = {
     skip: "Skip to content", menu: "Menu", cart: "Gift bag", search: "Search", favs: "Favourites",
     promo: "Offers", mainnav: "Main navigation", logo: "Florida", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
-    workshop: "From the workshop", links: "Links", wa: "WhatsApp", close: "Close",
+    workshop: "From the workshop", links: "Links", wa: "WhatsApp", ig: "Instagram", close: "Close",
     nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
     hero_eyebrow: "Handmade to order in Egypt",
     hero_title: "Forever <em>in Bloom</em>",
@@ -55,8 +55,8 @@
       searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
-      count: n => n === 1 ? "نتيجة واحدة" : `${n.toLocaleString("ar-EG")} نتيجة`,
-      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => `${n} قطعة`,
+      count: n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} نتايج` : `${n.toLocaleString("ar-EG")} نتيجة`,
+      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
       faq: [
         ["الورد بيدبل؟", "الشنيل والكروشيه مش بيدبلوا زي الورد الطبيعي. وللحفاظ عليهم، خليهم بعيد عن المية والشمس المباشرة."],
         ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، وبنأكد التفاصيل معاك على واتساب."],
@@ -71,7 +71,7 @@
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
       count: n => n === 1 ? "1 result" : `${n} results`,
-      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => `${n} items`,
+      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
       faq: [
         ["Do the flowers wilt?", "Chenille and crochet don't wilt like fresh flowers. To look after them, keep them away from water and direct sun."],
         ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we confirm the details with you on WhatsApp."],
@@ -103,6 +103,8 @@
     modal: null, qty: 1
   };
   const L = () => state.lang;
+  /* one number format for the whole UI: Arabic-Indic digits in Arabic, Latin in English (prices already follow the same rule) */
+  const num = n => L() === "ar" ? Number(n).toLocaleString("ar-EG") : String(n);
   const u = () => UI[L()];
   const tx = o => o[L()];
   const pName = p => L() === "ar" ? p.ar : p.en;
@@ -147,7 +149,7 @@
         ${heartHTML(p.id, pName(p))}
         <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${u().quick}</button></div>
         <div class="card-body">
-          <div><h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3><span class="card-cat">${tx(catOf(p.cat))}</span></div>
+          <div><h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3><span class="card-cat">${esc(tx(catOf(p.cat)))}</span></div>
           <span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
         </div>
       </article>`;
@@ -178,7 +180,7 @@
   }
   function renderCart() {
     const n = state.cart.reduce((a, l) => a + l.qty, 0);
-    const cc = $("#cart-count"); cc.hidden = !n; cc.textContent = n;
+    const cc = $("#cart-count"); cc.hidden = !n; cc.textContent = num(n);
     const lines = $("#cart-lines");
     if (!state.cart.length) {
       lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${$("#shop") ? "#shop" : "index.html#shop"}" data-close-cart>${u().emptyCta}</a></div>`;
@@ -189,7 +191,7 @@
         return `<div class="line"><img src="${small(imgsOf(p)[0])}" alt="" width="76" height="92" onerror="window.FL&&FL.imgFallback(this)">
           <div><h3>${esc(pName(p))}</h3>
             ${l.colors ? `<small>${u().colors}: ${esc(l.colors)}</small>` : ""}${l.card ? `<small>${u().card}: «${esc(l.card)}»</small>` : ""}
-            <div class="qty"><button type="button" data-dec="${i}" aria-label="${u().dec}">−</button><output>${l.qty}</output><button type="button" data-inc="${i}" aria-label="${u().inc}">+</button></div></div>
+            <div class="qty"><button type="button" data-dec="${i}" aria-label="${u().dec}">−</button><output>${num(l.qty)}</output><button type="button" data-inc="${i}" aria-label="${u().inc}">+</button></div></div>
           <div style="text-align:end"><span class="price">${money(p.price * l.qty)}</span><br><button class="rm" type="button" data-rm="${i}">${u().remove}</button></div></div>`;
       }).join("");
       $("#cart-form").hidden = false;
@@ -203,6 +205,11 @@
     $$("[data-rm]").forEach(b => b.onclick = () => { state.cart.splice(b.dataset.rm, 1); save(); renderCart(); });
     $$("#cart-lines [data-close-cart]").forEach(b => b.onclick = closeCart);
   }
+  /* "2026-12-24" -> "الخميس ٢٤ ديسمبر" / "Thursday 24 December" (parsed as a local date, no timezone shift) */
+  const dateText = v => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), d = m && new Date(+m[1], +m[2] - 1, +m[3]);
+    return d && !isNaN(d) ? d.toLocaleDateString(L() === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" }) : v;
+  };
   function orderText() {
     const ar = L() === "ar";
     const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
@@ -215,9 +222,9 @@
     });
     out.push("", `${ar ? "الإجمالي" : "Total"}: ${moneyText(total)}`, `${u().deposit(FL.catalog.settings.depositPercent)}: ${moneyText(Math.ceil(total * FL.catalog.settings.depositPercent / 100))}`, "");
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
-    out.push(`${ar ? "الموبايل" : "Mobile"}: ${$("#c-phone").value.trim()}`);
+    out.push(`${ar ? "الموبايل" : "Mobile"}: ${normPhone($("#c-phone").value)}`); /* Latin digits so WhatsApp turns it into a link */
     out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
-    if ($("#c-date").value) out.push(`${ar ? "محتاجها يوم" : "Needed by"}: ${$("#c-date").value}`);
+    if ($("#c-date").value) out.push(`${ar ? "محتاجها يوم" : "Needed by"}: ${dateText($("#c-date").value)}`);
     if ($("#c-notes").value.trim()) out.push(`${ar ? "ملاحظات" : "Notes"}: ${$("#c-notes").value.trim()}`);
     return out.join("\n");
   }
@@ -267,7 +274,7 @@
     if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
   }
   function renderGov() {
-    $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${g}</option>`).join("");
+    $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${esc(g)}</option>`).join("");
   }
 
   /* copy failed (blocked clipboard, in-app browsers): show the order in a selectable box with a clear message. null hides the box. */
@@ -332,12 +339,14 @@
       main.innerHTML = `<div class="pdp-nf" role="alert"><img src="assets/img/placeholder.svg" alt="" width="120" height="120"><p>${t.msg}</p><button class="btn btn-dark" type="button" id="load-retry">${t.retry}</button></div>`;
       $("#load-retry").onclick = () => location.reload();
       const lb = $("#lang-btn"); if (lb) lb.textContent = t.toggle;
+      /* nothing works without the catalog, so don't leave dead buttons in the header */
+      ["#cart-btn", "#search-btn", "#fav-btn", "#menu-btn"].forEach(s => { const b = $(s); if (b) b.hidden = true; });
     };
     const lb = $("#lang-btn");
     if (lb) lb.onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); render(); };
     render();
   }
 
-  Object.assign(window.FL, { $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
+  Object.assign(window.FL, { num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
     imgsOf, heartHTML, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();
