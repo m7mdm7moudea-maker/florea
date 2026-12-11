@@ -30,7 +30,7 @@ check('local-refs-exist', () => {
     if (!existsSync(target)) errors.push(`${file}: ${ref}`);
   };
   for (const f of [...list('', ['.html']), ...list('assets/css', ['.css'])]) {
-    const s = read(f);
+    const s = read(f).replace(/url\(\s*"data:[^"]*"\s*\)|url\(\s*'data:[^']*'\s*\)/g, ''); /* inline SVGs reference their own ids (href='#g'), not files */
     for (const m of s.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/g)) test(f, m[1]);
     for (const m of s.matchAll(/\bsrcset\s*=\s*["']([^"']*)["']/g)) m[1].split(',').forEach(c => test(f, c.trim().split(/\s+/)[0]));
     for (const m of s.matchAll(/url\(\s*["']?([^"')]*)["']?\s*\)/g)) test(f, m[1]);
