@@ -280,6 +280,40 @@ check('robots', () => {
   return errors;
 });
 
+/* nothing shipped may still say the old brand (docs/, scripts/, tests/ and README are not shipped) */
+const shippedFiles = (dir = '') => {
+  const out = [], skip = /^(\.git|\.superpowers|\.claude|\.playwright-mcp|node_modules|docs|scripts|tests)$/;
+  for (const n of readdirSync(join(ROOT, dir))) {
+    const rel = dir ? `${dir}/${n}` : n, st = statSync(join(ROOT, rel));
+    if (st.isDirectory()) { if (!skip.test(n)) out.push(...shippedFiles(rel)); }
+    else if (/\.(html|css|js|mjs|json|svg|xml|txt|webmanifest)$/.test(n)) out.push(rel);
+  }
+  return out;
+};
+check('no-old-brand', () => {
+  const re = /florida|فلوريدا/i, errors = [];
+  for (const f of shippedFiles()) read(f).split(/\r?\n/).forEach((l, i) => { if (re.test(l)) errors.push(`${f}:${i + 1}: ${l.trim().slice(0, 80)}`); });
+  return errors;
+});
+
+/* Instagram: no hard-coded instagram.com links in pages; every IG element is data-ig/data-ig-only and starts hidden; JS hides them when the handle is empty */
+check('instagram-hidden-when-empty', () => {
+  const errors = [];
+  for (const f of [...list('', ['.html']), ...list('p', ['.html'])]) {
+    const s = read(f);
+    if (/instagram\.com/i.test(s)) errors.push(`${f}: hard-coded instagram.com link`);
+    for (const m of s.matchAll(/<(?:a|button)\b[^>]*\bdata-(?:ig|ig-only)\b[^>]*>/g)) if (!/\shidden(\s|>|=)/.test(m[0])) errors.push(`${f}: Instagram element not hidden by default: ${m[0].slice(0, 70)}`);
+  }
+  const html = read('index.html') + read('product.html');
+  if (/href="#"[^>]*data-i18n="(?:ig|cta_ig|st_cta)"/.test(html) && !/data-ig/.test(html)) errors.push('Instagram links without data-ig');
+  const js = read('assets/js/common.js');
+  if (!/return h \? `https:\/\/instagram\.com\/\$\{h\}` : ""/.test(js)) errors.push('common.js: igLink must return "" for an empty handle');
+  if (!/\.hidden = !ig/.test(js)) errors.push('common.js: Instagram elements must be hidden when igLink() is empty');
+  if (!/\bdata-ig-only\b/.test(read('index.html')) || !/id="copy-order"[^>]*data-ig-only/.test(read('product.html'))) errors.push('copy-order must be tied to Instagram (data-ig-only)');
+  if (catalog().settings.instagram !== '' && !/^[A-Za-z0-9._]+$/.test(catalog().settings.instagram)) errors.push('catalog settings.instagram must be empty or a plain handle');
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;
