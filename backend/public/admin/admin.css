@@ -229,3 +229,6 @@ details>summary::-webkit-details-marker{display:none}
 .timeline li{display:grid;gap:2px;justify-items:start;padding-inline-start:14px;border-inline-start:3px dashed var(--line)}
 .section-gap{margin-top:14px}
 section.card+section.card,section.card+details.card{margin-top:14px}
+.irow{border:2px dashed var(--line);border-radius:var(--r-sm);padding:12px;margin:0;display:grid;gap:4px;min-width:0}
+.sum{font-weight:700;color:var(--plum);background:var(--ivory);padding:10px 14px;border-radius:var(--r-sm)}
+.sum small{display:block;font-weight:400;color:var(--muted)}

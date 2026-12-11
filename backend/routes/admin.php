@@ -43,7 +43,11 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
     Route::put('products/{product}/images', [ProductImageController::class, 'reorder'])->name('products.images.reorder');
     Route::delete('products/{product}/images/{index}', [ProductImageController::class, 'destroy'])->whereNumber('index')->name('products.images.destroy');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::patch('orders/{order}', [OrderController::class, 'update'])->whereNumber('order')->name('orders.update');
+    Route::patch('orders/{order}/items/{item}', [OrderController::class, 'updateItem'])->whereNumber(['order', 'item'])->name('orders.items.update');
     Route::post('orders/{order}/status', [OrderStatusController::class, 'store'])->whereNumber('order')->name('orders.status');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->whereNumber('order')->name('orders.payments.store');
     Route::get('orders/{order}/items/{item}/photo', [OrderPhotoController::class, 'show'])->whereNumber(['order', 'item'])->name('orders.items.photo');

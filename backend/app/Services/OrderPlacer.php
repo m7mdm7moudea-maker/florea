@@ -70,7 +70,7 @@ class OrderPlacer
                 $maxLead = max($maxLead, (int) config('florea.custom_lead_days'));
                 $rows[] = [
                     'kind' => 'custom', 'product_id' => null,
-                    'name_snapshot' => 'هدية مخصوصة: '.$this->categoryName($spec['type'] ?? ''),
+                    'name_snapshot' => 'هدية مخصوصة: '.($spec['text'] !== '' ? $spec['text'] : $this->categoryName($spec['type'] ?? '')),
                     'unit_price' => $price, 'qty' => $qty,
                     'colors' => null, 'card_text' => $spec['card'] ?? null,
                     'photo_path' => $photo, 'spec' => $spec,
@@ -169,6 +169,8 @@ class OrderPlacer
             'colors' => $colors,
             'occ' => (string) ($spec['occ'] ?? ''),
             'card' => (string) ($spec['card'] ?? ''),
+            // Free-text description typed by an admin for a manual custom item.
+            'text' => mb_substr(trim((string) ($spec['text'] ?? '')), 0, 200),
         ];
     }
 

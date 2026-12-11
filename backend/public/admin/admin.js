@@ -55,6 +55,7 @@
     try { d = JSON.parse(raw); } catch (e) { return false; }
     var form = document.querySelectorAll("form[data-ajax]")[d.i];
     if (!form || !Array.isArray(d.f)) return false;
+    form.dispatchEvent(new CustomEvent("fa:restore", { detail: { fields: d.f } }));
     var seen = {};
     d.f.forEach(function (f) {
       var all = form.querySelectorAll('[name="' + f.n.replace(/"/g, '\\"') + '"]');
@@ -68,6 +69,7 @@
         el.value = f.v;
       }
     });
+    form.dispatchEvent(new CustomEvent("fa:restored"));
     FA.toast(MSG_RESTORED);
     return true;
   };
@@ -221,9 +223,110 @@
     };
   };
 
+  /* ---------- order items editor (manual order form) ---------- */
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  function arNum(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬").replace(/\d/g, function (d) { return AR_DIGITS[d]; });
+  }
+
+  FA.itemsForm = function (form) {
+    var host = form.querySelector("[data-rows]");
+    var tpl = form.querySelector("[data-item-tpl]");
+    var add = form.querySelector("[data-add-item]");
+    var sum = form.querySelector("[data-sum]");
+    if (!host || !tpl) return;
+    var next = 0;
+
+    function rows() { return host.querySelectorAll("[data-row]"); }
+
+    function recalc() {
+      var total = 0, pending = false;
+      rows().forEach(function (row, i) {
+        var t = row.querySelector("[data-row-title]");
+        if (t) t.textContent = "بند " + arNum(i + 1);
+        var kind = row.querySelector("[data-kind]").value;
+        var opt = row.querySelector("[data-product]").selectedOptions[0];
+        var priceEl = row.querySelector("[data-price]");
+        var qty = Math.max(1, parseInt(row.querySelector("[data-qty]").value, 10) || 1);
+        var typed = priceEl.value.trim();
+        var price = typed !== "" ? parseInt(typed, 10) : (kind === "product" && opt && opt.dataset.base ? parseInt(opt.dataset.base, 10) : null);
+        if (price === null || isNaN(price)) pending = true; else total += price * qty;
+      });
+      var ship = parseInt(form.querySelector("[data-ship]").value, 10) || 0;
+      var disc = parseInt(form.querySelector("[data-disc]").value, 10) || 0;
+      if (!sum) return;
+      var pct = parseInt(form.dataset.deposit, 10) || 0;
+      var dep = Math.min(total, Math.ceil(total * pct / 100 / 5) * 5);
+      sum.textContent = "الإجمالي: " + arNum(Math.max(0, total + ship - disc)) + " ج.م" + (pending ? " + بنود سعرها لسه هيتحدد" : "");
+      var small = document.createElement("small");
+      small.textContent = "العربون المتوقع: " + (pending && total === 0 ? "لسه" : arNum(dep) + " ج.م") + " (للعرض بس، الحساب النهائي بيتم بعد الحفظ)";
+      sum.appendChild(small);
+    }
+
+    function addRow(index) {
+      var i = typeof index === "number" ? index : next;
+      next = Math.max(next, i + 1);
+      var frag = document.createElement("div");
+      frag.innerHTML = tpl.innerHTML.replace(/__i__/g, i);
+      var row = frag.firstElementChild;
+      row.dataset.index = i;
+      host.appendChild(row);
+      syncKind(row);
+      recalc();
+      return row;
+    }
+
+    function syncKind(row) {
+      var custom = row.querySelector("[data-kind]").value === "custom";
+      row.querySelectorAll("[data-for]").forEach(function (box) {
+        var on = box.dataset["for"] === (custom ? "custom" : "product");
+        box.hidden = !on;
+        box.querySelectorAll("select,textarea,input").forEach(function (el) { el.disabled = !on; });
+      });
+    }
+
+    form.addEventListener("input", function (e) {
+      var row = e.target.closest && e.target.closest("[data-row]");
+      if (row && e.target.matches("[data-kind]")) syncKind(row);
+      recalc();
+    });
+    form.addEventListener("change", function (e) {
+      var row = e.target.closest && e.target.closest("[data-row]");
+      if (row && e.target.matches("[data-kind]")) syncKind(row);
+      recalc();
+    });
+    if (add) add.addEventListener("click", function () { var r = addRow(); var f = r.querySelector("select"); if (f) f.focus(); });
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-remove-item]");
+      if (!b) return;
+      if (rows().length <= 1) { FA.toast("لازم يفضل بند واحد على الأقل", "error"); return; }
+      b.closest("[data-row]").remove();
+      recalc();
+    });
+
+    // A saved draft may hold more (or different) rows than a fresh page: rebuild them before values are restored.
+    form.addEventListener("fa:restore", function (e) {
+      var want = [];
+      (e.detail.fields || []).forEach(function (f) {
+        var m = /^items\[(\d+)\]\[kind\]$/.exec(f.n);
+        if (m) want.push(parseInt(m[1], 10));
+      });
+      if (!want.length) return;
+      rows().forEach(function (r) { if (want.indexOf(parseInt(r.dataset.index, 10)) < 0) r.remove(); });
+      want.forEach(function (i) { if (!host.querySelector('[data-row][data-index="' + i + '"]')) addRow(i); });
+    });
+    form.addEventListener("fa:restored", function () {
+      rows().forEach(syncKind);
+      recalc();
+    });
+
+    addRow();
+  };
+
   /* ---------- boot ---------- */
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("form[data-ajax]").forEach(FA.ajaxForm);
+    document.querySelectorAll("form[data-items]").forEach(FA.itemsForm);
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-confirm]");
       if (b && !window.confirm(b.getAttribute("data-confirm"))) { e.preventDefault(); e.stopPropagation(); }
