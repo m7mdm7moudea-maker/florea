@@ -14,5 +14,6 @@ class MoneyTest extends TestCase
         $this->assertSame(620, Money::deposit(1231, 50));
         $this->assertSame(0, Money::deposit(0, 50));
         $this->assertSame(0, Money::deposit(999, 0));
+        $this->assertSame(1231, Money::deposit(1231, 100));
     }
 }
