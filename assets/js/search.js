@@ -1,4 +1,4 @@
-/* Florida search + favourites.
+/* Floréa search + favourites.
    Logic (FL.normalize, FL.search, FL.favs, FL.toggleFav) has no DOM access at load time so tests can run it in a vm.
    UI (FL.initSearch) is called by each page after initCommon(); all visible strings live in common.js (UI / EN). */
 (() => {

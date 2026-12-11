@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = {};
 new Function("window", readFileSync(join(root, "assets/js/config.js"), "utf8"))(cfg);
-const { siteUrl } = cfg.FLORIDA;
+const { siteUrl } = cfg.FLOREA;
 const { products } = JSON.parse(readFileSync(join(root, "data/catalog.json"), "utf8"));
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

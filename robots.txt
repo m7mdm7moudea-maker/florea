@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://m7mdm7moudea-maker.github.io/florida-site/sitemap.xml
+Sitemap: https://m7mdm7moudea-maker.github.io/florea/sitemap.xml

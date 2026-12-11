@@ -1,13 +1,13 @@
 /* ==========================================================
-   فلوريدا — إعدادات الموقع
+   فلوريا — إعدادات الموقع
    الكتالوج (الفئات والمنتجات والمناسبات والإعدادات) كله في data/catalog.json
    ========================================================== */
 
-window.FLORIDA = {
+window.FLOREA = {
   /* الرابط الأساسي للموقع من غير / في الآخر (بيتستخدم في الـ SEO وخريطة الموقع) */
-  siteUrl: "https://m7mdm7moudea-maker.github.io/florida-site",
+  siteUrl: "https://m7mdm7moudea-maker.github.io/florea",
   /* اسم البراند */
-  brand: { ar: "فلوريدا", en: "Florida" },
+  brand: { ar: "فلوريا", en: "Floréa" },
   /* مكان ملف الكتالوج */
   catalogUrl: "data/catalog.json"
 };

@@ -1,4 +1,4 @@
-/* Florida storefront — vanilla JS, no build step */
+/* Floréa storefront — vanilla JS, no build step */
 (() => {
   const FL = window.FL;
   const {$, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, money, brandName, SLOGAN, waLink, igLink, save, toast,

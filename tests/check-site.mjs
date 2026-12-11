@@ -61,7 +61,7 @@ check('logo-per-language', () => {
   for (const f of list('assets/img/logo', ['.svg'])) {
     const s = read(f);
     if (f.endsWith('-white.svg') && /#482d43|#2d202c/i.test(s)) errors.push(`${f}: dark colour in white logo`);
-    if (/[\u0600-\u06FF]/.test(s.match(/<(title|desc)[\s\S]*?<\/(title|desc)>/g)?.join('') || '') && /Florida/.test(s.match(/<(title|desc)[\s\S]*?<\/(title|desc)>/g)?.join('') || '')) errors.push(`${f}: mixed-language metadata`);
+    if (/[\u0600-\u06FF]/.test(s.match(/<(title|desc)[\s\S]*?<\/(title|desc)>/g)?.join('') || '') && /Floréa/.test(s.match(/<(title|desc)[\s\S]*?<\/(title|desc)>/g)?.join('') || '')) errors.push(`${f}: mixed-language metadata`);
   }
   return errors;
 });
@@ -173,8 +173,8 @@ check('no-mixed-brand', () => {
   const errors = [];
   for (const f of list('', ['.html'])) read(f).split(/\r?\n/).forEach((l, i) => {
     const t = l;
-    if (/فلوريدا/.test(t) && /Florida/.test(t)) errors.push(`${f}:${i + 1}: both brand names on one line`);
-    if (/فلوريدا\s*[·|\-–—/]\s*Florida|Florida\s*[·|\-–—/]\s*فلوريدا/.test(l)) errors.push(`${f}:${i + 1}: separator between brand names`);
+    if (/فلوريا/.test(t) && /Floréa/.test(t)) errors.push(`${f}:${i + 1}: both brand names on one line`);
+    if (/فلوريا\s*[·|\-–—/]\s*Floréa|Floréa\s*[·|\-–—/]\s*فلوريا/.test(l)) errors.push(`${f}:${i + 1}: separator between brand names`);
   });
   return errors;
 });
@@ -238,7 +238,7 @@ check('search-favs', () => {
   return errors;
 });
 
-const SITE = 'https://m7mdm7moudea-maker.github.io/florida-site';
+const SITE = 'https://m7mdm7moudea-maker.github.io/florea';
 
 check('share-pages', () => {
   const errors = [];
@@ -252,8 +252,8 @@ check('share-pages', () => {
     if (og !== `${SITE}/assets/img/og/${p.id}.jpg`) errors.push(`${f}: og:image should be .../assets/img/og/${p.id}.jpg (got ${og})`);
     else if (!existsSync(join(ROOT, `assets/img/og/${p.id}.jpg`))) errors.push(`${f}: og image file missing`);
     else if (statSync(join(ROOT, `assets/img/og/${p.id}.jpg`)).size >= 120 * 1024) errors.push(`${p.id}: og image >= 120 KB`);
-    if (!/<meta property="og:site_name" content="فلوريدا">/.test(s)) errors.push(`${f}: og:site_name must be فلوريدا`);
-    if (/Florida/.test(s)) errors.push(`${f}: English brand name in Arabic share page`);
+    if (!/<meta property="og:site_name" content="فلوريا">/.test(s)) errors.push(`${f}: og:site_name must be فلوريا`);
+    if (/Floréa/.test(s)) errors.push(`${f}: English brand name in Arabic share page`);
     if (!s.includes(`product.html?id=${p.id}`)) errors.push(`${f}: no redirect to product.html?id=${p.id}`);
   }
   for (const f of ['index.html', 'product.html']) {

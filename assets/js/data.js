@@ -1,4 +1,4 @@
-/* Florida data layer: FL.loadCatalog() -> Promise<Catalog>.
+/* Floréa data layer: FL.loadCatalog() -> Promise<Catalog>.
    Phase 1 reads data/catalog.json; a later phase can swap the source here without touching the pages. */
 (() => {
   const FL = window.FL = window.FL || {};
@@ -12,7 +12,7 @@
     if (pending) return pending;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    pending = fetch(window.FLORIDA.catalogUrl, { signal: ctl.signal, cache: "no-cache" })
+    pending = fetch(window.FLOREA.catalogUrl, { signal: ctl.signal, cache: "no-cache" })
       .then(r => { if (!r.ok) throw new Error("http"); return r.json(); })
       .then(c => { if (!valid(c)) throw new Error("shape"); FL.catalog = c; return c; })
       .catch(() => { pending = null; throw new Error("catalog"); })

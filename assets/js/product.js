@@ -1,4 +1,4 @@
-/* Florida product page: product.html?id=<id> */
+/* Floréa product page: product.html?id=<id> */
 (() => {
   const FL = window.FL;
   const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, moneyText, brandName, waLink, imgsOf, cardHTML, bindCards,
@@ -13,7 +13,7 @@
       ship: "مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب.",
       time: "المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.",
       care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
-      nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLORIDA.brand.ar}` },
+      nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLOREA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
       card: "Card message (optional)", add: "Add to bag", wa: "Order it now on WhatsApp", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
@@ -22,7 +22,7 @@
       ship: "Shipping cost depends on the governorate you choose when you order, and we confirm the other details with you on WhatsApp.",
       time: "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first.",
       care: "To look after your piece, keep it away from water and direct sun.",
-      nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLORIDA.brand.en}` }
+      nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLOREA.brand.en}` }
   };
   const t = () => T[L()];
   const id = new URLSearchParams(location.search).get("id");
@@ -37,7 +37,7 @@
   }
 
   /* ---------- SEO: title, description, canonical, OG/Twitter, JSON-LD Product ---------- */
-  const absUrl = path => new URL(path, window.FLORIDA.siteUrl + "/").href;
+  const absUrl = path => new URL(path, window.FLOREA.siteUrl + "/").href;
   const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
 
   const shareUrl = p => absUrl(`p/${encodeURIComponent(p.id)}.html`);
@@ -49,7 +49,7 @@
     document.title = title;
     setMeta('meta[name="description"]', desc);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
-    setMeta('meta[property="og:site_name"]', window.FLORIDA.brand[L()]);
+    setMeta('meta[property="og:site_name"]', window.FLOREA.brand[L()]);
     setMeta('meta[property="og:title"]', title);
     setMeta('meta[property="og:description"]', desc);
     setMeta('meta[property="og:url"]', url);
@@ -62,7 +62,7 @@
     const ld = {
       "@context": "https://schema.org", "@type": "Product",
       name, description: desc, url, image: imgs.map(absUrl), productID: p.id,
-      brand: { "@type": "Brand", name: window.FLORIDA.brand[L()] }
+      brand: { "@type": "Brand", name: window.FLOREA.brand[L()] }
     };
     if (typeof p.price === "number" && p.price > 0)
       ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/MadeToOrder", itemCondition: "https://schema.org/NewCondition" };
