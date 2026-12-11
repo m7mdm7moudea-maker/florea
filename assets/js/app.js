@@ -93,28 +93,55 @@
     const hero = $(".hero"); hero.classList.remove("ready"); requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("ready")));
   }
 
-  /* ---------- categories ---------- */
-  function renderCats() {
-    $("#cat-rail").innerHTML = FL.catalog.categories.map((c, i) => {
-      const first = FL.catalog.products.find(p => p.cat === c.id);
-      const n = FL.catalog.products.filter(p => p.cat === c.id).length;
-      return `<a class="cat reveal" style="--d:${i * 60}ms" href="#shop" data-cat="${c.id}">
-        <img class="ph" src="${small(imgsOf(first)[0])}" srcset="${srcset(imgsOf(first)[0])}" sizes="(max-width:1100px) 200px, 14vw" alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
-        <div class="cat-body"><img src="assets/img/deco/${c.icon}.svg" alt=""><b>${esc(tx(c))}</b><small>${u().items(n)}</small></div></a>`;
-    }).join("");
-    $$("#cat-rail .cat").forEach(a => a.onclick = () => { state.filter = a.dataset.cat; renderShop(); });
+  /* ---------- most loved rail ---------- */
+  const P = () => FL.catalog.products;
+  const txt = k => L() === "ar" ? AR[k] : EN[k];
+  function renderLoved() {
+    const list = P().filter(p => p.best);
+    $("#loved").hidden = !list.length;
+    $("#loved-rail").innerHTML = list.map((p, i) => cardHTML(p, i, "big")).join("");
+    bindCards($("#loved-rail"));
   }
 
-  /* ---------- shop ---------- */
-  function renderShop() {
-    const tabs = [{ id: "all", label: u().all }, ...FL.catalog.categories.map(c => ({ id: c.id, label: esc(tx(c)) }))];
-    $("#filters").innerHTML = tabs.map(t => `<button type="button" data-f="${t.id}" aria-pressed="${state.filter === t.id}">${t.label}</button>`).join("");
-    $$("#filters button").forEach(b => b.onclick = () => { state.filter = b.dataset.f; renderShop(); });
-    $("#shop h2").textContent = state.filter === "all" ? (L() === "ar" ? AR.shop_title : EN.shop_title) : tx(catOf(state.filter));
-    let list = state.filter === "all" ? [...FL.catalog.products].sort((a, b) => (b.best | 0) - (a.best | 0)) : FL.catalog.products.filter(p => p.cat === state.filter);
-    $("#grid").innerHTML = list.map((p, i) =>
-      cardHTML(p, i)).join("");
-    bindCards($("#grid"));
+  /* ---------- categories: photo tiles that filter the grid below ---------- */
+  function renderCats() {
+    const ph = src => `<img src="${small(src)}" alt="" loading="lazy" width="400" height="500" onerror="window.FL&&FL.imgFallback(this)">`;
+    const tile = (id, label, n, img, cls = "") => `<button class="cat${cls}" type="button" data-cat="${id}" aria-pressed="${state.filter === id}">
+        <span class="cat-ph">${img}</span><b>${label}</b><small>${u().items(n)}</small></button>`;
+    $("#cat-rail").innerHTML = tile("all", u().all, P().length, `<img src="assets/img/brand/bouquet-chenille-sm.webp" alt="" width="175" height="217" loading="lazy">`, " cat-all")
+      + FL.catalog.categories.map(c => { const own = P().filter(p => p.cat === c.id); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(imgsOf(own[0])[0])) : ""; }).join("");
+    $$("#cat-rail .cat").forEach(b => b.onclick = () => { state.filter = b.dataset.cat; more = false; renderShop(); });
+  }
+
+  /* ---------- shop grid ---------- */
+  const mqT = matchMedia("(min-width:768px)"), mqD = matchMedia("(min-width:1100px)");
+  const cols = () => mqD.matches ? 4 : mqT.matches ? 3 : 2;
+  let more = false;
+  /* "all": the most-loved pieces already have their own rail, so the grid leads with the others, one per category in turn */
+  function allOrder() {
+    const byCat = FL.catalog.categories.map(c => P().filter(p => p.cat === c.id && !p.best)), out = [];
+    for (let i = 0; byCat.some(a => a[i]); i++) byCat.forEach(a => a[i] && out.push(a[i]));
+    return [...out, ...P().filter(p => p.best)];
+  }
+  /* closing tile: invites a custom order and fills whatever is left of the last row */
+  const customTile = span => `<a class="card-custom" style="grid-column:span ${span}" href="#custom">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C7 3 3 4 3 8s5 5 9 3Zm0 0c5-8 9-7 9-3s-5 5-9 3ZM12 11l-5 9-2-3-3 1m10-7 5 9 2-3 3 1"/></svg>
+      <b>${txt("cu_title")}</b><span>${txt("nav_custom")}</span></a>`;
+  function renderShop(focusFrom) {
+    const all = state.filter === "all", c = cols(), first = c === 2 ? 8 : 9, feat = all && c === 4;
+    const list = all ? allOrder() : P().filter(p => p.cat === state.filter);
+    const collapsed = all && !more && list.length > first, shown = collapsed ? list.slice(0, first) : list;
+    $$("#cat-rail .cat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.filter));
+    $("#grid-title").textContent = all ? u().allGifts : tx(catOf(state.filter));
+    $("#grid-count").textContent = u().items(list.length);
+    const grid = $("#grid"), rem = (shown.length + (feat ? 3 : 0)) % c;
+    grid.innerHTML = shown.map((p, i) => cardHTML(p, focusFrom ? Math.max(0, i - focusFrom) : i, feat && !i ? "feat" : "")).join("") + (collapsed ? "" : customTile(rem ? c - rem : c));
+    if (focusFrom) $$(".card", grid).slice(0, focusFrom).forEach(el => el.classList.remove("enter"));
+    bindCards(grid);
+    $(".card-custom", grid)?.addEventListener("click", () => { if (!all) { state.build.type = state.filter; renderBuilder(); } });
+    const btn = $("#grid-more"); btn.hidden = !collapsed;
+    if (collapsed) btn.textContent = u().more(list.length - first);
+    if (focusFrom) $$(".card h3 a", grid)[focusFrom]?.focus({ preventScroll: true });
   }
 
   /* ---------- occasions ---------- */
@@ -180,7 +207,7 @@
     $("#gallery-track").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
   }
   function renderAll() {
-    renderPromo(); renderHero(); renderCats(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
+    renderPromo(); renderHero(); renderLoved(); renderCats(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
     observeReveals();
   }
 
@@ -200,6 +227,8 @@
     ["#ig-cta", "#ig-link-1"].forEach(s => $(s).href = igLink());
     renderGallery();
 
+    $("#grid-more").onclick = () => { const from = $$("#grid .card").length; more = true; renderShop(from); };
+    [mqT, mqD].forEach(m => m.addEventListener?.("change", () => renderShop()));
     $("#occ-prev").onclick = () => scrollRail(-1);
     $("#occ-next").onclick = () => scrollRail(1);
     $("#b-msg").addEventListener("input", updateMsg);

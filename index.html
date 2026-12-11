@@ -109,7 +109,7 @@
       </div>
       <div class="hero-actions">
         <div class="hero-cta">
-          <a class="btn btn-light" href="#shop"><span data-i18n="hero_cta">اكتشف الهدايا</span><svg class="arr" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
+          <a class="btn btn-light" href="#loved"><span data-i18n="hero_cta">اكتشف الهدايا</span><svg class="arr" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
           <a class="link-light" href="#custom" data-i18n="hero_cta2">اختار تفاصيل هديتك</a>
         </div>
         <ul class="hero-dots" id="hero-dots" data-i18n-aria="dots" aria-label="صور الواجهة"></ul>
@@ -127,29 +127,28 @@
     </ul>
   </section>
 
-  <!-- CATEGORIES -->
-  <section class="section cats" id="categories">
+  <!-- MOST LOVED -->
+  <section class="section loved scallop-down" id="loved">
+    <div class="wrap">
+      <div class="sec-head row reveal">
+        <h2 data-i18n="shop_title">الأكثر طلباً</h2>
+        <p class="muted" data-i18n="shop_note">الأسعار بالجنيه المصري، وكل منتج تقدر تغيّر ألوانه.</p>
+      </div>
+      <div class="rail loved-rail" id="loved-rail"></div>
+    </div>
+  </section>
+
+  <!-- SHOP: category tiles feed the grid -->
+  <section class="section shop" id="shop">
     <div class="wrap">
       <div class="sec-head reveal">
         <p class="eyebrow dark" data-i18n="cats_eyebrow">تسوّق حسب النوع</p>
         <h2 data-i18n="cats_title">اختار هدية على ذوقهم</h2>
       </div>
-      <div class="cat-rail" id="cat-rail"></div>
-    </div>
-  </section>
-
-  <!-- SHOP -->
-  <section class="section shop" id="shop">
-    <div class="wrap">
-      <div class="sec-head row reveal">
-        <div>
-          <p class="eyebrow dark" data-i18n="shop_eyebrow">المتجر</p>
-          <h2 data-i18n="shop_title">الأكثر طلباً</h2>
-        </div>
-        <p class="muted" data-i18n="shop_note">الأسعار بالجنيه المصري، وكل منتج تقدر تغيّر ألوانه.</p>
-      </div>
-      <div class="filters" id="filters"></div>
+      <div class="rail cat-rail" id="cat-rail" role="group" data-i18n-aria="cats" aria-label="تسوّق حسب النوع"></div>
+      <div class="grid-head"><h3 id="grid-title"></h3><span class="muted" id="grid-count" role="status" aria-live="polite"></span></div>
       <div class="grid" id="grid"></div>
+      <div class="grid-foot"><button class="btn btn-outline" type="button" id="grid-more" hidden></button></div>
     </div>
   </section>
 

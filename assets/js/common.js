@@ -24,7 +24,7 @@
     t1: "Handmade", t1s: "Each piece is made when you order", t2: "Your colours, your words", t2s: "Pick the palette, write the card",
     t3: "Chenille & crochet", t3s: "They don't wilt like fresh flowers", t4: "Shipping by governorate", t4s: "Choose yours at checkout; we confirm details on WhatsApp",
     cats_eyebrow: "Shop by kind", cats_title: "Find a gift that feels like them",
-    shop_eyebrow: "The shop", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
+    cats: "Shop by kind", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
     occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
     cu_eyebrow: "Design yours", cu_title: "Your idea, made by hand", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a design preview before we start.",
     cu_type: "1. Kind of gift", cu_colors: "2. Colours (up to 3)", cu_occ: "3. Occasion", cu_msg: "4. Card message",
@@ -50,7 +50,7 @@
   };
   const AR = {}; // filled from the HTML on load
   const UI = {
-    ar: { all: "الكل", best: "الأكثر طلباً", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
+    ar: { all: "الكل", allGifts: "كل الهدايا", more: n => `اعرض باقي الهدايا (${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
       deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام", copyFail: "ماقدرناش ننسخ الطلب تلقائي. انسخ النص اللي تحت بإيدك وابعته لنا على انستجرام.",
       searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
@@ -65,7 +65,7 @@
         ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ والباقي عند الاستلام، وبنقولك طرق الدفع المتاحة وقت التأكيد."],
         ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
       ] },
-    en: { all: "All", best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
+    en: { all: "All", allGifts: "All gifts", more: n => `Show ${n} more gifts`, best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
       deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram", copyFail: "We couldn't copy your order automatically. Copy the text below yourself and send it to us on Instagram.",
       searchTitle: "Find your gift", favTitle: "Your favourites", close: "Close", favItem: "Favourite",
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
@@ -139,18 +139,21 @@
   /* favourite toggle (state lives in search.js: FL.favs); same markup on cards and inside the search dialog */
   const heartHTML = (id, name) => `<button class="fav" type="button" data-fav="${esc(id)}" aria-pressed="${FL.isFav ? FL.isFav(id) : false}" aria-label="${esc(u().favItem + ": " + name)}"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C-1 7 6 2 12 8c6-6 13-1 7.3 5Z"/></svg></button>`;
 
-  /* product card (store grid + related products) */
-  const cardHTML = (p, i = 0) => `
-      <article class="card enter" style="--i:${i}">
+  /* product card. variant: "" (grid, related), "big" (most-loved rail, arch photo), "feat" (wide desktop tile).
+     The add button sits in the text row so it never covers the photo; the heart is on the photo's inline-end corner. */
+  const CARD_SIZES = { "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 72vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
+  const cardHTML = (p, i = 0, variant = "") => `
+      <article class="card${variant ? " card-" + variant : ""} enter" style="--i:${Math.min(i, 8)}">
         <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">
-          ${p.best ? `<span class="badge">${u().best}</span>` : ""}
-          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
+          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="${CARD_SIZES[variant] || CARD_SIZES[""]}"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         </a>
-        ${heartHTML(p.id, pName(p))}
-        <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${u().quick}</button></div>
+        ${p.best && variant !== "big" ? `<span class="badge">${u().best}</span>` : ""}
+        ${heartHTML(p.id, pName(p))}</div>
         <div class="card-body">
-          <div><h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3><span class="card-cat">${esc(tx(catOf(p.cat)))}</span></div>
-          <span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
+          <span class="card-cat">${esc(tx(catOf(p.cat)))}</span>
+          <h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3>
+          <div class="card-buy"><span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
+            <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}" title="${esc(u().quick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.6 13H3.4ZM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8M12 12v5m-2.5-2.5h5"/></svg></button></div>
         </div>
       </article>`;
   const bindCards = root => {
