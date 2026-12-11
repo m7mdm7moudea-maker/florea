@@ -203,6 +203,32 @@ check('slogan', () => {
   return errors;
 });
 
+check('search-favs', () => {
+  const errors = [];
+  for (const f of ['index.html', 'product.html']) {
+    const s = read(f);
+    const c = s.indexOf('assets/js/common.js'), q = s.indexOf('assets/js/search.js');
+    if (q < 0) errors.push(`${f}: search.js not loaded`);
+    else if (c < 0 || q < c) errors.push(`${f}: search.js must load after common.js`);
+    for (const id of ['search-btn', 'fav-btn']) {
+      const m = s.match(new RegExp(`<button\\b[^>]*id="${id}"[^>]*>[\\s\\S]*?</button>`));
+      if (!m) errors.push(`${f}: #${id} missing`);
+      else if (!/<svg\b/.test(m[0]) || !/data-i18n-aria=/.test(m[0]) || !/aria-label=/.test(m[0])) errors.push(`${f}: #${id} needs an inline svg and a translated aria-label`);
+    }
+  }
+  if (!existsSync(join(ROOT, 'assets/img/empty-wishlist.svg'))) errors.push('missing assets/img/empty-wishlist.svg');
+  if (!existsSync(join(ROOT, 'tests/search.test.mjs'))) errors.push('missing tests/search.test.mjs');
+  if (existsSync(join(ROOT, 'assets/js/search.js'))) {
+    const s = read('assets/js/search.js');
+    if (!/"fl-favs"|'fl-favs'/.test(s)) errors.push('search.js must store favourites under fl-favs');
+    if (/[\u0600-\u06FF]/.test(s.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').replace(/\[[^\]]*\\u06[^\]]*\]/g, ''))) errors.push('search.js: Arabic literal outside the normalisation (UI strings belong in common.js UI/EN)');
+  } else errors.push('missing assets/js/search.js');
+  const c = read('assets/js/common.js');
+  const heart = (c.match(/const heartHTML[^\n]*/) || [''])[0], card = c.slice(c.indexOf('const cardHTML'), c.indexOf('const bindCards'));
+  if (!/data-fav=/.test(heart) || !/aria-pressed/.test(heart) || !/heartHTML\(/.test(card)) errors.push('common.js: cardHTML needs the heartHTML toggle (data-fav + aria-pressed)');
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;

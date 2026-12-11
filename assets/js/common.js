@@ -13,7 +13,7 @@
   const BRAND = window.FLORIDA.brand;
   const SLOGAN = { ar: "ورد يزهر للأبد", en: "Forever in Bloom" };
   const EN = {
-    skip: "Skip to content", menu: "Menu", cart: "Gift bag",
+    skip: "Skip to content", menu: "Menu", cart: "Gift bag", search: "Search", favs: "Favourites",
     promo: "Offers", mainnav: "Main navigation", logo: "Florida", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
     workshop: "From the workshop", links: "Links", wa: "WhatsApp", close: "Close",
     nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
@@ -52,6 +52,10 @@
   const UI = {
     ar: { all: "الكل", best: "الأكثر طلباً", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
       deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام",
+      searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
+      searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
+      noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
+      count: n => n === 1 ? "نتيجة واحدة" : `${n.toLocaleString("ar-EG")} نتيجة`,
       pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => `${n} قطعة`,
       faq: [
         ["الورد بيدبل؟", "الشنيل والكروشيه مش بيدبلوا زي الورد الطبيعي. وللحفاظ عليهم، خليهم بعيد عن المية والشمس المباشرة."],
@@ -63,6 +67,10 @@
       ] },
     en: { all: "All", best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
       deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram",
+      searchTitle: "Find your gift", favTitle: "Your favourites", close: "Close", favItem: "Favourite",
+      searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
+      noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
+      count: n => n === 1 ? "1 result" : `${n} results`,
       pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => `${n} items`,
       faq: [
         ["Do the flowers wilt?", "Chenille and crochet don't wilt like fresh flowers. To look after them, keep them away from water and direct sun."],
@@ -123,6 +131,9 @@
   /* product images: config `images` array, falling back to the single legacy image */
   const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
 
+  /* favourite toggle (state lives in search.js: FL.favs); same markup on cards and inside the search dialog */
+  const heartHTML = (id, name) => `<button class="fav" type="button" data-fav="${esc(id)}" aria-pressed="${FL.isFav ? FL.isFav(id) : false}" aria-label="${esc(u().favItem + ": " + name)}"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C-1 7 6 2 12 8c6-6 13-1 7.3 5Z"/></svg></button>`;
+
   /* product card (store grid + related products) */
   const cardHTML = (p, i = 0) => `
       <article class="card enter" style="--i:${i}">
@@ -130,13 +141,17 @@
           ${p.best ? `<span class="badge">${u().best}</span>` : ""}
           <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         </a>
+        ${heartHTML(p.id, pName(p))}
         <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${u().quick}</button></div>
         <div class="card-body">
           <div><h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3><span class="card-cat">${tx(catOf(p.cat))}</span></div>
           <span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
         </div>
       </article>`;
-  const bindCards = root => $$("[data-add]", root).forEach(b => b.onclick = () => addToCart(b.dataset.add, 1));
+  const bindCards = root => {
+    $$("[data-add]", root).forEach(b => b.onclick = () => addToCart(b.dataset.add, 1));
+    $$("[data-fav]", root).forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
+  };
 
   /* ---------- language (shared part) ---------- */
   function applyI18n() {
@@ -301,5 +316,5 @@
   }
 
   Object.assign(window.FL, { $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
-    imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
+    imgsOf, heartHTML, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

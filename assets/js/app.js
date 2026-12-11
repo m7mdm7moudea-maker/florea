@@ -195,6 +195,7 @@
   /* ---------- init ---------- */
   function start() {
     initCommon(applyLang);
+    FL.initSearch();
     ["#wa-float", "#wa-cta"].forEach(s => $(s).href = waLink(""));
     ["#ig-cta", "#ig-link-1"].forEach(s => $(s).href = igLink());
     renderGallery();

@@ -181,6 +181,7 @@
   function start() {
     product = FL.prodOf(id);
     initCommon(render);
+    FL.initSearch();
     render();
   }
 

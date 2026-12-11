@@ -1,0 +1,137 @@
+/* Florida search + favourites.
+   Logic (FL.normalize, FL.search, FL.favs, FL.toggleFav) has no DOM access at load time so tests can run it in a vm.
+   UI (FL.initSearch) is called by each page after initCommon(); all visible strings live in common.js (UI / EN). */
+(() => {
+  const FL = window.FL = window.FL || {};
+  const KEY = "fl-favs";
+
+  /* ---------- text normalisation ---------- */
+  /* strips tashkeel and tatweel, folds alef forms, alef maqsura and taa marbuta, lower-cases, collapses spaces */
+  const normalize = s => String(s == null ? "" : s)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A")
+    .replace(/\u0629/g, "\u0647")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+  /* every word of the query must appear in the name or description (either language) */
+  const haystacks = new WeakMap();
+  const hay = p => {
+    let h = haystacks.get(p);
+    if (!h) haystacks.set(p, h = normalize([p.ar, p.en, p.dAr, p.dEn].join(" ")));
+    return h;
+  };
+  function search(query) {
+    const q = typeof query === "string" ? normalize(query) : "";
+    if (!q || !FL.catalog) return [];
+    const words = q.split(" ");
+    return FL.catalog.products.filter(p => { const h = hay(p); return words.every(w => h.includes(w)); });
+  }
+
+  /* ---------- favourites ---------- */
+  const store = () => { try { return window.localStorage; } catch { return null; } };
+  function readFavs() {
+    try {
+      const a = JSON.parse(store().getItem(KEY) || "[]");
+      return new Set(Array.isArray(a) ? a.filter(x => typeof x === "string") : []);
+    } catch { return new Set(); }
+  }
+  const favs = readFavs();
+  const saveFavs = () => { try { store().setItem(KEY, JSON.stringify([...favs])); } catch { /* private mode: keep in memory */ } };
+  function toggleFav(id) {
+    const on = !favs.has(id);
+    if (on) favs.add(id); else favs.delete(id);
+    saveFavs();
+    if (FL.onFavChange) FL.onFavChange(id, on);
+    return on;
+  }
+
+  Object.assign(FL, { normalize, search, favs, toggleFav, isFav: id => favs.has(id) });
+
+  /* ---------- UI ---------- */
+  function initSearch() {
+    const { $, $$, esc, u, pName, tx, catOf, prodOf, money, small, imgsOf, heartHTML: heart } = FL;
+    let dlg = null, mode = "search", opener = null, timer = 0;
+
+    const item = p => `<li class="s-item"><a class="s-link" href="product.html?id=${esc(p.id)}">
+      <img src="${esc(small(imgsOf(p)[0]))}" alt="" width="64" height="80" loading="lazy" onerror="window.FL&&FL.imgFallback(this)">
+      <span class="s-txt"><b>${esc(pName(p))}</b><small>${esc(tx(catOf(p.cat)))}</small><span class="price">${money(p.price)}</span></span></a>${heart(p.id, pName(p))}</li>`;
+
+    const empty = (msg, cta) => `<div class="s-empty"><img src="assets/img/empty-wishlist.svg" alt="" width="160" height="160"><p>${esc(msg)}</p>${cta ? `<a class="btn btn-dark" href="index.html#shop">${esc(u().emptyCta)}</a>` : ""}</div>`;
+
+    function build() {
+      dlg = document.createElement("dialog");
+      dlg.className = "sdlg"; dlg.id = "search-dialog";
+      dlg.innerHTML = `<div class="sdlg-head"><h2 id="s-title"></h2><button class="icon-btn" type="button" id="s-close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="sdlg-field"><input id="s-input" type="search" autocomplete="off" enterkeyhint="search"></div>
+        <p class="s-count muted" id="s-count" role="status" aria-live="polite"></p>
+        <div class="s-body" id="s-body"></div>`;
+      document.body.appendChild(dlg);
+      $("#s-close", dlg).onclick = () => dlg.close();
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", () => { clearTimeout(timer); if (opener) opener.focus({ preventScroll: true }); opener = null; });
+      $("#s-input", dlg).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(renderBody, 150); });
+      /* a search field swallows the first Esc to clear itself; here Esc always closes the dialog */
+      $("#s-input", dlg).addEventListener("keydown", e => {
+        if (e.key === "Escape") { e.preventDefault(); dlg.close(); }
+        else if (e.key === "Enter") { clearTimeout(timer); renderBody(); }
+      });
+      dlg.addEventListener("click", e => {
+        const b = e.target.closest("[data-fav]");
+        if (b) toggleFav(b.dataset.fav);
+        else if (e.target.closest("a")) dlg.close(); /* same-page links (#shop) must not leave the modal open */
+      });
+    }
+
+    function renderChrome() {
+      const inp = $("#s-input", dlg);
+      $("#s-title", dlg).textContent = mode === "favs" ? u().favTitle : u().searchTitle;
+      $("#s-close", dlg).setAttribute("aria-label", u().close);
+      dlg.setAttribute("aria-labelledby", "s-title");
+      inp.placeholder = u().searchPh; inp.setAttribute("aria-label", u().searchTitle);
+      $(".sdlg-field", dlg).hidden = mode === "favs";
+    }
+
+    function renderBody() {
+      const body = $("#s-body", dlg), count = $("#s-count", dlg);
+      let list, msg = "";
+      if (mode === "favs") {
+        list = FL.catalog.products.filter(p => favs.has(p.id));
+        if (!list.length) msg = empty(u().favEmpty, true);
+      } else {
+        const q = $("#s-input", dlg).value;
+        if (!normalize(q)) { body.innerHTML = `<p class="s-hint muted">${esc(u().searchHint)}</p>`; count.textContent = ""; return; }
+        list = search(q);
+        if (!list.length) msg = empty(u().noResults, true);
+      }
+      count.textContent = list.length ? u().count(list.length) : "";
+      body.innerHTML = msg || `<ul class="s-list">${list.map(item).join("")}</ul>`;
+    }
+
+    function open(m, btn) {
+      if (!dlg) build();
+      mode = m; opener = btn || document.activeElement;
+      renderChrome();
+      if (m === "search") $("#s-input", dlg).value = "";
+      renderBody();
+      if (!dlg.open) dlg.showModal();
+      if (m === "search") $("#s-input", dlg).focus();
+    }
+
+    /* keeps every heart on the page, the header count and an open favourites list in step */
+    function sync() {
+      $$("[data-fav]").forEach(b => b.setAttribute("aria-pressed", favs.has(b.dataset.fav)));
+      const n = [...favs].filter(id => prodOf(id)).length, c = $("#fav-count");
+      if (c) { c.hidden = !n; c.textContent = n; }
+      if (dlg && dlg.open && mode === "favs") renderBody();
+    }
+    FL.onFavChange = sync;
+
+    $("#search-btn").onclick = e => open("search", e.currentTarget);
+    $("#fav-btn").onclick = e => open("favs", e.currentTarget);
+    sync();
+  }
+  FL.initSearch = initSearch;
+})();

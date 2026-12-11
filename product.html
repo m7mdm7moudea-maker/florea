@@ -29,6 +29,7 @@
 <script defer src="assets/js/config.js"></script>
 <script defer src="assets/js/data.js"></script>
 <script defer src="assets/js/common.js"></script>
+<script defer src="assets/js/search.js"></script>
 <script defer src="assets/js/product.js"></script>
 </head>
 <body class="pdp-page">
@@ -53,6 +54,13 @@
       <img class="logo-en" src="assets/img/logo/en.svg" alt="Florida">
     </a>
     <div class="tools">
+      <button class="icon-btn" id="search-btn" type="button" aria-haspopup="dialog" data-i18n-aria="search" aria-label="بحث">
+        <svg viewBox="0 0 24 24"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1 5 5 5"/></svg>
+      </button>
+      <button class="icon-btn" id="fav-btn" type="button" aria-haspopup="dialog" data-i18n-aria="favs" aria-label="المفضّلة">
+        <svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C-1 7 6 2 12 8c6-6 13-1 7.3 5Z"/></svg>
+        <span class="count" id="fav-count" hidden>0</span>
+      </button>
       <button class="lang-btn" id="lang-btn" type="button" lang="en">EN</button>
       <button class="icon-btn cart-btn" id="cart-btn" type="button" aria-controls="cart" aria-expanded="false" data-i18n-aria="cart" aria-label="شنطة الهدايا">
         <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg>
