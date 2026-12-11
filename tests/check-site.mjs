@@ -279,7 +279,7 @@ check('track-page', () => {
   }
   if (!/<img\b[^>]*class="logo-ar"/.test(s) || !/<img\b[^>]*class="logo-en"/.test(s)) errors.push('track.html: missing img.logo-ar / img.logo-en');
   if (!/<meta name="robots" content="[^"]*noindex/.test(s)) errors.push('track.html: missing noindex');
-  if (!/<script defer src="assets\/js\/track\.js"><\/script>/.test(s)) errors.push('track.html: must load assets/js/track.js');
+  if (!/<script defer src="assets\/js\/track\.js(\?v=\d+)?"><\/script>/.test(s)) errors.push('track.html: must load assets/js/track.js');
   const order = ['config.js', 'data.js', 'track.js'].map(n => s.indexOf(`assets/js/${n}`));
   if (order.some(i => i < 0) || order[0] > order[1] || order[1] > order[2]) errors.push('track.html: load config.js, data.js, track.js in that order');
   if (/track\.html/.test(read('sitemap.xml'))) errors.push('sitemap.xml must not list track.html');
