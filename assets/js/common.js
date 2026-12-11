@@ -11,7 +11,7 @@
   /* ---------- i18n ---------- */
   const EN = {
     skip: "Skip to content", menu: "Menu", cart: "Gift bag",
-    promo: "Offers", mainnav: "Main navigation", logo: "Laffora", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
+    promo: "Offers", mainnav: "Main navigation", logo: "Florida", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
     workshop: "From the workshop", links: "Links", wa: "WhatsApp", close: "Close",
     nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
     hero_eyebrow: "Handmade to order in Egypt",
@@ -79,9 +79,9 @@
   ];
 
   const state = {
-    lang: localStorage.getItem("lf-lang") || "ar",
+    lang: localStorage.getItem("fl-lang") || "ar",
     filter: "all",
-    cart: JSON.parse(localStorage.getItem("lf-cart") || "[]"),
+    cart: JSON.parse(localStorage.getItem("fl-cart") || "[]"),
     build: { type: null, colors: [], occ: null },
     modal: null, qty: 1
   };
@@ -93,7 +93,7 @@
   const money = n => new Intl.NumberFormat(L() === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
   const waLink = text => `https://wa.me/${C.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
   const igLink = `https://instagram.com/${C.instagram}`;
-  const save = () => localStorage.setItem("lf-cart", JSON.stringify(state.cart));
+  const save = () => localStorage.setItem("fl-cart", JSON.stringify(state.cart));
 
   /* ---------- toast ---------- */
   let tt;
@@ -239,7 +239,7 @@
     $$("[data-ig]").forEach(a => a.href = igLink);
     const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
 
-    $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; localStorage.setItem("lf-lang", state.lang); onLang(); };
+    $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; localStorage.setItem("fl-lang", state.lang); onLang(); };
     $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };
     const closeMenu = back => { const n = $("#drawer-nav"); if (!n.classList.contains("open")) return; n.classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); if (back) $("#menu-btn").focus(); };
     $$("#drawer-nav a").forEach(a => a.addEventListener("click", () => { $("#drawer-nav").classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); }));

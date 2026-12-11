@@ -38,6 +38,57 @@ check('local-refs-exist', () => {
   return errors;
 });
 
+const allFiles = () => [...textFiles(), ...list('assets/fonts', ['.css'])];
+
+check('no-google-fonts', () => {
+  const errors = [];
+  for (const f of allFiles()) read(f).split(/\r?\n/).forEach((l, i) => { if (/fonts\.googleapis|fonts\.gstatic/i.test(l)) errors.push(`${f}:${i + 1}`); });
+  return errors;
+});
+
+check('logo-per-language', () => {
+  const errors = [];
+  for (const f of list('', ['.html'])) {
+    const s = read(f);
+    const logo = s.match(/<a\b[^>]*class="[^"]*\blogo\b[^"]*"[^>]*>([\s\S]*?)<\/a>/);
+    if (!logo || !/<img\b[^>]*class="logo-ar"/.test(logo[1]) || !/<img\b[^>]*class="logo-en"/.test(logo[1])) errors.push(`${f}: a.logo must contain img.logo-ar and img.logo-en`);
+    if (!/<img\b[^>]*class="[^"]*\blogo-ar\b/.test(s) || !/<img\b[^>]*class="[^"]*\blogo-en\b/.test(s)) errors.push(`${f}: missing logo-ar/logo-en`);
+  }
+  for (const f of allFiles()) if (/bilingual/i.test(read(f))) errors.push(`${f}: mentions bilingual`);
+  const css = read('assets/css/style.css').replace(/\s+/g, ' ');
+  if (!css.includes('html[lang="ar"] .logo-en, html[lang="en"] .logo-ar { display: none }') && !css.includes('html[lang="ar"] .logo-en,html[lang="en"] .logo-ar{display:none}')) errors.push('style.css: missing per-language logo rule');
+  for (const n of ['ar', 'ar-white', 'en', 'en-white']) if (!existsSync(join(ROOT, `assets/img/logo/${n}.svg`))) errors.push(`missing assets/img/logo/${n}.svg`);
+  return errors;
+});
+
+check('tokens', () => {
+  const css = read('assets/css/style.css'), root = (css.match(/:root\s*\{([\s\S]*?)\}/) || [, ''])[1];
+  const want = { plum: '#482D43', ink: '#2D202C', ivory: '#F7EFE7', paper: '#FFF9F3', mauve: '#875369', rose: '#E4A6B2', lilac: '#C4A4D3', cream: '#F5DCB3', olive: '#52623A', line: '#DDD0CA', success: '#386449', error: '#9B3446', focus: '#704D86' };
+  const errors = [];
+  for (const [k, v] of Object.entries(want)) if (!new RegExp(`--${k}\\s*:\\s*${v}\\b`, 'i').test(root)) errors.push(`--${k} should be ${v}`);
+  for (const [k, v] of [['display', '"Cormorant Garamond"'], ['body', '"DM Sans"'], ['arabic', '"Noto Naskh Arabic"']]) if (!new RegExp(`--${k}\\s*:\\s*${v}`).test(css)) errors.push(`--${k} should start with ${v}`);
+  css.split(/\r?\n/).forEach((l, i) => { if (!/^\s*--[\w-]+\s*:/.test(l) && /#[0-9A-Fa-f]{6}\b/.test(l.replace(/^\s*--.*$/, ''))) errors.push(`style.css:${i + 1}: hardcoded hex`); });
+  return errors;
+});
+
+check('lang-before-paint', () => {
+  const errors = [];
+  for (const f of list('', ['.html'])) {
+    const s = read(f), head = s.slice(0, s.indexOf('</head>'));
+    const sc = head.indexOf('<script'), ln = head.indexOf('<link rel="stylesheet"');
+    if (sc < 0 || ln < 0 || sc > ln) errors.push(`${f}: first <script> must come before first stylesheet link`);
+    const first = head.slice(sc, head.indexOf('</script>', sc));
+    if (!/fl-lang/.test(first) || !/\.lang\s*=/.test(first) || !/\.dir\s*=/.test(first)) errors.push(`${f}: first script must set lang/dir from fl-lang`);
+  }
+  return errors;
+});
+
+check('fl-storage-keys', () => {
+  const errors = [];
+  for (const f of list('assets/js', ['.js'])) read(f).split(/\r?\n/).forEach((l, i) => { if (/["']lf-/.test(l)) errors.push(`${f}:${i + 1}`); });
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;
