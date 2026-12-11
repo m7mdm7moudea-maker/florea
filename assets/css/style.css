@@ -35,7 +35,9 @@ p{margin:0}
 .muted{color:var(--muted)}
 .skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--plum);color:var(--ivory);padding:10px 16px;border-radius:8px;z-index:200;transition:top .2s}
 .skip:focus{top:12px}
-:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:3px;border-radius:6px}
+/* dark backgrounds: the plum focus ring would vanish, so those sections switch to ivory */
+.hero,.occasions,.cta,.footer,.promo,.note{--ring:var(--ivory)}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html[dir="ltr"] .arr{transform:scaleX(-1)}
 
@@ -189,7 +191,7 @@ html.motion-paused .hero-dots button.on::after{animation-play-state:paused}
 html[lang="en"] .card-body h3{font-size:21px;line-height:1.15}
 .card-body h3 a{text-decoration:none}
 .card-body h3 a:hover{color:var(--mulberry)}
-.card-body h3 a:focus-visible,.card-img:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card-body h3 a:focus-visible,.card-img:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .card-cat{font-size:13px;color:var(--muted)}
 .price{font-weight:600;white-space:nowrap;color:var(--plum)}
 .price s{color:var(--muted);font-weight:400;font-size:.85em;margin-inline-start:6px}
@@ -198,6 +200,7 @@ html[lang="en"] .card-body h3{font-size:21px;line-height:1.15}
 .occasions{background:var(--plum);color:var(--ivory);overflow:hidden}
 .occasions .eyebrow{color:var(--rose)}
 .rail-ctrl{display:flex;gap:8px}
+html[dir="ltr"] .rail-ctrl svg{transform:scaleX(-1)}
 .occ-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px var(--pad) 10px;scrollbar-width:none;scroll-padding-inline:var(--pad)}
 .occ-rail::-webkit-scrollbar{display:none}
 @media (min-width:1240px){.occ-rail{padding-inline:calc((100vw - var(--wrap))/2 + var(--pad))}}
@@ -295,7 +298,7 @@ html[dir="rtl"] .gallery-track{animation-name:marquee-rtl}
 .cta{position:relative;background:var(--mulberry);color:var(--ivory);padding-block:clamp(80px,11vw,140px);text-align:center;overflow:hidden;isolation:isolate}
 .cta-pattern{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.12;z-index:-1}
 .cta h2{font-size:clamp(34px,5vw,64px);margin-bottom:12px}
-.cta p{opacity:.85;margin-bottom:32px;font-size:18px}
+.cta p{opacity:.92;margin-bottom:32px;font-size:18px}
 
 /* footer */
 .footer{background:var(--ink);color:rgba(247,239,231,.75);padding-top:60px;font-size:15px}
@@ -418,7 +421,7 @@ html[dir="rtl"] .crumbs li+li::before{transform:rotate(45deg)}
 .crumbs li[aria-current]{color:var(--ink);font-weight:600}
 .pdp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
 .pdp-gallery{display:flex;gap:14px;flex-direction:row-reverse;min-width:0;border-radius:var(--r)}
-.pdp-gallery:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.pdp-gallery:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px}
 .g-main{position:relative;flex:1;min-width:0;border-radius:var(--r);overflow:hidden;background:var(--ivory)}
 .g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .g-track::-webkit-scrollbar{display:none}
@@ -428,7 +431,7 @@ html[dir="rtl"] .crumbs li+li::before{transform:rotate(45deg)}
 .g-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .g-btn:hover:not(:disabled){background:var(--white)}
 .g-btn:disabled{opacity:0;pointer-events:none}
-.g-btn:focus-visible,.g-thumbs button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.g-btn:focus-visible,.g-thumbs button:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .g-next{inset-inline-end:12px}.g-prev{inset-inline-start:12px}
 html[dir="ltr"] .g-prev svg,html[dir="rtl"] .g-next svg{transform:scaleX(-1)}
 .g-count{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(72,45,67,.75);color:var(--ivory);font-size:12.5px;padding:2px 12px;border-radius:99px;line-height:1.8;direction:ltr}
@@ -464,7 +467,7 @@ html[dir="ltr"] .g-prev svg,html[dir="rtl"] .g-next svg{transform:scaleX(-1)}
 .fav svg{width:22px;height:22px}
 .fav[aria-pressed="true"]{background:var(--plum);color:var(--rose)}
 .fav[aria-pressed="true"] svg{fill:currentColor}
-.fav:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fav:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .sdlg{border:0;padding:0;margin:8vh auto auto;width:min(560px,calc(100% - 24px));max-height:84vh;border-radius:var(--r);background:var(--paper);color:var(--ink);box-shadow:0 30px 80px -30px rgba(45,32,44,.55);flex-direction:column;overflow:hidden}
 .sdlg[open]{display:flex}
 .sdlg::backdrop{background:rgba(45,32,44,.5);backdrop-filter:blur(3px)}
@@ -472,7 +475,7 @@ html[dir="ltr"] .g-prev svg,html[dir="rtl"] .g-next svg{transform:scaleX(-1)}
 .sdlg-head h2{font-size:clamp(22px,3vw,28px)}
 .sdlg-field{padding:8px 22px 0}
 .sdlg-field input{width:100%;height:50px;border-radius:99px;border:1px solid var(--ctl);background:var(--white);padding-inline:20px;font-size:16px}
-.sdlg-field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sdlg-field input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .s-count{font-size:13.5px;padding:8px 24px 0;min-height:1.6em}
 .s-body{overflow-y:auto;padding:6px 22px 22px;overscroll-behavior:contain}
 .s-hint{padding-block:18px}
