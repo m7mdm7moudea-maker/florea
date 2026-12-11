@@ -426,6 +426,14 @@ check('theme-budget', () => {
   return kb < 25 * 1024 ? [] : [`themes add ${(kb / 1024).toFixed(1)} KB (limit 25 KB)`];
 });
 
+check('config-api', () => {
+  const s = read('assets/js/config.js'), errors = [];
+  if (/secret|token|api[_-]?key|bearer|password/i.test(s)) errors.push('config.js: must not contain a key, token or secret');
+  if (!/apiUrl:[^\n]*https:\/\/florea-admin\.rafeeqbooks\.com\/api/.test(s)) errors.push('config.js: apiUrl must point at https://florea-admin.rafeeqbooks.com/api');
+  if (!/apiTimeoutMs:\s*3000\b/.test(s)) errors.push('config.js: apiTimeoutMs must be 3000');
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;

@@ -50,7 +50,7 @@
 
   FL.loadCatalog().then(c => {
     admin = c.settings.theme || null;
-    try { localStorage.setItem("fl-theme", JSON.stringify(admin)); } catch { /* next visit repaints late, as now */ }
+    if (!FL.themePreview) try { localStorage.setItem("fl-theme", JSON.stringify(admin)); } catch { /* next visit repaints late, as now */ }
     const n = window.flTheme(admin, 1);
     if (chose) n.scheme = d.dataset.scheme;
     setSeason(n.season); /* before the page renders: promo, hero slides and occasion order read it */

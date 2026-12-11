@@ -40,7 +40,10 @@
   const absUrl = path => new URL(path, window.FLOREA.siteUrl + "/").href;
   const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
 
-  const shareUrl = p => absUrl(`p/${encodeURIComponent(p.id)}.html`);
+  /* the backend renders the share page when the catalog came from it (covers products added in the dashboard); else the static p/{id}.html */
+  const shareUrl = p => FL.catalogSource === "api"
+    ? `${window.FLOREA.apiUrl.replace(/\/api$/, "")}/p/${encodeURIComponent(p.id)}`
+    : absUrl(`p/${encodeURIComponent(p.id)}.html`);
 
   function setSeo(p, name, desc, imgs) {
     const ar = L() === "ar", title = t().pageTitle(name);

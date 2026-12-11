@@ -1,5 +1,6 @@
 /* Floréa data layer: FL.loadCatalog() -> Promise<Catalog>.
-   Phase 1 reads data/catalog.json; a later phase can swap the source here without touching the pages. */
+   Reads the dashboard API first (FLOREA.apiUrl/catalog, limited to apiTimeoutMs) and falls back to data/catalog.json,
+   so the store keeps working when the API is down or slow. FL.catalogSource tells which one answered. */
 (() => {
   const FL = window.FL = window.FL || {};
   const TIMEOUT_MS = 8000;
@@ -7,16 +8,33 @@
 
   const valid = c => c && typeof c === "object" && c.settings && Array.isArray(c.categories) && Array.isArray(c.products) && Array.isArray(c.occasions);
 
+  /* fetch + parse JSON, aborting after ms; any failure rejects */
+  const getJson = (url, ms) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    return fetch(url, { signal: ctl.signal, cache: "no-cache" })
+      .then(r => { if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(c => { if (!valid(c)) throw new Error("shape"); return c; })
+      .finally(() => clearTimeout(timer));
+  };
+
+  /* ?mood=&season=&scheme= preview a theme on this page only (the head script paints it, this keeps the catalog in step) */
+  const previewTheme = c => {
+    const q = new URLSearchParams(location.search), t = Object.assign({}, c.settings.theme);
+    ["mood", "season", "scheme"].forEach(k => { const v = q.get(k); if (v && /^[a-z0-9-]+$/.test(v)) { t[k] = v; FL.themePreview = true; } });
+    c.settings.theme = t;
+  };
+
   FL.loadCatalog = () => {
     if (FL.catalog) return Promise.resolve(FL.catalog);
     if (pending) return pending;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    pending = fetch(window.FLOREA.catalogUrl, { signal: ctl.signal, cache: "no-cache" })
-      .then(r => { if (!r.ok) throw new Error("http"); return r.json(); })
-      .then(c => { if (!valid(c)) throw new Error("shape"); FL.catalog = c; return c; })
-      .catch(() => { pending = null; throw new Error("catalog"); })
-      .finally(() => clearTimeout(timer));
+    const api = window.FLOREA.apiUrl
+      ? getJson(window.FLOREA.apiUrl + "/catalog", window.FLOREA.apiTimeoutMs || 3000).then(c => { FL.catalogSource = "api"; return c; })
+      : Promise.reject(new Error("no api"));
+    pending = api
+      .catch(() => getJson(window.FLOREA.catalogUrl, TIMEOUT_MS).then(c => { FL.catalogSource = "static"; return c; }))
+      .then(c => { previewTheme(c); FL.catalog = c; return c; })
+      .catch(() => { pending = null; throw new Error("catalog"); });
     return pending;
   };
 
