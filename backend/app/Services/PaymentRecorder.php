@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Validator;
 
 class PaymentRecorder
@@ -28,6 +29,12 @@ class PaymentRecorder
         ])->validate();
 
         return DB::transaction(function () use ($order, $d, $by) {
+            // Serialise payments on this order so two at once can't both pass the refund check.
+            $locked = Order::withMoney()->lockForUpdate()->findOrFail($order->id);
+            if ($d['kind'] === 'refund' && (int) $d['amount'] > (int) $locked->paid) {
+                throw ValidationException::withMessages(['amount' => 'مبلغ الاسترجاع أكبر من اللي اتدفع للطلب ده.']);
+            }
+
             $payment = Payment::create([
                 'order_id' => $order->id,
                 'amount' => (int) $d['amount'],

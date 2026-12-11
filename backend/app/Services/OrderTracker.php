@@ -18,7 +18,7 @@ class OrderTracker
 
         $order = Order::withMoney()
             ->where('code', $code)->where('phone', $normalized)
-            ->with(['items', 'events' => fn ($q) => $q->orderBy('at')->orderBy('id')])
+            ->with(['items.product' => fn ($q) => $q->withTrashed(), 'items', 'events' => fn ($q) => $q->orderBy('at')->orderBy('id')])
             ->first();
         if ($order === null) {
             return null;
@@ -34,7 +34,11 @@ class OrderTracker
             'due_date' => $order->due_date->toDateString(),
             'price_pending' => (bool) $order->price_pending,
             'balance' => $order->price_pending ? null : $order->balance(),
-            'items' => $order->items->map(fn ($i) => ['name' => $i->name_snapshot, 'qty' => (int) $i->qty])->values()->all(),
+            'items' => $order->items->map(fn ($i) => [
+                'name' => $i->product?->name_ar ?? $i->name_snapshot,
+                'name_en' => $i->product?->name_en ?? $i->name_snapshot,
+                'qty' => (int) $i->qty,
+            ])->values()->all(),
             'events' => $order->events->map(fn ($e) => [
                 'status' => $e->status->value,
                 'label' => $e->status->label(),

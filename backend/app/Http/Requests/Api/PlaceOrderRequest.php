@@ -39,8 +39,8 @@ class PlaceOrderRequest extends FormRequest
             'items.*' => ['array'],
             'items.*.kind' => ['required', Rule::in(['product', 'custom'])],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:20'],
-            'items.*.product_id' => ['required_if:items.*.kind,product', 'nullable', 'string', function (string $a, mixed $v, Closure $fail) {
-                if ($v !== null && ! $this->orderable($v)) {
+            'items.*.product_id' => ['bail', 'required_if:items.*.kind,product', 'nullable', 'string', function (string $a, mixed $v, Closure $fail) {
+                if (is_string($v) && ! $this->orderable($v)) {
                     $fail('المنتج ده مش متاح.');
                 }
             }],

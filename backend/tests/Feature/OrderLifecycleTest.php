@@ -77,13 +77,30 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame(0, (int) Order::withMoney()->find($o->id)->paid);
     }
 
-    public function test_refund_alone_never_advances_a_new_order(): void
+    public function test_refund_cannot_exceed_paid(): void
     {
         $o = $this->order(['deposit_due' => 100]);
-        $this->pay($o, 500, 'refund');
+        $this->pay($o, 200);
 
-        $this->assertSame(OrderStatus::New, $o->fresh()->status);
-        $this->assertSame(-500, (int) Order::withMoney()->find($o->id)->paid);
+        try {
+            $this->pay($o, 201, 'refund');
+            $this->fail('refund above paid should be rejected');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('amount', $e->errors());
+            $this->assertStringContainsString('الاسترجاع', $e->errors()['amount'][0]);
+        }
+        $this->assertSame(1, $o->payments()->count());
+        $this->pay($o, 200, 'refund');
+        $this->assertSame(0, (int) Order::withMoney()->find($o->id)->paid);
+        $this->expectException(ValidationException::class);
+        $this->pay($o, 1, 'refund');
+    }
+
+    public function test_refund_with_nothing_paid_is_rejected(): void
+    {
+        $o = $this->order(['deposit_due' => 100]);
+        $this->expectException(ValidationException::class);
+        $this->pay($o, 500, 'refund');
     }
 
     public function test_payment_amount_is_bounded_and_stored_with_user(): void

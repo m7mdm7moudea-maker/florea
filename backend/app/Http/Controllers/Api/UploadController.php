@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\UploadPruner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,6 +24,11 @@ class UploadController extends Controller
         };
         $name = Str::random(40).'.'.$ext;
         $file->storeAs('order-photos/pending', $name, 'local');
+
+        // Lottery cleanup, so no cron is needed.
+        if (random_int(1, 100) <= (int) config('florea.uploads.prune_lottery_percent')) {
+            app(UploadPruner::class)->prune();
+        }
 
         return response()->json(['photo' => 'pending/'.$name], 201);
     }

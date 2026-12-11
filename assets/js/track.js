@@ -90,7 +90,7 @@
       ${r.status === "cancelled" ? `<p class="track-note">${esc(tt.cancelled)}</p>` : ""}
       ${timeline(r)}
       <h3>${esc(tt.items)}</h3>
-      <ul class="track-items">${r.items.map(i => `<li>${esc(i.name)}${i.qty > 1 ? ` <bdi>× ${esc(num(i.qty))}</bdi>` : ""}</li>`).join("")}</ul>
+      <ul class="track-items">${r.items.map(i => `<li>${esc(L() === "en" && i.name_en ? i.name_en : i.name)}${i.qty > 1 ? ` <bdi>× ${esc(num(i.qty))}</bdi>` : ""}</li>`).join("")}</ul>
       ${balanceLine(r)}`;
   }
 

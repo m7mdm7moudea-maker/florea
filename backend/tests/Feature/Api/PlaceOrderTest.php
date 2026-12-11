@@ -149,6 +149,17 @@ class PlaceOrderTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_malformed_product_id_is_422_not_500(): void
+    {
+        $this->withoutMiddleware(ThrottleRequests::class);
+        foreach ([['x'], ['a' => 1], 5, true] as $bad) {
+            $p = $this->payload([['product', 'bouquet-tulip', 1]]);
+            $p['items'][0]['product_id'] = $bad;
+            $this->postJson('/api/orders', $p)->assertStatus(422);
+        }
+        $this->assertSame(0, Order::count());
+    }
+
     public function test_product_without_images_cannot_be_ordered(): void
     {
         Product::find('bouquet-tulip')->update(['images' => []]);

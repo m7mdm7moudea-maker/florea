@@ -21,6 +21,13 @@ return [
     'store_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('STORE_ORIGINS', 'http://localhost:8140'))))),
     'setup_token' => env('SETUP_TOKEN'),
     'custom_lead_days' => 7,
+    // Public photo uploads share a cPanel disk with other sites: cap them and clean orphans.
+    'uploads' => [
+        'per_ip_per_day' => (int) env('UPLOADS_PER_IP_PER_DAY', 30),
+        'global_per_day' => (int) env('UPLOADS_GLOBAL_PER_DAY', 500),
+        'orphan_days' => 3,
+        'prune_lottery_percent' => 2,
+    ],
     'category_icons' => [
         'chenille-tulip', 'tulip-lamp', 'mini-frame', 'yarn-ball', 'crochet-rose', 'open-gift-box', 'gift-tag',
     ],

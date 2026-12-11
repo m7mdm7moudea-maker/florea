@@ -49,6 +49,22 @@ class TrackTest extends TestCase
         $this->assertArrayNotHasKey('unit_price', $j['items'][0]);
     }
 
+    public function test_item_names_follow_language_when_product_exists(): void
+    {
+        $this->artisan('florea:import-catalog');
+        $o = $this->order();
+        $o->items()->delete();
+        $o->items()->create(['kind' => 'product', 'product_id' => 'bouquet-tulip', 'name_snapshot' => 'اسم قديم', 'unit_price' => 590, 'qty' => 1]);
+        $o->items()->create(['kind' => 'custom', 'name_snapshot' => 'هدية مخصوصة: بوكيهات', 'unit_price' => null, 'qty' => 1]);
+
+        $items = $this->postJson('/api/track', ['code' => 'FL-0001', 'phone' => '01012345678'])->assertOk()->json('items');
+
+        $this->assertSame('Chenille tulip bouquet', $items[0]['name_en']);
+        $this->assertSame('بوكيه توليب شنيل', $items[0]['name']);
+        $this->assertSame('هدية مخصوصة: بوكيهات', $items[1]['name']);
+        $this->assertSame('هدية مخصوصة: بوكيهات', $items[1]['name_en']);
+    }
+
     public function test_wrong_phone_and_unknown_code_look_identical(): void
     {
         $this->order();
