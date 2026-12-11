@@ -29,9 +29,11 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'max:200'],
         ]);
 
-        $key = Str::lower($data['email']).'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
+        $key = Str::lower(trim($data['email'])).'|'.$request->ip();
+        $ipKey = 'admin-login-ip|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5) || RateLimiter::tooManyAttempts($ipKey, 20)) {
+            $wait = max(RateLimiter::availableIn($key), RateLimiter::availableIn($ipKey));
+            $minutes = (int) ceil($wait / 60);
             throw ValidationException::withMessages([
                 'email' => trans('auth.throttle', ['minutes' => max(1, $minutes)]),
             ]);
@@ -39,6 +41,7 @@ class AuthController extends Controller
 
         if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password']], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
+            RateLimiter::hit($ipKey, 60);
             throw ValidationException::withMessages(['email' => trans('auth.failed')]);
         }
 

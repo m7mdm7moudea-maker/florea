@@ -128,6 +128,37 @@ class AuthTest extends TestCase
         $this->assertStringContainsString('محاولات', session('errors')->first('email'));
     }
 
+    public function test_throttle_cannot_be_bypassed_by_varying_email_whitespace_or_case(): void
+    {
+        $u = User::factory()->create();
+        foreach ([$u->email, $u->email.' ', ' '.$u->email, strtoupper($u->email), $u->email.'  '] as $e) {
+            $this->post('/admin/login', ['email' => $e, 'password' => 'wrong'])->assertSessionHasErrors('email');
+        }
+        $this->post('/admin/login', ['email' => ' '.$u->email.' ', 'password' => 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_per_ip_limiter_blocks_rotating_emails(): void
+    {
+        $u = User::factory()->create();
+        for ($i = 0; $i < 20; $i++) {
+            $this->post('/admin/login', ['email' => "x$i@x.test", 'password' => 'wrong']);
+        }
+        $this->post('/admin/login', ['email' => $u->email, 'password' => 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_setup_lock_held_blocks_second_creation_and_leaves_one_admin(): void
+    {
+        $this->post('/admin/setup', $this->setupPayload())->assertRedirect('/admin');
+        $lock = \Illuminate\Support\Facades\Cache::lock('florea-admin-setup', 10);
+        $this->assertTrue($lock->get());
+        auth()->logout();
+        $this->post('/admin/setup', $this->setupPayload(['email' => 'second@x.test']))->assertNotFound();
+        $lock->release();
+        $this->assertSame(1, User::count());
+    }
+
     public function test_logout_ends_session(): void
     {
         $this->actingAs(User::factory()->create())->post('/admin/logout')->assertRedirect('/admin/login');

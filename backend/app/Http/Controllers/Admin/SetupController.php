@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rules\Password;
 
 class SetupController extends Controller
@@ -43,8 +43,9 @@ class SetupController extends Controller
             'password' => ['required', 'confirmed', Password::min(10)],
         ]);
 
-        $user = DB::transaction(function () use ($data) {
-            if (User::query()->lockForUpdate()->exists()) {
+        // Cache lock (not InnoDB gap locks) serialises creation; re-check inside.
+        $user = Cache::lock('florea-admin-setup', 10)->block(5, function () use ($data) {
+            if (User::query()->exists()) {
                 abort(404);
             }
 
