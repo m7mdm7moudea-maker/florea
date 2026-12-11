@@ -1,5 +1,5 @@
 /* ==========================================================
-   Florida — storefront styles (Arabic-first, RTL/LTR)
+   Floréa — storefront styles (Arabic-first, RTL/LTR)
    ========================================================== */
 :root{
   --plum:#482D43; --plum-2:#5A3A54; --ink:#2D202C; --mauve:#875369; --mulberry:var(--mauve);
@@ -88,7 +88,7 @@ html[dir="rtl"] .promo-track{animation-name:marquee-rtl}
 .nav a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:var(--o,right);transition:transform .4s var(--ease)}
 html[dir="ltr"] .nav a::after{--o:left}
 .nav a:hover::after{transform:scaleX(1)}
-.logo img{height:42px;width:auto}
+.logo img{height:33px;width:auto}
 .logo img.logo-ar{height:52px}
 html[lang="ar"] .logo-en, html[lang="en"] .logo-ar { display: none }
 .tools{display:flex;justify-content:flex-end;align-items:center;gap:6px}
@@ -449,7 +449,7 @@ html[dir="rtl"] .gallery-track{animation-name:marquee-rtl}
 .footer-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px;padding-bottom:34px}
 .footer-grid > div:first-child{grid-column:1/-1}
 .footer-grid > div:first-child p{max-width:30em}
-.f-logo{height:44px;width:auto;margin-bottom:12px}
+.f-logo{height:34px;width:auto;margin-bottom:12px}
 .f-logo.logo-ar{height:64px}
 .footer nav,.f-contact{display:flex;flex-direction:column;align-items:flex-start}
 .footer a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
@@ -524,7 +524,7 @@ body.cart-open .toast{bottom:auto;top:20px}
   .menu-btn{display:inline-grid}
   .header-row{grid-template-columns:auto 1fr auto}
   .logo{justify-self:center}
-  .logo img{height:36px}
+  .logo img{height:28px}
   .logo img.logo-ar{height:44px}
   .drawer-nav{display:flex;flex-direction:column;padding:0 var(--pad);max-height:0;overflow:hidden;visibility:hidden;transition:max-height .5s var(--ease-out),padding .4s,visibility 0s .5s;font-family:var(--display);font-size:24px}
   .drawer-nav.open{max-height:420px;padding-block:8px 22px;visibility:visible;transition-delay:0s}
