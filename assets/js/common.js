@@ -273,7 +273,8 @@
   };
 
   function renderPromo() {
-    const t = FL.catalog.settings.promo && tx(FL.catalog.settings.promo);
+    /* an active season (theme.js) brings its own line; otherwise the catalog promo */
+    const t = (FL.seasonPromo && FL.seasonPromo()) || (FL.catalog.settings.promo && tx(FL.catalog.settings.promo));
     $("#promo").hidden = !t;
     if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
   }
