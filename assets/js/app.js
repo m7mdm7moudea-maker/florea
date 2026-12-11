@@ -1,23 +1,24 @@
 /* Florida storefront — vanilla JS, no build step */
 (() => {
   const FL = window.FL;
-  const {$, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, money, waLink, igLink, save, toast,
+  const {$, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, money, brandName, SLOGAN, waLink, igLink, save, toast,
     imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon} = FL;
 
   /* ---------- language ---------- */
   function applyLang() {
     applyI18n();
     const lang = L();
-    document.title = lang === "ar" ? "لافورا | ورد وهدايا هاند ميد" : "Laffora | Handmade flowers & gifts";
+    document.title = lang === "ar" ? `${brandName()} | ورد وهدايا هاند ميد` : `${brandName()} | Handmade flowers & gifts`;
     const seo = lang === "ar"
-      ? { desc: "لافورا — بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد مخصوص ليك. توصيل لكل محافظات مصر.", ogd: "هدايا معمولة بالإيد… عشان حد في بالك.", loc: "ar_EG", alt: "en_US" }
-      : { desc: "Laffora: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order and delivered across Egypt.", ogd: "Handmade gifts… for someone on your mind.", loc: "en_US", alt: "ar_EG" };
+      ? { desc: `${brandName()}: بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد حسب الطلب. توصيل لكل محافظات مصر.`, ogd: `${SLOGAN.ar}. هدايا هاند ميد بتتعمل بالطلب في مصر.`, loc: "ar_EG", alt: "en_US" }
+      : { desc: `${brandName()}: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order and delivered across Egypt.`, ogd: `${SLOGAN.en}. Handmade gifts, made to order in Egypt.`, loc: "en_US", alt: "ar_EG" };
     const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
     setMeta('meta[name="description"]', seo.desc);
     setMeta('meta[property="og:description"]', seo.ogd);
     setMeta('meta[name="twitter:description"]', seo.ogd);
     setMeta('meta[property="og:title"]', document.title);
     setMeta('meta[name="twitter:title"]', document.title);
+    setMeta('meta[property="og:site_name"]', brandName());
     setMeta('meta[property="og:locale"]', seo.loc);
     setMeta('meta[property="og:locale:alternate"]', seo.alt);
     splitTitle(); renderAll();
@@ -96,7 +97,7 @@
       const first = FL.catalog.products.find(p => p.cat === c.id);
       const n = FL.catalog.products.filter(p => p.cat === c.id).length;
       return `<a class="cat reveal" style="--d:${i * 60}ms" href="#shop" data-cat="${c.id}">
-        <img class="ph" src="${small(imgsOf(first)[0])}" srcset="${srcset(imgsOf(first)[0])}" sizes="(max-width:1100px) 200px, 14vw" alt="" loading="lazy" width="800" height="1000" onerror="FL.imgFallback(this)">
+        <img class="ph" src="${small(imgsOf(first)[0])}" srcset="${srcset(imgsOf(first)[0])}" sizes="(max-width:1100px) 200px, 14vw" alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         <div class="cat-body"><img src="assets/img/deco/${c.icon}.svg" alt=""><b>${tx(c)}</b><small>${u().items(n)}</small></div></a>`;
     }).join("");
     $$("#cat-rail .cat").forEach(a => a.onclick = () => { state.filter = a.dataset.cat; renderShop(); });
@@ -158,7 +159,7 @@
     if (!b.type) { toast(u().pick); $("#b-type").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const ar = L() === "ar";
     const lines = [
-      ar ? "أهلاً لافورا 🤍 عايز/ة أصمم هدية مخصوص:" : "Hi Laffora 🤍 I'd like a custom gift:",
+      ar ? `أهلاً ${brandName()} 🤍 عايز/ة أصمم هدية مخصوص:` : `Hi ${brandName()} 🤍 I'd like a custom gift:`,
       `• ${ar ? "النوع" : "Kind"}: ${tx(catOf(b.type))}`,
       b.colors.length ? `• ${ar ? "الألوان" : "Colours"}: ${b.colors.map(i => tx(COLORS[i])).join("، ")}` : "",
       b.occ ? `• ${ar ? "المناسبة" : "Occasion"}: ${tx(FL.catalog.occasions.find(o => o.id === b.occ))}` : "",
@@ -173,7 +174,7 @@
   }
   function renderGallery() {
     const imgs = ["life-workspace", "life-unbox", "life-crochet", "life-bedside", "life-wrap", "life-detail", "life-receive", "life-desk", "life-texture", "life-materials", "life-ribbon", "craft"];
-    const html = imgs.map(n => `<img src="assets/img/life/${n}-480.webp" srcset="assets/img/life/${n}-480.webp 480w, assets/img/life/${n}-960.webp 960w" sizes="(max-width:1300px) 20vw, 260px" alt="" loading="lazy" width="960" height="1200" onerror="FL.imgFallback(this)">`).join("");
+    const html = imgs.map(n => `<img src="assets/img/life/${n}-480.webp" srcset="assets/img/life/${n}-480.webp 480w, assets/img/life/${n}-960.webp 960w" sizes="(max-width:1300px) 20vw, 260px" alt="" loading="lazy" width="960" height="1200" onerror="window.FL&&FL.imgFallback(this)">`).join("");
     $("#gallery-track").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
   }
   function renderAll() {

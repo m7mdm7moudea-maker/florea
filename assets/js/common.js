@@ -10,36 +10,38 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   /* ---------- i18n ---------- */
+  const BRAND = window.FLORIDA.brand;
+  const SLOGAN = { ar: "ورد يزهر للأبد", en: "Forever in Bloom" };
   const EN = {
     skip: "Skip to content", menu: "Menu", cart: "Gift bag",
     promo: "Offers", mainnav: "Main navigation", logo: "Florida", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
     workshop: "From the workshop", links: "Links", wa: "WhatsApp", close: "Close",
     nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
     hero_eyebrow: "Handmade to order in Egypt",
-    hero_title: "Made by hand…<br><em>for someone on your mind</em>",
-    hero_sub: "Chenille flowers that never wilt, glowing flower lamps, keepsake frames and crochet. Every piece is made for you, in the colours and words you choose.",
-    hero_cta: "Find their gift", hero_cta2: "Design a custom gift",
+    hero_title: "Forever <em>in Bloom</em>",
+    hero_sub: "We shape chenille flowers by hand and make flower lamps, frames and crochet in the colours and details you choose.",
+    hero_cta: "Explore the gifts", hero_cta2: "Choose your details",
     t1: "Handmade", t1s: "Each piece is made when you order", t2: "Your colours, your words", t2s: "Pick the palette, write the card",
     t3: "Flowers that last", t3s: "A keepsake for years", t4: "All of Egypt", t4s: "Delivered to the door",
-    cats_eyebrow: "Shop by kind", cats_title: "Find the gift that's so them",
+    cats_eyebrow: "Shop by kind", cats_title: "Find a gift that feels like them",
     shop_eyebrow: "The shop", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
     occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
-    cu_eyebrow: "Design yours", cu_title: "A gift nobody else has", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a sketch before we start.",
+    cu_eyebrow: "Design yours", cu_title: "Your idea, made by hand", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a sketch before we start.",
     cu_type: "1. Kind of gift", cu_colors: "2. Colours (up to 3)", cu_occ: "3. Occasion", cu_msg: "4. Card message",
-    cu_msg_ph: "e.g. Happy birthday to my favourite person 🤍", cu_send: "Send my design on WhatsApp", cu_pv_default: "Your words will appear here…",
+    cu_msg_ph: "e.g. Happy birthday to my favourite person 🤍", cu_send: "Send my design on WhatsApp", cu_pv_default: "A few words make it yours…",
     how_eyebrow: "How to order", how_title: "Four steps to their door",
     s1: "Choose your gift", s1p: "From the shop, or design one in your colours.", s2: "Send us the order", s2p: "One tap sends every detail to us on WhatsApp.",
     s3: "Confirm with a deposit", s3p: "50% now, the rest on delivery. We send a photo before wrapping.", s4: "Receive and smile", s4p: "Wrapped and delivered to any governorate.",
     n1: "Deposit", n1p: "Orders are confirmed with a 50% deposit so we can start. Rush orders may need full payment.",
     n2: "Shipping", n2p: "We deliver across Egypt. Cost and timing depend on the governorate and are confirmed when you order.",
-    n3: "Making time", n3p: "Most gifts are ready in 3–7 days. Tell us if your date is close and we'll try to make it.",
+    n3: "Making time", n3p: "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first.",
     st_eyebrow: "Our story", st_title: "Someone in every fold",
-    st_p1: "Laffora started with a simple idea: the best gift is the one that shows you thought about the person. So every flower is shaped by hand and every ribbon tied to fit the story.",
-    st_p2: "Nothing sits on a shelf. We listen first, choose the colours together, and send you a photo before the gift leaves us.",
+    st_p1: `${BRAND.en} started with a simple idea: the right little detail can make a gift mean something. You bring the idea and we shape it by hand into a bouquet, a flower lamp, a frame or a keepsake that fits one person.`,
+    st_p2: "Every piece is made to order: we listen first, choose the colours together, stay honest about materials and timing, and send you a photo before the gift leaves us.",
     st_cta: "See our work on Instagram",
     faq_eyebrow: "FAQ", faq_title: "Before you ask", faq_sub: "Can't find your question? Message us on WhatsApp.",
-    cta_title: "Someone on your mind right now?", cta_sub: "Tell us who and what for, and we'll suggest the gift.", cta_wa: "Chat on WhatsApp", cta_ig: "Instagram",
-    f_about: "Handmade flowers and gifts, made to order in Egypt.",
+    cta_title: "Someone on your mind right now?", cta_sub: "Tell us who and what for, and we'll suggest a gift that feels like them.", cta_wa: "Chat on WhatsApp", cta_ig: "Instagram",
+    f_about: "Forever in Bloom. Handmade flowers & personalized gifts in Egypt, made to order.",
     m_colors: "Colours you'd like (optional)", m_colors_ph: "e.g. pink and white", m_card: "Card message (optional)",
     add: "Add to bag", order_now: "Order it now on WhatsApp",
     cart_title: "Gift bag", subtotal: "Total", ship_note: "Shipping depends on the governorate and is confirmed with you.",
@@ -48,15 +50,15 @@
   };
   const AR = {}; // filled from the HTML on load
   const UI = {
-    ar: { all: "الكل", best: "الأكثر طلباً", quick: "أضف للسلة", added: "اتضافت للسلة 🤍", empty: "السلة لسه فاضية", emptyCta: "اختار هدية",
+    ar: { all: "الكل", best: "الأكثر طلباً", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
       deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام",
       pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => `${n} قطعة`,
       faq: [
         ["الورد بيدبل؟", "لأ، الورد معمول بالشنيل والكروشيه فبيفضل زي ما هو سنين. بعيد عن المية والشمس المباشرة."],
         ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، ونبعتلك صورة قبل التغليف."],
-        ["الطلب بياخد قد إيه؟", "أغلب الطلبات من ٣ لـ٧ أيام شغل، وبعدها الشحن حسب المحافظة."],
+        ["الطلب بياخد قد إيه؟", "المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول، وبعدها الشحن حسب المحافظة."],
         ["بتوصلوا فين؟", "لكل محافظات مصر. مصاريف الشحن ومدته بنأكدها معاك وقت الطلب."],
-        ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ (إنستاباي أو فودافون كاش)، والباقي عند الاستلام."],
+        ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ والباقي عند الاستلام، وبنقولك طرق الدفع المتاحة وقت التأكيد."],
         ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
       ] },
     en: { all: "All", best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
@@ -65,9 +67,9 @@
       faq: [
         ["Do the flowers wilt?", "No. They're made of chenille and crochet, so they stay as they are for years. Keep them away from water and direct sun."],
         ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we send a photo before wrapping."],
-        ["How long does it take?", "Most orders take 3–7 working days, then shipping depends on your governorate."],
+        ["How long does it take?", "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first. Shipping then depends on your governorate."],
         ["Where do you deliver?", "All governorates in Egypt. Shipping cost and time are confirmed when you order."],
-        ["How do I pay?", "A 50% deposit confirms the order (InstaPay or Vodafone Cash); the rest is paid on delivery."],
+        ["How do I pay?", "A 50% deposit confirms the order and the rest is paid on delivery. We tell you the available payment methods when we confirm."],
         ["Can I order something that's not listed?", "Of course. Send us a photo or idea from “Design yours” and we'll tell you how we can make it."]
       ] }
   };
@@ -95,7 +97,10 @@
   const pName = p => L() === "ar" ? p.ar : p.en;
   const catOf = id => FL.catalog.categories.find(c => c.id === id);
   const prodOf = id => FL.catalog.products.find(p => p.id === id);
-  const money = n => new Intl.NumberFormat(L() === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
+  /* moneyText: plain text (WhatsApp messages). money: same inside <bdi> so a price keeps its digit/symbol order in RTL; insert it with innerHTML only */
+  const moneyText = n => new Intl.NumberFormat(L() === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
+  const money = n => `<bdi>${moneyText(n)}</bdi>`;
+  const brandName = () => BRAND[L()];
   const waLink = text => `https://wa.me/${FL.catalog.settings.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
   const igLink = () => `https://instagram.com/${FL.catalog.settings.instagram}`;
   const save = () => localStorage.setItem("fl-cart", JSON.stringify(state.cart));
@@ -123,7 +128,7 @@
       <article class="card enter" style="--i:${i}">
         <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">
           ${p.best ? `<span class="badge">${u().best}</span>` : ""}
-          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="FL.imgFallback(this)">
+          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="(max-width:860px) 46vw, (max-width:1100px) 31vw, 290px"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         </a>
         <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${u().quick}</button></div>
         <div class="card-body">
@@ -162,7 +167,7 @@
     } else {
       lines.innerHTML = state.cart.map((l, i) => {
         const p = prodOf(l.id);
-        return `<div class="line"><img src="${small(imgsOf(p)[0])}" alt="" width="76" height="92" onerror="FL.imgFallback(this)">
+        return `<div class="line"><img src="${small(imgsOf(p)[0])}" alt="" width="76" height="92" onerror="window.FL&&FL.imgFallback(this)">
           <div><h3>${esc(pName(p))}</h3>
             ${l.colors ? `<small>${u().colors}: ${esc(l.colors)}</small>` : ""}${l.card ? `<small>${u().card}: «${esc(l.card)}»</small>` : ""}
             <div class="qty"><button type="button" data-dec="${i}" aria-label="${u().dec}">−</button><output>${l.qty}</output><button type="button" data-inc="${i}" aria-label="${u().inc}">+</button></div></div>
@@ -170,9 +175,9 @@
       }).join("");
       $("#cart-form").hidden = false;
       const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
-      $("#c-total").textContent = money(total);
+      $("#c-total").innerHTML = money(total);
       $("#c-dep-label").textContent = u().deposit(FL.catalog.settings.depositPercent);
-      $("#c-dep").textContent = money(Math.ceil(total * FL.catalog.settings.depositPercent / 100));
+      $("#c-dep").innerHTML = money(Math.ceil(total * FL.catalog.settings.depositPercent / 100));
     }
     $$("[data-inc]").forEach(b => b.onclick = () => { state.cart[b.dataset.inc].qty++; save(); renderCart(); });
     $$("[data-dec]").forEach(b => b.onclick = () => { const l = state.cart[b.dataset.dec]; if (--l.qty < 1) state.cart.splice(b.dataset.dec, 1); save(); renderCart(); });
@@ -182,14 +187,14 @@
   function orderText() {
     const ar = L() === "ar";
     const total = state.cart.reduce((a, l) => a + prodOf(l.id).price * l.qty, 0);
-    const out = [ar ? "أهلاً لافورا 🤍 عايز/ة أطلب:" : "Hi Laffora 🤍 I'd like to order:", ""];
+    const out = [ar ? `أهلاً ${brandName()} 🤍 عايز/ة أطلب:` : `Hi ${brandName()} 🤍 I'd like to order:`, ""];
     state.cart.forEach(l => {
       const p = prodOf(l.id);
-      out.push(`• ${pName(p)} × ${l.qty} — ${money(p.price * l.qty)}`);
+      out.push(`• ${pName(p)} × ${l.qty} — ${moneyText(p.price * l.qty)}`);
       if (l.colors) out.push(`   ${u().colors}: ${l.colors}`);
       if (l.card) out.push(`   ${u().card}: «${l.card}»`);
     });
-    out.push("", `${ar ? "الإجمالي" : "Total"}: ${money(total)}`, `${u().deposit(FL.catalog.settings.depositPercent)}: ${money(Math.ceil(total * FL.catalog.settings.depositPercent / 100))}`, "");
+    out.push("", `${ar ? "الإجمالي" : "Total"}: ${moneyText(total)}`, `${u().deposit(FL.catalog.settings.depositPercent)}: ${moneyText(Math.ceil(total * FL.catalog.settings.depositPercent / 100))}`, "");
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
     out.push(`${ar ? "الموبايل" : "Mobile"}: ${$("#c-phone").value.trim()}`);
     out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
@@ -254,7 +259,7 @@
     $$("[data-i18n-aria]").forEach(el => AR["aria_" + el.dataset.i18nAria] = el.getAttribute("aria-label"));
     $$("[data-wa]").forEach(a => a.href = waLink(""));
     $$("[data-ig]").forEach(a => a.href = igLink());
-    const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
+    const yr = new Date().getFullYear(); $$("[data-year]").forEach(y => y.textContent = yr);
 
     $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; localStorage.setItem("fl-lang", state.lang); onLang(); };
     $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };
@@ -295,6 +300,6 @@
     render();
   }
 
-  Object.assign(window.FL, { $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, waLink, igLink, save, toast,
+  Object.assign(window.FL, { $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
     imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

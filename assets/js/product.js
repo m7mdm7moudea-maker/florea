@@ -1,20 +1,20 @@
 /* Florida product page: product.html?id=<id> */
 (() => {
   const FL = window.FL;
-  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, waLink, imgsOf, cardHTML, bindCards,
+  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, moneyText, brandName, waLink, imgsOf, cardHTML, bindCards,
     applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon } = FL;
 
   const T = {
     ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض",
-      card: "كلام الكارت (اختياري)", add: "أضف للسلة", wa: "اطلبها دلوقتي على واتساب", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
+      card: "كلام الكارت (اختياري)", add: "أضف للشنطة", wa: "اطلبها دلوقتي على واتساب", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "توصيل لكل محافظات مصر"],
-      nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | لافورا` },
+      nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLORIDA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
       card: "Card message (optional)", add: "Add to bag", wa: "Order it now on WhatsApp", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Delivered across Egypt"],
-      nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | Laffora` }
+      nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLORIDA.brand.en}` }
   };
   const t = () => T[L()];
   const id = new URLSearchParams(location.search).get("id");
@@ -63,7 +63,7 @@
   }
 
   function renderNotFound() {
-    document.title = t().nfTitle + " | " + (L() === "ar" ? "لافورا" : "Laffora");
+    document.title = t().nfTitle + " | " + brandName();
     if (!document.querySelector('meta[name="robots"]')) {
       const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m);
     }
@@ -87,12 +87,12 @@
         <div class="pdp-gallery" role="group" aria-roledescription="carousel" aria-label="${tt.gallery}" tabindex="0" id="g">
           <div class="g-main">
             <div class="g-track" id="g-track">${imgs.map((src, i) => `<div class="g-slide" role="group" aria-roledescription="slide" aria-label="${tt.of(i + 1, imgs.length)}" data-i="${i}">
-              <img src="${src}" alt="${esc(name)}${i ? " · " + (i + 1) : ""}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="FL.imgFallback(this)"></div>`).join("")}</div>
+              <img src="${src}" alt="${esc(name)}${i ? " · " + (i + 1) : ""}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="window.FL&&FL.imgFallback(this)"></div>`).join("")}</div>
             ${many ? `<button class="g-btn g-prev" type="button" aria-label="${tt.prev}">${chev}</button><button class="g-btn g-next" type="button" aria-label="${tt.next}">${chev}</button>
             <span class="g-count" aria-hidden="true" id="g-count"></span>` : ""}
             ${p.best ? `<span class="badge">${u().best}</span>` : ""}
           </div>
-          ${many ? `<ul class="g-thumbs" aria-label="${tt.thumbs}">${imgs.map((src, i) => `<li><button type="button" data-t="${i}" aria-label="${tt.of(i + 1, imgs.length)}" aria-current="${i === idx}"><img src="${small(src)}" alt="" loading="lazy" width="120" height="150" onerror="FL.imgFallback(this)"></button></li>`).join("")}</ul>` : ""}
+          ${many ? `<ul class="g-thumbs" aria-label="${tt.thumbs}">${imgs.map((src, i) => `<li><button type="button" data-t="${i}" aria-label="${tt.of(i + 1, imgs.length)}" aria-current="${i === idx}"><img src="${small(src)}" alt="" loading="lazy" width="120" height="150" onerror="window.FL&&FL.imgFallback(this)"></button></li>`).join("")}</ul>` : ""}
         </div>
         <div class="pdp-info">
           <p class="eyebrow dark">${tx(catOf(p.cat))}</p>
@@ -116,12 +116,12 @@
     $("#p-add").onclick = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim());
     $("#p-wa").onclick = () => {
       const ar = L() === "ar", c = $("#p-colors").value.trim(), k = $("#p-card").value.trim();
-      const msg = [ar ? "أهلاً لافورا 🤍 عايز/ة أطلب:" : "Hi Laffora 🤍 I'd like to order:", `• ${pName(p)} × ${qty} — ${money(p.price * qty)}`,
+      const msg = [ar ? `أهلاً ${brandName()} 🤍 عايز/ة أطلب:` : `Hi ${brandName()} 🤍 I'd like to order:`, `• ${pName(p)} × ${qty} — ${moneyText(p.price * qty)}`,
         c ? `${u().colors}: ${c}` : "", k ? `${u().card}: «${k}»` : "", shareUrl(p)].filter(Boolean).join("\n");
       window.open(waLink(msg), "_blank", "noopener");
     };
     $("#p-share").onclick = async () => {
-      const url = shareUrl(p), title = `${pName(p)} | ${window.FLORIDA.brand[L()]}`;
+      const url = shareUrl(p), title = `${pName(p)} | ${brandName()}`;
       try {
         if (navigator.share) await navigator.share({ title, url });
         else { await navigator.clipboard.writeText(url); toast(t().copied); }

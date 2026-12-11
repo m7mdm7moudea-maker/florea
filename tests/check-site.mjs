@@ -145,6 +145,50 @@ check('ls-prefix', () => {
   return errors;
 });
 
+check('bdi-prices', () => {
+  const errors = [], s = read('assets/js/common.js');
+  const m = s.match(/const money\s*=[^\n]*/);
+  if (!m || !/<bdi>/.test(m[0]) || !/<\/bdi>/.test(m[0])) errors.push('common.js: money() must return its text inside <bdi>');
+  if (!/const moneyText\s*=/.test(s)) errors.push('common.js: moneyText() (plain text, for WhatsApp messages) is missing');
+  for (const f of list('assets/js', ['.js'])) read(f).split(/\r?\n/).forEach((l, i) => { if (/textContent\s*=\s*money\(/.test(l)) errors.push(`${f}:${i + 1}: money() assigned to textContent`); });
+  return errors;
+});
+
+check('no-mixed-brand', () => {
+  const errors = [];
+  for (const f of list('', ['.html'])) read(f).split(/\r?\n/).forEach((l, i) => {
+    const t = l.replace(/<script[\s\S]*$/, '');
+    if (/فلوريدا/.test(t) && /Florida/.test(t)) errors.push(`${f}:${i + 1}: both brand names on one line`);
+    if (/فلوريدا\s*[·|\-–—/]\s*Florida|Florida\s*[·|\-–—/]\s*فلوريدا/.test(l)) errors.push(`${f}:${i + 1}: separator between brand names`);
+  });
+  return errors;
+});
+
+check('img-onerror-guarded', () => {
+  const errors = [];
+  for (const f of [...list('', ['.html']), ...list('assets/js', ['.js'])]) read(f).split(/\r?\n/).forEach((l, i) => {
+    if (/onerror="FL\.imgFallback/.test(l)) errors.push(`${f}:${i + 1}: onerror must be window.FL&&FL.imgFallback(this)`);
+  });
+  return errors;
+});
+
+check('brand-emblem', () => {
+  const errors = [], h = read('index.html');
+  for (const n of ['bouquet-chenille', 'bouquet-chenille-sm']) if (!existsSync(join(ROOT, `assets/img/brand/${n}.webp`))) errors.push(`missing assets/img/brand/${n}.webp`);
+  const tag = (h.match(/<img[^>]*brand-emblem[^>]*>/) || [''])[0];
+  if (!tag) errors.push('index.html: .brand-emblem image missing');
+  else {
+    if (!/alt=""/.test(tag)) errors.push('emblem must be decorative (alt="")');
+    if (!/srcset="[^"]*bouquet-chenille-sm\.webp 1x[^"]*bouquet-chenille\.webp 2x/.test(tag)) errors.push('emblem srcset must be sm 1x, full 2x');
+  }
+  return errors;
+});
+
+check('slogan', () => {
+  const c = read('assets/js/common.js');
+  return ['ورد يزهر للأبد', 'Forever in Bloom'].filter(x => !c.includes(x)).map(x => `common.js missing slogan: ${x}`);
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;
