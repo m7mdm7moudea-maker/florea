@@ -20,6 +20,18 @@
     return pending;
   };
 
+  /* FL.api(path, body?, timeoutMs?) -> Promise<{status, json}>. POST JSON when there is a body, GET otherwise.
+     Rejects on a network error or timeout (HTTP errors such as 404/422 resolve with their status). */
+  FL.api = (path, body, timeoutMs) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs || window.FLOREA.apiTimeoutMs || 3000);
+    const opts = { signal: ctl.signal, headers: { Accept: "application/json" } };
+    if (body !== undefined) { opts.method = "POST"; opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(window.FLOREA.apiUrl + path, opts)
+      .then(r => r.json().catch(() => null).then(json => ({ status: r.status, json })))
+      .finally(() => clearTimeout(timer));
+  };
+
   /* resolves when the DOM is parsed (pages start only after both the catalog and the DOM are ready) */
   FL.domReady = () => document.readyState === "loading"
     ? new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }))

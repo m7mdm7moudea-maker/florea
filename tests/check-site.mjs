@@ -269,6 +269,26 @@ check('share-pages', () => {
   return errors;
 });
 
+/* track page: labelled inputs, per-language logo, noindex, loads track.js, stays out of the sitemap */
+check('track-page', () => {
+  if (!existsSync(join(ROOT, 'track.html'))) return ['missing track.html'];
+  const s = read('track.html'), errors = [];
+  for (const id of ['t-code', 't-phone']) {
+    if (!new RegExp(`<input\\b[^>]*\\bid="${id}"`).test(s)) errors.push(`track.html: missing #${id}`);
+    if (!new RegExp(`<label\\b[^>]*\\bfor="${id}"`).test(s)) errors.push(`track.html: #${id} needs a <label for>`);
+  }
+  if (!/<img\b[^>]*class="logo-ar"/.test(s) || !/<img\b[^>]*class="logo-en"/.test(s)) errors.push('track.html: missing img.logo-ar / img.logo-en');
+  if (!/<meta name="robots" content="[^"]*noindex/.test(s)) errors.push('track.html: missing noindex');
+  if (!/<script defer src="assets\/js\/track\.js"><\/script>/.test(s)) errors.push('track.html: must load assets/js/track.js');
+  const order = ['config.js', 'data.js', 'track.js'].map(n => s.indexOf(`assets/js/${n}`));
+  if (order.some(i => i < 0) || order[0] > order[1] || order[1] > order[2]) errors.push('track.html: load config.js, data.js, track.js in that order');
+  if (/track\.html/.test(read('sitemap.xml'))) errors.push('sitemap.xml must not list track.html');
+  const cfg = read('assets/js/config.js');
+  if (!/apiUrl:[^\n]*localhost:8150\/api[^\n]*florea-admin\.rafeeqbooks\.com\/api/.test(cfg) || !/apiTimeoutMs:\s*3000/.test(cfg)) errors.push('config.js: apiUrl / apiTimeoutMs');
+  if (!/FL\.api\s*=/.test(read('assets/js/data.js'))) errors.push('data.js: FL.api missing');
+  return errors;
+});
+
 check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);

@@ -9,5 +9,9 @@ window.FLOREA = {
   /* اسم البراند */
   brand: { ar: "فلوريا", en: "Floréa" },
   /* مكان ملف الكتالوج */
-  catalogUrl: "data/catalog.json"
+  catalogUrl: "data/catalog.json",
+  /* الـ API بتاع لوحة التحكم: محليًا على 8150، وغير كده على السيرفر */
+  apiUrl: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8150/api" : "https://florea-admin.rafeeqbooks.com/api",
+  /* أقصى انتظار للـ API قبل ما المتجر يكمّل بالنسخة الثابتة */
+  apiTimeoutMs: 3000
 };
