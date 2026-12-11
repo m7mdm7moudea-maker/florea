@@ -81,6 +81,7 @@ html[dir="rtl"] .promo-track{animation-name:marquee-rtl}
 html[dir="ltr"] .nav a::after{--o:left}
 .nav a:hover::after{transform:scaleX(1)}
 .logo img{height:42px;width:auto}
+.logo img.logo-ar{height:52px}
 html[lang="ar"] .logo-en, html[lang="en"] .logo-ar { display: none }
 .tools{display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .lang-btn{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.04em}
@@ -300,6 +301,7 @@ html[dir="rtl"] .gallery-track{animation-name:marquee-rtl}
 .footer{background:var(--ink);color:rgba(247,239,231,.75);padding-top:60px;font-size:15px}
 .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-bottom:40px}
 .f-logo{height:44px;width:auto;margin-bottom:14px}
+.f-logo.logo-ar{height:64px}
 .footer nav,.f-contact{display:flex;flex-direction:column;gap:8px}
 .footer a{text-decoration:none}
 .footer a:hover{color:var(--ivory)}
@@ -371,6 +373,7 @@ body.cart-open .toast{bottom:auto;top:20px}
   .header-row{grid-template-columns:auto 1fr auto}
   .logo{justify-self:center}
   .logo img{height:36px}
+  .logo img.logo-ar{height:44px}
   .drawer-nav{display:flex;flex-direction:column;padding:0 var(--pad);max-height:0;overflow:hidden;visibility:hidden;transition:max-height .5s var(--ease-out),padding .4s,visibility 0s .5s;font-family:var(--display);font-size:24px}
   .drawer-nav.open{max-height:420px;padding-block:8px 22px;visibility:visible;transition-delay:0s}
   .drawer-nav a{padding-block:10px;border-bottom:1px solid var(--line)}
