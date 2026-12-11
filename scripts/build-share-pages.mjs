@@ -3,12 +3,12 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ctx = { window: {} };
-vm.runInNewContext(readFileSync(join(root, "assets/js/config.js"), "utf8"), ctx);
-const { siteUrl, products, brand } = ctx.window.LAFFORA;
+const cfg = {};
+new Function("window", readFileSync(join(root, "assets/js/config.js"), "utf8"))(cfg);
+const { siteUrl, brand } = cfg.FLORIDA;
+const { products } = JSON.parse(readFileSync(join(root, "data/catalog.json"), "utf8"));
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const abs = path => `${siteUrl}/${path.replace(/^\/+/, "")}`;
@@ -34,7 +34,7 @@ for (const p of products) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(p.dAr)}">
-<meta name="theme-color" content="#341D2E">
+<meta name="theme-color" content="#482D43">
 <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
 <link rel="canonical" href="${esc(target)}">
@@ -52,7 +52,7 @@ ${dims}<meta property="og:image:type" content="${type}">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(p.dAr)}">
 <meta name="twitter:image" content="${esc(abs(img))}">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#F7EFE5;color:#341D2E;font-family:system-ui,sans-serif;padding:24px}h1{font-size:1.4rem;margin:0 0 16px}a{display:inline-block;padding:10px 24px;border-radius:999px;background:#341D2E;color:#F7EFE5;text-decoration:none}</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#F7EFE7;color:#482D43;font-family:system-ui,sans-serif;padding:24px}h1{font-size:1.4rem;margin:0 0 16px}a{display:inline-block;padding:10px 24px;border-radius:999px;background:#482D43;color:#F7EFE7;text-decoration:none}</style>
 </head>
 <body>
 <main><h1>${esc(p.ar)}</h1><a href="../product.html?id=${esc(id)}">افتح المنتج</a></main>

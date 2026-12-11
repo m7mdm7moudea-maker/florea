@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://m7mdm7moudea-maker.github.io/laffora/sitemap.xml
+Sitemap: https://m7mdm7moudea-maker.github.io/florida-site/sitemap.xml

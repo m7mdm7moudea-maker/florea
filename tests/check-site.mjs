@@ -156,7 +156,7 @@ check('bdi-prices', () => {
 
 check('no-unsupported-claims', () => {
   const errors = [], re = /توصيل لكل|لكل محافظات|لكل المحافظات|الدفع كامل|سنين|for years|across Egypt|All governorates|full payment|delivered to/i;
-  for (const f of [...list('', ['.html']), ...list('assets/js', ['.js'])]) read(f).split(/\r?\n/).forEach((l, i) => { if (re.test(l)) errors.push(`${f}:${i + 1}: ${l.trim().slice(0, 70)}`); });
+  for (const f of [...list('', ['.html']), ...list('assets/js', ['.js']), 'data/catalog.json']) read(f).split(/\r?\n/).forEach((l, i) => { if (re.test(l)) errors.push(`${f}:${i + 1}: ${l.trim().slice(0, 70)}`); });
   return errors;
 });
 
@@ -226,6 +226,48 @@ check('search-favs', () => {
   const c = read('assets/js/common.js');
   const heart = (c.match(/const heartHTML[^\n]*/) || [''])[0], card = c.slice(c.indexOf('const cardHTML'), c.indexOf('const bindCards'));
   if (!/data-fav=/.test(heart) || !/aria-pressed/.test(heart) || !/heartHTML\(/.test(card)) errors.push('common.js: cardHTML needs the heartHTML toggle (data-fav + aria-pressed)');
+  return errors;
+});
+
+const SITE = 'https://m7mdm7moudea-maker.github.io/florida-site';
+
+check('share-pages', () => {
+  const errors = [];
+  let c;
+  try { c = catalog(); } catch (e) { return [e.message]; }
+  for (const p of c.products) {
+    const f = `p/${p.id}.html`;
+    if (!existsSync(join(ROOT, f))) { errors.push(`missing ${f}`); continue; }
+    const s = read(f);
+    const og = (s.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
+    if (og !== `${SITE}/assets/img/og/${p.id}.jpg`) errors.push(`${f}: og:image should be .../assets/img/og/${p.id}.jpg (got ${og})`);
+    else if (!existsSync(join(ROOT, `assets/img/og/${p.id}.jpg`))) errors.push(`${f}: og image file missing`);
+    else if (statSync(join(ROOT, `assets/img/og/${p.id}.jpg`)).size >= 120 * 1024) errors.push(`${p.id}: og image >= 120 KB`);
+    if (!/<meta property="og:site_name" content="فلوريدا">/.test(s)) errors.push(`${f}: og:site_name must be فلوريدا`);
+    if (/Florida/.test(s)) errors.push(`${f}: English brand name in Arabic share page`);
+    if (!s.includes(`product.html?id=${p.id}`)) errors.push(`${f}: no redirect to product.html?id=${p.id}`);
+  }
+  for (const f of ['index.html', 'product.html']) {
+    const s = read(f), og = (s.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
+    if (og !== `${SITE}/assets/img/og.jpg`) errors.push(`${f}: og:image should be assets/img/og.jpg`);
+  }
+  if (!existsSync(join(ROOT, 'assets/img/og.jpg'))) errors.push('missing assets/img/og.jpg');
+  return errors;
+});
+
+check('sitemap', () => {
+  if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];
+  const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
+  const errors = [];
+  if (locs.length !== 22) errors.push(`expected 22 URLs, got ${locs.length}`);
+  for (const l of locs) if (!l.startsWith(SITE)) errors.push(`not under siteUrl: ${l}`);
+  return errors;
+});
+
+check('robots', () => {
+  const s = read('robots.txt'), errors = [];
+  if (!/^Disallow: \/admin\/\s*$/m.test(s)) errors.push('robots.txt: missing Disallow: /admin/');
+  if (!s.includes(`Sitemap: ${SITE}/sitemap.xml`)) errors.push('robots.txt: missing Sitemap line');
   return errors;
 });
 

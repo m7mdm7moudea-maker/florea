@@ -41,6 +41,7 @@
     document.title = title;
     setMeta('meta[name="description"]', desc);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
+    setMeta('meta[property="og:site_name"]', window.FLORIDA.brand[L()]);
     setMeta('meta[property="og:title"]', title);
     setMeta('meta[property="og:description"]', desc);
     setMeta('meta[property="og:url"]', url);
@@ -53,7 +54,7 @@
     const ld = {
       "@context": "https://schema.org", "@type": "Product",
       name, description: desc, url, image: imgs.map(absUrl), productID: p.id,
-      brand: { "@type": "Brand", name: window.FLORIDA.brand.en }
+      brand: { "@type": "Brand", name: window.FLORIDA.brand[L()] }
     };
     if (typeof p.price === "number" && p.price > 0)
       ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/MadeToOrder", itemCondition: "https://schema.org/NewCondition" };
