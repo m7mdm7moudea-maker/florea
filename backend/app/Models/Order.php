@@ -66,4 +66,10 @@ class Order extends Model
     {
         return $this->total() - (int) ($this->paid ?? 0);
     }
+
+    /** Amount paid beyond the total (refunds counted negative); 0 unless overpaid. */
+    public function overpaid(): int
+    {
+        return max(0, -$this->balance());
+    }
 }
