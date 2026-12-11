@@ -187,3 +187,45 @@ img{max-width:100%;display:block}
 bdi{unicode-bidi:isolate}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+
+/* ---------- orders ---------- */
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filters{margin-bottom:16px}
+.filters .actions{display:flex;gap:10px;flex-wrap:wrap}
+.active-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.ocard{display:grid;gap:4px;text-decoration:none;color:inherit;transition:transform .15s}
+.ocard:hover{transform:translateY(-1px)}
+.ocard+.ocard{margin-top:0}
+.ocard__top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ocard__name{font-size:18px;color:var(--plum)}
+.ocard__meta{color:var(--muted);font-size:15px}
+.ocard__money{margin-top:2px}
+@media (min-width:1024px){
+  .ocard{grid-template-columns:150px minmax(0,1fr) 220px 200px;align-items:center;gap:14px}
+  .ocard__top{display:contents}
+  .ocard__top .code{justify-self:start}
+  .ocard__top .badge{grid-column:3}
+  .ocard__top .badge+.badge{grid-column:3}
+}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0 4px}
+.kv{display:grid;gap:0;margin:0}
+.kv>div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1.5px dashed var(--line)}
+.kv>div:last-child{border-bottom:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;text-align:end;overflow-wrap:anywhere}
+.kv__total dd{color:var(--plum);font-size:19px}
+.plain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pay{display:grid;gap:2px;padding:10px 12px;border-radius:var(--r-sm);background:var(--ivory)}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.pay-form>summary{display:inline-flex;width:100%;justify-content:center}
+.oitem{display:grid;gap:4px;padding:12px;border-radius:var(--r-sm);background:var(--ivory)}
+.oitem header{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.oitem__price{margin-top:2px}
+.oitem__edit>summary{color:var(--mauve);font-weight:600;min-height:44px;display:flex;align-items:center}
+.edit-order{margin-top:14px}
+.edit-order>summary{min-height:48px;display:flex;align-items:center}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.timeline li{display:grid;gap:2px;justify-items:start;padding-inline-start:14px;border-inline-start:3px dashed var(--line)}
+.section-gap{margin-top:14px}
+section.card+section.card,section.card+details.card{margin-top:14px}
