@@ -89,11 +89,14 @@
     { c: "#FFFFFF", ar: "أبيض", en: "White", tick: "#341D2E" }, { c: "#2B2B2B", ar: "أسود", en: "Black" }
   ];
 
+  /* storage can throw (blocked cookies, some webviews): every read and write goes through these so the store never blanks */
+  const lsGet = k => { try { return window.localStorage.getItem(k); } catch { return null; } };
+  const lsSet = (k, v) => { try { window.localStorage.setItem(k, v); } catch { /* keep working in memory */ } };
   function readCart() {
-    try { const c = JSON.parse(localStorage.getItem("fl-cart") || "[]"); return Array.isArray(c) ? c : []; } catch { return []; }
+    try { const c = JSON.parse(lsGet("fl-cart") || "[]"); return Array.isArray(c) ? c : []; } catch { return []; }
   }
   const state = {
-    lang: localStorage.getItem("fl-lang") || "ar",
+    lang: lsGet("fl-lang") === "en" ? "en" : "ar",
     filter: "all",
     cart: readCart(),
     build: { type: null, colors: [], occ: null },
@@ -111,7 +114,7 @@
   const brandName = () => BRAND[L()];
   const waLink = text => `https://wa.me/${FL.catalog.settings.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
   const igLink = () => `https://instagram.com/${FL.catalog.settings.instagram}`;
-  const save = () => localStorage.setItem("fl-cart", JSON.stringify(state.cart));
+  const save = () => lsSet("fl-cart", JSON.stringify(state.cart));
   /* drops cart lines whose product no longer exists in the catalog (old cart, or edited storage), silently */
   function sanitizeCart() {
     const before = state.cart.length;
@@ -277,7 +280,7 @@
     $$("[data-ig]").forEach(a => a.href = igLink());
     const yr = new Date().getFullYear(); $$("[data-year]").forEach(y => y.textContent = yr);
 
-    $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; localStorage.setItem("fl-lang", state.lang); onLang(); };
+    $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); onLang(); };
     $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };
     const closeMenu = back => { const n = $("#drawer-nav"); if (!n.classList.contains("open")) return; n.classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); if (back) $("#menu-btn").focus(); };
     $$("#drawer-nav a").forEach(a => a.addEventListener("click", () => { $("#drawer-nav").classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); }));
@@ -312,7 +315,7 @@
       const lb = $("#lang-btn"); if (lb) lb.textContent = t.toggle;
     };
     const lb = $("#lang-btn");
-    if (lb) lb.onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; try { localStorage.setItem("fl-lang", state.lang); } catch {} render(); };
+    if (lb) lb.onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); render(); };
     render();
   }
 
