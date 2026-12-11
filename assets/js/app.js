@@ -248,6 +248,9 @@
     hero.addEventListener("focusin", () => { hovering = true; clearInterval(slideTimer); });
     hero.addEventListener("focusout", e => { if (!hero.contains(e.relatedTarget)) { hovering = false; startTimer(); } });
     reduceMotion.addEventListener?.("change", startTimer);
+    /* cross-page anchors (#custom, #shop, ?cat=..#shop): the browser scrolled before the async content rendered, so scroll again now */
+    const hashEl = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (hashEl) requestAnimationFrame(() => requestAnimationFrame(() => hashEl.scrollIntoView({ block: "start", behavior: "instant" })));
     if (document.readyState === "complete") addMoreSlides(); else addEventListener("load", () => setTimeout(addMoreSlides, 300), { once: true });
   }
 
