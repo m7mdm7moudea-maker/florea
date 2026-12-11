@@ -107,7 +107,7 @@ html[lang="ar"] .logo-en, html[lang="en"] .logo-ar { display: none }
 .hero-slides picture.on{opacity:1}
 .hero-slides img{object-fit:cover;object-position:50% 100%;transform:scale(1.06);transition:transform 8s linear}
 .hero-slides picture.on img{transform:scale(1)}
-.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(72,45,67,.97) 0%,rgba(72,45,67,.86) 26%,rgba(72,45,67,0) 54%),linear-gradient(0deg,rgba(45,32,44,.86) 0%,rgba(45,32,44,.4) 20%,rgba(45,32,44,0) 36%)}
+.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(72,45,67,.97) 0%,rgba(72,45,67,.92) 34%,rgba(72,45,67,.66) 46%,rgba(72,45,67,0) 64%),linear-gradient(0deg,rgba(45,32,44,.92) 0%,rgba(45,32,44,.72) 22%,rgba(45,32,44,0) 46%)}
 .hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding-block:30px 24px}
 .hero-title{font-size:clamp(46px,14.5vw,64px);line-height:1.18;margin-bottom:6px}
 html[lang="en"] .hero-title{line-height:.98;font-weight:500;font-size:clamp(52px,16vw,72px)}
@@ -119,9 +119,10 @@ html[lang="en"] .hero-title em{font-style:italic}
 .hero .eyebrow,.hero-sub,.hero-actions,.hero-title::after{opacity:0;transform:translateY(10px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
 .hero-title::after{transition-delay:.45s}.hero-sub{transition-delay:.55s}.hero-actions{transition-delay:.7s}
 .hero.ready :is(.eyebrow,.hero-sub,.hero-actions),.hero.ready .hero-title::after{opacity:1;transform:none}
-.hero-sub{font-size:16px;color:rgba(247,239,231,.9);margin-top:14px;max-width:30em}
+.hero-sub{font-size:16px;color:rgba(247,239,231,.95);text-shadow:0 1px 14px rgba(45,32,44,.55);margin-top:14px;max-width:30em}
 .hero-cta{display:flex;flex-direction:column;align-items:stretch;gap:4px}
 .hero-cta.center{align-items:center}
+.hero .link-light{text-shadow:0 1px 12px rgba(45,32,44,.55)}
 .link-light{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;color:var(--ivory);font-weight:600;font-size:15px;text-decoration:underline;text-decoration-color:rgba(228,166,178,.8);text-decoration-thickness:1.5px;text-underline-offset:7px;border-radius:8px}
 .link-light:hover{text-decoration-color:var(--ivory)}
 .hero-dots{list-style:none;padding:0;margin:0;display:flex;gap:8px;align-items:center;justify-content:center}
@@ -145,7 +146,7 @@ html.motion-paused .hero-dots button.on::after{animation-play-state:paused}
 @media (min-width:768px){
   .hero{min-height:min(86svh,820px);align-items:center}
   .hero-slides img{object-position:50% 50%}
-  .hero-shade{background:linear-gradient(var(--dir,270deg),rgba(45,32,44,.84) 0%,rgba(45,32,44,.55) 38%,rgba(45,32,44,0) 68%),linear-gradient(0deg,rgba(45,32,44,.5),transparent 32%)}
+  .hero-shade{background:linear-gradient(var(--dir,270deg),rgba(45,32,44,.88) 0%,rgba(45,32,44,.8) 50%,rgba(45,32,44,0) 84%),linear-gradient(0deg,rgba(45,32,44,.5),transparent 32%)}
   html[dir="ltr"] .hero-shade{--dir:90deg}
   .hero-inner{display:block;padding-block:80px 90px}
   .hero-inner > *{max-width:min(600px,50%)}
