@@ -147,7 +147,7 @@
   /* ---------- occasions ---------- */
   function renderOcc() {
     $("#occ-rail").innerHTML = FL.catalog.occasions.map(o => `<button class="occ" type="button" data-occ="${o.id}">
-      <img src="assets/img/occ/${o.id}-480.webp" srcset="assets/img/occ/${o.id}-480.webp 480w, assets/img/occ/${o.id}-social-portrait.webp 1080w" sizes="(max-width:700px) 230px, 300px" alt="" loading="lazy" width="1080" height="1350">
+      <img src="assets/img/occ/${o.id}-480.webp" srcset="assets/img/occ/${o.id}-480.webp 480w, assets/img/occ/${o.id}-social-portrait.webp 1080w" sizes="(max-width:700px) 200px, 280px" alt="" loading="lazy" width="1080" height="1350">
       <span>${esc(tx(o))}<svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>`).join("");
     $$("#occ-rail .occ").forEach(b => b.onclick = () => {
       state.build.occ = b.dataset.occ; renderBuilder(); $("#custom").scrollIntoView({ behavior: "smooth" });
@@ -168,11 +168,14 @@
       renderBuilder();
     });
     $$("#b-occ button").forEach(x => x.onclick = () => { b.occ = b.occ === x.dataset.v ? null : x.dataset.v; renderBuilder(); });
-    // preview
-    const img = $("#pv-img"); const first = b.type ? FL.catalog.products.find(p => p.cat === b.type) : FL.catalog.products[0];
-    if (!img.src.endsWith(IMG(first.id))) { img.classList.add("swap"); setTimeout(() => { img.src = IMG(first.id); img.onload = () => img.classList.remove("swap"); }, 250); }
+    // live summary card
+    const img = $("#pv-img"); const first = b.type ? P().find(p => p.cat === b.type) : P()[0], src = small(IMG(first.id));
+    if (!img.src.endsWith(src)) { img.classList.add("swap"); setTimeout(() => { img.src = src; img.onload = () => img.classList.remove("swap"); }, 250); }
+    const kind = $("#pv-kind"); kind.textContent = b.type ? tx(catOf(b.type)) : u().pick; kind.classList.toggle("empty", !b.type);
     $("#pv-dots").innerHTML = b.colors.map(i => `<i style="--c:${COLORS[i].c}"></i>`).join("");
-    $("#pv-occ").textContent = b.occ ? tx(FL.catalog.occasions.find(o => o.id === b.occ)) : "";
+    $("#pv-names").textContent = b.colors.map(i => tx(COLORS[i])).join(L() === "ar" ? "، " : ", ");
+    $(".pv-colors").hidden = !b.colors.length;
+    $("#pv-occ").textContent = b.occ ? tx(FL.catalog.occasions.find(o => o.id === b.occ)) : ""; $("#pv-occ").hidden = !b.occ;
     updateMsg();
   }
   function updateMsg() {

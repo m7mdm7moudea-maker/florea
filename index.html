@@ -153,7 +153,7 @@
   </section>
 
   <!-- OCCASIONS -->
-  <section class="section occasions" id="occasions">
+  <section class="section occasions scallop-up scallop-down" id="occasions">
     <div class="wrap">
       <div class="sec-head row reveal">
         <div>
@@ -166,51 +166,52 @@
         </div>
       </div>
     </div>
-    <div class="occ-rail" id="occ-rail"></div>
+    <div class="wrap"><div class="rail occ-rail" id="occ-rail"></div></div>
   </section>
 
   <!-- CUSTOM BUILDER -->
   <section class="section custom" id="custom">
     <div class="wrap custom-grid">
-      <div class="custom-copy reveal">
-        <p class="eyebrow dark" data-i18n="cu_eyebrow">صمّم هديتك</p>
-        <h2 data-i18n="cu_title">فكرتك، نعملها بإيدينا</h2>
-        <p class="muted" data-i18n="cu_sub">اختار النوع والألوان واكتب الكلام اللي على الكارت. هنبعتلك صورة التصميم قبل ما نبدأ.</p>
-
+      <div class="custom-copy">
+        <div class="sec-head reveal">
+          <p class="eyebrow dark" data-i18n="cu_eyebrow">صمّم هديتك</p>
+          <h2 data-i18n="cu_title">فكرتك، نعملها بإيدينا</h2>
+          <p class="muted" data-i18n="cu_sub">اختار النوع والألوان واكتب الكلام اللي على الكارت. هنبعتلك صورة التصميم قبل ما نبدأ.</p>
+        </div>
         <form class="builder" id="builder" novalidate>
           <fieldset>
-            <legend data-i18n="cu_type">١. نوع الهدية</legend>
+            <legend data-i18n="cu_type">نوع الهدية</legend>
             <div class="chips" id="b-type"></div>
           </fieldset>
           <fieldset>
-            <legend data-i18n="cu_colors">٢. الألوان (اختار لحد ٣)</legend>
+            <legend data-i18n="cu_colors">الألوان (اختار لحد ٣)</legend>
             <div class="swatches" id="b-colors"></div>
           </fieldset>
           <fieldset>
-            <legend data-i18n="cu_occ">٣. المناسبة</legend>
+            <legend data-i18n="cu_occ">المناسبة</legend>
             <div class="chips small" id="b-occ"></div>
           </fieldset>
           <fieldset>
-            <legend id="b-msg-legend" data-i18n="cu_msg">٤. كلام الكارت</legend>
+            <legend id="b-msg-legend" data-i18n="cu_msg">كلام الكارت</legend>
             <textarea id="b-msg" rows="3" aria-labelledby="b-msg-legend" aria-describedby="b-counter" maxlength="160" data-i18n-ph="cu_msg_ph" placeholder="مثلاً: كل سنة وانتي أحلى حاجة في حياتي 🤍"></textarea>
             <small class="counter" id="b-counter"><span id="b-count">0</span>/<span id="b-max">160</span></small>
           </fieldset>
-          <button class="btn btn-dark wide" type="submit"><span data-i18n="cu_send">ابعت التصميم على واتساب</span>
-            <svg class="wa" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/><path d="M9 9.5c.3 1.6 1.9 3.6 4 4.5l1.2-1.1 1.8.8c-.2 1-1 1.6-2 1.5-3-.3-6-3.4-6.2-6.2 0-1 .6-1.7 1.5-1.9l.8 1.8Z"/></svg>
-          </button>
         </form>
       </div>
 
-      <div class="preview reveal" aria-live="polite">
-        <div class="preview-card" id="preview-card">
-          <div class="preview-img"><img id="pv-img" src="assets/img/products/bouquet-tulip-800.webp" alt="" onerror="window.FL&&FL.imgFallback(this)" width="800" height="1000" loading="lazy"></div>
+      <div class="preview reveal">
+        <div class="preview-card" id="preview-card" aria-live="polite">
+          <div class="preview-img"><img id="pv-img" src="assets/img/products/bouquet-tulip-400.webp" alt="" onerror="window.FL&&FL.imgFallback(this)" width="400" height="500" loading="lazy"></div>
           <div class="preview-tag">
-            <img src="assets/img/deco/florida-petal.svg" alt="" class="pv-mark">
+            <p class="pv-kind" id="pv-kind"></p>
+            <p class="pv-colors"><span class="pv-dots" id="pv-dots"></span><span id="pv-names"></span></p>
+            <p class="pv-occ" id="pv-occ"></p>
             <p class="pv-msg" id="pv-msg" data-i18n="cu_pv_default">كلمتين منك يخلّوا الهدية أخص…</p>
-            <div class="pv-dots" id="pv-dots"></div>
-            <span class="pv-occ" id="pv-occ"></span>
           </div>
         </div>
+        <button class="btn btn-dark wide" type="submit" form="builder"><span data-i18n="cu_send">ابعت التصميم على واتساب</span>
+          <svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/><path d="M9 9.5c.3 1.6 1.9 3.6 4 4.5l1.2-1.1 1.8.8c-.2 1-1 1.6-2 1.5-3-.3-6-3.4-6.2-6.2 0-1 .6-1.7 1.5-1.9l.8 1.8Z"/></svg>
+        </button>
       </div>
     </div>
   </section>
@@ -222,17 +223,17 @@
         <p class="eyebrow dark" data-i18n="how_eyebrow">إزاي تطلب</p>
         <h2 data-i18n="how_title">٤ خطوات وهديتك توصل</h2>
       </div>
-      <ol class="steps">
-        <li class="reveal"><span class="num">١</span><h3 data-i18n="s1">اختار هديتك</h3><p data-i18n="s1p">من المتجر أو صمّم واحدة مخصوص بألوانك.</p></li>
-        <li class="reveal"><span class="num">٢</span><h3 data-i18n="s2">ابعتلنا الطلب</h3><p data-i18n="s2p">بضغطة الطلب بيوصلنا على واتساب بكل التفاصيل.</p></li>
-        <li class="reveal"><span class="num">٣</span><h3 data-i18n="s3">أكّد بالعربون</h3><p data-i18n="s3p">عربون ٥٠٪ والباقي عند الاستلام، وبنأكد باقي التفاصيل معاك على واتساب.</p></li>
-        <li class="reveal"><span class="num">٤</span><h3 data-i18n="s4">استلم واتبسط</h3><p data-i18n="s4p">بنأكد معاك ميعاد وطريقة الاستلام على واتساب.</p></li>
+      <ol class="steps reveal">
+        <li><span class="step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zm-1-4h18v4H3zm9 0v15m0-15C8 6 6 4 7 3c2-2 5 0 5 3Zm0 0c4 0 6-2 5-3-2-2-5 0-5 3Z"/></svg></span><div><h3 data-i18n="s1">اختار هديتك</h3><p data-i18n="s1p">من المتجر أو صمّم واحدة مخصوص بألوانك.</p></div></li>
+        <li><span class="step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Zm4 6h.01m4 0h.01m4 0h.01"/></svg></span><div><h3 data-i18n="s2">ابعتلنا الطلب</h3><p data-i18n="s2p">بضغطة الطلب بيوصلنا على واتساب بكل التفاصيل.</p></div></li>
+        <li><span class="step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm0 5h18M6 15h5"/></svg></span><div><h3 data-i18n="s3">أكّد بالعربون</h3><p data-i18n="s3p">عربون ٥٠٪ والباقي عند الاستلام، وبنأكد باقي التفاصيل معاك على واتساب.</p></div></li>
+        <li><span class="step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C7 3 3 4 3 8s5 5 9 3Zm0 0c5-8 9-7 9-3s-5 5-9 3ZM12 11l-5 9-2-3-3 1m10-7 5 9 2-3 3 1"/></svg></span><div><h3 data-i18n="s4">استلم واتبسط</h3><p data-i18n="s4p">بنأكد معاك ميعاد وطريقة الاستلام على واتساب.</p></div></li>
       </ol>
-      <div class="notes">
-        <div class="note reveal"><h3 data-i18n="n1">عن العربون</h3><p data-i18n="n1p">الطلب بيتأكد بعربون ٥٠٪ عشان نبدأ الشغل.</p></div>
-        <div class="note reveal"><h3 data-i18n="n2">عن الشحن</h3><p data-i18n="n2p">مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب.</p></div>
-        <div class="note reveal"><h3 data-i18n="n3">مدة التنفيذ</h3><p data-i18n="n3p">المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.</p></div>
-      </div>
+      <ul class="notes reveal">
+        <li class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm0 5h18M6 15h5"/></svg><div><h3 data-i18n="n1">عن العربون</h3><p data-i18n="n1p">الطلب بيتأكد بعربون ٥٠٪ عشان نبدأ الشغل.</p></div></li>
+        <li class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h13v12H2zm13 4h4l3 4v4h-7M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></svg><div><h3 data-i18n="n2">عن الشحن</h3><p data-i18n="n2p">مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب.</p></div></li>
+        <li class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v5l4 2"/></svg><div><h3 data-i18n="n3">مدة التنفيذ</h3><p data-i18n="n3p">المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.</p></div></li>
+      </ul>
     </div>
   </section>
 

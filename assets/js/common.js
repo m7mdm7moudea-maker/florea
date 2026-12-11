@@ -27,7 +27,7 @@
     cats: "Shop by kind", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
     occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
     cu_eyebrow: "Design yours", cu_title: "Your idea, made by hand", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a design preview before we start.",
-    cu_type: "1. Kind of gift", cu_colors: "2. Colours (up to 3)", cu_occ: "3. Occasion", cu_msg: "4. Card message",
+    cu_type: "Kind of gift", cu_colors: "Colours (up to 3)", cu_occ: "Occasion", cu_msg: "Card message",
     cu_msg_ph: "e.g. Happy birthday to my favourite person 🤍", cu_send: "Send my design on WhatsApp", cu_pv_default: "A few words make it yours…",
     how_eyebrow: "How to order", how_title: "Four steps to their door",
     s1: "Choose your gift", s1p: "From the shop, or design one in your colours.", s2: "Send us the order", s2p: "One tap sends every detail to us on WhatsApp.",
