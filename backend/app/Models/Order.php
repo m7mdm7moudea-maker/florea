@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OrderSource;
+use App\Enums\OrderStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Order extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'source' => OrderSource::class,
+            'rush' => 'bool',
+            'price_pending' => 'bool',
+            'wanted_date' => 'date',
+            'due_date' => 'date',
+        ];
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(OrderEvent::class);
+    }
+
+    /** Adds items_total and paid as subqueries (money is never stored). */
+    public function scopeWithMoney(Builder $query): void
+    {
+        $query->addSelect([
+            'orders.*',
+            'items_total' => OrderItem::query()
+                ->selectRaw('COALESCE(SUM(unit_price * qty), 0)')
+                ->whereColumn('order_items.order_id', 'orders.id')
+                ->whereNotNull('unit_price'),
+            'paid' => Payment::query()
+                ->selectRaw("COALESCE(SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END), 0)")
+                ->whereColumn('payments.order_id', 'orders.id'),
+        ]);
+    }
+
+    public function total(): int
+    {
+        return (int) ($this->items_total ?? 0) + (int) $this->shipping_fee - (int) $this->discount;
+    }
+
+    public function balance(): int
+    {
+        return $this->total() - (int) ($this->paid ?? 0);
+    }
+}

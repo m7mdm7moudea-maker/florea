@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Setting extends Model
+{
+    public $timestamps = false;
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['governorates' => 'array', 'theme' => 'array', 'deposit_percent' => 'int'];
+    }
+
+    public static function current(): self
+    {
+        return static::query()->first() ?? static::create([
+            'governorates' => [],
+            'theme' => config('florea.theme.default'),
+        ]);
+    }
+}
