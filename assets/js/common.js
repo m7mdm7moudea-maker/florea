@@ -115,7 +115,8 @@
   const money = n => `<bdi>${moneyText(n)}</bdi>`;
   const brandName = () => BRAND[L()];
   const waLink = text => `https://wa.me/${FL.catalog.settings.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
-  const igLink = () => `https://instagram.com/${FL.catalog.settings.instagram}`;
+  /* empty handle -> "" and every Instagram link/button hides itself (see initCommon); fill settings.instagram to bring them back */
+  const igLink = () => { const h = String(FL.catalog.settings.instagram || "").trim().replace(/^@/, ""); return h ? `https://instagram.com/${h}` : ""; };
   const save = () => lsSet("fl-cart", JSON.stringify(state.cart));
   /* drops cart lines whose product no longer exists in the catalog (old cart, or edited storage), silently */
   function sanitizeCart() {
@@ -302,7 +303,8 @@
     $$("[data-i18n-ph]").forEach(el => AR["ph_" + el.dataset.i18nPh] = el.placeholder);
     $$("[data-i18n-aria]").forEach(el => AR["aria_" + el.dataset.i18nAria] = el.getAttribute("aria-label"));
     $$("[data-wa]").forEach(a => a.href = waLink(""));
-    $$("[data-ig]").forEach(a => a.href = igLink());
+    const ig = igLink();
+    $$("[data-ig], [data-ig-only]").forEach(el => { el.hidden = !ig; if (ig && el.tagName === "A") el.href = ig; });
     const yr = new Date().getFullYear(); $$("[data-year]").forEach(y => y.textContent = yr);
 
     $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); onLang(); };
@@ -319,7 +321,7 @@
       try {
         await navigator.clipboard.writeText(text);
         showCopyFallback(null);
-        toast(u().copied); window.open(igLink(), "_blank", "noopener");
+        toast(u().copied); if (igLink()) window.open(igLink(), "_blank", "noopener");
       } catch { showCopyFallback(text); } /* never say "copied" unless it really was */
     };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));

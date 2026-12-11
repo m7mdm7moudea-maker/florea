@@ -227,7 +227,6 @@
     initCommon(applyLang);
     FL.initSearch();
     ["#wa-float", "#wa-cta"].forEach(s => $(s).href = waLink(""));
-    ["#ig-cta", "#ig-link-1"].forEach(s => $(s).href = igLink());
     renderGallery();
 
     $("#grid-more").onclick = () => { const from = $$("#grid .card").length; more = true; renderShop(from); };

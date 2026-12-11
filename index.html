@@ -249,7 +249,7 @@
         <h2 data-i18n="st_title">كل طيّة فيها حد</h2>
         <p data-i18n="st_p1">فلوريا بدأت بفكرة بسيطة: إن تفصيلة صغيرة تقدر تخلّي الهدية أقرب للقلب. بنبدأ بفكرتك، ونحوّلها بإيدينا لبوكيه أو أباجورة ورد أو برواز أو هدية شبه الشخص اللي اخترته.</p>
         <p data-i18n="st_p2">كل قطعة بتتعمل مخصوص: بنسمعك الأول، نختار الألوان سوا، ونكون صريحين معاك في الخامات والمواعيد.</p>
-        <a class="btn btn-dark" id="ig-link-1" href="#" target="_blank" rel="noopener"><span data-i18n="st_cta">شوف شغلنا على انستجرام</span></a>
+        <a class="btn btn-dark" id="ig-link-1" data-ig hidden href="#" target="_blank" rel="noopener"><span data-i18n="st_cta">شوف شغلنا على انستجرام</span></a>
       </div>
     </div>
   </section>
@@ -280,7 +280,7 @@
         <p data-i18n="cta_sub">قولنا مين ومناسبة إيه، وإحنا نقترح عليك هدية على ذوقهم.</p>
         <div class="hero-cta center">
           <a class="btn btn-light" id="wa-cta" href="#" target="_blank" rel="noopener"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/><path d="M9 9.5c.3 1.6 1.9 3.6 4 4.5l1.2-1.1 1.8.8c-.2 1-1 1.6-2 1.5-3-.3-6-3.4-6.2-6.2 0-1 .6-1.7 1.5-1.9l.8 1.8Z"/></svg><span data-i18n="cta_wa">كلّمنا على واتساب</span></a>
-          <a class="link-light" id="ig-cta" href="#" target="_blank" rel="noopener" data-i18n="cta_ig">انستجرام</a>
+          <a class="link-light" id="ig-cta" data-ig hidden href="#" target="_blank" rel="noopener" data-i18n="cta_ig">انستجرام</a>
         </div>
       </div>
     </div>
@@ -302,7 +302,7 @@
     </nav>
     <div class="f-contact">
       <a id="wa-foot" data-wa href="#" target="_blank" rel="noopener" data-i18n="wa">واتساب</a>
-      <a id="ig-foot" data-ig href="#" target="_blank" rel="noopener" data-i18n="ig">انستجرام</a>
+      <a id="ig-foot" data-ig hidden href="#" target="_blank" rel="noopener" data-i18n="ig">انستجرام</a>
     </div>
   </div>
   <div class="wrap legal"><span class="logo-ar">© <span data-year></span> فلوريا</span>
@@ -335,7 +335,7 @@
       <label class="field"><span data-i18n="f_date">محتاجها إمتى؟ (اختياري)</span><input id="c-date" type="date"></label>
       <label class="field"><span data-i18n="f_notes">ملاحظات</span><textarea id="c-notes" rows="2"></textarea></label>
       <button class="btn btn-dark wide" type="submit" data-i18n="send_wa">ابعت الطلب على واتساب</button>
-      <button class="btn btn-outline wide" type="button" id="copy-order" data-i18n="copy_ig">انسخ الطلب وابعته على انستجرام</button>
+      <button class="btn btn-outline wide" type="button" id="copy-order" data-ig-only hidden data-i18n="copy_ig">انسخ الطلب وابعته على انستجرام</button>
     </form>
   </div>
 </aside>
