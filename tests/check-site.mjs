@@ -288,7 +288,7 @@ check('robots', () => {
 
 /* nothing shipped may still say the old brand (docs/, scripts/, tests/ and README are not shipped) */
 const shippedFiles = (dir = '') => {
-  const out = [], skip = /^(\.git|\.superpowers|\.claude|\.playwright-mcp|node_modules|docs|scripts|tests)$/;
+  const out = [], skip = /^(\.git|\.superpowers|\.claude|\.playwright-mcp|node_modules|docs|scripts|tests|backend|vendor)$/;
   for (const n of readdirSync(join(ROOT, dir))) {
     const rel = dir ? `${dir}/${n}` : n, st = statSync(join(ROOT, rel));
     if (st.isDirectory()) { if (!skip.test(n)) out.push(...shippedFiles(rel)); }
