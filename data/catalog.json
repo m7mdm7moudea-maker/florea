@@ -35,6 +35,11 @@
     "promo": {
       "ar": "ورد يزهر للأبد · كل هدية بتتعمل بالإيد حسب الطلب · بنوريك تصميم هديتك قبل ما نبدأ",
       "en": "Forever in Bloom · Every gift is handmade to order · We show you the design before we start"
+    },
+    "theme": {
+      "mood": "romantic",
+      "season": "none",
+      "scheme": "auto"
     }
   },
   "categories": [
