@@ -162,62 +162,55 @@ html:not([data-scheme=dark]) .hero.is-light .hero-dots .hero-pause::after{conten
   .hero.is-light .hero-sub{max-width:25em}
 }
 
-/* ---------- moving hero (html[data-hero=bloom], assets/js/hero-bloom.js): flat bright colour, a bouquet that builds itself ---------- */
-html[data-hero=bloom] .hero{--bg:#ff9fb2;--disc:#ffc4ce;--hi:#a10f42;--tx:#3a1d35;background:var(--bg);color:var(--tx);--ring:var(--tx)}
-html[data-hero=bloom] .hero[data-tone=sun]{--bg:#ffc83f;--disc:#ffe08c;--hi:#a82a0c}
-html[data-hero=bloom] .hero[data-tone=sky]{--bg:#8fc6f5;--disc:#c3e1fb;--hi:#16389a}
-html[data-hero=bloom][data-scheme=dark] .hero{--bg:#651a3b;--disc:#85294f;--hi:#ffb3c3;--tx:#fdf3ea}
-html[data-hero=bloom][data-scheme=dark] .hero[data-tone=sun]{--bg:#7a3d08;--disc:#9c5714;--hi:#ffd36b}
-html[data-hero=bloom][data-scheme=dark] .hero[data-tone=sky]{--bg:#17356b;--disc:#234b8f;--hi:#a9d4ff}
+/* ---------- moving hero (html[data-hero=bloom], assets/js/hero-bloom.js): a bouquet that builds itself before a quiet photographed wall ---------- */
+html[data-hero=bloom] .hero{--bg:#f0d3cd;--hi:#9c3a5c;--tx:#482d43;background:var(--bg);color:var(--tx);--ring:var(--tx);transition:background 1.6s}
+html[data-hero=bloom] .hero[data-tone=cream]{--bg:#f3e1cd}
+html[data-hero=bloom] .hero[data-tone=mauve]{--bg:#e7d7dc}
+html[data-hero=bloom][data-scheme=dark] .hero{--bg:#2d202c;--hi:#e4a6b2;--tx:#f7efe7}
 html:not([data-hero=bloom]) .hb,html[data-hero=bloom] :is(.hero-slides,.hero-shade){display:none}
-.hb,.hb-bg{position:absolute;inset:0}
+.hb,.hb-rooms,.hb-rooms img{position:absolute;inset:0;width:100%;height:100%}
 .hb{overflow:hidden;z-index:0}
-.hb-bg[data-tone=rose]{background:#ff9fb2}.hb-bg[data-tone=sun]{background:#ffc83f}.hb-bg[data-tone=sky]{background:#8fc6f5}
-html[data-scheme=dark] .hb-bg[data-tone=rose]{background:#651a3b}html[data-scheme=dark] .hb-bg[data-tone=sun]{background:#7a3d08}html[data-scheme=dark] .hb-bg[data-tone=sky]{background:#17356b}
+.hb-rooms img{object-fit:cover;object-position:22% 100%;opacity:0;transition:opacity 1.6s ease-in-out}
+.hb-rooms img.on{opacity:1}
+html[dir=ltr] .hb-rooms{transform:scaleX(-1)}
+html[data-scheme=dark] .hb-rooms::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(45,32,44,.95),rgba(45,32,44,.74))}
+html[data-scheme=dark] .hb-b{filter:brightness(.9)}
 .hb-box{position:absolute;--w:clamp(250px,100svh - 478px,min(102vw,394px));width:var(--w);aspect-ratio:1;left:50%;translate:-50% 0;bottom:138px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hb-disc{stroke:none;position:absolute;inset:-7%;width:114%;height:114%;fill:var(--disc);overflow:visible;transition:fill .5s,translate .7s var(--ease-out);translate:calc(var(--px,0)*26px) calc(var(--py,0)*20px)}
-.hb-disc g{animation:hb-turn 70s linear infinite}
-.hb-b{position:absolute;inset:0;transition:translate .7s var(--ease-out);translate:calc(var(--px,0)*-22px) calc(var(--py,0)*-14px)}
+.hb-shadow{position:absolute;left:20%;right:8%;bottom:-3.5%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(72,45,67,.36),rgba(72,45,67,.14) 55%,transparent)}
+html[dir=ltr] .hb-shadow{left:8%;right:20%}
+.hb-b{position:absolute;inset:0;transition:translate 1.1s var(--ease-out);translate:calc(var(--px,0)*-10px) calc(var(--py,0)*-6px)}
 .hb-b[hidden]{display:none}
 .hb img{user-select:none;-webkit-user-drag:none}
 .hb-wrap,.hb-front{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 66%;pointer-events:none}
-.hb-front{filter:drop-shadow(0 -5px 7px rgba(58,29,53,.2))}
+.hb-front{filter:drop-shadow(0 -4px 6px rgba(72,45,67,.16))}
 .hb-f{position:absolute;left:50%;bottom:36%;width:0;height:var(--r);rotate:var(--a);transform-origin:50% 100%}
 .hb-m,.hb-s{position:absolute;inset:0;display:block;transform-origin:50% 100%}
 .hb-m{will-change:transform}
-.hb-s{animation:hb-sway calc(3.4s + var(--i)*.23s) ease-in-out calc(var(--i)*-.7s) infinite alternate}
-.hb-s img{position:absolute;top:0;left:0;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 4px 5px rgba(58,29,53,.24))}
+.hb-s{animation:hb-sway calc(5s + var(--i)*.37s) ease-in-out calc(var(--i)*-1.1s) infinite alternate}
+.hb-s img{position:absolute;top:0;left:0;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 3px 5px rgba(72,45,67,.2))}
 .hb-s img.flip{transform:translateX(-50%) scaleX(-1)}
-.hb-f:hover .hb-s{animation:hb-nudge .6s ease-out}
-.hb-last{--i:4;--r:17%;--a:14deg;left:80%;bottom:70%}
+.hb-last{--i:4;--r:15%;--a:14deg;left:80%;bottom:71%}
 .hb-last .hb-s img{height:100%}
-.hb-last .hb-s{transform-origin:50% 60%;animation:hb-flap 2.6s ease-in-out infinite}
-[data-k=rose] .hb-last{--r:22%;--a:20deg;left:76%;bottom:66%}
-[data-k=rose] .hb-last .hb-s{animation:hb-beat 1.7s ease-in-out infinite}
-@keyframes hb-sway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.7deg)}}
-@keyframes hb-nudge{25%{transform:rotate(7deg)}55%{transform:rotate(-5deg)}80%{transform:rotate(2deg)}}
-@keyframes hb-flap{0%,62%,100%{transform:scaleX(1)}68%,80%{transform:scaleX(.55)}74%,86%{transform:scaleX(1)}}
-@keyframes hb-beat{0%,40%,100%{transform:scale(1)}14%{transform:scale(1.09)}24%{transform:scale(.98)}32%{transform:scale(1.05)}}
-@keyframes hb-turn{to{transform:rotate(360deg)}}
-html.motion-paused .hb :is(g,.hb-s){animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.hb :is(g,.hb-s){animation:none}.hb-disc,.hb-b{transition:none}}
+.hb-last .hb-s{transform-origin:50% 60%;animation:hb-flap 6s ease-in-out infinite}
+[data-k=blush] .hb-last{--r:20%;--a:20deg;left:76%;bottom:66%}
+[data-k=blush] .hb-last .hb-s{transform-origin:50% 100%;animation:hb-sway 5.4s ease-in-out infinite alternate}
+@keyframes hb-sway{from{transform:rotate(-.9deg)}to{transform:rotate(1.1deg)}}
+@keyframes hb-flap{0%,70%,100%{transform:scaleX(1)}77%,90%{transform:scaleX(.72)}84%{transform:scaleX(1)}}
+html.motion-paused .hb .hb-s{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.hb .hb-s{animation:none}.hb-b,.hb-rooms img{transition:none}}
 html[data-hero=bloom] .hero-inner{pointer-events:none}
 html[data-hero=bloom] .hero-inner :is(h1,p,a,button){pointer-events:auto}
 html[data-hero=bloom] .hero :is(.hero-sub,.eyebrow,.link-light){color:var(--tx);text-shadow:none}
-html[data-hero=bloom] .hero .link-light{text-decoration-color:currentColor;border-color:currentColor}
 html[data-hero=bloom] .hero .hero-title em{color:var(--hi)}
-html[data-hero=bloom][data-season=none] .hero-title::after{background:var(--hi);mask:var(--thread) 0 0/contain no-repeat}
-html[data-hero=bloom][dir=rtl][data-season=none] .hero-title::after{mask-position:100% 0}
-html[data-hero=bloom] .hero .btn-light{background:#3a1d35;color:#fff6ee}
-html[data-hero=bloom][data-scheme=dark] .hero .btn-light{background:#fdf3ea;color:#3a1d35}
+html[data-hero=bloom]:not([data-scheme=dark]) .hero .btn-light{background:#482d43;color:#f7efe7}
 /* the slide buttons become the bouquet's colours; the ring fills until the next change */
 @property --hb-p{syntax:"<angle>";inherits:false;initial-value:0deg}
-html[data-hero=bloom] .hero-dots{gap:4px}
+html[data-hero=bloom] .hero-dots{gap:2px}
 .hb-cap{font-size:14px;margin-inline-end:6px;color:var(--tx)}
 html[data-hero=bloom] .hero-dots .hb-dot{width:44px;height:44px}
-html[data-hero=bloom] .hero-dots .hb-dot::before{inset:9px;height:auto;margin:0;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 2px 7px rgba(58,29,53,.32)}
-html[data-hero=bloom] .hero-dots .hb-dot::after{inset:3px;height:auto;margin:0;border-radius:50%;transform:none;background:conic-gradient(var(--tx) var(--hb-p),transparent 0);mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));opacity:0}
-html[data-hero=bloom] .hero-dots .hb-dot.on::after{--hb-p:360deg;opacity:1;animation:hb-ring 7.5s linear}
+html[data-hero=bloom] .hero-dots .hb-dot::before{inset:11px;height:auto;margin:0;border-radius:50%;background:var(--c);border:1.5px solid #fffaf4;box-shadow:0 1px 4px rgba(72,45,67,.28)}
+html[data-hero=bloom] .hero-dots .hb-dot::after{inset:5px;height:auto;margin:0;border-radius:50%;transform:none;background:conic-gradient(var(--tx) var(--hb-p),transparent 0);mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));opacity:0}
+html[data-hero=bloom] .hero-dots .hb-dot.on::after{--hb-p:360deg;opacity:.8;animation:hb-ring 11s linear}
 @keyframes hb-ring{from{--hb-p:0deg}to{--hb-p:360deg}}
 html[data-hero=bloom] .hero:hover .hero-dots button.on::after{animation-play-state:running}
 html[data-hero=bloom].motion-paused .hero .hero-dots button.on::after,html[data-hero=bloom] .hero:focus-within .hero-dots button.on::after{animation:none}
@@ -239,5 +232,5 @@ html[data-hero=bloom] .hero-dots .hero-pause::after{content:none}
 }
 @media (min-width:768px){
   html[data-hero=bloom] .hero .hero-sub{max-width:min(24em,38vw)}
-  .hb-box{--w:min(50vw,82svh,720px);left:auto;translate:none;inset-inline-end:max(2%,calc(50% - 640px));bottom:auto;top:50%;margin-top:calc(var(--w)*-.475)}
+  .hb-box{--w:min(46vw,74svh,660px);left:auto;translate:none;inset-inline-end:max(4%,calc(50% - 600px));bottom:6.5%}
 }

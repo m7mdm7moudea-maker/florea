@@ -59,14 +59,14 @@
     $(".hero-pause").onclick = toggleMotion;
   }
   function renderBloomDots() {
-    const ar = L() === "ar", tone = { rose: "#ff6f91", sun: "#ffb400", sky: "#3f8fe0" };
+    const ar = L() === "ar";
     $("#hero-dots").innerHTML = `<li class="hb-cap" aria-hidden="true">${ar ? "غيّر لون البوكيه" : "Change the colour"}</li>`
-      + SLIDES.map((c, i) => `<li><button type="button" class="hb-dot${i === slide ? " on" : ""}" style="--c:${tone[c.id]}" aria-label="${ar ? c.ar : c.en}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("") + pauseBtn();
+      + SLIDES.map((c, i) => `<li><button type="button" class="hb-dot${i === slide ? " on" : ""}" style="--c:${c.dot}" aria-label="${ar ? c.ar : c.en}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("") + pauseBtn();
     dotClicks();
   }
   function startTimer() {
     clearInterval(slideTimer);
-    if (!reduceMotion.matches && !paused && !hovering) slideTimer = setInterval(() => { if (!bloom || !document.hidden && scrollY < innerHeight * .7) goSlide(slide + 1); }, bloom ? 7500 : 6000);
+    if (!reduceMotion.matches && !paused && !hovering) slideTimer = setInterval(() => { if (!bloom || !document.hidden && scrollY < innerHeight * .7) goSlide(slide + 1); }, bloom ? 11000 : 6000);
   }
   function toggleMotion() {
     paused = !paused;

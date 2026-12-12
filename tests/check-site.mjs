@@ -504,7 +504,7 @@ check('hero-bloom', () => {
   const errors = [], s = read('index.html'), js = read('assets/js/hero-bloom.js');
   const ids = [...js.matchAll(/\{ id: "([a-z]+)"/g)].map(m => m[1]);
   if (ids.length < 3) errors.push('hero-bloom.js: expected at least 3 colours');
-  for (const id of ids) for (const n of [1, 2, 3, 4, 5, 6, 'wrap', 'front']) if (!existsSync(join(ROOT, `assets/img/hero/bloom/${id}-${n}.webp`))) errors.push(`missing assets/img/hero/bloom/${id}-${n}.webp`);
+  for (const id of ids) for (const n of [`room-${id}`, ...[1, 2, 3, 4, 5, 6, 'wrap', 'front'].map(x => `${id}-${x}`)]) if (!existsSync(join(ROOT, `assets/img/hero/bloom/${n}.webp`))) errors.push(`missing assets/img/hero/bloom/${n}.webp`);
   const live = s.indexOf('<script src="products/theme.js">');
   if (live < 0 || live > s.indexOf('window.flTheme=')) errors.push('index.html: products/theme.js must load before the head script');
   if (!/dataset\.hero\s*=/.test(headScript('index.html'))) errors.push('index.html: head script must set data-hero before paint');

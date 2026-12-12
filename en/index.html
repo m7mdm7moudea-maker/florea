@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- written from the dashboard (StorePages): the look chosen there, known before the first paint -->
 <script src="products/theme.js"></script>
-<script>(function(){var d=document.documentElement,l=d.lang,p=d.dataset.path,s;try{s=localStorage.getItem('fl-lang');if(l==='en'&&!s)localStorage.setItem('fl-lang','en')}catch(e){}d.classList.add('js');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(s==='en'&&l==='ar'){d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},3000);location.replace('en/'+p+location.search+location.hash)}})();window.flTheme=function(a,dry){var d=document.documentElement,q=new URLSearchParams(location.search),k,c,m,s;a=a||{};try{k=localStorage.getItem('fl-scheme')}catch(e){}function v(x,l){return l.indexOf(x)>-1?x:0}var M=['romantic','night','spring'],S=['none','ramadan','valentine','mothers-day','graduation','winter'],C=['auto','light','dark'],H=['calm','bloom'];m=v(q.get('mood'),M)||v(a.mood,M)||'romantic';s=v(q.get('season'),S)||v(a.season,S)||'none';c=v(q.get('scheme'),C)||v(k,C.slice(1))||v(a.scheme,C)||'auto';var h=v(q.get('hero'),H)||v(a.hero,H)||'calm';if(c==='auto')c=m==='night'||matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!dry){d.dataset.mood=m;d.dataset.season=s;d.dataset.scheme=c;d.dataset.hero=h}return{mood:m,season:s,scheme:c,hero:h}};var t=window.flLive;if(!t)try{t=JSON.parse(localStorage.getItem('fl-theme'))}catch(e){}flTheme(t);(function(){var d=document.documentElement,h='assets/img/hero/',r=d.lang==='ar'?'rtl':'ltr',L=d.dataset.hero==='bloom'?['wrap','front',1,2,3,4,5,6].map(function(n){return['bloom/rose-'+n+'.webp','all']}):[['flower-box-mobile.webp','(max-width:767px)'],['flower-box-'+r+'-1280.webp','(min-width:768px) and (max-width:1399px)'],['flower-box-'+r+'-1920.webp','(min-width:1400px)']];L.forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.href=h+x[0];k.media=x[1];document.head.appendChild(k)})})();</script>
+<script>(function(){var d=document.documentElement,l=d.lang,p=d.dataset.path,s;try{s=localStorage.getItem('fl-lang');if(l==='en'&&!s)localStorage.setItem('fl-lang','en')}catch(e){}d.classList.add('js');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(s==='en'&&l==='ar'){d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},3000);location.replace('en/'+p+location.search+location.hash)}})();window.flTheme=function(a,dry){var d=document.documentElement,q=new URLSearchParams(location.search),k,c,m,s;a=a||{};try{k=localStorage.getItem('fl-scheme')}catch(e){}function v(x,l){return l.indexOf(x)>-1?x:0}var M=['romantic','night','spring'],S=['none','ramadan','valentine','mothers-day','graduation','winter'],C=['auto','light','dark'],H=['calm','bloom'];m=v(q.get('mood'),M)||v(a.mood,M)||'romantic';s=v(q.get('season'),S)||v(a.season,S)||'none';c=v(q.get('scheme'),C)||v(k,C.slice(1))||v(a.scheme,C)||'auto';var h=v(q.get('hero'),H)||v(a.hero,H)||'calm';if(c==='auto')c=m==='night'||matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!dry){d.dataset.mood=m;d.dataset.season=s;d.dataset.scheme=c;d.dataset.hero=h}return{mood:m,season:s,scheme:c,hero:h}};var t=window.flLive;if(!t)try{t=JSON.parse(localStorage.getItem('fl-theme'))}catch(e){}flTheme(t);(function(){var d=document.documentElement,h='assets/img/hero/',r=d.lang==='ar'?'rtl':'ltr',L=d.dataset.hero==='bloom'?['room-blush','blush-wrap','blush-front'].concat([1,2,3,4,5,6].map(function(n){return'blush-'+n})).map(function(n){return['bloom/'+n+'.webp','all']}):[['flower-box-mobile.webp','(max-width:767px)'],['flower-box-'+r+'-1280.webp','(min-width:768px) and (max-width:1399px)'],['flower-box-'+r+'-1920.webp','(min-width:1400px)']];L.forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.href=h+x[0];k.media=x[1];document.head.appendChild(k)})})();</script>
 <title>Floréa | Forever in Bloom - Handmade flowers &amp; gifts</title>
 <meta name="description" content="Floréa: chenille bouquets, accessories, award medals and crochet, handmade to order in Egypt.">
 <link rel="canonical" href="https://florea.rafeeqbooks.com/en/">
@@ -125,19 +125,19 @@
 <link rel="apple-touch-icon" href="assets/icons/app-regular-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://florea-admin.rafeeqbooks.com" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css?v=96810531552284">
-<link rel="stylesheet" href="assets/css/style.css?v=96810531552284">
-<link rel="stylesheet" href="assets/css/scenes.css?v=96810531552284">
-<link rel="stylesheet" href="assets/css/themes.css?v=96810531552284">
-<script defer src="assets/js/config.js?v=96810531552284"></script>
-<script defer src="assets/js/data.js?v=96810531552284"></script>
-<script defer src="assets/js/common.js?v=96810531552284"></script>
-<script defer src="assets/js/order.js?v=96810531552284"></script>
-<script defer src="assets/js/theme.js?v=96810531552284"></script>
-<script defer src="assets/js/search.js?v=96810531552284"></script>
-<script defer src="assets/js/app.js?v=96810531552284"></script>
-<script defer src="assets/js/offer.js?v=96810531552284"></script>
-<script defer src="assets/js/scenes.js?v=96810531552284"></script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=199684509575019">
+<link rel="stylesheet" href="assets/css/style.css?v=199684509575019">
+<link rel="stylesheet" href="assets/css/scenes.css?v=199684509575019">
+<link rel="stylesheet" href="assets/css/themes.css?v=199684509575019">
+<script defer src="assets/js/config.js?v=199684509575019"></script>
+<script defer src="assets/js/data.js?v=199684509575019"></script>
+<script defer src="assets/js/common.js?v=199684509575019"></script>
+<script defer src="assets/js/order.js?v=199684509575019"></script>
+<script defer src="assets/js/theme.js?v=199684509575019"></script>
+<script defer src="assets/js/search.js?v=199684509575019"></script>
+<script defer src="assets/js/app.js?v=199684509575019"></script>
+<script defer src="assets/js/offer.js?v=199684509575019"></script>
+<script defer src="assets/js/scenes.js?v=199684509575019"></script>
 </head>
 <body>
 <a class="skip" href="en/#main" data-i18n="skip">Skip to content</a>
@@ -215,7 +215,7 @@
       </div>
     </div>
   </section>
-  <script src="assets/js/hero-bloom.js?v=96810531552284"></script>
+  <script src="assets/js/hero-bloom.js?v=199684509575019"></script>
 
   <!-- TRUST STRIP -->
   <section class="trust scallop-up" id="trust">
