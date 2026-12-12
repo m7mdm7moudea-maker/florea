@@ -10,8 +10,8 @@
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
       accOrder: "الطلب والعربون", accShip: "الشحن ومدة التنفيذ", accCare: "العناية بالقطعة",
-      ship: "مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب.",
-      time: "المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.",
+      ship: "الشحن غالبًا من ٧٠ لـ ١٢٠ جنيه حسب المحافظة وحجم القطعة. بنأكدلك المبلغ على واتساب قبل ما تدفع العربون.",
+      time: n => `تجهيز القطعة دي بياخد حوالي ${n === 1 ? "يوم" : n === 2 ? "يومين" : `${n.toLocaleString("ar-EG")} ${n <= 10 ? "أيام" : "يوم"}`} بعد العربون، وبعدها التوصيل من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول.`,
       care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLOREA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white", month: "Birth month", monthPh: "Choose the month",
@@ -19,8 +19,8 @@
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
       accOrder: "Ordering and deposit", accShip: "Shipping and making time", accCare: "Looking after it",
-      ship: "Shipping cost depends on the governorate you choose when you order, and we confirm the other details with you on WhatsApp.",
-      time: "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first.",
+      ship: "Shipping is usually EGP 70 to 120, depending on the governorate and the size of the piece, and we confirm the amount on WhatsApp before you pay the deposit.",
+      time: n => `This piece takes about ${n === 1 ? "1 day" : `${n} days`} to make after the deposit. Delivery then takes 3 to 10 days, depending on the governorate. If your date is close, tell us first.`,
       care: "To look after your piece, keep it away from water and direct sun.",
       nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLOREA.brand.en}` }
   };
@@ -151,7 +151,7 @@
           <button class="btn-text" type="button" id="p-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v8h14v-8"/></svg>${tt.share}</button>
           <div class="faq-list pdp-acc">
             ${acc(tt.accOrder, `<ul class="pdp-notes"><li>${notes[0]}</li><li>${notes[1]}</li></ul>`, true)}
-            ${acc(tt.accShip, `<p>${tt.ship}</p><p>${tt.time}</p>`)}
+            ${acc(tt.accShip, `<p>${tt.ship}</p><p>${tt.time(p.leadDays)}</p>`)}
             ${acc(tt.accCare, `<p>${tt.care}</p>`)}
           </div>
         </div>

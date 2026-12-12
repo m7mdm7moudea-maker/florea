@@ -174,7 +174,7 @@ class StorePages
     }
 
     /**
-     * The head of both files. City, telephone and shipping figures stay out until the store gives them (docs/HOSTING.md).
+     * The head of both files. The city stays out until the store gives it (docs/HOSTING.md).
      *
      * @param  array<string, mixed>  $data  catalog
      * @return list<string>
@@ -184,6 +184,7 @@ class StorePages
         $s = $data['settings'];
         $phone = preg_replace('/\D/', '', $s['whatsapp']);
         $host = parse_url($this->store(), PHP_URL_HOST);
+        $lead = array_column($data['products'], 'leadDays');
         $out = [
             '# فلوريا (Floréa)', '',
             '> متجر مصري لورد الشنيل والهدايا الهاند ميد: بوكيهات، أباجورات ورد، براويز، كروشيه وعلب هدايا. كل قطعة بتتعمل بالإيد حسب الطلب، بالألوان وكلام الكارت اللي يختاره العميل.', '',
@@ -194,11 +195,11 @@ class StorePages
             '- الدولة: مصر. الأسعار بالجنيه المصري (EGP).',
             '- الطلب: من صفحة المنتج أو من «صمّم هديتك» في الرئيسية، والتأكيد على واتساب.',
             "- الدفع: عربون {$s['depositPercent']}% لتأكيد الطلب والباقي عند الاستلام.",
-            '- الشحن: حسب المحافظة اللي بيختارها العميل وقت الطلب.',
-            '- مدة التنفيذ: بتختلف حسب القطعة، وبتتأكد وقت الطلب.',
+            '- الشحن: '.trans('store.shipping_text', [], 'ar'),
+            '- مدة التنفيذ: '.($lead ? 'من '.min($lead).' لـ '.max($lead).' أيام بعد العربون حسب القطعة (مكتوبة في صفحة كل منتج)، وبعدها التوصيل من 3 لـ 10 أيام حسب المحافظة.' : 'بتختلف حسب القطعة، وبتتأكد وقت الطلب.'),
         ];
         if ($phone !== '' && $phone !== self::PLACEHOLDER_WHATSAPP) {
-            $out[] = '- واتساب: https://wa.me/'.$phone;
+            $out[] = '- واتساب وتليفون: +'.$phone.' (https://wa.me/'.$phone.')';
         }
         if ($s['instagram'] !== '') {
             $out[] = '- انستجرام: https://instagram.com/'.ltrim($s['instagram'], '@');
@@ -206,6 +207,17 @@ class StorePages
         $out[] = '- متجر شقيق للكتب: رفيق، https://rafeeqbooks.com/';
 
         return $out;
+    }
+
+    /** A product's making time in words, as time() in assets/js/product.js writes it. */
+    public static function days(int $n, string $lang): string
+    {
+        return match (true) {
+            $lang === 'en' => $n === 1 ? '1 day' : "{$n} days",
+            $n === 1 => 'يوم',
+            $n === 2 => 'يومين',
+            default => Fmt::num($n).($n <= 10 ? ' أيام' : ' يوم'),
+        };
     }
 
     private function productLine(array $p): string

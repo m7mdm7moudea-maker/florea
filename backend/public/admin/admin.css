@@ -98,7 +98,7 @@ img{max-width:100%;display:block}
 .field{display:grid;gap:6px;margin-bottom:16px}
 .field>label,.field>.label{font-weight:600;color:var(--plum)}
 .field .hint{font-size:14px;color:var(--muted);margin:0}
-.field input[type=text],.field input[type=number],.field input[type=email],.field input[type=tel],.field input[type=url],.field input[type=search],.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--ctl);border-radius:var(--r-sm);background:var(--paper);transition:border-color .2s,box-shadow .2s}
+.field input[type=text],.field input[type=number],.field input[type=email],.field input[type=password],.field input[type=tel],.field input[type=url],.field input[type=search],.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--ctl);border-radius:var(--r-sm);background:var(--paper);transition:border-color .2s,box-shadow .2s}
 .field textarea{min-height:110px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(112,77,134,.22)}
 .field [aria-invalid="true"]{border-color:var(--error)}
@@ -244,3 +244,35 @@ section.card+section.card,section.card+details.card{margin-top:14px}
 .more-filters>summary{display:flex;align-items:center;min-height:44px;color:var(--mauve);font-weight:600}
 .more-filters>summary::after{content:"▾";margin-inline-start:8px}
 .more-filters[open]>summary::after{content:"▴"}
+
+/* ---------- sign in and first admin (views/admin/auth) ---------- */
+/* a chenille tulip opens as the form is filled in: five frames, stacked, in admin/bloom */
+.auth{display:grid;grid-template-rows:minmax(190px,32svh) 1fr;min-height:100vh;min-height:100svh}
+.auth-flower{position:relative;overflow:hidden;background:#33122d}
+.bloom{position:absolute;bottom:-38%;left:50%;height:138%;aspect-ratio:1;transform:translateX(-50%);
+  --fade-x:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);-webkit-mask:var(--fade-x);mask:var(--fade-x)}
+.bloom img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s var(--ease)}
+.bloom img.on{opacity:1}
+.auth-main{display:grid;align-content:start;justify-items:center;padding:26px 22px 40px;border-top:2px dashed var(--rose)}
+.auth-box{width:min(100%,380px)}
+.auth-box .logo{height:72px;width:auto;margin-bottom:14px}
+.auth-box h1{margin-bottom:22px}
+.auth-box h1+.lede{margin:-14px 0 22px}
+.auth-box .field input{min-height:52px;background:var(--white)}
+.auth-box .btn{min-height:52px;font-size:17px;margin-top:8px}
+.pass{position:relative}
+.pass input[type]{padding-right:76px}
+.pass button{position:absolute;inset-block:2px;right:2px;min-width:68px;border:0;background:none;color:var(--mauve);font-size:15px;font-weight:600;cursor:pointer;border-radius:var(--r-sm)}
+.pass button:hover{color:var(--plum)}
+.remember{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.remember input{width:20px;height:20px;accent-color:var(--plum);margin:0}
+@media (max-height:560px) and (max-width:859px){.auth{grid-template-rows:120px 1fr}}
+@media (min-width:860px){
+  .auth{grid-template-rows:none;grid-template-columns:minmax(420px,1fr) 1.15fr}
+  .auth-flower{order:2}
+  .bloom{bottom:0;height:auto;width:min(100%,calc(100svh - 40px),860px);
+    --fade-y:linear-gradient(transparent,#000 14%);-webkit-mask:var(--fade-x),var(--fade-y);-webkit-mask-composite:source-in;mask:var(--fade-x) intersect,var(--fade-y)}
+  .auth-main{align-content:center;padding:48px 40px;border-top:0;border-inline-end:2px dashed var(--rose)}
+  .auth-box .logo{height:96px;margin-bottom:22px}
+}
+@media (prefers-reduced-motion:reduce){.bloom img{transition:none}}

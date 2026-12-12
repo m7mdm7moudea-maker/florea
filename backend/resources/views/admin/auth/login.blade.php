@@ -1,24 +1,24 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>دخول اللوحة — فلوريا</title>
-</head>
-<body style="font-family:'Noto Naskh Arabic',serif;background:#FFF9F3;color:#2D202C;margin:0;display:grid;place-items:center;min-height:100vh">
-<main style="width:min(92vw,380px)">
-<h1>دخول لوحة فلوريا</h1>
-<form method="post" action="/admin/login">
-@csrf
-<input type="hidden" name="next" value="{{ $next }}">
-<p><label>الإيميل<br><input type="email" name="email" value="{{ old('email') }}" required autocomplete="username" style="width:100%"></label></p>
-@error('email')<p role="alert" style="color:#9B3446">{{ $message }}</p>@enderror
-<p><label>الباسوورد<br><input type="password" name="password" required autocomplete="current-password" style="width:100%"></label></p>
-@error('password')<p role="alert" style="color:#9B3446">{{ $message }}</p>@enderror
-<p><label><input type="checkbox" name="remember" value="1"> فاكرني على الجهاز ده</label></p>
-<p><button type="submit">دخول</button></p>
-</form>
-</main>
-</body>
-</html>
+@extends('admin.auth.layout')
+@section('title', 'دخول اللوحة')
+@section('form')
+    <h1>دخول لوحة التحكم</h1>
+    <form method="post" action="/admin/login" data-bloom>
+      @csrf
+      <input type="hidden" name="next" value="{{ $next }}">
+      <div class="field">
+        <label for="email">الإيميل</label>
+        <input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="username" dir="ltr" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+        @error('email')<p class="field-error" id="email-error" role="alert">{{ $message }}</p>@enderror
+      </div>
+      <div class="field">
+        <label for="password">الباسوورد</label>
+        <div class="pass" dir="ltr">
+          <input type="password" id="password" name="password" required autocomplete="current-password" dir="ltr" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+          <button type="button" data-show="password" aria-pressed="false" hidden>إظهار</button>
+        </div>
+        @error('password')<p class="field-error" id="password-error" role="alert">{{ $message }}</p>@enderror
+      </div>
+      <label class="remember"><input type="checkbox" name="remember" value="1"> افتكرني على الجهاز ده</label>
+      <button class="btn btn--primary btn--block" type="submit">دخول</button>
+    </form>
+@endsection

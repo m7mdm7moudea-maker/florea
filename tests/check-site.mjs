@@ -343,7 +343,9 @@ check('structured-data', () => {
     if (!declared.has(`${SITE}/#store`)) errors.push(`${f}: the OnlineStore block is missing`);
     if (types.includes('FAQPage') !== /(^|\/)faq\//.test(f)) errors.push(`${f}: FAQPage belongs on /faq/, where every question is shown`);
     if (types.includes('ItemList') !== /^(en\/)?index\.html$/.test(f)) errors.push(`${f}: ItemList belongs on the home page`);
-    for (const k of ['telephone', 'address', 'shippingDetails', 'hasMerchantReturnPolicy', 'aggregateRating']) if (read(f).includes(`"${k}"`)) errors.push(`${f}: ${k} needs a real, published value first (docs/HOSTING.md)`);
+    const phone = JSON.parse(read('data/catalog.json')).settings.whatsapp;
+    if (!read(f).includes(`"telephone": "+${phone}"`)) errors.push(`${f}: telephone is not the store's WhatsApp number in data/catalog.json: run node scripts/build-pages.mjs`);
+    for (const k of ['address', 'shippingDetails', 'hasMerchantReturnPolicy', 'aggregateRating']) if (read(f).includes(`"${k}"`)) errors.push(`${f}: ${k} needs a real, published value first (docs/HOSTING.md)`);
   }
   return errors;
 });

@@ -198,6 +198,7 @@ class StorePagesTest extends TestCase
 
     public function test_llms_txt_is_an_index_and_llms_full_txt_is_the_catalog(): void
     {
+        Setting::current()->update(['whatsapp' => '201000000000']);
         $this->build();
         $store = config('florea.store_url');
         $index = File::get($this->dir.'/products/llms.txt');
@@ -218,6 +219,7 @@ class StorePagesTest extends TestCase
         foreach ([$index, $full] as $txt) {
             $this->assertStringContainsString('فلوريا للورد والهدايا هاند ميد / Floréa Handmade Flowers & Gifts', $txt);
             $this->assertStringNotContainsString('wa.me', $txt); // the placeholder number is never published
+            $this->assertStringContainsString('من 3 لـ 10 أيام بعد العربون', $txt);
         }
 
         Setting::current()->update(['whatsapp' => '201112223334']);
@@ -231,7 +233,7 @@ class StorePagesTest extends TestCase
         $js = File::get(base_path('../assets/js/product.js')).File::get(base_path('../assets/js/common.js'));
         foreach (['ar', 'en'] as $lang) {
             foreach (trans('store', [], $lang) as $key => $text) {
-                foreach (explode(':percent', $text) as $part) {
+                foreach (preg_split('/:(?:percent|days)/', $text) as $part) {
                     $this->assertStringContainsString($part, $js, "lang/{$lang}/store.php: {$key}");
                 }
             }

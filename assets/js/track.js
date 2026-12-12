@@ -137,7 +137,7 @@
   }
 
   /* the track page must work even when the catalog can't load: it only needs the WhatsApp number, so fall back to a bare shell */
-  const bareCatalog = () => ({ settings: { whatsapp: "201000000000", instagram: "", governorates: [], promo: null, depositPercent: 50 }, categories: [], products: [], occasions: [] });
+  const bareCatalog = () => ({ settings: { whatsapp: "201012314240", instagram: "", governorates: [], promo: null, depositPercent: 50 }, categories: [], products: [], occasions: [] });
 
   function start() {
     if (!FL.catalog) FL.catalog = bareCatalog();

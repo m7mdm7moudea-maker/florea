@@ -39,6 +39,20 @@ class AuthTest extends TestCase
         $this->get('/admin/setup')->assertNotFound();
     }
 
+    /** These pages stand outside the dashboard's layout, so they must link its stylesheet themselves. */
+    public function test_the_sign_in_pages_are_styled_and_their_files_exist(): void
+    {
+        foreach (['/admin/login', '/admin/setup?token='.$this->tok] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('rel="stylesheet" href="'.url('admin/admin.css'), $html);
+            preg_match_all('~(?:src|href)="'.preg_quote(url('/'), '~').'/([^"?]+)~', $html, $files);
+            $this->assertGreaterThanOrEqual(9, count($files[1]));
+            foreach ($files[1] as $file) {
+                $this->assertFileExists(public_path($file));
+            }
+        }
+    }
+
     public function test_setup_404_when_token_unset(): void
     {
         config(['florea.setup_token' => '']);

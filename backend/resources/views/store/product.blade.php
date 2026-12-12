@@ -33,7 +33,7 @@
 <p class="muted pdp-desc">{{ StorePages::description($p, $lang) }}</p>
 <div class="faq-list pdp-acc">
 <details open><summary>{{ $t['order'] }}<i></i></summary><div class="faq-a"><ul class="pdp-notes"><li>{{ $t['handmade'] }}</li><li>{{ str_replace(':percent', $percent, $t['deposit']) }}</li></ul></div></details>
-<details><summary>{{ $t['shipping'] }}<i></i></summary><div class="faq-a"><p>{{ $t['shipping_text'] }}</p><p>{{ $t['time_text'] }}</p></div></details>
+<details><summary>{{ $t['shipping'] }}<i></i></summary><div class="faq-a"><p>{{ $t['shipping_text'] }}</p><p>{{ str_replace(':days', StorePages::days($p['leadDays'], $lang), $t['time_text']) }}</p></div></details>
 <details><summary>{{ $t['care'] }}<i></i></summary><div class="faq-a"><p>{{ $t['care_text'] }}</p></div></details>
 </div>
 </div>

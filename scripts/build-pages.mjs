@@ -19,7 +19,8 @@ new Function("window", "location", read("assets/js/config.js"))(win, { hostname:
 const { siteUrl, brand } = win.FLOREA;
 new Function("window", "document", "location", read("assets/js/common.js"))(Object.assign(win, { FL: {} }), {}, { hostname: "" });
 const { EN, UI } = win.FL;
-const { categories, products } = JSON.parse(read("data/catalog.json"));
+const { categories, products, settings } = JSON.parse(read("data/catalog.json"));
+const PHONE = `+${settings.whatsapp}`; // the store's WhatsApp and phone; also in the dashboard settings
 
 /** The full name, the same everywhere: it tells this store from others called فلوريا. Also in the footer and StorePages::llms(). */
 const FULL_NAME = { ar: "فلوريا للورد والهدايا هاند ميد", en: "Floréa Handmade Flowers & Gifts" };
@@ -34,14 +35,14 @@ const ld = (data, id) => `<script type="application/ld+json"${id ? ` id="${id}"`
 const STORE = { "@id": `${siteUrl}/#store` };
 const names = lang => [FULL_NAME[lang], FULL_NAME[lang === "ar" ? "en" : "ar"], brand[lang === "ar" ? "en" : "ar"],
   "Florea", "Florea Handmade", "فلوريا هاند ميد", "فلوريا ورد", "فلوريه", "فلورية", "فلورييا", "فلورا هاند ميد", "Floria Handmade", "ورد يزهر للأبد"];
-/* no telephone, address or sameAs: the store has not published any yet (docs/HOSTING.md lists what is missing) */
+/* no address or sameAs: the store has not published any yet (docs/HOSTING.md lists what is missing) */
 const storeLd = lang => ({
   "@context": "https://schema.org", "@type": "OnlineStore", ...STORE, name: brand[lang], alternateName: names(lang),
   slogan: lang === "ar" ? "ورد يزهر للأبد" : "Forever in Bloom", url: `${siteUrl}/`,
   logo: `${siteUrl}/assets/icons/app-regular-512.png`, image: `${siteUrl}/assets/img/og.jpg`,
   description: lang === "ar" ? "ورد يزهر للأبد. ورد شنيل وأباجورات ورد وبراويز وكروشيه هاند ميد بتتعمل بالطلب في مصر."
     : "Forever in Bloom. Handmade chenille flowers, flower lamps, keepsake frames and crochet, made to order in Egypt.",
-  currenciesAccepted: "EGP", areaServed: { "@type": "Country", name: lang === "ar" ? "مصر" : "Egypt" }
+  telephone: PHONE, currenciesAccepted: "EGP", areaServed: { "@type": "Country", name: lang === "ar" ? "مصر" : "Egypt" }
 });
 const homeLd = lang => [
   ld({ "@context": "https://schema.org", "@type": "WebSite", "@id": `${siteUrl}/#website`, name: brand[lang], alternateName: names(lang), url: `${siteUrl}/`, inLanguage: ["ar", "en"], publisher: STORE }),
@@ -128,9 +129,13 @@ ${steps}
 <h2>عن العربون</h2>
 <p>الطلب بيتأكد بعربون ٥٠٪ عشان نبدأ الشغل، والباقي عند الاستلام. بنقولك طرق الدفع المتاحة وقت التأكيد.</p>
 <h2>عن الشحن</h2>
-<p>مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب.</p>
-<h2>مدة التنفيذ</h2>
-<p>المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.</p>
+<p>الشحن غالبًا من ٧٠ لـ ١٢٠ جنيه حسب المحافظة وحجم القطعة. بنأكدلك المبلغ على واتساب قبل ما تدفع العربون.</p>
+<h2>مدة التنفيذ والتوصيل</h2>
+<p>التجهيز من ٣ لـ ١٠ أيام بعد العربون، والمدة مكتوبة في صفحة كل منتج. الهدية اللي من تصميمك بتاخد حوالي ٧ أيام.</p>
+<p>التوصيل بعد التجهيز من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول.</p>
+<h2>الإلغاء والاستبدال</h2>
+<p>لو لغيت قبل ما نبدأ الشغل، العربون بيرجعلك كامل. بعد ما نبدأ مش بيرجع، لأن القطعة بتتعمل مخصوص ليك.</p>
+<p>كل قطعة بتتعمل مخصوص بألوانك، فمش بترجع لو غيّرت رأيك. لكن لو وصلتك مكسورة أو فيها عيب أو مختلفة عن اللي اتفقنا عليه، ابعتلنا صورتها على واتساب أول ما تستلم، وبحد أقصى ٣٠ يوم. هنصلّحها أو نعملها من جديد أو نرجّعلك فلوسك، والشحن علينا.</p>
 <h2>لو الهدية من تصميمك</h2>
 <p>من قسم <a href="./#custom">صمّم هديتك</a> اختار نوع الهدية ولحد ٣ ألوان والمناسبة، واكتب كلام الكارت (لحد ١٦٠ حرف). السعر بنبعته لك على واتساب بعد ما نشوف التفاصيل، ومعاه صورة التصميم قبل ما نبدأ.</p>
 <h2>بعد الطلب</h2>
@@ -142,9 +147,13 @@ ${steps}
 <h2>The deposit</h2>
 <p>Orders are confirmed with a 50% deposit so we can start, and the rest is paid on delivery. We tell you the available payment methods when we confirm.</p>
 <h2>Shipping</h2>
-<p>Shipping cost depends on the governorate you choose when you order, and we confirm the other details with you on WhatsApp.</p>
-<h2>Making time</h2>
-<p>Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first.</p>
+<p>Shipping is usually EGP 70 to 120, depending on the governorate and the size of the piece, and we confirm the amount on WhatsApp before you pay the deposit.</p>
+<h2>Making and delivery time</h2>
+<p>We need 3 to 10 days to make a piece after the deposit, and each product page gives its own time. A gift of your own design takes about 7 days.</p>
+<p>Delivery after that takes 3 to 10 days, depending on the governorate. If your date is close, tell us first.</p>
+<h2>Cancelling and exchanges</h2>
+<p>If you cancel before we start, you get the whole deposit back. Once we have started it is not refundable, because the piece is being made just for you.</p>
+<p>Every piece is made in your colours, so it cannot be returned for a change of mind. If it arrives broken, faulty or different from what we agreed, send us a photo on WhatsApp as soon as you get it, and within 30 days at most. We repair it, make it again or refund you, and we pay the shipping.</p>
 <h2>If you design the gift yourself</h2>
 <p>In <a href="en/#custom">Design yours</a>, pick the kind of gift, up to 3 colours and the occasion, and write the card (up to 160 characters). We send the price on WhatsApp once we see the details, with a picture of the design before we start.</p>
 <h2>After you order</h2>
@@ -168,6 +177,8 @@ ${steps}
 <ul class="doc-list">
 ${kinds}
 </ul>
+<h2>كلّمنا</h2>
+<p>واتساب وتليفون: <a href="https://wa.me/${settings.whatsapp}" dir="ltr">${PHONE}</a></p>
 <h2>الاسم والعنوان</h2>
 <p>الاسم الكامل: ${FULL_NAME.ar}.</p>
 <p>بالإنجليزي: <span lang="en" dir="ltr">${esc(FULL_NAME.en)}</span>.</p>
@@ -183,6 +194,8 @@ ${kinds}
 <ul class="doc-list">
 ${kinds}
 </ul>
+<h2>Talk to us</h2>
+<p>WhatsApp and phone: <a href="https://wa.me/${settings.whatsapp}">${PHONE}</a></p>
 <h2>Our name and address</h2>
 <p>Full name: ${esc(FULL_NAME.en)}.</p>
 <p>In Arabic: <span lang="ar" dir="rtl">${FULL_NAME.ar}</span>.</p>
