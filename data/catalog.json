@@ -80,6 +80,24 @@
       "en": "Crochet shawls"
     },
     {
+      "id": "winter",
+      "icon": "yarn-ball",
+      "ar": "سكارفات وجوانتيات",
+      "en": "Scarves & mitts"
+    },
+    {
+      "id": "bags",
+      "icon": "yarn-ball",
+      "ar": "شنط وجرابات",
+      "en": "Bags & pouches"
+    },
+    {
+      "id": "books",
+      "icon": "crochet-rose",
+      "ar": "أغلفة وفواصل كتب",
+      "en": "Book covers & bookmarks"
+    },
+    {
       "id": "crochet",
       "icon": "crochet-rose",
       "ar": "ورد كروشيه",
@@ -1559,6 +1577,690 @@
       ]
     },
     {
+      "id": "scarf-rose",
+      "cat": "winter",
+      "ar": "سكارف الورد",
+      "en": "Rose scarf",
+      "dAr": "سكارف كروشيه عاجي تقيل وطويل، وعليه ورد مجسم وردي بورق أخضر وشراشيب.",
+      "dEn": "A long, chunky ivory crochet scarf with raised dusty pink roses, green leaves and a thick fringe.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/scarf-rose-800.webp",
+        "assets/img/products/scarf-rose-2-800.webp",
+        "assets/img/products/scarf-rose-3-800.webp"
+      ]
+    },
+    {
+      "id": "scarf-cherry",
+      "cat": "winter",
+      "ar": "سكارف كرزي بفيونكة",
+      "en": "Cherry scarf with bows",
+      "dAr": "سكارف كروشيه أحمر كرزي بشراشيب طويلة وفيونكة كريمي على كل طرف.",
+      "dEn": "A deep cherry red crochet scarf with a long fringe and a cream bow at each end.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/scarf-cherry-800.webp",
+        "assets/img/products/scarf-cherry-2-800.webp",
+        "assets/img/products/scarf-cherry-3-800.webp"
+      ]
+    },
+    {
+      "id": "scarf-daisy",
+      "cat": "winter",
+      "ar": "سكارف الديزي",
+      "en": "Daisy scarf",
+      "dAr": "سكارف كروشيه أخضر سيج، عليه ديزي أبيض مجسم وحافة كريمي متموجة.",
+      "dEn": "A sage green crochet scarf with raised white daisies and a scalloped cream edge.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/scarf-daisy-800.webp",
+        "assets/img/products/scarf-daisy-2-800.webp",
+        "assets/img/products/scarf-daisy-3-800.webp"
+      ]
+    },
+    {
+      "id": "scarf-check",
+      "cat": "winter",
+      "ar": "سكارف كاروهات",
+      "en": "Gingham scarf",
+      "dAr": "سكارف كروشيه عريض كاروهات وردي وكريمي بشراشيب قصيرة.",
+      "dEn": "A wide crochet scarf in blush and cream gingham check with a short fringe.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/scarf-check-800.webp",
+        "assets/img/products/scarf-check-2-800.webp",
+        "assets/img/products/scarf-check-3-800.webp"
+      ]
+    },
+    {
+      "id": "scarf-tulip",
+      "cat": "winter",
+      "ar": "سكارف رفيع بتوليب",
+      "en": "Skinny tulip scarf",
+      "dAr": "سكارف كروشيه ليلكي رفيع زي الشريطة، بينتهي بتلات توليبات من كل ناحية. بيتربط فيونكة أو كرافتة.",
+      "dEn": "A slim lilac crochet scarf that ends in three little tulips on each side. Tie it in a bow or wear it loose.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/scarf-tulip-800.webp",
+        "assets/img/products/scarf-tulip-2-800.webp",
+        "assets/img/products/scarf-tulip-3-800.webp"
+      ]
+    },
+    {
+      "id": "set-granny",
+      "cat": "winter",
+      "ar": "طقم سكارف وجوانتي ملوّن",
+      "en": "Pastel scarf & mitts set",
+      "dAr": "سكارف كروشيه مفرّغ بخطوط ليلكي ولبني ونعناعي، ومعاه جوانتي من غير صوابع بنفس الألوان.",
+      "dEn": "An openwork crochet scarf in lilac, blue and mint stripes, with fingerless mitts to match.",
+      "price": 890,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 9,
+      "images": [
+        "assets/img/products/set-granny-800.webp",
+        "assets/img/products/set-granny-2-800.webp",
+        "assets/img/products/set-granny-3-800.webp"
+      ]
+    },
+    {
+      "id": "set-bow",
+      "cat": "winter",
+      "ar": "طقم هدية الشتا",
+      "en": "Winter gift set",
+      "dAr": "سكارف كروشيه وردي وجوانتي كريمي بفيونكات وردي، في علبة هدية عاجي.",
+      "dEn": "A blush crochet scarf and cream fingerless mitts with blush bows, in an ivory gift box.",
+      "price": 890,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 9,
+      "images": [
+        "assets/img/products/set-bow-800.webp",
+        "assets/img/products/set-bow-2-800.webp",
+        "assets/img/products/set-bow-3-800.webp"
+      ]
+    },
+    {
+      "id": "mitt-bow",
+      "cat": "winter",
+      "ar": "جوانتي الفيونكة",
+      "en": "Bow mitts",
+      "dAr": "جوانتي كروشيه كريمي من غير صوابع، بحافة توتي وفيونكة على كل إيد.",
+      "dEn": "Cream crochet fingerless mitts with raspberry edging and a bow on each hand.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/mitt-bow-800.webp",
+        "assets/img/products/mitt-bow-2-800.webp",
+        "assets/img/products/mitt-bow-3-800.webp"
+      ]
+    },
+    {
+      "id": "mitt-lace",
+      "cat": "winter",
+      "ar": "جوانتي عنابي بدانتيل",
+      "en": "Burgundy lace mitts",
+      "dAr": "جوانتي كروشيه عنابي مضلع بينتهي بمروحة دانتيل كريمي وفيونكة صغيرة.",
+      "dEn": "Ribbed burgundy crochet mitts that open into a cream lace fan, with a small bow.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/mitt-lace-800.webp",
+        "assets/img/products/mitt-lace-2-800.webp",
+        "assets/img/products/mitt-lace-3-800.webp"
+      ]
+    },
+    {
+      "id": "mitt-rose",
+      "cat": "winter",
+      "ar": "جوانتي الوردة",
+      "en": "Rose mitts",
+      "dAr": "جوانتي كروشيه برقوقي طويل من غير صوابع، وعلى كل إيد وردة مجسمة.",
+      "dEn": "Long plum crochet fingerless mitts with a small raised rose on each hand.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/mitt-rose-800.webp",
+        "assets/img/products/mitt-rose-2-800.webp",
+        "assets/img/products/mitt-rose-3-800.webp"
+      ]
+    },
+    {
+      "id": "mitt-paw",
+      "cat": "winter",
+      "ar": "جوانتي القطة",
+      "en": "Cat paw mitts",
+      "dAr": "جوانتي كروشيه كريمي من غير صوابع، وجواه بصمة قطة وردي.",
+      "dEn": "Cream crochet fingerless mitts with blush cat paw pads on the palms.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/mitt-paw-800.webp",
+        "assets/img/products/mitt-paw-2-800.webp",
+        "assets/img/products/mitt-paw-3-800.webp"
+      ]
+    },
+    {
+      "id": "mitt-shell",
+      "cat": "winter",
+      "ar": "جوانتي الصدفة",
+      "en": "Shell stitch mitts",
+      "dAr": "جوانتي كروشيه بيج بغرزة الصدفة وأسورة مضلعة. هادي ويمشي مع كل حاجة.",
+      "dEn": "Oatmeal crochet mitts in an airy shell stitch with ribbed cuffs. Quiet enough to go with everything.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/mitt-shell-800.webp",
+        "assets/img/products/mitt-shell-2-800.webp",
+        "assets/img/products/mitt-shell-3-800.webp"
+      ]
+    },
+    {
+      "id": "cuff-pearl",
+      "cat": "winter",
+      "ar": "أساور دانتيل بلولي",
+      "en": "Pearl lace cuffs",
+      "dAr": "أسورتين كروشيه دانتيل عاجي بزراير لولي، بيتلبسوا فوق كم البلوزة أو البلوفر.",
+      "dEn": "A pair of ivory crochet lace cuffs with pearl buttons, worn over a blouse or sweater sleeve.",
+      "price": 340,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/cuff-pearl-800.webp",
+        "assets/img/products/cuff-pearl-2-800.webp",
+        "assets/img/products/cuff-pearl-3-800.webp"
+      ]
+    },
+    {
+      "id": "cuff-wine",
+      "cat": "winter",
+      "ar": "أساور دانتيل نبيتي",
+      "en": "Wine lace cuffs",
+      "dAr": "أسورتين كروشيه دانتيل نبيتي بكشكشة دورين وزراير لولي.",
+      "dEn": "A pair of wine red crochet lace cuffs with a double ruffle and pearl buttons.",
+      "price": 340,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/cuff-wine-800.webp",
+        "assets/img/products/cuff-wine-2-800.webp",
+        "assets/img/products/cuff-wine-3-800.webp"
+      ]
+    },
+    {
+      "id": "collar-lace",
+      "cat": "winter",
+      "ar": "ياقة دانتيل كروشيه",
+      "en": "Crochet lace collar",
+      "dAr": "ياقة كروشيه عاجي بورد دانتيل، بتتربط بشريطة ساتان وبتغيّر شكل أي فستان.",
+      "dEn": "An ivory crochet collar with a floral lace edge, tied with a satin ribbon. It changes any dress.",
+      "price": 360,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/collar-lace-800.webp",
+        "assets/img/products/collar-lace-2-800.webp",
+        "assets/img/products/collar-lace-3-800.webp"
+      ]
+    },
+    {
+      "id": "hair-bandana",
+      "cat": "winter",
+      "ar": "بندانة ورد كروشيه",
+      "en": "Flower kerchief",
+      "dAr": "بندانة شعر كروشيه كريمي بحافة ورد صغير وردي وليلكي.",
+      "dEn": "A cream crochet hair kerchief with a border of tiny blush and lilac flowers.",
+      "price": 340,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/hair-bandana-800.webp",
+        "assets/img/products/hair-bandana-2-800.webp",
+        "assets/img/products/hair-bandana-3-800.webp"
+      ]
+    },
+    {
+      "id": "hat-bow",
+      "cat": "winter",
+      "ar": "آيس كاب الفيونكة",
+      "en": "Bow beanie",
+      "dAr": "آيس كاب كروشيه كريمي مضلع بفيونكة وردي كبيرة على الجنب. السكارف اللي في الصورة بيتطلب لوحده.",
+      "dEn": "A ribbed cream crochet beanie with one big blush bow on the side. The scarf in the photo is ordered separately.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/hat-bow-800.webp",
+        "assets/img/products/hat-bow-2-800.webp",
+        "assets/img/products/hat-bow-3-800.webp"
+      ]
+    },
+    {
+      "id": "bag-bow",
+      "cat": "bags",
+      "ar": "شنطة الفيونكة",
+      "en": "Bow crossbody bag",
+      "dAr": "شنطة كروس كروشيه بني موكا بجيب قدام وإيد عريضة وفيونكة وردي.",
+      "dEn": "A mocha crochet crossbody bag with a front pocket, a wide strap and a blush bow.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 9,
+      "images": [
+        "assets/img/products/bag-bow-800.webp",
+        "assets/img/products/bag-bow-2-800.webp",
+        "assets/img/products/bag-bow-3-800.webp"
+      ]
+    },
+    {
+      "id": "bag-mint",
+      "cat": "bags",
+      "ar": "شنطة نعناعي بزنبق الوادي",
+      "en": "Mint lily-of-the-valley bag",
+      "dAr": "شنطة كروشيه نعناعي بغطا حافته كريمي متموجة، وتعليقة زنبق الوادي.",
+      "dEn": "A mint crochet satchel with a scalloped cream flap and a lily-of-the-valley charm.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 9,
+      "images": [
+        "assets/img/products/bag-mint-800.webp",
+        "assets/img/products/bag-mint-2-800.webp",
+        "assets/img/products/bag-mint-3-800.webp"
+      ]
+    },
+    {
+      "id": "bag-daisy",
+      "cat": "bags",
+      "ar": "شنطة الديزي المدورة",
+      "en": "Round daisy bag",
+      "dAr": "شنطة كتف كروشيه كريمي مدورة، ووشها كله ديزي واحدة كبيرة مجسمة.",
+      "dEn": "A round cream crochet shoulder bag with one giant raised daisy on the front.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/bag-daisy-800.webp",
+        "assets/img/products/bag-daisy-2-800.webp",
+        "assets/img/products/bag-daisy-3-800.webp"
+      ]
+    },
+    {
+      "id": "bag-heart",
+      "cat": "bags",
+      "ar": "شنطة القلب",
+      "en": "Heart bag",
+      "dAr": "شنطة كروشيه حمرا على شكل قلب بكشكشة كريمي وإيد خرز خشب.",
+      "dEn": "A cherry red heart-shaped crochet bag with a cream ruffle and a wooden bead handle.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/bag-heart-800.webp",
+        "assets/img/products/bag-heart-2-800.webp",
+        "assets/img/products/bag-heart-3-800.webp"
+      ]
+    },
+    {
+      "id": "bag-net",
+      "cat": "bags",
+      "ar": "شنطة شبك بورد",
+      "en": "Flower market bag",
+      "dAr": "شنطة كروشيه شبك واسعة وخفيفة بحزام ورد ملون، للبحر أو السوق.",
+      "dEn": "A roomy, light crochet mesh bag with a band of colourful flowers, for the beach or the market.",
+      "price": 620,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/bag-net-800.webp",
+        "assets/img/products/bag-net-2-800.webp",
+        "assets/img/products/bag-net-3-800.webp"
+      ]
+    },
+    {
+      "id": "bag-phone",
+      "cat": "bags",
+      "ar": "جراب موبايل توليب",
+      "en": "Tulip phone pouch",
+      "dAr": "جراب كروشيه وردي بإيد طويلة رفيعة وتوليبتين كريمي، للموبايل والكارت.",
+      "dEn": "A dusty pink crochet pouch with a long strap and two cream tulips, for your phone and card.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bag-phone-800.webp",
+        "assets/img/products/bag-phone-2-800.webp",
+        "assets/img/products/bag-phone-3-800.webp"
+      ]
+    },
+    {
+      "id": "pouch-berry",
+      "cat": "bags",
+      "ar": "مقلمة الفراولة",
+      "en": "Strawberry pouch",
+      "dAr": "جراب كروشيه كاروهات وردي بغطا وفراولة مجسمة، للأقلام أو المكياج.",
+      "dEn": "A blush gingham crochet pouch with a flap and a raised strawberry, for pens or make-up.",
+      "price": 330,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/pouch-berry-800.webp",
+        "assets/img/products/pouch-berry-2-800.webp",
+        "assets/img/products/pouch-berry-3-800.webp"
+      ]
+    },
+    {
+      "id": "pouch-heart",
+      "cat": "bags",
+      "ar": "جراب نضارة بقلب",
+      "en": "Heart glasses case",
+      "dAr": "جراب كروشيه كريمي طري بحافة وردي وقلب، بيحمي النضارة.",
+      "dEn": "A soft cream crochet case with a blush edge and a heart, to keep your glasses safe.",
+      "price": 330,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/pouch-heart-800.webp",
+        "assets/img/products/pouch-heart-2-800.webp",
+        "assets/img/products/pouch-heart-3-800.webp"
+      ]
+    },
+    {
+      "id": "bottle-bow",
+      "cat": "bags",
+      "ar": "حامل زجاجة بفيونكات",
+      "en": "Bow bottle holder",
+      "dAr": "حامل زجاجة كروشيه شبك وردي بإيد طويلة وفيونكات بيضا صغيرة. الزجاجة للعرض بس.",
+      "dEn": "A pink crochet net bottle holder with a long strap and tiny white bows. Bottle not included.",
+      "price": 330,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/bottle-bow-800.webp",
+        "assets/img/products/bottle-bow-2-800.webp",
+        "assets/img/products/bottle-bow-3-800.webp"
+      ]
+    },
+    {
+      "id": "cup-cozy",
+      "cat": "bags",
+      "ar": "طقم لبيسة كوباية",
+      "en": "Cup sleeve pair",
+      "dAr": "لبيستين كروشيه للكوباية: ليلكي بديزي وكريمي بفيونكة، تمسك القهوة من غير ما تتلسع.",
+      "dEn": "Two crochet cup sleeves, lilac with daisies and cream with a bow, so hot coffee is easy to hold.",
+      "price": 280,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/cup-cozy-800.webp",
+        "assets/img/products/cup-cozy-2-800.webp",
+        "assets/img/products/cup-cozy-3-800.webp"
+      ]
+    },
+    {
+      "id": "acc-tote",
+      "cat": "bags",
+      "ar": "شنطة مربعات كروشيه",
+      "en": "Granny square bag",
+      "dAr": "شنطة كتف كروشيه من مربعات ورد ليلكي ووردي وبرقوقي، بإيد عريضة.",
+      "dEn": "A crochet shoulder bag of lilac, blush and plum flower squares, with a wide strap.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/acc-tote-800.webp",
+        "assets/img/products/acc-tote-2-800.webp",
+        "assets/img/products/acc-tote-square.webp"
+      ]
+    },
+    {
+      "id": "book-pocket",
+      "cat": "books",
+      "ar": "غلاف كتاب بجيب",
+      "en": "Book cover with a pocket",
+      "dAr": "غلاف كتاب كروشيه ليلكي بحافة كريمي متموجة، وجيب للقلم بفيونكة.",
+      "dEn": "A lilac crochet book cover with a scalloped cream edge and a pen pocket with a bow.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/book-pocket-800.webp",
+        "assets/img/products/book-pocket-2-800.webp",
+        "assets/img/products/book-pocket-3-800.webp"
+      ]
+    },
+    {
+      "id": "book-ribbon",
+      "cat": "books",
+      "ar": "غلاف كتاب بشريطة",
+      "en": "Ribbon book cover",
+      "dAr": "غلاف كتاب كروشيه أبيض، وشريطة ساتان وردي ملضومة حوالين الحافة كلها.",
+      "dEn": "A white crochet book cover with a blush satin ribbon threaded all around its edge.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/book-ribbon-800.webp",
+        "assets/img/products/book-ribbon-2-800.webp",
+        "assets/img/products/book-ribbon-3-800.webp"
+      ]
+    },
+    {
+      "id": "book-flower",
+      "cat": "books",
+      "ar": "غلاف كتاب الديزي",
+      "en": "Daisy book cover",
+      "dAr": "غلاف كتاب كروشيه أصفر هادي بحافة بيضا وديزي مجسمة، وفاصل طالع منه بينتهي بديزي صغيرة.",
+      "dEn": "A butter yellow crochet book cover with a white edge, a raised daisy and an attached daisy bookmark.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/book-flower-800.webp",
+        "assets/img/products/book-flower-2-800.webp",
+        "assets/img/products/book-flower-3-800.webp"
+      ]
+    },
+    {
+      "id": "book-tulip",
+      "cat": "books",
+      "ar": "غلاف كتاب التوليب",
+      "en": "Tulip book cover",
+      "dAr": "غلاف كتاب كروشيه كريمي، وعلى وشه تلات توليبات مجسمة.",
+      "dEn": "A cream crochet book cover with three raised tulips growing up the front.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/book-tulip-800.webp",
+        "assets/img/products/book-tulip-2-800.webp",
+        "assets/img/products/book-tulip-3-800.webp"
+      ]
+    },
+    {
+      "id": "book-mushaf",
+      "cat": "books",
+      "ar": "غلاف مصحف كروشيه",
+      "en": "Crochet Mushaf cover",
+      "dAr": "غلاف مصحف كروشيه أخضر زمردي بحافة ونجمة دهبي، وفاصل بشرّابة. ابعتلنا المقاس ونعمله عليه.",
+      "dEn": "An emerald crochet cover for the Mushaf with a gold-coloured edge, a star and a tasselled bookmark. Send us the size and we make it to fit.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/book-mushaf-800.webp",
+        "assets/img/products/book-mushaf-2-800.webp",
+        "assets/img/products/book-mushaf-3-800.webp"
+      ]
+    },
+    {
+      "id": "mark-bow",
+      "cat": "books",
+      "ar": "فاصل الفيونكة",
+      "en": "Bow bookmark",
+      "dAr": "فاصل كتاب كروشيه بفيونكة وردي من فوق ووردة بلولي من تحت.",
+      "dEn": "A crochet bookmark with a blush bow at the top and a pearl-centred flower at the end.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/mark-bow-800.webp",
+        "assets/img/products/mark-bow-2-800.webp",
+        "assets/img/products/mark-bow-3-800.webp"
+      ]
+    },
+    {
+      "id": "mark-poppy",
+      "cat": "books",
+      "ar": "فاصل الوردة الحمرا",
+      "en": "Red flower bookmark",
+      "dAr": "فاصل كتاب كروشيه: وردة نبيتي بساق خضرا ملفوفة وورقتين. متاح بألوان.",
+      "dEn": "A crochet bookmark: a wine red flower on a curling green stem. Comes in other colours.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/mark-poppy-800.webp",
+        "assets/img/products/mark-poppy-2-800.webp",
+        "assets/img/products/mark-poppy-3-800.webp"
+      ]
+    },
+    {
+      "id": "mark-set",
+      "cat": "books",
+      "ar": "طقم تلات فواصل",
+      "en": "Set of three bookmarks",
+      "dAr": "تلات فواصل كتب كروشيه بحواف متموجة وفيونكات: كريمي ووردي وسيج.",
+      "dEn": "Three crochet bookmarks with scalloped edges and little bows, in cream, blush and sage.",
+      "price": 280,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/mark-set-800.webp",
+        "assets/img/products/mark-set-2-800.webp",
+        "assets/img/products/mark-set-3-800.webp"
+      ]
+    },
+    {
+      "id": "mark-granny",
+      "cat": "books",
+      "ar": "فواصل مربعات جراني",
+      "en": "Granny square bookmarks",
+      "dAr": "فاصلين كتاب كروشيه من مربعات جراني صغيرة ملونة بشرّابة.",
+      "dEn": "Two crochet bookmarks made of tiny colourful granny squares with a tassel.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/mark-granny-800.webp",
+        "assets/img/products/mark-granny-2-800.webp",
+        "assets/img/products/mark-granny-3-800.webp"
+      ]
+    },
+    {
+      "id": "acc-bookmark",
+      "cat": "books",
+      "ar": "فاصل كتاب ورد",
+      "en": "Flower bookmarks",
+      "dAr": "فاصلين كتاب كروشيه: توليبة ليلكي وديزي أبيض بساق خضرا طويلة.",
+      "dEn": "Two crochet bookmarks, a lilac tulip and a white daisy on long green stems.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/acc-bookmark-800.webp",
+        "assets/img/products/acc-bookmark-2-800.webp",
+        "assets/img/products/acc-bookmark-square.webp"
+      ]
+    },
+    {
       "id": "crochet-bloom",
       "cat": "crochet",
       "ar": "وردة وديزي كروشيه",
@@ -1877,24 +2579,6 @@
       ]
     },
     {
-      "id": "acc-tote",
-      "cat": "plush",
-      "ar": "شنطة مربعات كروشيه",
-      "en": "Granny square bag",
-      "dAr": "شنطة كتف كروشيه من مربعات ورد ليلكي ووردي وبرقوقي، بإيد عريضة.",
-      "dEn": "A crochet shoulder bag of lilac, blush and plum flower squares, with a wide strap.",
-      "price": 820,
-      "old": null,
-      "best": false,
-      "new": true,
-      "leadDays": 8,
-      "images": [
-        "assets/img/products/acc-tote-800.webp",
-        "assets/img/products/acc-tote-2-800.webp",
-        "assets/img/products/acc-tote-square.webp"
-      ]
-    },
-    {
       "id": "acc-rattle",
       "cat": "plush",
       "ar": "طقم بيبي كروشيه",
@@ -1910,24 +2594,6 @@
         "assets/img/products/acc-rattle-800.webp",
         "assets/img/products/acc-rattle-2-800.webp",
         "assets/img/products/acc-rattle-square.webp"
-      ]
-    },
-    {
-      "id": "acc-bookmark",
-      "cat": "plush",
-      "ar": "فاصل كتاب ورد",
-      "en": "Flower bookmarks",
-      "dAr": "فاصلين كتاب كروشيه: توليبة ليلكي وديزي أبيض بساق خضرا طويلة.",
-      "dEn": "Two crochet bookmarks, a lilac tulip and a white daisy on long green stems.",
-      "price": 240,
-      "old": null,
-      "best": false,
-      "new": true,
-      "leadDays": 3,
-      "images": [
-        "assets/img/products/acc-bookmark-800.webp",
-        "assets/img/products/acc-bookmark-2-800.webp",
-        "assets/img/products/acc-bookmark-square.webp"
       ]
     },
     {

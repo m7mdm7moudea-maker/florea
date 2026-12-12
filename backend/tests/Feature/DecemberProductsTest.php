@@ -14,7 +14,7 @@ class DecemberProductsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites'];
+    private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites', '2026_12_12_000008_add_everyday_crochet'];
 
     private function runMigration(string $name): void
     {
@@ -27,7 +27,7 @@ class DecemberProductsTest extends TestCase
         foreach (self::MIGRATIONS as $name) {
             Artisan::call('florea:import-catalog');
             Product::where('is_new', true)->forceDelete();
-            Category::whereIn('id', ['pots', 'plush'])->delete();
+            Category::whereIn('id', ['pots', 'plush', 'winter', 'bags', 'books'])->delete();
             Product::find('bouquet-tulip')->update(['price' => 999, 'visible' => false]);
             Product::find('lamp-tulip')->delete();
 
@@ -53,6 +53,15 @@ class DecemberProductsTest extends TestCase
         $this->runMigration(self::MIGRATIONS[1]);
         $this->assertFalse(Product::find('glow-lily')->is_new);
         $this->assertTrue(Product::find('bouquet-grand')->is_new);
+    }
+
+    public function test_two_pieces_move_to_the_crochet_categories(): void
+    {
+        Artisan::call('florea:import-catalog');
+        Product::whereIn('id', ['acc-tote', 'acc-bookmark'])->update(['category_id' => 'plush']);
+        $this->runMigration(self::MIGRATIONS[2]);
+        $this->assertSame('bags', Product::find('acc-tote')->category_id);
+        $this->assertSame('books', Product::find('acc-bookmark')->category_id);
     }
 
     public function test_empty_shop_is_left_to_the_importer(): void

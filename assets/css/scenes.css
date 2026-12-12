@@ -109,6 +109,21 @@ html[lang="ar"] .mk-steps li::before{content:counter(m,arabic-indic);font-size:1
   .new-rail .alt.ready,.lampbox.on .lamp-on{animation:none !important}
 }
 
+/* ---------- everyday crochet ---------- */
+.daily{padding-top:0}
+.daily-tile{width:min(74vw,330px);display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;color:var(--ink);text-decoration:none}
+.daily-ph{grid-column:1/-1;display:block;aspect-ratio:4/5;border-radius:var(--arch);overflow:hidden;background:var(--ivory);margin-bottom:14px;outline:1.5px dashed transparent;outline-offset:5px;transition:outline-color .3s}
+.daily-ph img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease-out)}
+.daily-tile b{font-size:clamp(18px,1.8vw,22px);font-weight:600;line-height:1.4}
+.daily-tile small{font-size:14px;color:var(--muted)}
+.daily-tile:focus-visible{outline:none}
+.daily-tile:is(:hover,:focus-visible) .daily-ph{outline-color:var(--mauve)}
+@media (hover:hover){.daily-tile:hover .daily-ph img{transform:scale(1.04)}}
+@media (min-width:1000px){
+  .daily-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,40px);overflow:visible;margin-inline:0;padding-inline:0}
+  .daily-tile{width:auto}
+}
+
 /* ---------- birth month flowers ---------- */
 .months-grid{display:grid;gap:26px;align-items:center}
 .month-stage{position:relative;aspect-ratio:1;width:min(100%,420px);margin-inline:auto;border-radius:var(--arch);overflow:hidden;background:#f3dadd}

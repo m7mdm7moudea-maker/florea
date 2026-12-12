@@ -121,6 +121,21 @@
     newIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { newIO.unobserve(e.target); FL.addAlt(e.target); } }), { rootMargin: "200px" });
     $$(".card-img[data-alt]", rail).forEach(a => newIO.observe(a));
   }
+  /* ---------- everyday crochet: the second photo (in use) of one piece opens its category ---------- */
+  const DAILY = [["winter", "scarf-rose"], ["bags", "bag-bow"], ["books", "book-ribbon"]];
+  function renderDaily() {
+    const list = DAILY.map(([cat, id]) => { const own = P().filter(p => p.cat === cat), p = own.find(x => x.id === id) || own[0]; return p && [catOf(cat), own.length, p]; }).filter(Boolean);
+    $("#daily").hidden = list.length < 2;
+    $("#daily-rail").innerHTML = list.map(([c, n, p]) => { const src = imgsOf(p)[1] || imgsOf(p)[0]; return `<a class="daily-tile" href="index.html?cat=${esc(c.id)}#shop" data-go="${esc(c.id)}">
+        <span class="daily-ph"><img src="${small(src)}" srcset="${small(src)} 400w, ${src} 800w" sizes="(min-width:1000px) 400px, 74vw" alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)"></span>
+        <b>${esc(tx(c))}</b><small>${u().items(n)}</small></a>`; }).join("");
+    $$("#daily-rail a").forEach(a => a.onclick = e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      state.filter = a.dataset.go; extra = 0; renderShop();
+      $("#shop").scrollIntoView({ behavior: "smooth" });
+    });
+  }
   /* ---------- photo bouquets ---------- */
   const PHOTO_CAT = "photo-bouquets";
   function renderPhotos() {
@@ -144,6 +159,8 @@
         <span class="cat-ph">${img}</span><b>${label}</b><small>${u().items(n)}</small></button>`;
     $("#cat-rail").innerHTML = tile("all", u().all, P().length, `<img src="assets/img/brand/bouquet-chenille-sm.webp" alt="" width="175" height="217" loading="lazy">`, " cat-all")
       + FL.catalog.categories.map(c => { const own = freshFirst(P().filter(p => p.cat === c.id)); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(imgsOf(own[0])[0])) : ""; }).join("");
+    const n = $$("#cat-rail .cat").length;
+    $("#cat-rail").style.setProperty("--cols", n > 11 ? Math.ceil(n / 2) : n);
     $$("#cat-rail .cat").forEach(b => b.onclick = () => { state.filter = b.dataset.cat; extra = 0; renderShop(); });
   }
 
@@ -266,7 +283,7 @@
     $("#gallery-track").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
   }
   function renderAll() {
-    renderPromo(); renderHero(); renderNew(); renderPhotos(); FL.renderLamps?.(); FL.renderMonths?.(); renderLoved(); renderCats(); renderSort(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
+    renderPromo(); renderHero(); renderNew(); renderDaily(); renderPhotos(); FL.renderLamps?.(); FL.renderMonths?.(); renderLoved(); renderCats(); renderSort(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
     observeReveals();
   }
 
