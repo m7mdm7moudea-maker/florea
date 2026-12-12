@@ -78,4 +78,36 @@
       pick(Math.min(chosen, list.length - 1));
     };
   }
+
+  /* ---------- birth month flowers: opens on the current month ---------- */
+  const stage = $("#month-stage"), PID = "bouquet-month";
+  if (stage) {
+    let month = new Date().getMonth(), shown = -1;
+    const pic = m => `assets/img/scenes/birth-${String(m + 1).padStart(2, "0")}-600.webp`;
+    let seen = false;
+    const paint = () => {
+      if (!seen || shown === month) return;
+      const im = new Image(); im.width = im.height = 600; im.alt = ""; im.src = pic(shown = month);
+      const old = [...stage.children];
+      stage.append(im);
+      (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.classList.add("on"); setTimeout(() => old.forEach(o => o.remove()), 700); });
+    };
+    near(stage, () => { seen = true; paint(); });
+    FL.renderMonths = () => {
+      const ar = document.documentElement.lang === "ar", o = ar ? 0 : 1, p = FL.catalog.products.find(x => x.id === PID);
+      $("#months").hidden = !p;
+      if (!p) return;
+      const btns = $("#month-pick");
+      btns.innerHTML = FL.MONTHS.map(m => `<button type="button">${m[o]}</button>`).join("");
+      const pick = i => {
+        const m = FL.MONTHS[month = i];
+        [...btns.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+        $("#month-name").textContent = m[2 + o]; $("#month-mean").textContent = m[4 + o];
+        $("#month-link").href = `product.html?id=${PID}&month=${i + 1}`;
+        paint();
+      };
+      [...btns.children].forEach((b, i) => b.onclick = () => pick(i));
+      pick(month);
+    };
+  }
 })();

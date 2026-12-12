@@ -143,7 +143,7 @@ check('catalog-size', () => {
     const n = c.products.filter(p => p.cat === cat.id).length;
     if (n < 3) errors.push(`category ${cat.id} has ${n} products (min 3)`);
   }
-  if (c.categories.length !== 8) errors.push(`expected 8 categories, got ${c.categories.length}`);
+  if (c.categories.length !== 10) errors.push(`expected 10 categories, got ${c.categories.length}`);
   return errors;
 });
 

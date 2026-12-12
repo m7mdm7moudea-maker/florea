@@ -5,7 +5,7 @@
     applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon } = FL;
 
   const T = {
-    ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض",
+    ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض", month: "شهر الميلاد", monthPh: "اختار الشهر",
       card: "كلام الكارت (اختياري)", photo: "صورة البرواز (اختياري)", photo1: "أول صورة للبوكيه (اختياري)", photoMore: "باقي الصور ابعتهالنا على واتساب بعد الطلب، وإحنا نطبعها.", add: "أضف للشنطة", wa: "اطلبها دلوقتي", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
@@ -14,7 +14,7 @@
       time: "المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول.",
       care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLOREA.brand.ar}` },
-    en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
+    en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white", month: "Birth month", monthPh: "Choose the month",
       card: "Card message (optional)", photo: "Frame photo (optional)", photo1: "First photo for the bouquet (optional)", photoMore: "Send us the other photos on WhatsApp after you order and we will print them.", add: "Add to bag", wa: "Order it now", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
@@ -26,6 +26,10 @@
   };
   const t = () => T[L()];
   const id = new URLSearchParams(location.search).get("id");
+  /* the birth month bouquet asks for a month; the choice travels with the colours line of the order */
+  const MONTH_PID = "bouquet-month";
+  let month = Math.min(12, Math.max(0, parseInt(new URLSearchParams(location.search).get("month"), 10) || 0));
+  const monthText = m => { const x = FL.MONTHS[m - 1], o = L() === "ar" ? 0 : 1; return `${x[o]}: ${x[2 + o]}`; };
   let product;
   let idx = 0, qty = 1;
   /* frame photo: null | {busy} | {path} | {failed}; survives a language switch re-render */
@@ -138,6 +142,7 @@
           <p class="price pdp-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
           <p class="muted pdp-desc">${esc(desc)}</p>
           <div class="pdp-form">
+            ${p.id === MONTH_PID ? `<label class="field"><span>${tt.month}</span><select id="p-month"><option value="0">${tt.monthPh}</option>${FL.MONTHS.map((_, i) => `<option value="${i + 1}"${month === i + 1 ? " selected" : ""}>${esc(monthText(i + 1))}</option>`).join("")}</select></label>` : ""}
             <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
             <label class="field"><span>${tt.card}</span><input id="p-card" type="text" maxlength="160"></label>
             ${FRAME_CATS.includes(p.cat) ? `<label class="field"><span>${p.cat === "frames" ? tt.photo : tt.photo1}</span><input id="p-photo" type="file" accept="image/*"></label><small class="muted" id="p-photo-status" role="status" aria-live="polite"></small>${p.cat === "frames" ? "" : `<small class="muted">${tt.photoMore}</small>`}` : ""}
@@ -163,7 +168,9 @@
     FL.$$("#pdp [data-fav]").forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
     $("#p-plus").onclick = () => $("#p-qty").textContent = FL.num(++qty);
     $("#p-minus").onclick = () => $("#p-qty").textContent = FL.num(qty = Math.max(1, qty - 1));
-    const add = () => addToCart(p.id, qty, $("#p-colors").value.trim(), $("#p-card").value.trim(),
+    const mo = $("#p-month"); if (mo) mo.onchange = () => { month = +mo.value; };
+    const colorsLine = () => [mo && month ? monthText(month) : "", $("#p-colors").value.trim()].filter(Boolean).join(" · ");
+    const add = () => addToCart(p.id, qty, colorsLine(), $("#p-card").value.trim(),
       photo && photo.path ? { photo: photo.path } : photo && photo.failed ? { photoLater: true } : {});
     $("#p-add").onclick = $("#bb-add").onclick = add;
     watchBuyBar();

@@ -25,12 +25,13 @@
     t3: "Chenille & crochet", t3s: "They don't wilt like fresh flowers", t4: "Shipping by governorate", t4s: "Choose yours at checkout; we confirm details on WhatsApp",
     cats_eyebrow: "Shop by kind", cats_title: "Find a gift that feels like them",
     cats: "Shop by kind", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
-    new_eyebrow: "Just in", new_title: "Fresh from the workshop", new_sub: "Bouquets and lamps shaped by hand from chenille stems. Any piece can be made in your colours.",
+    new_eyebrow: "Just in", new_title: "The world's favourite flowers, handmade", new_sub: "Roses, orchids, lavender and crochet plushies, fresh from the workshop. Any piece can be made in your colours.", sort: "Sort gifts",
     lamp_eyebrow: "Flower lamps", lamp_title: "Switch it on", lamp_sub: "A flower on the bedside table by day, a warm, quiet light by night.", lamp_cta: "See all the lamps", lamp_switch: "Lamp light", lamp_pick: "Choose a lamp",
     ph_eyebrow: "Photo bouquets", ph_title: "Your photos among the flowers", ph_sub: "Send us your pictures. We print them and set them between chenille flowers in one bouquet.", ph_all: "All photo bouquets",
     bloom: "Watch the flower open", mk_eyebrow: "From the workshop", mk_title: "From wire to flower", mk_sub: "Every petal is a chenille stem we bend by hand, so no two flowers are exactly alike.",
     mk1: "Choose the colour", mk1p: "Chenille stems in the shades you love.", mk2: "Bend the petals", mk2p: "One at a time, by hand.",
     mk3: "Build the flower", mk3p: "Heart, stem and leaves.", mk4: "Wrap the bouquet", mk4p: "Paper, ribbon and a card in your words.",
+    mo_eyebrow: "Birth month flowers", mo_title: "Every month has its flower", mo_sub: "Pick their birth month to see the flower and what it stands for.", mo_pick: "Choose a month", mo_cta: "Order it as a bouquet",
     occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
     cu_eyebrow: "Design yours", cu_title: "Your idea, made by hand", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a design preview before we start.",
     cu_type: "Kind of gift", cu_colors: "Colours (up to 3)", cu_occ: "Occasion", cu_msg: "Card message",
@@ -54,9 +55,24 @@
     f_name: "Name", f_phone: "Mobile number", f_gov: "Governorate", f_date: "Needed by (optional)", f_notes: "Notes",
     send_wa: "Send order on WhatsApp", copy_ig: "Copy order for Instagram"
   };
+  /* birth month flowers: [month ar, month en, flower ar, flower en, meaning ar, meaning en] */
+  const MONTHS = [
+    ["يناير", "January", "قرنفل", "Carnation", "حب وتقدير", "Love and admiration"],
+    ["فبراير", "February", "بنفسج", "Violet", "وفاء وإخلاص", "Faithfulness"],
+    ["مارس", "March", "نرجس أصفر", "Daffodil", "بداية جديدة", "New beginnings"],
+    ["أبريل", "April", "ديزي", "Daisy", "براءة وصفا", "Innocence and joy"],
+    ["مايو", "May", "زنبق الوادي", "Lily of the valley", "سعادة راجعة", "Happiness returning"],
+    ["يونيو", "June", "ورد", "Rose", "حب", "Love"],
+    ["يوليو", "July", "دلفينيوم", "Larkspur", "قلب مفتوح", "An open heart"],
+    ["أغسطس", "August", "جلاديولس", "Gladiolus", "قوة شخصية", "Strength of character"],
+    ["سبتمبر", "September", "أستر", "Aster", "حكمة ورقة", "Wisdom and grace"],
+    ["أكتوبر", "October", "قطيفة", "Marigold", "دفا وإبداع", "Warmth and creativity"],
+    ["نوفمبر", "November", "كرايزنتم", "Chrysanthemum", "صحوبية وفرحة", "Friendship and cheer"],
+    ["ديسمبر", "December", "نرجس أبيض", "Narcissus", "أمل", "Hope"]
+  ];
   const AR = {}; // filled from the HTML on load
   const UI = {
-    ar: { all: "الكل", allGifts: "كل الهدايا", more: n => `اعرض باقي الهدايا (${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", isNew: "جديد", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
+    ar: { all: "الكل", allGifts: "كل الهدايا", sortBest: "ترشيحاتنا", sortNew: "الجديد الأول", sortLow: "السعر من الأقل", sortHigh: "السعر من الأعلى", more: n => `اعرض هدايا كمان (فاضل ${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", isNew: "جديد", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
       deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام", copyFail: "ماقدرناش ننسخ الطلب تلقائي. انسخ النص اللي تحت بإيدك وابعته لنا على انستجرام.",
       searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
@@ -71,7 +87,7 @@
         ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ والباقي عند الاستلام، وبنقولك طرق الدفع المتاحة وقت التأكيد."],
         ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
       ] },
-    en: { all: "All", allGifts: "All gifts", more: n => `Show ${n} more gifts`, best: "Most loved", isNew: "New", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
+    en: { all: "All", allGifts: "All gifts", more: n => `Show more gifts (${n} left)`, sortBest: "Featured", sortNew: "Newest first", sortLow: "Price: low to high", sortHigh: "Price: high to low", best: "Most loved", isNew: "New", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
       deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram", copyFail: "We couldn't copy your order automatically. Copy the text below yourself and send it to us on Instagram.",
       searchTitle: "Find your gift", favTitle: "Your favourites", close: "Close", favItem: "Favourite",
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
@@ -407,5 +423,5 @@
   }
 
   Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
-    imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
+    MONTHS, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

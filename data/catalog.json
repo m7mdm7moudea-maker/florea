@@ -56,6 +56,12 @@
       "en": "Photo bouquets"
     },
     {
+      "id": "pots",
+      "icon": "chenille-tulip",
+      "ar": "ورد في أصيص",
+      "en": "Potted flowers"
+    },
+    {
       "id": "lamps",
       "icon": "tulip-lamp",
       "ar": "أباجورات ورد",
@@ -78,6 +84,12 @@
       "icon": "crochet-rose",
       "ar": "ورد كروشيه",
       "en": "Crochet blooms"
+    },
+    {
+      "id": "plush",
+      "icon": "yarn-ball",
+      "ar": "دباديب وميداليات",
+      "en": "Plushies & charms"
     },
     {
       "id": "gift-boxes",
@@ -205,7 +217,7 @@
       "price": 650,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/bouquet-royal-800.webp",
@@ -223,7 +235,7 @@
       "price": 650,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/bouquet-midnight-800.webp",
@@ -241,7 +253,7 @@
       "price": 650,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/bouquet-blush-800.webp",
@@ -259,7 +271,7 @@
       "price": 650,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/bouquet-sky-800.webp",
@@ -277,7 +289,7 @@
       "price": 290,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/bouquet-sunshine-800.webp",
@@ -295,7 +307,7 @@
       "price": 290,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/bouquet-violet-800.webp",
@@ -313,12 +325,264 @@
       "price": 290,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/bouquet-single-800.webp",
         "assets/img/products/bouquet-single-2-800.webp",
         "assets/img/products/bouquet-single-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-grand",
+      "cat": "bouquets",
+      "ar": "بوكيه الورد الكبير",
+      "en": "Grand rose bouquet",
+      "dAr": "قبة كبيرة من حوالي تلاتين وردة شنيل حمرا مرصوصة جنب بعض، في ورق أسود مطفي وشريطة ساتان حمرا.",
+      "dEn": "A grand dome of about thirty red chenille roses packed closely together, in matte black paper with a red satin ribbon.",
+      "price": 990,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 10,
+      "images": [
+        "assets/img/products/bouquet-grand-800.webp",
+        "assets/img/products/bouquet-grand-2-800.webp",
+        "assets/img/products/bouquet-grand-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-orchid",
+      "cat": "bouquets",
+      "ar": "بوكيه أوركيد",
+      "en": "Orchid bouquet",
+      "dAr": "فرعين أوركيد شنيل أبيض ووردي بقلب فوشيا، في ورق لولي وطبقة ليلكي شفافة.",
+      "dEn": "Two arching sprays of white and pink chenille orchids with magenta hearts, in pearl paper with a sheer lilac layer.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/bouquet-orchid-800.webp",
+        "assets/img/products/bouquet-orchid-2-800.webp",
+        "assets/img/products/bouquet-orchid-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-hydrangea",
+      "cat": "bouquets",
+      "ar": "بوكيه هيدرانجيا",
+      "en": "Hydrangea bouquet",
+      "dAr": "تلات كور هيدرانجيا من زهور شنيل صغيرة: لبني وليلكي ووردي، في ورق رمادي فاتح وفيونكة أورجانزا.",
+      "dEn": "Three round hydrangeas made of tiny chenille blossoms in powder blue, lilac and blush, in pale grey paper with an organza bow.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/bouquet-hydrangea-800.webp",
+        "assets/img/products/bouquet-hydrangea-2-800.webp",
+        "assets/img/products/bouquet-hydrangea-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-dozen",
+      "cat": "bouquets",
+      "ar": "دستة ورد أحمر",
+      "en": "A dozen red roses",
+      "dAr": "اتناشر وردة شنيل حمرا بسيقان طويلة وزهور بيضاء صغيرة بينهم، في ورق عاجي وفيونكة ساتان عنابي.",
+      "dEn": "Twelve red chenille roses on long stems with tiny white blossoms between them, in ivory paper with a burgundy satin bow.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/bouquet-dozen-800.webp",
+        "assets/img/products/bouquet-dozen-2-800.webp",
+        "assets/img/products/bouquet-dozen-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-butterfly",
+      "cat": "bouquets",
+      "ar": "بوكيه الفراشات",
+      "en": "Butterfly bouquet",
+      "dAr": "ورد ليلكي وليليوم أبيض، وفوقهم فراشات شنيل لبني وليلكي على سلك رفيع، في ورق ليلكي وأورجانزا بيضاء.",
+      "dEn": "Lilac roses and white lilies with light blue and lilac chenille butterflies hovering above, in lilac paper and white organza.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/bouquet-butterfly-800.webp",
+        "assets/img/products/bouquet-butterfly-2-800.webp",
+        "assets/img/products/bouquet-butterfly-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-gerbera",
+      "cat": "bouquets",
+      "ar": "بوكيه جربيرا",
+      "en": "Gerbera bouquet",
+      "dAr": "سبع وردات جربيرا شنيل بألوان مفرحة: كورال وفوشيا وبرتقالي وأصفر، في ورق خوخي وفيونكة كورال.",
+      "dEn": "Seven chenille gerberas in happy colours, coral, pink, orange and yellow, in peach paper with a coral bow.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-gerbera-800.webp",
+        "assets/img/products/bouquet-gerbera-2-800.webp",
+        "assets/img/products/bouquet-gerbera-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-rainbow",
+      "cat": "bouquets",
+      "ar": "بوكيه توليب قوس قزح",
+      "en": "Rainbow tulip bouquet",
+      "dAr": "عشر وردات توليب شنيل، كل واحدة بلون، في ورق أبيض هادي وشريطة رفيعة.",
+      "dEn": "Ten chenille tulips, each in its own colour, in plain white paper with a slim ribbon.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-rainbow-800.webp",
+        "assets/img/products/bouquet-rainbow-2-800.webp",
+        "assets/img/products/bouquet-rainbow-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-lavender",
+      "cat": "bouquets",
+      "ar": "بوكيه لافندر",
+      "en": "Lavender bouquet",
+      "dAr": "حزمة لافندر شنيل موف مع ديزي كريمي صغير، في ورق كرافت وخيط جوت وشريطة ليلكي.",
+      "dEn": "A sheaf of purple chenille lavender with small cream daisies, in kraft paper with jute twine and a lilac ribbon.",
+      "price": 590,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/bouquet-lavender-800.webp",
+        "assets/img/products/bouquet-lavender-2-800.webp",
+        "assets/img/products/bouquet-lavender-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-calla",
+      "cat": "bouquets",
+      "ar": "بوكيه عروسة كالا",
+      "en": "Calla bridal bouquet",
+      "dAr": "كالا شنيل عاجي بقلب دهبي وزهور بيضاء بلولي، مربوطين بساتان عاجي ودبابيس لولي. مناسب لكتب الكتاب والفرح.",
+      "dEn": "Ivory chenille callas with golden hearts and white pearl blossoms, bound in ivory satin with pearl pins. Made for the big day.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/bouquet-calla-800.webp",
+        "assets/img/products/bouquet-calla-2-800.webp",
+        "assets/img/products/bouquet-calla-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-carnation",
+      "cat": "bouquets",
+      "ar": "بوكيه قرنفل",
+      "en": "Carnation bouquet",
+      "dAr": "تسع وردات قرنفل شنيل بأطراف مكشكشة: فوشيا ووردي وأبيض، في ورق وردي وتل أبيض.",
+      "dEn": "Nine ruffled chenille carnations in hot pink, blush and white, in dusty pink paper with white tulle.",
+      "price": 620,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-carnation-800.webp",
+        "assets/img/products/bouquet-carnation-2-800.webp",
+        "assets/img/products/bouquet-carnation-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-mum",
+      "cat": "bouquets",
+      "ar": "بوكيه كرايزنتم",
+      "en": "Chrysanthemum bouquet",
+      "dAr": "خمس وردات كرايزنتم شنيل مليانة بتلات: عنابي ووردي وكريمي ودهبي، في ورق نبيتي بحافة دهبي.",
+      "dEn": "Five full chenille chrysanthemums in burgundy, rose, cream and soft gold, in wine paper with a gold edge.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-mum-800.webp",
+        "assets/img/products/bouquet-mum-2-800.webp",
+        "assets/img/products/bouquet-mum-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-sakura",
+      "cat": "bouquets",
+      "ar": "فروع زهر الكرز",
+      "en": "Cherry blossom branches",
+      "dAr": "أربع فروع طويلة مليانة زهر كرز شنيل وردي فاتح وبراعم صغيرة. تنفع بوكيه أو في فازة.",
+      "dEn": "Four tall branches full of pale pink chenille cherry blossoms and small buds. Lovely wrapped or in a vase.",
+      "price": 620,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-sakura-800.webp",
+        "assets/img/products/bouquet-sakura-2-800.webp",
+        "assets/img/products/bouquet-sakura-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-cap",
+      "cat": "bouquets",
+      "ar": "بوكيه التخرج بعباد الشمس",
+      "en": "Sunflower graduation bouquet",
+      "dAr": "عباد شمس وتوليب كحلي من الشنيل وكاب تخرج صغير بشرّابة دهبي، في ورق كحلي بحافة دهبي.",
+      "dEn": "Chenille sunflowers and navy tulips with a miniature cap and golden tassel, in navy paper with a gold edge.",
+      "price": 640,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-cap-800.webp",
+        "assets/img/products/bouquet-cap-2-800.webp",
+        "assets/img/products/bouquet-cap-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-month",
+      "cat": "bouquets",
+      "ar": "وردة شهر الميلاد",
+      "en": "Birth month flower",
+      "dAr": "وردة شهر ميلاد اللي بتحبه من الشنيل، مع زهور بيضاء صغيرة وكارت، في ورق كريمي. اختار الشهر وإحنا نعملها.",
+      "dEn": "The chenille flower of their birth month with tiny white blossoms and a tag, in cream paper. Pick the month and we make it.",
+      "price": 290,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/bouquet-month-800.webp",
+        "assets/img/products/bouquet-month-2-800.webp",
+        "assets/img/products/bouquet-month-square.webp"
       ]
     },
     {
@@ -331,7 +595,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-ocean-800.webp",
@@ -349,7 +613,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/photo-lilac-800.webp",
@@ -367,7 +631,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-love-800.webp",
@@ -385,7 +649,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-grad-800.webp",
@@ -403,7 +667,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-mama-800.webp",
@@ -421,7 +685,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-sunny-800.webp",
@@ -439,7 +703,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-heart-800.webp",
@@ -457,7 +721,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-baby-800.webp",
@@ -475,7 +739,7 @@
       "price": 690,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/photo-eid-800.webp",
@@ -493,12 +757,192 @@
       "price": 290,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/photo-mini-800.webp",
         "assets/img/products/photo-mini-2-800.webp",
         "assets/img/products/photo-mini-square.webp"
+      ]
+    },
+    {
+      "id": "pot-orchid",
+      "cat": "pots",
+      "ar": "أوركيد في أصيص",
+      "en": "Potted orchid",
+      "dAr": "أوركيد شنيل أبيض في وردي بفرعين وورق أخضر عريض، في أصيص سيراميك أبيض.",
+      "dEn": "A two-stem white and pink chenille orchid with broad green leaves, in a white ceramic pot.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/pot-orchid-800.webp",
+        "assets/img/products/pot-orchid-2-800.webp",
+        "assets/img/products/pot-orchid-square.webp"
+      ]
+    },
+    {
+      "id": "pot-dome",
+      "cat": "pots",
+      "ar": "وردة في قبة إزاز",
+      "en": "Rose under glass",
+      "dAr": "وردة شنيل حمرا واقفة جوه قبة إزاز على قاعدة خشب، وحواليها سلك نور رفيع دافي.",
+      "dEn": "A red chenille rose standing under a glass dome on a wooden base, with a fine string of warm light.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/pot-dome-800.webp",
+        "assets/img/products/pot-dome-2-800.webp",
+        "assets/img/products/pot-dome-square.webp"
+      ]
+    },
+    {
+      "id": "pot-tulip",
+      "cat": "pots",
+      "ar": "توليب في بول سيراميك",
+      "en": "Tulips in a bowl",
+      "dAr": "خمس وردات توليب شنيل وردي وليلكي وكريمي طالعين من بول سيراميك وردي فاتح.",
+      "dEn": "Five chenille tulips in blush, lilac and cream growing from a pale pink ceramic bowl.",
+      "price": 590,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/pot-tulip-800.webp",
+        "assets/img/products/pot-tulip-2-800.webp",
+        "assets/img/products/pot-tulip-square.webp"
+      ]
+    },
+    {
+      "id": "pot-lavender",
+      "cat": "pots",
+      "ar": "لافندر في أصيص",
+      "en": "Potted lavender",
+      "dAr": "شجيرة لافندر شنيل موف كثيفة في أصيص فخار صغير بشريطة ليلكي.",
+      "dEn": "A dense little chenille lavender bush in a small terracotta pot with a lilac ribbon.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/pot-lavender-800.webp",
+        "assets/img/products/pot-lavender-2-800.webp",
+        "assets/img/products/pot-lavender-square.webp"
+      ]
+    },
+    {
+      "id": "pot-sunflower",
+      "cat": "pots",
+      "ar": "عباد شمس في أصيص",
+      "en": "Potted sunflower",
+      "dAr": "عباد شمس شنيل كبير وبرعم صغير جنبه، في أصيص كريمي بخيط جوت.",
+      "dEn": "One big chenille sunflower with a small bud beside it, in a cream pot with jute twine.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/pot-sunflower-800.webp",
+        "assets/img/products/pot-sunflower-2-800.webp",
+        "assets/img/products/pot-sunflower-square.webp"
+      ]
+    },
+    {
+      "id": "pot-hydrangea",
+      "cat": "pots",
+      "ar": "هيدرانجيا في أصيص",
+      "en": "Potted hydrangea",
+      "dAr": "هيدرانجيا شنيل لبني في ليلكي بتلات كور وورق أخضر عريض، في أصيص أبيض.",
+      "dEn": "A powder blue and lilac chenille hydrangea with three round heads, in a white pot.",
+      "price": 590,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/pot-hydrangea-800.webp",
+        "assets/img/products/pot-hydrangea-2-800.webp",
+        "assets/img/products/pot-hydrangea-square.webp"
+      ]
+    },
+    {
+      "id": "pot-sakura",
+      "cat": "pots",
+      "ar": "بونساي زهر الكرز",
+      "en": "Cherry blossom bonsai",
+      "dAr": "شجرة بونساي صغيرة بجذع ملفوف شنيل بني وزهر كرز وردي، في صينية سيراميك غامقة.",
+      "dEn": "A miniature bonsai with a wound brown trunk and pale pink blossoms, in a dark ceramic tray.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 7,
+      "images": [
+        "assets/img/products/pot-sakura-800.webp",
+        "assets/img/products/pot-sakura-2-800.webp",
+        "assets/img/products/pot-sakura-square.webp"
+      ]
+    },
+    {
+      "id": "pot-monstera",
+      "cat": "pots",
+      "ar": "مونستيرا شنيل",
+      "en": "Chenille monstera",
+      "dAr": "ست ورقات مونستيرا خضرا من الشنيل بفتحاتها المعروفة، في أصيص بشكل السلة.",
+      "dEn": "Six split green monstera leaves made of chenille stems, in a basket-look pot.",
+      "price": 590,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/pot-monstera-800.webp",
+        "assets/img/products/pot-monstera-2-800.webp",
+        "assets/img/products/pot-monstera-square.webp"
+      ]
+    },
+    {
+      "id": "pot-cactus",
+      "cat": "pots",
+      "ar": "صبار كروشيه",
+      "en": "Crochet cactus",
+      "dAr": "صبارتين كروشيه بوردة فوشيا فوق، في أصيص كروشيه بلون الفخار.",
+      "dEn": "Two crochet cacti with a bright pink flower on top, in a terracotta-coloured crochet pot.",
+      "price": 330,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/pot-cactus-800.webp",
+        "assets/img/products/pot-cactus-2-800.webp",
+        "assets/img/products/pot-cactus-square.webp"
+      ]
+    },
+    {
+      "id": "pot-succulent",
+      "cat": "pots",
+      "ar": "تلات عصاريات كروشيه",
+      "en": "Crochet succulent trio",
+      "dAr": "طقم تلات نباتات عصارية كروشيه، كل واحدة في أصيص صغير بلون: كريمي ووردي وليلكي.",
+      "dEn": "Three little crochet succulents, each in its own small pot: cream, blush and lilac.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/pot-succulent-800.webp",
+        "assets/img/products/pot-succulent-2-800.webp",
+        "assets/img/products/pot-succulent-square.webp"
       ]
     },
     {
@@ -613,7 +1057,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-lily-800.webp",
@@ -631,7 +1075,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-bell-800.webp",
@@ -649,7 +1093,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-night-800.webp",
@@ -667,7 +1111,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-rose-800.webp",
@@ -685,7 +1129,7 @@
       "price": 820,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/glow-couple-800.webp",
@@ -703,7 +1147,7 @@
       "price": 820,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/glow-duo-800.webp",
@@ -721,7 +1165,7 @@
       "price": 820,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/glow-valley-800.webp",
@@ -739,7 +1183,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-sun-800.webp",
@@ -757,7 +1201,7 @@
       "price": 820,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/glow-magnolia-800.webp",
@@ -775,7 +1219,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-calla-800.webp",
@@ -793,7 +1237,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-daisy-800.webp",
@@ -811,7 +1255,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-hibiscus-800.webp",
@@ -829,7 +1273,7 @@
       "price": 700,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/glow-lotus-800.webp",
@@ -847,7 +1291,7 @@
       "price": 560,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/glow-bud-800.webp",
@@ -865,7 +1309,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/clamp-tulip-800.webp",
@@ -883,7 +1327,7 @@
       "price": 700,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/clamp-mushroom-800.webp",
@@ -901,7 +1345,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/clamp-lace-800.webp",
@@ -919,7 +1363,7 @@
       "price": 760,
       "old": null,
       "best": false,
-      "new": true,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/clamp-granny-800.webp",
@@ -1214,6 +1658,276 @@
       "images": [
         "assets/img/products/crochet-charms-800.webp",
         "assets/img/products/crochet-charms-square.webp"
+      ]
+    },
+    {
+      "id": "plush-bunny",
+      "cat": "plush",
+      "ar": "أرنوبة كروشيه",
+      "en": "Crochet bunny",
+      "dAr": "أرنوبة كروشيه كريمي بودان طويلة وطوق ورد ليلكي على راسها.",
+      "dEn": "A cream crochet bunny with long floppy ears and a lilac flower crown.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/plush-bunny-800.webp",
+        "assets/img/products/plush-bunny-2-800.webp",
+        "assets/img/products/plush-bunny-square.webp"
+      ]
+    },
+    {
+      "id": "plush-bear",
+      "cat": "plush",
+      "ar": "دبدوب بتوليبة",
+      "en": "Teddy with a tulip",
+      "dAr": "دبدوب كروشيه عسلي بكوفية وردي، وماسك توليبة حمرا.",
+      "dEn": "A honey-brown crochet teddy in a blush scarf, holding a red tulip.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/plush-bear-800.webp",
+        "assets/img/products/plush-bear-2-800.webp",
+        "assets/img/products/plush-bear-square.webp"
+      ]
+    },
+    {
+      "id": "plush-octopus",
+      "cat": "plush",
+      "ar": "أخطبوط كروشيه",
+      "en": "Crochet octopus",
+      "dAr": "أخطبوط كروشيه ليلكي بأرجل ملفوفة وديزي صغيرة على راسه. متاح بألوان.",
+      "dEn": "A lilac crochet octopus with curly legs and a tiny daisy on its head. Comes in other colours.",
+      "price": 330,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/plush-octopus-800.webp",
+        "assets/img/products/plush-octopus-2-800.webp",
+        "assets/img/products/plush-octopus-square.webp"
+      ]
+    },
+    {
+      "id": "plush-duck",
+      "cat": "plush",
+      "ar": "بطة كروشيه ببونيه",
+      "en": "Duckling in a bonnet",
+      "dAr": "بطة كروشيه صفرا مدورة لابسة بونيه أبيض بديزي.",
+      "dEn": "A chubby yellow crochet duckling in a white bonnet with a daisy.",
+      "price": 360,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/plush-duck-800.webp",
+        "assets/img/products/plush-duck-2-800.webp",
+        "assets/img/products/plush-duck-square.webp"
+      ]
+    },
+    {
+      "id": "plush-cow",
+      "cat": "plush",
+      "ar": "عجل هايلاند كروشيه",
+      "en": "Highland calf",
+      "dAr": "عجل كروشيه كراميل بشعر طويل نازل على عينيه ووردة صغيرة جنب ودنه.",
+      "dEn": "A caramel crochet highland calf with a long shaggy fringe and a tiny flower by its ear.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/plush-cow-800.webp",
+        "assets/img/products/plush-cow-2-800.webp",
+        "assets/img/products/plush-cow-square.webp"
+      ]
+    },
+    {
+      "id": "key-tulip",
+      "cat": "plush",
+      "ar": "ميدالية توليب",
+      "en": "Tulip bag charm",
+      "dAr": "ميدالية توليب كروشيه وردي بفيونكة ساتان، للشنطة أو المفاتيح.",
+      "dEn": "A pink crochet tulip charm with a satin bow, for a bag or keys.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/key-tulip-800.webp",
+        "assets/img/products/key-tulip-2-800.webp",
+        "assets/img/products/key-tulip-square.webp"
+      ]
+    },
+    {
+      "id": "key-strawberry",
+      "cat": "plush",
+      "ar": "ميدالية فراولة",
+      "en": "Strawberry charm",
+      "dAr": "فراولة كروشيه حمرا بزهرة بيضاء صغيرة وحلقة دهبي.",
+      "dEn": "A red crochet strawberry with a tiny white blossom and a gold-coloured ring.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/key-strawberry-800.webp",
+        "assets/img/products/key-strawberry-2-800.webp",
+        "assets/img/products/key-strawberry-square.webp"
+      ]
+    },
+    {
+      "id": "key-sunflower",
+      "cat": "plush",
+      "ar": "ميدالية عباد شمس",
+      "en": "Sunflower charm",
+      "dAr": "عباد شمس كروشيه بورقة خضرا وحلقة دهبي. متاح كمان ديزي وبانسيه.",
+      "dEn": "A crochet sunflower with a green leaf and a gold-coloured ring. Also comes as a daisy or pansy.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/key-sunflower-800.webp",
+        "assets/img/products/key-sunflower-2-800.webp",
+        "assets/img/products/key-sunflower-square.webp"
+      ]
+    },
+    {
+      "id": "key-cat",
+      "cat": "plush",
+      "ar": "ميدالية قطة",
+      "en": "Kitten charm",
+      "dAr": "قطة كروشيه بيضا صغيرة بعيون نعسانة وفيونكة ليلكي.",
+      "dEn": "A tiny white crochet kitten with sleepy eyes and a lilac bow.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/key-cat-800.webp",
+        "assets/img/products/key-cat-2-800.webp",
+        "assets/img/products/key-cat-square.webp"
+      ]
+    },
+    {
+      "id": "acc-car",
+      "cat": "plush",
+      "ar": "تعليقة عربية ديزي",
+      "en": "Daisy car charm",
+      "dAr": "سبت كروشيه صغير بورق نازل وديزي أبيض، بيتعلق في مراية العربية أو الشباك.",
+      "dEn": "A tiny crochet hanging basket with trailing leaves and daisies, for the car mirror or a window.",
+      "price": 280,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/acc-car-800.webp",
+        "assets/img/products/acc-car-2-800.webp",
+        "assets/img/products/acc-car-square.webp"
+      ]
+    },
+    {
+      "id": "acc-coasters",
+      "cat": "plush",
+      "ar": "طقم كوسترات ورد",
+      "en": "Flower coaster set",
+      "dAr": "أربع كوسترات كروشيه بشكل وردة بألوان هادية، ومعاهم أصيص صغير يشيلهم.",
+      "dEn": "Four crochet flower coasters in soft colours with a little pot to keep them in.",
+      "price": 340,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/acc-coasters-800.webp",
+        "assets/img/products/acc-coasters-2-800.webp",
+        "assets/img/products/acc-coasters-square.webp"
+      ]
+    },
+    {
+      "id": "acc-scrunchie",
+      "cat": "plush",
+      "ar": "طقم توك كروشيه",
+      "en": "Crochet scrunchie set",
+      "dAr": "تلات توك كروشيه مكشكشة: برقوقي ووردي وكريمي، واحدة منهم بديزي.",
+      "dEn": "Three ruffled crochet scrunchies in plum, blush and cream, one with a daisy.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/acc-scrunchie-800.webp",
+        "assets/img/products/acc-scrunchie-2-800.webp",
+        "assets/img/products/acc-scrunchie-square.webp"
+      ]
+    },
+    {
+      "id": "acc-tote",
+      "cat": "plush",
+      "ar": "شنطة مربعات كروشيه",
+      "en": "Granny square bag",
+      "dAr": "شنطة كتف كروشيه من مربعات ورد ليلكي ووردي وبرقوقي، بإيد عريضة.",
+      "dEn": "A crochet shoulder bag of lilac, blush and plum flower squares, with a wide strap.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 8,
+      "images": [
+        "assets/img/products/acc-tote-800.webp",
+        "assets/img/products/acc-tote-2-800.webp",
+        "assets/img/products/acc-tote-square.webp"
+      ]
+    },
+    {
+      "id": "acc-rattle",
+      "cat": "plush",
+      "ar": "طقم بيبي كروشيه",
+      "en": "Crochet baby set",
+      "dAr": "حلقة خشب بأرنوبة كروشيه ولكلوك وردي صغير، في علبة هدية عاجي.",
+      "dEn": "A wooden ring with a crochet bunny and a pair of tiny blush booties, in an ivory gift box.",
+      "price": 420,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/acc-rattle-800.webp",
+        "assets/img/products/acc-rattle-2-800.webp",
+        "assets/img/products/acc-rattle-square.webp"
+      ]
+    },
+    {
+      "id": "acc-bookmark",
+      "cat": "plush",
+      "ar": "فاصل كتاب ورد",
+      "en": "Flower bookmarks",
+      "dAr": "فاصلين كتاب كروشيه: توليبة ليلكي وديزي أبيض بساق خضرا طويلة.",
+      "dEn": "Two crochet bookmarks, a lilac tulip and a white daisy on long green stems.",
+      "price": 240,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/acc-bookmark-800.webp",
+        "assets/img/products/acc-bookmark-2-800.webp",
+        "assets/img/products/acc-bookmark-square.webp"
       ]
     },
     {

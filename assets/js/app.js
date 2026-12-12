@@ -27,9 +27,12 @@
   }
 
   /* ---------- hero ---------- */
-  const BASE = ["chenille-tulips", "gift-arrangement", "makers-studio", "seasonal-gifting"];
+  const BASE = ["flower-table", "chenille-tulips", "gift-arrangement", "makers-studio", "seasonal-gifting"];
   /* an active season adds its occasion photo as slide 2 (theme.js sets FL.theme before the first render) */
   const seasonSlides = () => FL.theme && FL.theme.occ ? [BASE[0], "occ:" + FL.theme.occ, ...BASE.slice(1)] : BASE;
+  /* bright photos carry dark text (style: .hero.is-light) */
+  const LIGHT = ["flower-table"];
+  const heroTone = () => $(".hero").classList.toggle("is-light", LIGHT.includes(SLIDES[slide]));
   let SLIDES = BASE, slide = 0, slideTimer, heroMore = false, hovering = false, paused = false;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const heroPic = (i, d) => {
@@ -54,6 +57,7 @@
     if (!(f && f.dataset.d === d)) box.innerHTML = heroPic(0, d);
     while (box.children.length > 1) box.lastElementChild.remove();
     if (heroMore) addMoreSlides();
+    heroTone();
     $$("picture", box).forEach((p, j) => p.classList.toggle("on", j === slide));
     $("#hero-dots").innerHTML = SLIDES.map((_, i) => `<li><button type="button" class="${i === slide ? "on" : ""}" aria-label="${u().slide(i + 1, SLIDES.length)}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("")
       + `<li><button type="button" class="hero-pause" aria-pressed="${paused}" aria-label="${paused ? u().playMotion : u().pauseMotion}"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></li>`;
@@ -73,6 +77,7 @@
   function goSlide(i) {
     slide = (i + SLIDES.length) % SLIDES.length;
     if (!heroMore && slide) addMoreSlides();
+    heroTone();
     $$("#hero-slides picture").forEach((p, j) => p.classList.toggle("on", j === slide));
     $$("#hero-dots button:not(.hero-pause)").forEach((b, j) => {
       b.classList.remove("on"); b.removeAttribute("aria-current");
@@ -138,17 +143,28 @@
     const tile = (id, label, n, img, cls = "") => `<button class="cat${cls}" type="button" data-cat="${id}" aria-pressed="${state.filter === id}">
         <span class="cat-ph">${img}</span><b>${label}</b><small>${u().items(n)}</small></button>`;
     $("#cat-rail").innerHTML = tile("all", u().all, P().length, `<img src="assets/img/brand/bouquet-chenille-sm.webp" alt="" width="175" height="217" loading="lazy">`, " cat-all")
-      + FL.catalog.categories.map(c => { const own = P().filter(p => p.cat === c.id); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(imgsOf(own[0])[0])) : ""; }).join("");
-    $$("#cat-rail .cat").forEach(b => b.onclick = () => { state.filter = b.dataset.cat; more = false; renderShop(); });
+      + FL.catalog.categories.map(c => { const own = freshFirst(P().filter(p => p.cat === c.id)); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(imgsOf(own[0])[0])) : ""; }).join("");
+    $$("#cat-rail .cat").forEach(b => b.onclick = () => { state.filter = b.dataset.cat; extra = 0; renderShop(); });
   }
 
   /* ---------- shop grid ---------- */
   const mqT = matchMedia("(min-width:768px)"), mqD = matchMedia("(min-width:1100px)");
   const cols = () => mqD.matches ? 4 : mqT.matches ? 3 : 2;
-  let more = false;
+  /* the grid grows by STEP pieces per tap, so a long catalog never lands on a phone in one go */
+  const STEP = 12;
+  let extra = 0, sort = "";
+  const SORTS = { new: (a, b) => b.new - a.new, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price };
+  function renderSort() {
+    const s = $("#grid-sort");
+    s.innerHTML = [["", u().sortBest], ["new", u().sortNew], ["low", u().sortLow], ["high", u().sortHigh]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    s.value = sort;
+    s.onchange = () => { sort = s.value; extra = 0; renderShop(); };
+  }
+  /* fresh pieces first, the dashboard order otherwise */
+  const freshFirst = a => [...a].sort((x, y) => (y.new | 0) - (x.new | 0));
   /* "all": the most-loved pieces already have their own rail, so the grid leads with the others, one per category in turn */
   function allOrder() {
-    const byCat = FL.catalog.categories.map(c => P().filter(p => p.cat === c.id && !p.best)), out = [];
+    const byCat = FL.catalog.categories.map(c => freshFirst(P().filter(p => p.cat === c.id && !p.best))), out = [];
     for (let i = 0; byCat.some(a => a[i]); i++) byCat.forEach(a => a[i] && out.push(a[i]));
     return [...out, ...P().filter(p => p.best)];
   }
@@ -157,9 +173,11 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C7 3 3 4 3 8s5 5 9 3Zm0 0c5-8 9-7 9-3s-5 5-9 3ZM12 11l-5 9-2-3-3 1m10-7 5 9 2-3 3 1"/></svg>
       <b>${txt("cu_title")}</b><span>${txt("nav_custom")}</span></a>`;
   function renderShop(focusFrom) {
-    const all = state.filter === "all", c = cols(), first = c === 2 ? 8 : 9, feat = all && c === 4;
-    const list = all ? allOrder() : P().filter(p => p.cat === state.filter);
-    const collapsed = all && !more && list.length > first, shown = collapsed ? list.slice(0, first) : list;
+    const all = state.filter === "all", c = cols(), feat = all && c === 4 && !sort;
+    const first = (feat || c === 3 ? 9 : c === 4 ? 12 : 8) + extra;
+    const list = all ? allOrder() : freshFirst(P().filter(p => p.cat === state.filter));
+    if (sort) list.sort(SORTS[sort]);
+    const collapsed = list.length > first + 2, shown = collapsed ? list.slice(0, first) : list;
     $$("#cat-rail .cat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.filter));
     $("#grid-title").textContent = all ? u().allGifts : tx(catOf(state.filter));
     $("#grid-count").textContent = u().items(list.length);
@@ -176,7 +194,7 @@
   /* used by other sections to open the shop on one category */
   FL.showCat = id => {
     if (!P().some(p => p.cat === id)) return false;
-    state.filter = id; more = false; renderShop(); $("#shop").scrollIntoView({ behavior: "smooth" });
+    state.filter = id; extra = 0; renderShop(); $("#shop").scrollIntoView({ behavior: "smooth" });
     return true;
   };
 
@@ -248,7 +266,7 @@
     $("#gallery-track").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
   }
   function renderAll() {
-    renderPromo(); renderHero(); renderNew(); renderPhotos(); FL.renderLamps?.(); renderLoved(); renderCats(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
+    renderPromo(); renderHero(); renderNew(); renderPhotos(); FL.renderLamps?.(); FL.renderMonths?.(); renderLoved(); renderCats(); renderSort(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
     observeReveals();
   }
 
@@ -267,7 +285,7 @@
     ["#wa-float", "#wa-cta"].forEach(s => $(s).href = waLink(""));
     renderGallery();
 
-    $("#grid-more").onclick = () => { const from = $$("#grid .card").length; more = true; renderShop(from); };
+    $("#grid-more").onclick = () => { const from = $$("#grid .card").length; extra += STEP; renderShop(from); };
     [mqT, mqD].forEach(m => m.addEventListener?.("change", () => renderShop()));
     $("#photo-all").onclick = () => FL.showCat(PHOTO_CAT);
     $("#occ-prev").onclick = () => scrollRail(-1);

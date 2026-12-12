@@ -8,7 +8,8 @@
 /* ---------- new in ---------- */
 .newin{padding-bottom:clamp(44px,6vw,84px)}
 .newin .sec-head{margin-bottom:20px}
-.new-rail{gap:16px}
+.new-rail{gap:16px;align-items:flex-start}
+.new-rail.is-seven{align-items:stretch}
 .new-rail .card{width:min(62vw,250px)}
 .new-rail .card-lead{width:min(78vw,330px)}
 .new-rail .alt.ready{animation:altSwap 11s calc(1.5s + var(--i)*.9s) infinite}
@@ -106,4 +107,42 @@ html[lang="ar"] .mk-steps li::before{content:counter(m,arabic-indic);font-size:1
 
 @media (prefers-reduced-motion:reduce){
   .new-rail .alt.ready,.lampbox.on .lamp-on{animation:none !important}
+}
+
+/* ---------- birth month flowers ---------- */
+.months-grid{display:grid;gap:26px;align-items:center}
+.month-stage{position:relative;aspect-ratio:1;width:min(100%,420px);margin-inline:auto;border-radius:var(--arch);overflow:hidden;background:#f3dadd}
+.month-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s var(--ease),transform .9s var(--ease-out)}
+.month-stage img.on{opacity:1;transform:none}
+.month-stage::after{content:"";position:absolute;inset:9px;border:1.5px dashed rgba(135,83,105,.45);border-radius:inherit;pointer-events:none}
+.months .sec-head{margin-bottom:20px}
+.months .sec-head .muted{margin-top:10px}
+.month-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.month-pick button{min-height:44px;padding:0 4px;border:1px solid var(--line);border-radius:99px;background:var(--white);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.month-pick button:hover{border-color:var(--mauve)}
+.month-pick button[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:var(--paper)}
+.month-pick button:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+.month-out{margin:22px 0 18px;padding-inline-start:16px;border-inline-start:2px solid var(--rose)}
+.month-out h3{font-size:clamp(24px,2.6vw,32px)}
+@media (min-width:900px){
+  .months-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,6vw,88px)}
+  .month-stage{order:2;width:100%;max-width:460px}
+}
+
+/* ---------- bright first slide: plum text on blush ---------- */
+.hero-shade,.hero :is(.eyebrow,.hero-title,.hero-sub,.link-light){transition-property:opacity,transform,filter,background,color}
+html:not([data-scheme=dark]) .hero.is-light{color:#482d43;background:#f1d5d7}
+html:not([data-scheme=dark]) .hero.is-light .hero-shade{background:linear-gradient(180deg,rgba(246,224,225,.96) 0%,rgba(246,224,225,.86) 34%,rgba(246,224,225,0) 58%),linear-gradient(0deg,rgba(246,224,225,.94) 0%,rgba(246,224,225,.8) 13%,rgba(246,224,225,0) 27%)}
+html:not([data-scheme=dark]) .hero.is-light :is(.hero-sub,.link-light){color:#482d43;text-shadow:none}
+html:not([data-scheme=dark]) .hero.is-light .eyebrow{color:#7a3f55}
+html:not([data-scheme=dark]) .hero.is-light .hero-title em{color:#9c3a5c}
+html:not([data-scheme=dark]) .hero.is-light .btn-light{background:#482d43;color:#f7efe7}
+html:not([data-scheme=dark]) .hero.is-light .hero-dots button::before{background:rgba(72,45,67,.28)}
+html:not([data-scheme=dark]) .hero.is-light .hero-dots button::after{background:#482d43}
+html:not([data-scheme=dark]) .hero.is-light .hero-dots .hero-pause{color:#482d43}
+html:not([data-scheme=dark]) .hero.is-light .hero-dots .hero-pause::before{background:none;border-color:rgba(72,45,67,.5)}
+html:not([data-scheme=dark]) .hero.is-light .hero-dots .hero-pause::after{content:none}
+@media (min-width:768px){
+  html:not([data-scheme=dark]) .hero.is-light .hero-shade{background:linear-gradient(var(--dir,270deg),rgba(246,224,225,.92) 0%,rgba(246,224,225,.7) 42%,rgba(246,224,225,0) 62%)}
+  .hero.is-light .hero-sub{max-width:25em}
 }
