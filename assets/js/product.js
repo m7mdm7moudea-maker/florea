@@ -6,7 +6,7 @@
 
   const T = {
     ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض",
-      card: "كلام الكارت (اختياري)", photo: "صورة البرواز (اختياري)", add: "أضف للشنطة", wa: "اطلبها دلوقتي", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
+      card: "كلام الكارت (اختياري)", photo: "صورة البرواز (اختياري)", photo1: "أول صورة للبوكيه (اختياري)", photoMore: "باقي الصور ابعتهالنا على واتساب بعد الطلب، وإحنا نطبعها.", add: "أضف للشنطة", wa: "اطلبها دلوقتي", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
       gallery: "معرض صور المنتج", thumbs: "اختيار الصورة", of: (a, b) => `صورة ${a} من ${b}`, qty: "الكمية",
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
       accOrder: "الطلب والعربون", accShip: "الشحن ومدة التنفيذ", accCare: "العناية بالقطعة",
@@ -15,7 +15,7 @@
       care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
       nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLOREA.brand.ar}` },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white",
-      card: "Card message (optional)", photo: "Frame photo (optional)", add: "Add to bag", wa: "Order it now", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
+      card: "Card message (optional)", photo: "Frame photo (optional)", photo1: "First photo for the bouquet (optional)", photoMore: "Send us the other photos on WhatsApp after you order and we will print them.", add: "Add to bag", wa: "Order it now", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
       accOrder: "Ordering and deposit", accShip: "Shipping and making time", accCare: "Looking after it",
@@ -30,6 +30,8 @@
   let idx = 0, qty = 1;
   /* frame photo: null | {busy} | {path} | {failed}; survives a language switch re-render */
   let photo = null;
+  /* categories whose pieces hold the customer's own picture */
+  const FRAME_CATS = ["frames", "photo-bouquets"];
   const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
   function related() {
@@ -138,7 +140,7 @@
           <div class="pdp-form">
             <label class="field"><span>${tt.colors}</span><input id="p-colors" type="text" placeholder="${tt.colorsPh}"></label>
             <label class="field"><span>${tt.card}</span><input id="p-card" type="text" maxlength="160"></label>
-            ${p.cat === "frames" ? `<label class="field"><span>${tt.photo}</span><input id="p-photo" type="file" accept="image/*"></label><small class="muted" id="p-photo-status" role="status" aria-live="polite"></small>` : ""}
+            ${FRAME_CATS.includes(p.cat) ? `<label class="field"><span>${p.cat === "frames" ? tt.photo : tt.photo1}</span><input id="p-photo" type="file" accept="image/*"></label><small class="muted" id="p-photo-status" role="status" aria-live="polite"></small>${p.cat === "frames" ? "" : `<small class="muted">${tt.photoMore}</small>`}` : ""}
             <div class="qty-row">
               <div class="qty" role="group" aria-label="${tt.qty}"><button type="button" id="p-minus" aria-label="${u().dec}">−</button><output id="p-qty" aria-live="polite">${FL.num(qty)}</output><button type="button" id="p-plus" aria-label="${u().inc}">+</button></div>
               <button class="btn btn-dark grow" type="button" id="p-add">${tt.add}</button>

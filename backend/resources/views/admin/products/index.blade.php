@@ -29,6 +29,7 @@
       <div class="meta" style="margin-top:6px">
         <span class="badge {{ $p->visible ? 'badge--success' : 'badge--muted' }}" data-state="visible">{{ $p->visible ? 'ظاهر' : 'مخفي' }}</span>
         @if ($p->best)<span class="badge badge--cream" data-state="best">الأكثر طلبًا</span>@endif
+        @if ($p->is_new)<span class="badge badge--cream" data-state="is_new">جديد</span>@endif
         @unless ($imgs)<span class="badge badge--error">من غير صورة</span>@endunless
         <span>{{ $p->category?->name_ar }}</span>
       </div>
@@ -36,6 +37,7 @@
     <div class="acts">
       <button type="button" class="btn btn--sm" data-toggle="visible" data-url="{{ url('/admin/products/'.$p->id.'/toggle') }}">{{ $p->visible ? 'اخفيه' : 'اظهره' }}</button>
       <button type="button" class="btn btn--sm" data-toggle="best" data-url="{{ url('/admin/products/'.$p->id.'/toggle') }}">{{ $p->best ? 'شيله من الأكثر طلبًا' : 'خليه الأكثر طلبًا' }}</button>
+      <button type="button" class="btn btn--sm" data-toggle="is_new" data-url="{{ url('/admin/products/'.$p->id.'/toggle') }}">{{ $p->is_new ? 'شيله من وصل جديد' : 'حطه في وصل جديد' }}</button>
       <a class="btn btn--sm" href="{{ url('/admin/products/'.$p->id.'/edit') }}">تعديل</a>
     </div>
   </article>
@@ -69,7 +71,13 @@ document.addEventListener('click', function (e) {
       bb = document.createElement('span'); bb.className = 'badge badge--cream'; bb.dataset.state = 'best'; bb.textContent = 'الأكثر طلبًا';
       v.after(bb);
     } else if (!d.best && bb) bb.remove();
-    FA.toast(b.dataset.toggle === 'visible' ? (d.visible ? 'المنتج ظاهر دلوقتي' : 'المنتج اتخفى') : (d.best ? 'اتحط في الأكثر طلبًا' : 'اتشال من الأكثر طلبًا'));
+    card.querySelector('[data-toggle="is_new"]').textContent = d.is_new ? 'شيله من وصل جديد' : 'حطه في وصل جديد';
+    var nb = card.querySelector('[data-state="is_new"]');
+    if (d.is_new && !nb) {
+      nb = document.createElement('span'); nb.className = 'badge badge--cream'; nb.dataset.state = 'is_new'; nb.textContent = 'جديد';
+      (card.querySelector('[data-state="best"]') || v).after(nb);
+    } else if (!d.is_new && nb) nb.remove();
+    FA.toast(b.dataset.toggle === 'is_new' ? (d.is_new ? 'اتحط في «وصل جديد»' : 'اتشال من «وصل جديد»') : b.dataset.toggle === 'visible' ? (d.visible ? 'المنتج ظاهر دلوقتي' : 'المنتج اتخفى') : (d.best ? 'اتحط في الأكثر طلبًا' : 'اتشال من الأكثر طلبًا'));
   }).catch(function () { FA.toast('ماقدرناش نحفظ، النت ممكن يكون فصل', 'error'); })
     .then(function () { b.disabled = false; });
 });

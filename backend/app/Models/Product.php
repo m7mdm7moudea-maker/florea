@@ -17,7 +17,7 @@ class Product extends Model
 
     protected function casts(): array
     {
-        return ['images' => 'array', 'best' => 'bool', 'visible' => 'bool'];
+        return ['images' => 'array', 'best' => 'bool', 'is_new' => 'bool', 'visible' => 'bool'];
     }
 
     public function category(): BelongsTo

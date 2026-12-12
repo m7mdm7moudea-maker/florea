@@ -25,6 +25,12 @@
     t3: "Chenille & crochet", t3s: "They don't wilt like fresh flowers", t4: "Shipping by governorate", t4s: "Choose yours at checkout; we confirm details on WhatsApp",
     cats_eyebrow: "Shop by kind", cats_title: "Find a gift that feels like them",
     cats: "Shop by kind", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
+    new_eyebrow: "Just in", new_title: "Fresh from the workshop", new_sub: "Bouquets and lamps shaped by hand from chenille stems. Any piece can be made in your colours.",
+    lamp_eyebrow: "Flower lamps", lamp_title: "Switch it on", lamp_sub: "A flower on the bedside table by day, a warm, quiet light by night.", lamp_cta: "See all the lamps", lamp_switch: "Lamp light", lamp_pick: "Choose a lamp",
+    ph_eyebrow: "Photo bouquets", ph_title: "Your photos among the flowers", ph_sub: "Send us your pictures. We print them and set them between chenille flowers in one bouquet.", ph_all: "All photo bouquets",
+    bloom: "Watch the flower open", mk_eyebrow: "From the workshop", mk_title: "From wire to flower", mk_sub: "Every petal is a chenille stem we bend by hand, so no two flowers are exactly alike.",
+    mk1: "Choose the colour", mk1p: "Chenille stems in the shades you love.", mk2: "Bend the petals", mk2p: "One at a time, by hand.",
+    mk3: "Build the flower", mk3p: "Heart, stem and leaves.", mk4: "Wrap the bouquet", mk4p: "Paper, ribbon and a card in your words.",
     occ_eyebrow: "For every occasion", occ_title: "Tell us the moment. We'll do the rest.",
     cu_eyebrow: "Design yours", cu_title: "Your idea, made by hand", cu_sub: "Pick the kind, the colours and the words on the card. We'll send you a design preview before we start.",
     cu_type: "Kind of gift", cu_colors: "Colours (up to 3)", cu_occ: "Occasion", cu_msg: "Card message",
@@ -50,7 +56,7 @@
   };
   const AR = {}; // filled from the HTML on load
   const UI = {
-    ar: { all: "الكل", allGifts: "كل الهدايا", more: n => `اعرض باقي الهدايا (${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
+    ar: { all: "الكل", allGifts: "كل الهدايا", more: n => `اعرض باقي الهدايا (${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", isNew: "جديد", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
       deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام", copyFail: "ماقدرناش ننسخ الطلب تلقائي. انسخ النص اللي تحت بإيدك وابعته لنا على انستجرام.",
       searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
@@ -65,7 +71,7 @@
         ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ والباقي عند الاستلام، وبنقولك طرق الدفع المتاحة وقت التأكيد."],
         ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
       ] },
-    en: { all: "All", allGifts: "All gifts", more: n => `Show ${n} more gifts`, best: "Most loved", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
+    en: { all: "All", allGifts: "All gifts", more: n => `Show ${n} more gifts`, best: "Most loved", isNew: "New", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
       deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram", copyFail: "We couldn't copy your order automatically. Copy the text below yourself and send it to us on Instagram.",
       searchTitle: "Find your gift", favTitle: "Your favourites", close: "Close", favItem: "Favourite",
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
@@ -137,19 +143,21 @@
 
   /* product images: config `images` array, falling back to the single legacy image */
   const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
+  /* a second, different photo (the "-square" file is only a crop of the first one) */
+  const altImg = p => imgsOf(p).slice(1).find(s => !/-square\.webp$/.test(s)) || "";
 
   /* favourite toggle (state lives in search.js: FL.favs); same markup on cards and inside the search dialog */
   const heartHTML = (id, name) => `<button class="fav" type="button" data-fav="${esc(id)}" aria-pressed="${FL.isFav ? FL.isFav(id) : false}" aria-label="${esc(u().favItem + ": " + name)}"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C-1 7 6 2 12 8c6-6 13-1 7.3 5Z"/></svg></button>`;
 
   /* product card. variant: "" (grid, related), "big" (most-loved rail, arch photo), "feat" (wide desktop tile).
      The add button sits in the text row so it never covers the photo; the heart is on the photo's inline-end corner. */
-  const CARD_SIZES = { "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 72vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
+  const CARD_SIZES = { new: "(max-width:999px) 62vw, 240px", lead: "(max-width:999px) 62vw, 480px", "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 72vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
   const cardHTML = (p, i = 0, variant = "") => `
       <article class="card${variant ? " card-" + variant : ""} enter" style="--i:${Math.min(i, 8)}">
-        <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">
+        <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true"${altImg(p) ? ` data-alt="${esc(altImg(p))}"` : ""}>
           <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="${CARD_SIZES[variant] || CARD_SIZES[""]}"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         </a>
-        ${p.best && variant !== "big" ? `<span class="badge">${u().best}</span>` : ""}
+        ${p.new ? `<span class="badge">${u().isNew}</span>` : p.best && variant !== "big" ? `<span class="badge">${u().best}</span>` : ""}
         ${heartHTML(p.id, pName(p))}</div>
         <div class="card-body">
           <span class="card-cat">${esc(tx(catOf(p.cat)))}</span>
@@ -161,6 +169,18 @@
   const bindCards = root => {
     $$("[data-add]", root).forEach(b => b.onclick = () => addToCart(b.dataset.add, 1));
     $$("[data-fav]", root).forEach(b => b.onclick = () => FL.toggleFav(b.dataset.fav));
+    /* second photo on hover: downloaded only when the pointer first reaches the card */
+    if (matchMedia("(hover:hover)").matches) $$(".card-img[data-alt]", root).forEach(a => a.closest(".card").addEventListener("pointerenter", () => addAlt(a), { once: true }));
+  };
+  const addAlt = a => {
+    if ($(".alt", a)) return;
+    const im = new Image(), s = a.dataset.alt;
+    im.className = "alt"; im.alt = ""; im.sizes = $("img", a).sizes;
+    if (srcset(s)) im.srcset = srcset(s);
+    im.onload = () => requestAnimationFrame(() => im.classList.add("ready"));
+    im.onerror = () => { im.hidden = true; };
+    im.src = small(s);
+    a.append(im);
   };
 
   /* ---------- language (shared part) ---------- */
@@ -387,5 +407,5 @@
   }
 
   Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
-    imgsOf, heartHTML, cardHTML, bindCards, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
+    imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

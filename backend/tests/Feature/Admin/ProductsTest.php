@@ -141,6 +141,18 @@ class ProductsTest extends TestCase
         $this->postJson('/admin/products/bouquet-tulip/toggle', ['field' => 'price'])->assertStatus(422);
     }
 
+    public function test_new_flag_toggles_and_reaches_catalog(): void
+    {
+        $flag = fn () => collect($this->getJson('/api/catalog')->json('products'))->firstWhere('id', 'bouquet-tulip')['new'];
+        $this->assertFalse($flag());
+        $this->postJson('/admin/products/bouquet-tulip/toggle', ['field' => 'is_new'])->assertJson(['is_new' => true, 'visible' => true]);
+        $this->assertTrue($flag());
+        $this->get('/admin/products')->assertSee('شيله من وصل جديد')->assertSee('حطه في وصل جديد');
+
+        $this->putJson('/admin/products/bouquet-tulip', $this->payload(['id' => 'bouquet-tulip', 'category_id' => $this->firstCategory(), 'is_new' => 0]))->assertOk();
+        $this->assertFalse($flag());
+    }
+
     public function test_delete_is_soft(): void
     {
         $this->delete('/admin/products/bouquet-tulip')->assertRedirect();

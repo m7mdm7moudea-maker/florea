@@ -40,15 +40,17 @@
 <link rel="apple-touch-icon" href="assets/icons/app-regular-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css?v=202612120114">
-<link rel="stylesheet" href="assets/css/themes.css?v=202612120114">
-<script defer src="assets/js/config.js?v=202612120114"></script>
-<script defer src="assets/js/data.js?v=202612120114"></script>
-<script defer src="assets/js/common.js?v=202612120114"></script>
-<script defer src="assets/js/order.js?v=202612120114"></script>
-<script defer src="assets/js/theme.js?v=202612120114"></script>
-<script defer src="assets/js/search.js?v=202612120114"></script>
-<script defer src="assets/js/app.js?v=202612120114"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=202612121230">
+<link rel="stylesheet" href="assets/css/scenes.css?v=202612121230">
+<link rel="stylesheet" href="assets/css/themes.css?v=202612121230">
+<script defer src="assets/js/config.js?v=202612121230"></script>
+<script defer src="assets/js/data.js?v=202612121230"></script>
+<script defer src="assets/js/common.js?v=202612121230"></script>
+<script defer src="assets/js/order.js?v=202612121230"></script>
+<script defer src="assets/js/theme.js?v=202612121230"></script>
+<script defer src="assets/js/search.js?v=202612121230"></script>
+<script defer src="assets/js/app.js?v=202612121230"></script>
+<script defer src="assets/js/scenes.js?v=202612121230"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">انتقل للمحتوى</a>
@@ -133,6 +135,20 @@
     </ul>
   </section>
 
+  <!-- NEW IN: products flagged as new in the dashboard; hidden when there are none -->
+  <section class="section newin" id="new" hidden>
+    <div class="wrap">
+      <div class="sec-head row reveal">
+        <div>
+          <p class="eyebrow dark" data-i18n="new_eyebrow">وصل جديد</p>
+          <h2 data-i18n="new_title">لسه طالعين من الورشة</h2>
+        </div>
+        <p class="muted" data-i18n="new_sub">بوكيهات وأباجورات من سلك الشنيل، معمولة بالإيد. وأي قطعة نقدر نعملها بألوانك.</p>
+      </div>
+      <div class="rail new-rail" id="new-rail"></div>
+    </div>
+  </section>
+
   <!-- MOST LOVED -->
   <section class="section loved scallop-down" id="loved">
     <div class="wrap">
@@ -141,6 +157,27 @@
         <p class="muted" data-i18n="shop_note">الأسعار بالجنيه المصري، وكل منتج تقدر تغيّر ألوانه.</p>
       </div>
       <div class="rail loved-rail" id="loved-rail"></div>
+    </div>
+  </section>
+
+  <!-- LAMP AT NIGHT: the same photo switched off and on -->
+  <section class="section nightlamp" id="nightlamp">
+    <div class="wrap">
+      <div class="lampbox" id="lampbox">
+        <img class="lamp-off" id="lamp-off" src="assets/img/scenes/lamp-off-800.webp" srcset="assets/img/scenes/lamp-off-400.webp 400w, assets/img/scenes/lamp-off-800.webp 800w" sizes="(max-width:859px) 92vw, 560px" alt="" loading="lazy" width="800" height="1000">
+        <img class="lamp-on" id="lamp-on" src="assets/img/scenes/lamp-on-800.webp" srcset="assets/img/scenes/lamp-on-400.webp 400w, assets/img/scenes/lamp-on-800.webp 800w" sizes="(max-width:859px) 92vw, 560px" alt="" loading="lazy" width="800" height="1000">
+        <div class="lamp-copy">
+          <p class="eyebrow" data-i18n="lamp_eyebrow">أباجورات الورد</p>
+          <h2 data-i18n="lamp_title">نوّرها وشوف</h2>
+          <p data-i18n="lamp_sub">بالنهار ورد على الكومودينو، وبالليل نور دافي وهادي.</p>
+          <p class="lamp-name" id="lamp-name" aria-live="polite"></p>
+          <div class="lamp-pick" id="lamp-pick" role="group" data-i18n-aria="lamp_pick" aria-label="اختار أباجورة"></div>
+          <div class="lamp-actions">
+            <button class="lamp-switch" type="button" id="lamp-switch" role="switch" aria-checked="false" data-i18n-aria="lamp_switch" aria-label="نور الأباجورة"><i aria-hidden="true"></i></button>
+            <a class="link-light" href="#shop" id="lamp-link" data-i18n="lamp_cta">شوف كل الأباجورات</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -155,6 +192,21 @@
       <div class="grid-head"><h3 id="grid-title"></h3><span class="muted" id="grid-count" role="status" aria-live="polite"></span></div>
       <div class="grid" id="grid"></div>
       <div class="grid-foot"><button class="btn btn-outline" type="button" id="grid-more" hidden></button></div>
+    </div>
+  </section>
+
+  <!-- PHOTO BOUQUETS: the customer's own pictures between the flowers; hidden when the category is empty -->
+  <section class="section photos" id="photos" hidden>
+    <div class="wrap">
+      <div class="sec-head row reveal">
+        <div>
+          <p class="eyebrow dark" data-i18n="ph_eyebrow">بوكيهات بالصور</p>
+          <h2 data-i18n="ph_title">صوركم وسط الورد</h2>
+        </div>
+        <p class="muted" data-i18n="ph_sub">ابعتلنا صوركم، نطبعها ونرصّها بين ورد الشنيل في بوكيه واحد.</p>
+      </div>
+      <div class="rail photo-rail" id="photo-rail"></div>
+      <div class="grid-foot"><button class="btn btn-outline" type="button" id="photo-all" data-i18n="ph_all">كل بوكيهات الصور</button></div>
     </div>
   </section>
 
@@ -217,6 +269,26 @@
         </div>
         <button class="btn btn-dark wide" type="submit" form="builder"><span data-i18n="cu_send">ضيف التصميم للشنطة</span>
         </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FROM WIRE TO FLOWER: the bud opens as you scroll; tap it to watch it again -->
+  <section class="section making scallop-up scallop-down" id="making">
+    <div class="wrap making-grid">
+      <button class="bloom" type="button" id="bloom" data-i18n-aria="bloom" aria-label="شوف الوردة وهي بتفتّح"></button>
+      <div class="making-copy">
+        <div class="sec-head reveal">
+          <p class="eyebrow" data-i18n="mk_eyebrow">من الورشة</p>
+          <h2 data-i18n="mk_title">من سلك… لوردة</h2>
+          <p data-i18n="mk_sub">كل بتلة سلك شنيل بنتنيه بإيدينا، فمفيش وردتين زي بعض بالظبط.</p>
+        </div>
+        <ol class="mk-steps reveal">
+          <li><img src="assets/img/scenes/make-1.webp" alt="" loading="lazy" width="480" height="480"><h3 data-i18n="mk1">بنختار اللون</h3><p data-i18n="mk1p">سلك شنيل بالدرجات اللي تحبها.</p></li>
+          <li><img src="assets/img/scenes/make-2.webp" alt="" loading="lazy" width="480" height="480"><h3 data-i18n="mk2">بنتني البتلات</h3><p data-i18n="mk2p">واحدة واحدة، بالإيد.</p></li>
+          <li><img src="assets/img/scenes/make-3.webp" alt="" loading="lazy" width="480" height="480"><h3 data-i18n="mk3">بنجمّع الوردة</h3><p data-i18n="mk3p">القلب والساق والورق.</p></li>
+          <li><img src="assets/img/scenes/make-4.webp" alt="" loading="lazy" width="480" height="480"><h3 data-i18n="mk4">ونلفّ البوكيه</h3><p data-i18n="mk4p">بالورق والشريط، وكارت بكلامك.</p></li>
+        </ol>
       </div>
     </div>
   </section>

@@ -217,7 +217,7 @@ html.motion-paused .hero-dots button.on::after{animation-play-state:paused}
 .cat[aria-pressed="true"] .cat-ph{outline-color:var(--mauve)}
 .cat[aria-pressed="true"] b{color:var(--mauve)}
 @media (min-width:1000px){
-  .cat-rail{display:grid;grid-template-columns:repeat(8,1fr);gap:18px;overflow:visible;margin-inline:0;padding-inline:0}
+  .cat-rail{display:grid;grid-template-columns:repeat(9,1fr);gap:16px;overflow:visible;margin-inline:0;padding-inline:0}
   .cat{width:auto}
   .cat-ph{width:min(100%,128px)}
   .cat b{font-size:15px}

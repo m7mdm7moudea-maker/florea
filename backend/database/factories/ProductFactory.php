@@ -23,6 +23,7 @@ class ProductFactory extends Factory
             'price' => 500,
             'old_price' => null,
             'best' => false,
+            'is_new' => false,
             'visible' => true,
             'lead_days' => 3,
             'images' => ['assets/img/products/product-'.$n.'-800.webp'],

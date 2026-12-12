@@ -49,6 +49,7 @@ class CatalogExporter
                     'price' => (int) $p->price,
                     'old' => $p->old_price === null ? null : (int) $p->old_price,
                     'best' => (bool) $p->best,
+                    'new' => (bool) $p->is_new,
                     'leadDays' => (int) $p->lead_days,
                     'images' => array_values($p->images ?? []),
                 ])->values()->all(),

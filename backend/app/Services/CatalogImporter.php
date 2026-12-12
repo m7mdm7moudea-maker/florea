@@ -47,6 +47,7 @@ class CatalogImporter
                     'price' => $p['price'],
                     'old_price' => $p['old'] ?? null,
                     'best' => (bool) ($p['best'] ?? false),
+                    'is_new' => (bool) ($p['new'] ?? false),
                     'lead_days' => $p['leadDays'] ?? 3,
                     'images' => array_values($p['images'] ?? []),
                     'sort' => $i,

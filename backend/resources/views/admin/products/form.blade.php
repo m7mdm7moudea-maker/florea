@@ -55,6 +55,7 @@
     @error('visible')<p class="field-error" role="alert">{{ $message }}</p>@enderror
   @endif
   <label class="check"><input type="checkbox" name="best" value="1" @checked((bool) $v('best', false))> من الأكثر طلبًا</label>
+  <label class="check"><input type="checkbox" name="is_new" value="1" @checked((bool) $v('is_new', false))> جديد (بيظهر في «وصل جديد» في الرئيسية)</label>
 
   <div><button type="submit" class="btn btn--primary btn--block">{{ $isNew ? 'ضيف المنتج' : 'احفظ التعديلات' }}</button></div>
 </form>

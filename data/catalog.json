@@ -50,6 +50,12 @@
       "en": "Chenille bouquets"
     },
     {
+      "id": "photo-bouquets",
+      "icon": "chenille-tulip",
+      "ar": "بوكيهات بالصور",
+      "en": "Photo bouquets"
+    },
+    {
       "id": "lamps",
       "icon": "tulip-lamp",
       "ar": "أباجورات ورد",
@@ -97,6 +103,7 @@
       "price": 590,
       "old": null,
       "best": true,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/bouquet-tulip-800.webp",
@@ -113,6 +120,7 @@
       "price": 650,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/bouquet-rose-800.webp",
@@ -129,6 +137,7 @@
       "price": 620,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/bouquet-lily-800.webp",
@@ -145,6 +154,7 @@
       "price": 610,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/bouquet-sunflower-800.webp",
@@ -161,6 +171,7 @@
       "price": 690,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/bouquet-peony-800.webp",
@@ -177,10 +188,317 @@
       "price": 290,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/bouquet-mini-800.webp",
         "assets/img/products/bouquet-mini-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-royal",
+      "cat": "bouquets",
+      "ar": "بوكيه التوليب الملوكي",
+      "en": "Royal blue bouquet",
+      "dAr": "توليب شنيل أزرق ملوكي مع ورد لبني بقلب كحلي وزهور بيضاء صغيرة، في ورق لبني بطيّات وفيونكة ساتان زرقا.",
+      "dEn": "Royal blue chenille tulips with sky blue blooms, navy hearts and tiny white flowers, in pleated powder-blue paper with a blue satin bow.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-royal-800.webp",
+        "assets/img/products/bouquet-royal-2-800.webp",
+        "assets/img/products/bouquet-royal-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-midnight",
+      "cat": "bouquets",
+      "ar": "بوكيه نص الليل",
+      "en": "Midnight red bouquet",
+      "dAr": "ليليوم وتوليب شنيل أحمر ياقوتي مع فروع زهور بيضاء بقلب أحمر، في ورق أسود مطفي وشريطة ساتان عاجي.",
+      "dEn": "Ruby red chenille lilies and tulips with sprays of white blossom, in matte black paper with an ivory satin ribbon.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-midnight-800.webp",
+        "assets/img/products/bouquet-midnight-2-800.webp",
+        "assets/img/products/bouquet-midnight-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-blush",
+      "cat": "bouquets",
+      "ar": "بوكيه ليليوم وردي",
+      "en": "Blush lily bouquet",
+      "dAr": "تلات وردات ليليوم شنيل وردي بقلب دهبي، واحدة منهم مخططة أبيض، في ورق وردي بحافة دهبي وتل أبيض وفيونكة ساتان.",
+      "dEn": "Three pink chenille lilies with golden hearts, one striped in white, in gold-edged blush paper with white tulle and a satin bow.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-blush-800.webp",
+        "assets/img/products/bouquet-blush-2-800.webp",
+        "assets/img/products/bouquet-blush-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-sky",
+      "cat": "bouquets",
+      "ar": "بوكيه سما",
+      "en": "Sky blue bouquet",
+      "dAr": "ليليوم شنيل لبني مع ديزي وتوليب أبيض، وقلب أزرق معمول من سلك واحد، ملفوفين بأورجانزا بيضاء.",
+      "dEn": "Sky blue chenille lilies with white daisies and tulips and a heart bent from a single blue stem, wrapped in white organza.",
+      "price": 650,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/bouquet-sky-800.webp",
+        "assets/img/products/bouquet-sky-2-800.webp",
+        "assets/img/products/bouquet-sky-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-sunshine",
+      "cat": "bouquets",
+      "ar": "وردة عباد شمس",
+      "en": "Single sunflower bouquet",
+      "dAr": "وردة عباد شمس شنيل كبيرة لوحدها، ومعاها تلات ديزي صغيرين وفرع أخضر، في ورق عاجي بكسرات وشريطة كريمي.",
+      "dEn": "One big chenille sunflower with three little daisies and a green sprig, in pleated ivory paper with a cream ribbon.",
+      "price": 290,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/bouquet-sunshine-800.webp",
+        "assets/img/products/bouquet-sunshine-2-800.webp",
+        "assets/img/products/bouquet-sunshine-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-violet",
+      "cat": "bouquets",
+      "ar": "ليليوم بنفسجي",
+      "en": "Single lilac lily",
+      "dAr": "ليليوم شنيل ليلكي أطرافه وردي، مع برعم مقفول وفرع أجراس بنفسجي، في ورق ليلكي وسوليفان شفاف.",
+      "dEn": "A lilac chenille lily with pink tips, a closed bud and a stem of violet bells, in lilac paper and clear cellophane.",
+      "price": 290,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/bouquet-violet-800.webp",
+        "assets/img/products/bouquet-violet-2-800.webp",
+        "assets/img/products/bouquet-violet-square.webp"
+      ]
+    },
+    {
+      "id": "bouquet-single",
+      "cat": "bouquets",
+      "ar": "بوكيه الوردة الواحدة",
+      "en": "One-flower mini bouquet",
+      "dAr": "وردة شنيل واحدة، توليب أو خشخاش، بورقتين خضرا وورق ملوّن وفيونكة صغيرة. الألوان كلها في الصورة التانية، والسعر للوردة الواحدة.",
+      "dEn": "One chenille flower, a tulip or a poppy, with two green leaves, coloured paper and a small bow. The second photo shows all the colours; the price is for one.",
+      "price": 290,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/bouquet-single-800.webp",
+        "assets/img/products/bouquet-single-2-800.webp",
+        "assets/img/products/bouquet-single-square.webp"
+      ]
+    },
+    {
+      "id": "photo-ocean",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه ذكريات أزرق",
+      "en": "Ocean photo bouquet",
+      "dAr": "ست صور بتختاروها، قدامهم توليب كحلي وليليوم لبني وأبيض من الشنيل، في ورق أبيض شفاف بحافة لولي وشريطة كحلي.",
+      "dEn": "Six photos of your choice behind navy tulips and sky blue and white chenille lilies, in frosted white paper with a pearl trim and a navy ribbon.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-ocean-800.webp",
+        "assets/img/products/photo-ocean-2-800.webp",
+        "assets/img/products/photo-ocean-square.webp"
+      ]
+    },
+    {
+      "id": "photo-lilac",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور ليلكي",
+      "en": "Lilac photo bouquet",
+      "dAr": "أربع صور بإطار ليلكي، ووردة شنيل بنفسجي كبيرة وسط تل أبيض وسلكين لولبي، في ورق وردي وفيونكة ساتان بيضا.",
+      "dEn": "Four photos with lilac borders, one big violet chenille flower in white tulle and two springy spirals, in rose-pink paper with a white satin bow.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/photo-lilac-800.webp",
+        "assets/img/products/photo-lilac-2-800.webp",
+        "assets/img/products/photo-lilac-square.webp"
+      ]
+    },
+    {
+      "id": "photo-love",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور الحبايب",
+      "en": "Love story photo bouquet",
+      "dAr": "أربع صور ليكم مع ورد وتوليب شنيل أحمر وقلب من السلك، في ورق أسود مطفي وفيونكة حمرا. حلو لعيد الجواز وعيد الحب.",
+      "dEn": "Four photos of you two with red chenille roses, tulips and a wire heart, in matte black paper with a red bow. Lovely for anniversaries and Valentine's.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-love-800.webp",
+        "assets/img/products/photo-love-2-800.webp",
+        "assets/img/products/photo-love-square.webp"
+      ]
+    },
+    {
+      "id": "photo-grad",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور التخرج",
+      "en": "Graduation photo bouquet",
+      "dAr": "أربع صور من أيام الدراسة، مع ليليوم كحلي وديزي دهبي من الشنيل وكاب تخرج صغير، في ورق أبيض بحافة دهبي.",
+      "dEn": "Four photos from the study years with navy chenille lilies, golden daisies and a little graduation cap, in white paper with a gold edge.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-grad-800.webp",
+        "assets/img/products/photo-grad-2-800.webp",
+        "assets/img/products/photo-grad-square.webp"
+      ]
+    },
+    {
+      "id": "photo-mama",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور لماما",
+      "en": "Photo bouquet for mum",
+      "dAr": "أربع صور للعيلة مع قرنفل شنيل وردي وليليوم أبيض، في ورق أخضر هادي وأورجانزا بيضا وفيونكة وردي.",
+      "dEn": "Four family photos with pink chenille carnations and white lilies, in sage green paper with white organza and a dusty pink bow.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-mama-800.webp",
+        "assets/img/products/photo-mama-2-800.webp",
+        "assets/img/products/photo-mama-square.webp"
+      ]
+    },
+    {
+      "id": "photo-sunny",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور الصحاب",
+      "en": "Friends photo bouquet",
+      "dAr": "خمس صور للشلة مع عباد شمس وديزي وتوليب برتقالي من الشنيل، في ورق كرافت وخيط طبيعي.",
+      "dEn": "Five photos of the gang with chenille sunflowers, daisies and orange tulips, in kraft paper tied with twine.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-sunny-800.webp",
+        "assets/img/products/photo-sunny-2-800.webp",
+        "assets/img/products/photo-sunny-square.webp"
+      ]
+    },
+    {
+      "id": "photo-heart",
+      "cat": "photo-bouquets",
+      "ar": "قلب ورد وصورة",
+      "en": "Heart of flowers with a photo",
+      "dAr": "صورة واحدة كبيرة في النص، وحواليها قلب كامل من ورد شنيل وردي وأبيض، وفيونكة ساتان عريضة.",
+      "dEn": "One large photo in the middle of a full heart of pink and white chenille flowers, with a wide satin bow.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-heart-800.webp",
+        "assets/img/products/photo-heart-2-800.webp",
+        "assets/img/products/photo-heart-square.webp"
+      ]
+    },
+    {
+      "id": "photo-baby",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور البيبي",
+      "en": "Baby photo bouquet",
+      "dAr": "تلات صور للبيبي مع ديزي شنيل بألوان هادية وسحابة ودبدوب صغير من السلك، في ورق نعناعي وفيونكة خوخي.",
+      "dEn": "Three baby photos with pastel chenille daisies, a little cloud and a tiny teddy, in mint paper with a peach bow.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-baby-800.webp",
+        "assets/img/products/photo-baby-2-800.webp",
+        "assets/img/products/photo-baby-square.webp"
+      ]
+    },
+    {
+      "id": "photo-eid",
+      "cat": "photo-bouquets",
+      "ar": "بوكيه صور العيد",
+      "en": "Eid photo bouquet",
+      "dAr": "تلات صور مع ليليوم كريمي وتوليب أخضر زمردي من الشنيل، وهلال دهبي بنجمة، في ورق زمردي بحافة دهبي.",
+      "dEn": "Three photos with cream chenille lilies, emerald tulips and a golden crescent with a star, in emerald paper with a gold edge.",
+      "price": 690,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/photo-eid-800.webp",
+        "assets/img/products/photo-eid-2-800.webp",
+        "assets/img/products/photo-eid-square.webp"
+      ]
+    },
+    {
+      "id": "photo-mini",
+      "cat": "photo-bouquets",
+      "ar": "ميني بوكيه صورة ووردة",
+      "en": "Mini photo and flower",
+      "dAr": "صورة واحدة ومعاها توليبة شنيل وديزي صغيرة، في قرطاس ورق كريمي. هدية خفيفة بألوان ليلكي أو وردي أو لبني.",
+      "dEn": "One photo with a chenille tulip and a tiny daisy in a small paper cone. A light gift in lilac, pink or light blue.",
+      "price": 290,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 3,
+      "images": [
+        "assets/img/products/photo-mini-800.webp",
+        "assets/img/products/photo-mini-2-800.webp",
+        "assets/img/products/photo-mini-square.webp"
       ]
     },
     {
@@ -193,6 +511,7 @@
       "price": 760,
       "old": null,
       "best": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/lamp-tulip-800.webp",
@@ -209,6 +528,7 @@
       "price": 820,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/lamp-lilac-800.webp",
@@ -225,6 +545,7 @@
       "price": 700,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/lamp-unlit-800.webp",
@@ -241,6 +562,7 @@
       "price": 780,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/lamp-dome-800.webp",
@@ -257,6 +579,7 @@
       "price": 740,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/lamp-daisy-800.webp",
@@ -273,10 +596,335 @@
       "price": 560,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/lamp-bud-800.webp",
         "assets/img/products/lamp-bud-square.webp"
+      ]
+    },
+    {
+      "id": "glow-lily",
+      "cat": "lamps",
+      "ar": "أباجورة ليليوم ليلكي",
+      "en": "Glowing lilac lily lamp",
+      "dAr": "ليليوم شنيل ليلكي كبير، أسديته لمبات صغيرة دافية، على ساق ملفوف بالسلك الأخضر وقاعدة حلقة بورد صغير.",
+      "dEn": "A big lilac chenille lily whose stamens are tiny warm lights, on a green wound stem with a ring base and little blossoms.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-lily-800.webp",
+        "assets/img/products/glow-lily-off-800.webp",
+        "assets/img/products/glow-lily-square.webp"
+      ]
+    },
+    {
+      "id": "glow-bell",
+      "cat": "lamps",
+      "ar": "أباجورة توليب مدلدلة",
+      "en": "Nodding tulip lamp",
+      "dAr": "توليبة شنيل بنفسجي مدلدلة من ساق مقوّس طويل، نورها بينزل لتحت، وقاعدتها على شكل قلب بورد بنفسجي.",
+      "dEn": "A purple chenille tulip nodding from a tall arched stem, its light falling downwards, on a heart-shaped base with purple blossoms.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-bell-800.webp",
+        "assets/img/products/glow-bell-off-800.webp",
+        "assets/img/products/glow-bell-square.webp"
+      ]
+    },
+    {
+      "id": "glow-night",
+      "cat": "lamps",
+      "ar": "أباجورة ليل وهلال",
+      "en": "Moonlit blue lily lamp",
+      "dAr": "ليليوم شنيل أزرق ملوكي بخطوط بيضا وقلب منوّر، على قاعدة هلال دهبي جنبه نجمة صغيرة.",
+      "dEn": "A royal blue chenille lily with white streaks and a glowing heart, on a golden crescent base with a little star.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-night-800.webp",
+        "assets/img/products/glow-night-off-800.webp",
+        "assets/img/products/glow-night-square.webp"
+      ]
+    },
+    {
+      "id": "glow-rose",
+      "cat": "lamps",
+      "ar": "أباجورة وردة حمرا",
+      "en": "Glowing red rose lamp",
+      "dAr": "وردة شنيل حمرا مليانة بتلات، نورها الدافي طالع من قلبها، على ساق أخضر وقاعدة حلقة ببرعمين.",
+      "dEn": "A full red chenille rose with warm light coming from its heart, on a green stem and a ring base with two buds.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-rose-800.webp",
+        "assets/img/products/glow-rose-off-800.webp",
+        "assets/img/products/glow-rose-square.webp"
+      ]
+    },
+    {
+      "id": "glow-couple",
+      "cat": "lamps",
+      "ar": "أباجورة الحبايب",
+      "en": "Two tulips heart lamp",
+      "dAr": "توليبتين شنيل، حمرا ووردي، سيقانهم بترسم قلب وكل واحدة مايلة على التانية ومنوّرة.",
+      "dEn": "Two chenille tulips, red and pink, whose stems draw a heart as they lean towards each other and glow.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/glow-couple-800.webp",
+        "assets/img/products/glow-couple-off-800.webp",
+        "assets/img/products/glow-couple-square.webp"
+      ]
+    },
+    {
+      "id": "glow-duo",
+      "cat": "lamps",
+      "ar": "أباجورة ليليوم وردي مجوز",
+      "en": "Double blush lily lamp",
+      "dAr": "وردتين ليليوم شنيل وردي على فرع واحد، واحدة أعلى من التانية، بقلوب دهبي منوّرة وورق أخضر طويل.",
+      "dEn": "Two blush chenille lilies on one branching stem, one taller than the other, with glowing golden hearts and long green leaves.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/glow-duo-800.webp",
+        "assets/img/products/glow-duo-off-800.webp",
+        "assets/img/products/glow-duo-square.webp"
+      ]
+    },
+    {
+      "id": "glow-valley",
+      "cat": "lamps",
+      "ar": "أباجورة الأجراس البيضا",
+      "en": "White bells lamp",
+      "dAr": "أربع أجراس شنيل بيضا مدلدلة من ساق مقوّس، كل جرس منوّر من جوه، وورقتين خضرا عراض.",
+      "dEn": "Four white chenille bells hanging from an arched stem, each one glowing from inside, with two broad green leaves.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/glow-valley-800.webp",
+        "assets/img/products/glow-valley-off-800.webp",
+        "assets/img/products/glow-valley-square.webp"
+      ]
+    },
+    {
+      "id": "glow-sun",
+      "cat": "lamps",
+      "ar": "أباجورة عباد الشمس",
+      "en": "Sunflower lamp",
+      "dAr": "وردة عباد شمس شنيل كبيرة، حوالين قلبها لمبات صغيرة دافية، على ساق أخضر وقاعدة بديزي أبيض.",
+      "dEn": "A large chenille sunflower with tiny warm lights around its centre, on a green stem and a base with white daisies.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-sun-800.webp",
+        "assets/img/products/glow-sun-off-800.webp",
+        "assets/img/products/glow-sun-square.webp"
+      ]
+    },
+    {
+      "id": "glow-magnolia",
+      "cat": "lamps",
+      "ar": "أباجورة فرع ماجنوليا",
+      "en": "Magnolia branch lamp",
+      "dAr": "فرع بني فيه تلات وردات ماجنوليا شنيل أبيض في وردي منوّرين من جوه، وبرعمين لسه مقفولين.",
+      "dEn": "A brown branch with three white and pink chenille magnolias glowing from inside and two closed buds.",
+      "price": 820,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/glow-magnolia-800.webp",
+        "assets/img/products/glow-magnolia-off-800.webp",
+        "assets/img/products/glow-magnolia-square.webp"
+      ]
+    },
+    {
+      "id": "glow-calla",
+      "cat": "lamps",
+      "ar": "أباجورة كالا عاجي",
+      "en": "Ivory calla lamp",
+      "dAr": "وردة كالا شنيل عاجي، بتلة واحدة ملفوفة حوالين قلب دهبي منوّر، على ساق رفيع وورقة طويلة.",
+      "dEn": "An ivory chenille calla, one petal wrapped around a glowing golden heart, on a slim stem with one long leaf.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-calla-800.webp",
+        "assets/img/products/glow-calla-off-800.webp",
+        "assets/img/products/glow-calla-square.webp"
+      ]
+    },
+    {
+      "id": "glow-daisy",
+      "cat": "lamps",
+      "ar": "أباجورة تلات ديزي",
+      "en": "Three daisies lamp",
+      "dAr": "تلات وردات ديزي شنيل أبيض بقلوب صفرا منوّرة، كل واحدة بطول، وسيقانهم ملفوفة على بعض.",
+      "dEn": "Three white chenille daisies with glowing yellow hearts at different heights, their stems twisted together.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-daisy-800.webp",
+        "assets/img/products/glow-daisy-off-800.webp",
+        "assets/img/products/glow-daisy-square.webp"
+      ]
+    },
+    {
+      "id": "glow-hibiscus",
+      "cat": "lamps",
+      "ar": "أباجورة كركديه مرجاني",
+      "en": "Coral hibiscus lamp",
+      "dAr": "وردة كركديه شنيل مرجاني في خوخي، وعمودها الدهبي منقّط بلمبات صغيرة دافية.",
+      "dEn": "A coral and peach chenille hibiscus whose golden column is dotted with tiny warm lights.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-hibiscus-800.webp",
+        "assets/img/products/glow-hibiscus-off-800.webp",
+        "assets/img/products/glow-hibiscus-square.webp"
+      ]
+    },
+    {
+      "id": "glow-lotus",
+      "cat": "lamps",
+      "ar": "نايت لايت لوتس",
+      "en": "Lotus night light",
+      "dAr": "لوتس شنيل تلات طبقات من الأبيض للوردي، قلبها منوّر، وقاعدة على ورقة خضرا مدوّرة.",
+      "dEn": "A chenille lotus in three layers from white to pink, with a glowing heart, resting on a round green leaf.",
+      "price": 700,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 5,
+      "images": [
+        "assets/img/products/glow-lotus-800.webp",
+        "assets/img/products/glow-lotus-off-800.webp",
+        "assets/img/products/glow-lotus-square.webp"
+      ]
+    },
+    {
+      "id": "glow-bud",
+      "cat": "lamps",
+      "ar": "نايت لايت برعم وردي",
+      "en": "Pink bud night light",
+      "dAr": "برعم توليب شنيل وردي فاتح بنور هادي، على ساق قصير وقاعدة حلقة صغيرة. حلو لأوضة الأطفال.",
+      "dEn": "A pale pink chenille tulip bud with a soft light, on a short stem and a small ring base. Sweet for a child's room.",
+      "price": 560,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/glow-bud-800.webp",
+        "assets/img/products/glow-bud-off-800.webp",
+        "assets/img/products/glow-bud-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-tulip",
+      "cat": "lamps",
+      "ar": "أباجورة توليب كروشيه",
+      "en": "Crochet tulip lamp",
+      "dAr": "توليبة كروشيه وردي كبيرة، النور طالع من بين الغرز، على ساق ملفوف بالخيط الأخضر وقاعدة خشب.",
+      "dEn": "A big blush crochet tulip with light coming through the stitches, on a green yarn-wrapped stem and a wooden base.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-tulip-800.webp",
+        "assets/img/products/clamp-tulip-off-800.webp",
+        "assets/img/products/clamp-tulip-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-mushroom",
+      "cat": "lamps",
+      "ar": "أباجورة مشروم كروشيه",
+      "en": "Crochet mushroom lamp",
+      "dAr": "مشروم كروشيه بطربوش عنابي منقّط كريمي وساق منوّر، وجنبه ديزي صغيرة. بتحبها أوض الأطفال.",
+      "dEn": "A crochet mushroom with a burgundy cap, cream dots and a glowing stem, with a little daisy at its foot.",
+      "price": 700,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-mushroom-800.webp",
+        "assets/img/products/clamp-mushroom-off-800.webp",
+        "assets/img/products/clamp-mushroom-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-lace",
+      "cat": "lamps",
+      "ar": "أباجورة دانتيل كروشيه",
+      "en": "Crochet lace lamp",
+      "dAr": "أباجورة كلاسيك بغطا كروشيه كريمي مخرّم، بترسم نقشة ورد هادية على الحيطة، وقاعدتها خشب فاتح.",
+      "dEn": "A classic lamp with an openwork cream crochet shade that draws a quiet floral pattern on the wall, on a light wood base.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-lace-800.webp",
+        "assets/img/products/clamp-lace-off-800.webp",
+        "assets/img/products/clamp-lace-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-granny",
+      "cat": "lamps",
+      "ar": "أباجورة مربعات جراني",
+      "en": "Granny square lamp",
+      "dAr": "غطا أباجورة من مربعات كروشيه بالوردي والليلكي والكريمي والبرقوقي، على قاعدة خشب بسيطة.",
+      "dEn": "A lamp shade of crochet granny squares in blush, lilac, cream and plum, on a simple wooden base.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": true,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-granny-800.webp",
+        "assets/img/products/clamp-granny-off-800.webp",
+        "assets/img/products/clamp-granny-square.webp"
       ]
     },
     {
@@ -289,6 +937,7 @@
       "price": 460,
       "old": null,
       "best": true,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/frame-classic-800.webp",
@@ -305,6 +954,7 @@
       "price": 510,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/frame-lilac-800.webp",
@@ -321,6 +971,7 @@
       "price": 480,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/frame-plum-800.webp",
@@ -337,6 +988,7 @@
       "price": 540,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/frame-heart-800.webp",
@@ -353,6 +1005,7 @@
       "price": 520,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/frame-wreath-800.webp",
@@ -369,6 +1022,7 @@
       "price": 580,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/frame-baby-800.webp",
@@ -385,6 +1039,7 @@
       "price": 890,
       "old": null,
       "best": true,
+      "new": false,
       "leadDays": 10,
       "images": [
         "assets/img/products/shawl-ivory-800.webp",
@@ -401,6 +1056,7 @@
       "price": 960,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 10,
       "images": [
         "assets/img/products/shawl-lilac-800.webp",
@@ -417,6 +1073,7 @@
       "price": 820,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 10,
       "images": [
         "assets/img/products/shawl-rose-800.webp",
@@ -433,6 +1090,7 @@
       "price": 920,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 7,
       "images": [
         "assets/img/products/shawl-plum-800.webp",
@@ -449,6 +1107,7 @@
       "price": 990,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 8,
       "images": [
         "assets/img/products/shawl-granny-800.webp",
@@ -465,6 +1124,7 @@
       "price": 340,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/crochet-bloom-800.webp",
@@ -481,6 +1141,7 @@
       "price": 280,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/crochet-heart-800.webp",
@@ -497,6 +1158,7 @@
       "price": 330,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/crochet-daisy-800.webp",
@@ -513,6 +1175,7 @@
       "price": 360,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/crochet-sunflower-800.webp",
@@ -529,6 +1192,7 @@
       "price": 420,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/crochet-tulips-800.webp",
@@ -545,6 +1209,7 @@
       "price": 240,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/crochet-charms-800.webp",
@@ -561,6 +1226,7 @@
       "price": 680,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/gift-classic-800.webp",
@@ -577,6 +1243,7 @@
       "price": 640,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/box-closed-800.webp",
@@ -593,6 +1260,7 @@
       "price": 740,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/box-open-800.webp",
@@ -609,6 +1277,7 @@
       "price": 820,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/box-heart-chenille-800.webp",
@@ -625,6 +1294,7 @@
       "price": 320,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 3,
       "images": [
         "assets/img/products/box-mini-chenille-800.webp",
@@ -641,6 +1311,7 @@
       "price": 760,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 6,
       "images": [
         "assets/img/products/box-crochet-800.webp",
@@ -657,6 +1328,7 @@
       "price": 560,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 7,
       "images": [
         "assets/img/products/custom-gift-800.webp",
@@ -673,6 +1345,7 @@
       "price": 480,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 7,
       "images": [
         "assets/img/products/custom-initial-800.webp",
@@ -689,6 +1362,7 @@
       "price": 590,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 7,
       "images": [
         "assets/img/products/custom-keepsake-800.webp",
@@ -705,6 +1379,7 @@
       "price": 640,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/custom-graduation-chenille-800.webp",
@@ -721,6 +1396,7 @@
       "price": 600,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 5,
       "images": [
         "assets/img/products/custom-colors-chenille-800.webp",
@@ -737,6 +1413,7 @@
       "price": 520,
       "old": null,
       "best": false,
+      "new": false,
       "leadDays": 4,
       "images": [
         "assets/img/products/custom-pair-chenille-800.webp",

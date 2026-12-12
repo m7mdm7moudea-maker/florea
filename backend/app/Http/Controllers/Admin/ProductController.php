@@ -35,7 +35,7 @@ class ProductController extends Controller
     {
         return view('admin.products.form', [
             'tab' => 'products',
-            'product' => new Product(['price' => 0, 'lead_days' => 3, 'visible' => false, 'best' => false, 'category_id' => $request->query('cat')]),
+            'product' => new Product(['price' => 0, 'lead_days' => 3, 'visible' => false, 'best' => false, 'is_new' => true, 'category_id' => $request->query('cat')]),
             'categories' => Category::orderBy('sort')->orderBy('id')->get(),
             'isNew' => true,
         ]);
@@ -46,6 +46,7 @@ class ProductController extends Controller
         $data = $request->validate($this->rules(null), ['id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).']);
         $data['visible'] = false; // a product with no images is never public
         $data['best'] = $request->boolean('best');
+        $data['is_new'] = $request->boolean('is_new');
         $data['images'] = [];
         $data['sort'] = ((int) Product::withTrashed()->max('sort')) + 1;
         $product = Product::create($data);
@@ -72,6 +73,7 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['visible' => self::NO_IMAGE_MSG]);
         }
         $data['best'] = $request->boolean('best');
+        $data['is_new'] = $request->boolean('is_new');
         $product->update($data);
 
         if ($request->expectsJson()) {
@@ -83,13 +85,13 @@ class ProductController extends Controller
 
     public function toggle(Request $request, Product $product)
     {
-        $field = $request->validate(['field' => ['required', Rule::in(['visible', 'best'])]])['field'];
+        $field = $request->validate(['field' => ['required', Rule::in(['visible', 'best', 'is_new'])]])['field'];
         if ($field === 'visible' && ! $product->visible && empty($product->images)) {
             return response()->json(['message' => self::NO_IMAGE_MSG, 'errors' => ['visible' => [self::NO_IMAGE_MSG]]], 422);
         }
         $product->update([$field => ! $product->{$field}]);
 
-        return response()->json(['visible' => (bool) $product->visible, 'best' => (bool) $product->best]);
+        return response()->json(['visible' => (bool) $product->visible, 'best' => (bool) $product->best, 'is_new' => (bool) $product->is_new]);
     }
 
     public function destroy(Request $request, Product $product)

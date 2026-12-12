@@ -100,6 +100,31 @@
   /* ---------- most loved rail ---------- */
   const P = () => FL.catalog.products;
   const txt = k => L() === "ar" ? AR[k] : EN[k];
+  /* ---------- new in: products flagged "new" in the dashboard, two photos each ---------- */
+  let newIO;
+  function renderNew() {
+    /* at most seven, one per category in turn, so the section stays varied; the shop grid has them all */
+    const by = FL.catalog.categories.map(c => P().filter(p => p.new && p.cat === c.id)), list = [], rail = $("#new-rail");
+    for (let i = 0; list.length < 7 && by.some(a => a[i]); i++) by.forEach(a => a[i] && list.length < 7 && list.push(a[i]));
+    $("#new").hidden = !list.length;
+    rail.classList.toggle("is-seven", list.length === 7);
+    rail.innerHTML = list.map((p, i) => cardHTML(p, i, i ? "new" : "lead")).join("");
+    bindCards(rail);
+    /* the second photo is fetched only when its card comes near the screen */
+    if (!("IntersectionObserver" in window)) return;
+    newIO?.disconnect();
+    newIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { newIO.unobserve(e.target); FL.addAlt(e.target); } }), { rootMargin: "200px" });
+    $$(".card-img[data-alt]", rail).forEach(a => newIO.observe(a));
+  }
+  /* ---------- photo bouquets ---------- */
+  const PHOTO_CAT = "photo-bouquets";
+  function renderPhotos() {
+    const list = P().filter(p => p.cat === PHOTO_CAT), rail = $("#photo-rail");
+    $("#photos").hidden = !list.length;
+    rail.innerHTML = list.slice(0, 8).map((p, i) => cardHTML(p, i, "new")).join("");
+    $("#photo-all").parentElement.hidden = list.length <= 4;
+    bindCards(rail);
+  }
   function renderLoved() {
     const list = P().filter(p => p.best);
     $("#loved").hidden = !list.length;
@@ -147,6 +172,13 @@
     if (collapsed) btn.textContent = u().more(list.length - first);
     if (focusFrom) $$(".card h3 a", grid)[focusFrom]?.focus({ preventScroll: true });
   }
+
+  /* used by other sections to open the shop on one category */
+  FL.showCat = id => {
+    if (!P().some(p => p.cat === id)) return false;
+    state.filter = id; more = false; renderShop(); $("#shop").scrollIntoView({ behavior: "smooth" });
+    return true;
+  };
 
   /* ---------- occasions ---------- */
   function renderOcc() {
@@ -216,7 +248,7 @@
     $("#gallery-track").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
   }
   function renderAll() {
-    renderPromo(); renderHero(); renderLoved(); renderCats(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
+    renderPromo(); renderHero(); renderNew(); renderPhotos(); FL.renderLamps?.(); renderLoved(); renderCats(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();
     observeReveals();
   }
 
@@ -237,6 +269,7 @@
 
     $("#grid-more").onclick = () => { const from = $$("#grid .card").length; more = true; renderShop(from); };
     [mqT, mqD].forEach(m => m.addEventListener?.("change", () => renderShop()));
+    $("#photo-all").onclick = () => FL.showCat(PHOTO_CAT);
     $("#occ-prev").onclick = () => scrollRail(-1);
     $("#occ-next").onclick = () => scrollRail(1);
     $("#b-msg").addEventListener("input", updateMsg);
