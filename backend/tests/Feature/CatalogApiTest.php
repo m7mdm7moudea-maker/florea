@@ -43,16 +43,16 @@ class CatalogApiTest extends TestCase
         Artisan::call('florea:import-catalog');
         $repo = $this->repoCatalog();
         Product::find('bouquet-rose')->update(['visible' => false]);
-        Product::find('lamp-tulip')->delete();
+        Product::find('frame-classic')->delete();
         Category::find('shawls')->update(['visible' => false]);
 
         $ids = collect($this->getJson('/api/catalog')->json('products'))->pluck('id');
 
         $this->assertNotContains('bouquet-rose', $ids);
-        $this->assertNotContains('lamp-tulip', $ids);
+        $this->assertNotContains('frame-classic', $ids);
         $this->assertNotContains('shawl-ivory', $ids);
         $expected = collect($repo['products'])->filter(
-            fn ($p) => ! in_array($p['id'], ['bouquet-rose', 'lamp-tulip']) && $p['cat'] !== 'shawls'
+            fn ($p) => ! in_array($p['id'], ['bouquet-rose', 'frame-classic']) && $p['cat'] !== 'shawls'
         )->count();
         $this->assertCount($expected, $ids);
         $this->assertNotContains('shawls', collect($this->getJson('/api/catalog')->json('categories'))->pluck('id'));

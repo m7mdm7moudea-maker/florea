@@ -44,6 +44,7 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules(null), ['id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).']);
+        $data['sub'] = $this->groupOf($data);
         $data['visible'] = false; // a product with no images is never public
         $data['best'] = $request->boolean('best');
         $data['is_new'] = $request->boolean('is_new');
@@ -68,6 +69,7 @@ class ProductController extends Controller
     {
         $data = $request->validate($this->rules($product));
         unset($data['id']);
+        $data['sub'] = $this->groupOf($data);
         $data['visible'] = $request->boolean('visible');
         if ($data['visible'] && empty($product->images)) {
             throw ValidationException::withMessages(['visible' => self::NO_IMAGE_MSG]);
@@ -101,6 +103,14 @@ class ProductController extends Controller
         return $this->done($request, 'اتشال المنتج', url('/admin/products'));
     }
 
+    /** A group only counts inside its own category, so moving a piece to another category clears it. */
+    private function groupOf(array $data): ?string
+    {
+        $sub = $data['sub'] ?? null;
+
+        return isset(config('florea.product_groups')[$data['category_id']][$sub ?? '']) ? $sub : null;
+    }
+
     /** @return array<string, mixed> */
     private function rules(?Product $product): array
     {
@@ -113,6 +123,7 @@ class ProductController extends Controller
             'old_price' => ['nullable', 'integer', 'gt:price', 'max:100000'],
             'lead_days' => ['required', 'integer', 'min:1', 'max:30'],
             'category_id' => ['required', 'string', Rule::exists('categories', 'id')],
+            'sub' => ['nullable', 'string', 'max:30'],
         ];
         if ($product === null) {
             $rules['id'] = ['required', 'string', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'min:2', 'max:60', Rule::unique('products', 'id')];

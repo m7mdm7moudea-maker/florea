@@ -46,11 +46,11 @@ class ShareAndSitemapTest extends TestCase
     public function test_share_page_404_for_hidden_or_missing(): void
     {
         Product::find('bouquet-rose')->update(['visible' => false]);
-        Product::find('lamp-tulip')->delete();
+        Product::find('frame-classic')->delete();
         Category::find('shawls')->update(['visible' => false]);
 
         $this->get('/p/bouquet-rose')->assertNotFound();
-        $this->get('/p/lamp-tulip')->assertNotFound();
+        $this->get('/p/frame-classic')->assertNotFound();
         $this->get('/p/shawl-ivory')->assertNotFound();
         $this->get('/p/no-such-thing')->assertNotFound();
     }

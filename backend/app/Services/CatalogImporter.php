@@ -40,6 +40,7 @@ class CatalogImporter
             foreach (array_values($catalog['products'] ?? []) as $i => $p) {
                 Product::withTrashed()->updateOrCreate(['id' => $p['id']], [
                     'category_id' => $p['cat'],
+                    'sub' => ($p['sub'] ?? '') ?: null,
                     'name_ar' => $p['ar'],
                     'name_en' => $p['en'],
                     'desc_ar' => $p['dAr'] ?? '',

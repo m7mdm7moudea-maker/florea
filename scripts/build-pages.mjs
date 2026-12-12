@@ -40,8 +40,8 @@ const storeLd = lang => ({
   "@context": "https://schema.org", "@type": "OnlineStore", ...STORE, name: brand[lang], alternateName: names(lang),
   slogan: lang === "ar" ? "ورد يزهر للأبد" : "Forever in Bloom", url: `${siteUrl}/`,
   logo: `${siteUrl}/assets/icons/app-regular-512.png`, image: `${siteUrl}/assets/img/og.jpg`,
-  description: lang === "ar" ? "ورد يزهر للأبد. ورد شنيل وأباجورات ورد وبراويز وكروشيه هاند ميد بتتعمل بالطلب في مصر."
-    : "Forever in Bloom. Handmade chenille flowers, flower lamps, keepsake frames and crochet, made to order in Egypt.",
+  description: lang === "ar" ? "ورد يزهر للأبد. ورد شنيل وإكسسوارات وميداليات تكريم وكروشيه هاند ميد بتتعمل بالطلب في مصر."
+    : "Forever in Bloom. Handmade chenille flowers, accessories, award medals and crochet, made to order in Egypt.",
   telephone: PHONE, currenciesAccepted: "EGP", areaServed: { "@type": "Country", name: lang === "ar" ? "مصر" : "Egypt" }
 });
 const homeLd = lang => [
@@ -51,6 +51,20 @@ const homeLd = lang => [
 ].join("\n");
 const faqLd = lang => ({ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: lang,
   mainEntity: UI[lang].faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+
+/* ---------- the menu: the same seven entries in the header and the phone drawer of every page ---------- */
+const { GROUPS, FAMILIES } = win.FL;
+const AR_MENU = { m_bouquets: "بوكيهات ورد", m_accessories: "إكسسوارات", m_medals: "ميداليات تكريم", "m_crochet-all": "كروشيه", "m_gifts-all": "هدايا وبوكسات", m_all: "الكل",
+  g_small: "صغير", g_medium: "وسط", g_large: "كبير", g_box: "في بوكس وسلة", g_mix: "ميكس جوري وتوليب", g_hair: "إكسسوارات شعر", g_keys: "ميداليات مفاتيح", g_brooches: "بروشات وأساور", g_favors: "فواصل وتوزيعات",
+  g_graduation: "تخرج", g_quran: "حفظ القرآن", g_sports: "بطولات رياضية", g_named: "بالاسم والتاريخ",
+  "c_photo-bouquets": "بوكيهات بالصور", c_winter: "سكارفات وجوانتيات", c_bags: "شنط وجرابات", c_books: "أغلفة وفواصل كتب", c_shawls: "شالات", c_plush: "دباديب", c_crochet: "ورد كروشيه", "c_gift-boxes": "علب هدايا", c_frames: "براويز بتفاصيلك", c_pots: "ورد في أصيص" };
+const EXTRA = { bouquets: ["photo-bouquets"] }; // categories listed under another one
+const shelfLink = (key, cat, sub = "") => `<a href="./?cat=${cat}${sub && `&amp;sub=${sub}`}#shop" data-cat="${cat}"${sub && ` data-sub="${sub}"`} data-i18n="${key}">${AR_MENU[key]}</a>`;
+const SHELVES = ["bouquets", "accessories", "medals", "crochet-all", "gifts-all"].map(id => [id, [...(GROUPS[id] || []).map(s => shelfLink(`g_${s}`, id, s)), ...(FAMILIES[id] || EXTRA[id] || []).map(c => shelfLink(`c_${c}`, c))]]);
+const menuTail = at => `<a href="${at}#occasions" data-i18n="nav_occasions">المناسبات</a>`, customLink = at => `<a href="${at}#custom" data-i18n="nav_custom">صمّم هديتك</a>`;
+const list = links => `<ul>${links.map(l => `<li>${l}</li>`).join("")}</ul>`;
+const fillMenu = (html, at) => fill(fill(html, "menu", `\n<ul class="menu">${[...SHELVES.map(([id, links]) => `\n<li>${shelfLink(`m_${id}`, id)}${list(links)}</li>`), `\n<li>${menuTail(at)}</li>`, `\n<li>${customLink(at)}</li>`].join("")}\n</ul>`),
+  "drawer", `${SHELVES.map(([id, links]) => `\n<details name="drawer"><summary><span data-i18n="m_${id}">${AR_MENU[`m_${id}`]}</span></summary>${list([shelfLink("m_all", id), ...links])}</details>`).join("")}\n${menuTail(at)}\n${customLink(at)}\n`);
 
 /* ---------- marked parts ---------- */
 const fill = (html, name, content) => {
@@ -91,7 +105,7 @@ function toEnglish(html, path, m) {
   html = swap(html, /<html lang="ar" dir="rtl"/, '<html lang="en" dir="ltr"');
   html = swap(html, /<meta charset="utf-8">(?:\s*<base [^>]*>)?/, `<meta charset="utf-8">\n<base href="../${at.replace(/[^/]+\//g, "../")}">`);
   html = setHead(html, "en", path, m);
-  html = html.replace(/(<(\w+)\b[^>]*\bdata-i18n="(\w+)"[^>]*>)[\s\S]*?(<\/\2>)/g, (_, open, tag, k, close) => open + t(k) + close)
+  html = html.replace(/(<(\w+)\b[^>]*\bdata-i18n="([\w-]+)"[^>]*>)[\s\S]*?(<\/\2>)/g, (_, open, tag, k, close) => open + t(k) + close)
     .replace(/<[^>]*\bdata-i18n-aria="(\w+)"[^>]*>/g, (tag, k) => tag.replace(/aria-label="[^"]*"/, `aria-label="${esc(t(k))}"`))
     .replace(/<[^>]*\bdata-i18n-ph="(\w+)"[^>]*>/g, (tag, k) => tag.replace(/placeholder="[^"]*"/, `placeholder="${esc(t(k))}"`))
     .replace(/alt="[^"]*" data-en-alt="([^"]*)"/g, 'alt="$1"');
@@ -131,7 +145,7 @@ ${steps}
 <h2>عن الشحن</h2>
 <p>الشحن غالبًا من ٧٠ لـ ١٢٠ جنيه حسب المحافظة وحجم القطعة. بنأكدلك المبلغ على واتساب قبل ما تدفع العربون.</p>
 <h2>مدة التنفيذ والتوصيل</h2>
-<p>التجهيز من ٣ لـ ١٠ أيام بعد العربون، والمدة مكتوبة في صفحة كل منتج. الهدية اللي من تصميمك بتاخد حوالي ٧ أيام.</p>
+<p>التجهيز من يومين لـ ١٠ أيام بعد العربون، والمدة مكتوبة في صفحة كل منتج. الهدية اللي من تصميمك بتاخد حوالي ٧ أيام.</p>
 <p>التوصيل بعد التجهيز من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول.</p>
 <h2>الإلغاء والاستبدال</h2>
 <p>لو لغيت قبل ما نبدأ الشغل، العربون بيرجعلك كامل. بعد ما نبدأ مش بيرجع، لأن القطعة بتتعمل مخصوص ليك.</p>
@@ -149,7 +163,7 @@ ${steps}
 <h2>Shipping</h2>
 <p>Shipping is usually EGP 70 to 120, depending on the governorate and the size of the piece, and we confirm the amount on WhatsApp before you pay the deposit.</p>
 <h2>Making and delivery time</h2>
-<p>We need 3 to 10 days to make a piece after the deposit, and each product page gives its own time. A gift of your own design takes about 7 days.</p>
+<p>We need 2 to 10 days to make a piece after the deposit, and each product page gives its own time. A gift of your own design takes about 7 days.</p>
 <p>Delivery after that takes 3 to 10 days, depending on the governorate. If your date is close, tell us first.</p>
 <h2>Cancelling and exchanges</h2>
 <p>If you cancel before we start, you get the whole deposit back. Once we have started it is not refundable, because the piece is being made just for you.</p>
@@ -163,12 +177,12 @@ ${steps}
   },
   "about/": {
     type: "AboutPage",
-    ar: { h1: "عن فلوريا", title: "عن فلوريا: ورد شنيل وهدايا هاند ميد في مصر", desc: "فلوريا للورد والهدايا هاند ميد: متجر أونلاين في مصر لورد الشنيل وأباجورات الورد والبراويز والكروشيه، وكل قطعة بتتعمل بالإيد حسب الطلب." },
-    en: { h1: "About Floréa", title: "About Floréa: handmade chenille flowers and gifts in Egypt", desc: "Floréa Handmade Flowers & Gifts is an online store in Egypt for chenille flowers, flower lamps, frames and crochet, every piece handmade to order." },
+    ar: { h1: "عن فلوريا", title: "عن فلوريا: ورد شنيل وهدايا هاند ميد في مصر", desc: "فلوريا للورد والهدايا هاند ميد: متجر أونلاين في مصر لورد الشنيل والإكسسوارات وميداليات التكريم والكروشيه، وكل قطعة بتتعمل بالإيد حسب الطلب." },
+    en: { h1: "About Floréa", title: "About Floréa: handmade chenille flowers and gifts in Egypt", desc: "Floréa Handmade Flowers & Gifts is an online store in Egypt for chenille flowers, accessories, award medals and crochet, every piece handmade to order." },
     body: (lang, home) => {
       const imgs = [...home.matchAll(/<img src="assets\/img\/scenes\/make-\d\.webp"[^>]*>/g)].map(m => m[0]).join("\n");
       const kinds = categories.filter(c => products.some(p => p.cat === c.id)).map(c => `<li><a href="${dir(lang)}?cat=${c.id}#shop">${esc(c[lang])}</a></li>`).join("\n");
-      return lang === "ar" ? `<p>فلوريا بدأت بفكرة بسيطة: إن تفصيلة صغيرة تقدر تخلّي الهدية أقرب للقلب. بنبدأ بفكرتك، ونحوّلها بإيدينا لبوكيه أو أباجورة ورد أو برواز أو هدية شبه الشخص اللي اخترته.</p>
+      return lang === "ar" ? `<p>فلوريا بدأت بفكرة بسيطة: إن تفصيلة صغيرة تقدر تخلّي الهدية أقرب للقلب. بنبدأ بفكرتك، ونحوّلها بإيدينا لبوكيه أو ميدالية أو برواز أو هدية شبه الشخص اللي اخترته.</p>
 <p>كل قطعة بتتعمل مخصوص: بنسمعك الأول، نختار الألوان سوا، ونكون صريحين معاك في الخامات والمواعيد.</p>
 <h2>إزاي الوردة بتتعمل</h2>
 <p>الشنيل سلك ملفوف بوبر ناعم. بنختار اللون، بنتني البتلات واحدة واحدة بالإيد، بنجمّع القلب والساق والورق، وبعدها نلفّ البوكيه بالورق والشريط وكارت بكلامك. عشان كده مفيش وردتين زي بعض بالظبط.</p>
@@ -226,18 +240,19 @@ function docPage(shell, home, lang, path) {
 }
 
 const EN_HEAD = {
-  home: { title: "Floréa | Forever in Bloom - Handmade flowers & gifts", desc: "Floréa: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order in Egypt.", og: "Forever in Bloom. Handmade gifts, made to order in Egypt." },
+  home: { title: "Floréa | Forever in Bloom - Handmade flowers & gifts", desc: "Floréa: chenille bouquets, accessories, award medals and crochet, handmade to order in Egypt.", og: "Forever in Bloom. Handmade gifts, made to order in Egypt." },
   product: { title: "Floréa | Handmade flowers & gifts", desc: "Floréa: handmade flowers and gifts, made to order in Egypt.", og: "Handmade flowers and gifts, made to order in Egypt." }
 };
 
 /** Every written page: { "index.html": html, "en/index.html": html, … } with \n line ends. */
 export function buildPages() {
   const src = f => read(f).replace(/\r\n/g, "\n");
-  const home = src("index.html"), template = src("product.html");
+  const home = fillMenu(src("index.html"), ""), template = fillMenu(src("product.html"), "./");
   const enHome = toEnglish(home, "", EN_HEAD.home);
   const out = {
     "index.html": fillHome(home, "ar"),
     "product.html": fillTemplate(template, "ar"),
+    "track.html": fillMenu(src("track.html"), "./"),
     "en/index.html": fillHome(enHome, "en").replace(/(<li><a href=")products\//g, "$1en/products/"),
     "en/product.html": fillTemplate(toEnglish(template, "product.html", EN_HEAD.product), "en")
   };

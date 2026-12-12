@@ -17,15 +17,20 @@
     promo: "Offers", mainnav: "Main navigation", logo: "Floréa", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
     workshop: "From the workshop", links: "Links", wa: "WhatsApp", ig: "Instagram", close: "Close",
     nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
+    m_bouquets: "Bouquets", m_accessories: "Accessories", m_medals: "Award medals", "m_crochet-all": "Crochet", "m_gifts-all": "Gifts & boxes", m_all: "See all", subs: "Groups",
+    g_small: "Small", g_medium: "Medium", g_large: "Large", g_box: "Box & basket", g_mix: "Roses & tulips",
+    g_hair: "Hair accessories", g_keys: "Keyrings", g_brooches: "Brooches & wristbands", g_favors: "Bookmarks & favours",
+    g_graduation: "Graduation", g_quran: "Quran completion", g_sports: "Sports days", g_named: "Name & date",
+    "c_photo-bouquets": "Photo bouquets", c_winter: "Scarves & mitts", c_bags: "Bags & pouches", c_books: "Book covers & marks", c_shawls: "Shawls", c_plush: "Plushies", c_crochet: "Crochet flowers", "c_gift-boxes": "Gift boxes", c_frames: "Frames", c_pots: "Potted flowers",
     hero_eyebrow: "Handmade to order in Egypt",
     hero_title: "Forever <em>in Bloom</em>",
-    hero_sub: "We shape chenille flowers by hand and make flower lamps, frames and crochet in the colours and details you choose.",
+    hero_sub: "We shape chenille flowers by hand and make accessories, award medals and crochet in the colours and details you choose.",
     hero_cta: "Explore the gifts", hero_cta2: "Choose your details",
     t1: "Handmade", t1s: "Each piece is made when you order", t2: "Your colours, your words", t2s: "Pick the palette, write the card",
     t3: "Chenille & crochet", t3s: "They don't wilt like fresh flowers", t4: "Shipping by governorate", t4s: "Choose yours at checkout; we confirm details on WhatsApp",
     cats_eyebrow: "Shop by kind", cats_title: "Find a gift that feels like them",
     cats: "Shop by kind", shop_title: "Most loved", shop_note: "Prices in Egyptian pounds. Every piece can be made in your colours.",
-    new_eyebrow: "Just in", new_title: "The world's favourite flowers, handmade", new_sub: "Roses, orchids, crochet plushies, scarves and bags, fresh from the workshop. Any piece can be made in your colours.", sort: "Sort gifts",
+    new_eyebrow: "Just in", new_title: "Roses, accessories and medals", new_sub: "Bouquets in every size, hair clips and letter keyrings, and medals for graduations, Quran completion and sports days. All in your colours.", sort: "Sort gifts",
     lamp_eyebrow: "Flower lamps", lamp_title: "Switch it on", lamp_sub: "A flower on the bedside table by day, a warm, quiet light by night.", lamp_cta: "See all the lamps", lamp_switch: "Lamp light", lamp_pick: "Choose a lamp",
     ph_eyebrow: "Photo bouquets", ph_title: "Your photos among the flowers", ph_sub: "Send us your pictures. We print them and set them between chenille flowers in one bouquet.", ph_all: "All photo bouquets",
     bloom: "Watch the flower open", mk_eyebrow: "From the workshop", mk_title: "From wire to flower", mk_sub: "Every petal is a chenille stem we bend by hand, so no two flowers are exactly alike.",
@@ -42,7 +47,7 @@
     s3: "Confirm with a deposit", s3p: "50% now, the rest on delivery. We confirm the other details with you on WhatsApp.", s4: "Receive and smile", s4p: "We confirm the delivery date and method with you on WhatsApp.",
     how_more: "Ordering, deposit and shipping in full",
     st_eyebrow: "Our story", st_title: "Someone in every fold",
-    st_p1: `${BRAND.en} started with a simple idea: the right little detail can make a gift mean something. You bring the idea and we shape it by hand into a bouquet, a flower lamp, a frame or a keepsake that fits one person.`,
+    st_p1: `${BRAND.en} started with a simple idea: the right little detail can make a gift mean something. You bring the idea and we shape it by hand into a bouquet, a medal, a frame or a keepsake that fits one person.`,
     st_more: "More about us",
     st_cta: "See our work on Instagram",
     faq_eyebrow: "FAQ", faq_title: "Before you ask", faq_sub: "Can't find your question? Message us on WhatsApp.", faq_more: "All questions and answers",
@@ -69,19 +74,23 @@
     ["نوفمبر", "November", "كرايزنتم", "Chrysanthemum", "صحوبية وفرحة", "Friendship and cheer"],
     ["ديسمبر", "December", "نرجس أبيض", "Narcissus", "أمل", "Hope"]
   ];
+  /* the shop's shelves: groups inside a category (product `sub`, same ids as config florea.product_groups) and several categories under one name.
+     The menu (scripts/build-pages.mjs) and the buttons above the grid (app.js) both follow this; the words are m_, g_ and c_ above and in the menu */
+  const GROUPS = { bouquets: ["small", "medium", "large", "box", "mix"], accessories: ["hair", "keys", "brooches", "favors"], medals: ["graduation", "quran", "sports", "named"] };
+  const FAMILIES = { "crochet-all": ["winter", "bags", "books", "shawls", "plush", "crochet"], "gifts-all": ["gift-boxes", "frames", "pots"] };
   const AR = {}; // filled from the HTML on load
   const UI = {
     ar: { all: "الكل", allGifts: "كل الهدايا", sortBest: "ترشيحاتنا", sortNew: "الجديد الأول", sortLow: "السعر من الأقل", sortHigh: "السعر من الأعلى", more: n => `اعرض هدايا كمان (فاضل ${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", isNew: "جديد", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
       deposit: p => `العربون (${Number(p).toLocaleString("ar-EG")}٪)`, colors: "الألوان", card: "الكارت", remove: "شيل", copied: "اتنسخ الطلب، ابعته لنا على انستجرام", copyFail: "ماقدرناش ننسخ الطلب تلقائي. انسخ النص اللي تحت بإيدك وابعته لنا على انستجرام.",
       searchTitle: "دوّر على هديتك", favTitle: "مفضّلتك", close: "اقفل", favItem: "المفضّلة",
-      searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «لمبة»، وهنوريك الهدايا المناسبة.",
+      searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «ميدالية»، وهنوريك الهدايا المناسبة.",
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
       count: n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} نتايج` : `${n.toLocaleString("ar-EG")} نتيجة`,
       pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك بالكود والموبايل.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
       faq: [
         ["الورد بيدبل؟", "الشنيل والكروشيه مش بيدبلوا زي الورد الطبيعي. وللحفاظ عليهم، خليهم بعيد عن المية والشمس المباشرة."],
         ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، وبنأكد التفاصيل معاك على واتساب."],
-        ["الطلب بياخد قد إيه؟", "التجهيز من ٣ لـ ١٠ أيام بعد العربون، والمدة مكتوبة في صفحة كل منتج. وبعدها التوصيل من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول."],
+        ["الطلب بياخد قد إيه؟", "التجهيز من يومين لـ ١٠ أيام بعد العربون، والمدة مكتوبة في صفحة كل منتج. وبعدها التوصيل من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول."],
         ["الشحن بكام؟", "الشحن غالبًا من ٧٠ لـ ١٢٠ جنيه حسب المحافظة وحجم القطعة. بنأكدلك المبلغ على واتساب قبل ما تدفع العربون."],
         ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ والباقي عند الاستلام، وبنقولك طرق الدفع المتاحة وقت التأكيد."],
         ["لو لغيت الطلب العربون بيرجع؟", "لو لغيت قبل ما نبدأ الشغل، العربون بيرجعلك كامل. بعد ما نبدأ مش بيرجع، لأن القطعة بتتعمل مخصوص ليك."],
@@ -94,14 +103,14 @@
     en: { all: "All", allGifts: "All gifts", more: n => `Show more gifts (${n} left)`, sortBest: "Featured", sortNew: "Newest first", sortLow: "Price: low to high", sortHigh: "Price: high to low", best: "Most loved", isNew: "New", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
       deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram", copyFail: "We couldn't copy your order automatically. Copy the text below yourself and send it to us on Instagram.",
       searchTitle: "Find your gift", favTitle: "Your favourites", close: "Close", favItem: "Favourite",
-      searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “lamp”, and we'll show matching gifts.",
+      searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “medal”, and we'll show matching gifts.",
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
       count: n => n === 1 ? "1 result" : `${n} results`,
       pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order with the code and your mobile.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
       faq: [
         ["Do the flowers wilt?", "Chenille and crochet don't wilt like fresh flowers. To look after them, keep them away from water and direct sun."],
         ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we confirm the details with you on WhatsApp."],
-        ["How long does it take?", "We need 3 to 10 days to make it after the deposit, and each product page gives its own time. Delivery then takes 3 to 10 days, depending on the governorate. If your date is close, tell us first."],
+        ["How long does it take?", "We need 2 to 10 days to make it after the deposit, and each product page gives its own time. Delivery then takes 3 to 10 days, depending on the governorate. If your date is close, tell us first."],
         ["How much is shipping?", "Shipping is usually EGP 70 to 120, depending on the governorate and the size of the piece, and we confirm the amount on WhatsApp before you pay the deposit."],
         ["How do I pay?", "A 50% deposit confirms the order and the rest is paid on delivery. We tell you the available payment methods when we confirm."],
         ["Do I get the deposit back if I cancel?", "If you cancel before we start, you get the whole deposit back. Once we have started it is not refundable, because the piece is being made just for you."],
@@ -128,7 +137,7 @@
   }
   const state = {
     lang: document.documentElement && document.documentElement.lang === "en" ? "en" : "ar", /* the head script settles it: a page in its own language keeps it, the others follow fl-lang */
-    filter: "all",
+    filter: "all", sub: "",
     cart: readCart(),
     build: { type: null, colors: [], occ: null },
     modal: null, qty: 1
@@ -174,7 +183,7 @@
   const LIVE = location.hostname === new URL(window.FLOREA.siteUrl).hostname;
   const root = () => L() === "en" ? "en/" : "./"; /* English pages live under en/ with the same names */
   const productUrl = (id, query = "") => root() + (LIVE ? `products/${encodeURIComponent(id)}.html${query && "?" + query}` : `product.html?id=${encodeURIComponent(id)}${query && "&" + query}`);
-  /* a place on the home page: home("#shop"), home("?cat=lamps#shop"). Already there, "#shop" keeps the address, so nothing reloads */
+  /* a place on the home page: home("#shop"), home("?cat=frames#shop"). Already there, "#shop" keeps the address, so nothing reloads */
   const home = to => to[0] === "#" && $("#shop") ? location.pathname + location.search + to : root() + to;
   const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
   /* a second, different photo (the "-square" file is only a crop of the first one) */
@@ -424,9 +433,14 @@
     $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };
     const closeMenu = back => { const n = $("#drawer-nav"); if (!n.classList.contains("open")) return; n.classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); if (back) $("#menu-btn").focus(); };
     $$("#drawer-nav a").forEach(a => a.addEventListener("click", () => { $("#drawer-nav").classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); }));
+    /* on the home page a shelf opens in place; elsewhere the link goes there */
+    $$("#header a[data-cat]").forEach(a => a.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || !FL.showCat || !FL.showCat(a.dataset.cat, a.dataset.sub)) return;
+      e.preventDefault(); a.blur(); /* closes the dropdown */
+    }));
     $("#cart-btn").onclick = openCart;
     $$("[data-close-cart]").forEach(b => b.onclick = closeCart);
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#cart").classList.contains("open")) closeCart(); else closeMenu(true); } trapTab(e); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#cart").classList.contains("open")) closeCart(); else { closeMenu(true); document.activeElement?.closest?.(".nav") && document.activeElement.blur(); } } trapTab(e); });
     /* every order goes through FL.submitOrder (order.js): it opens the WhatsApp window on this click, registers the order, then fills the window in */
     $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) FL.submitOrder("wa"); });
     $("#copy-order").onclick = () => { if (validCart()) FL.submitOrder("ig"); };
@@ -459,6 +473,6 @@
     render();
   }
 
-  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
+  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
     MONTHS, productUrl, home, altOf, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

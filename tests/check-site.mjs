@@ -148,7 +148,33 @@ check('catalog-size', () => {
     const n = c.products.filter(p => p.cat === cat.id).length;
     if (n < 3) errors.push(`category ${cat.id} has ${n} products (min 3)`);
   }
-  if (c.categories.length !== 13) errors.push(`expected 13 categories, got ${c.categories.length}`);
+  if (c.categories.length !== 14) errors.push(`expected 14 categories, got ${c.categories.length}`);
+  return errors;
+});
+
+/* the groups are named in three places: common.js (the shop), config florea.product_groups (the dashboard) and the menu. All must agree, and no menu link may open an empty shelf */
+check('menu-shelves', () => {
+  const errors = [], c = catalog(), win = { FL: {} };
+  new Function('window', 'location', read('assets/js/config.js'))(win, { hostname: '' });
+  new Function('window', 'document', 'location', read('assets/js/common.js'))(win, {}, { hostname: '' });
+  const { GROUPS, FAMILIES } = win.FL, php = read('backend/config/florea.php').match(/'product_groups' => \[([\s\S]*?)\n    \],/)[1];
+  const dash = Object.fromEntries([...php.matchAll(/'([\w-]+)' => \[(.*)\],/g)].map(m => [m[1], [...m[2].matchAll(/'(\w+)' =>/g)].map(x => x[1])]));
+  if (JSON.stringify(dash) !== JSON.stringify(GROUPS)) errors.push('config florea.product_groups and GROUPS in common.js differ');
+  for (const p of c.products) if (p.sub && !(GROUPS[p.cat] || []).includes(p.sub)) errors.push(`${p.id}: group ${p.sub} is not in ${p.cat}`);
+  for (const f of ['index.html', 'product.html', 'track.html', 'en/index.html']) {
+    const links = [...read(f).matchAll(/data-cat="([\w-]+)"(?: data-sub="(\w+)")? data-i18n/g)];
+    if (links.length < 40) errors.push(`${f}: the menu has ${links.length} links`);
+    for (const [, cat, sub] of links) if (!c.products.some(p => (FAMILIES[cat] || [cat]).includes(p.cat) && (!sub || p.sub === sub))) errors.push(`${f}: nothing on the shelf ${cat} ${sub || ''}`);
+  }
+  return errors;
+});
+
+/* the first popup: not while tracking an order, remembers its last time, and reads its prices from the catalog */
+check('offer', () => {
+  const s = read('assets/js/offer.js'), errors = [], id = s.match(/ID = "([\w-]+)"/)[1], p = catalog().products.find(x => x.id === id);
+  if (!p || !(p.old > p.price)) errors.push(`${id} must be in the catalog with an old price`);
+  if (read('track.html').includes('offer.js')) errors.push('track.html must not load offer.js');
+  for (const f of ['index.html', 'product.html']) if (!read(f).includes('offer.js')) errors.push(`${f} must load offer.js`);
   return errors;
 });
 

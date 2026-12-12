@@ -42,6 +42,7 @@ class CatalogExporter
                 ->map(fn ($p) => [
                     'id' => $p->id,
                     'cat' => $p->category_id,
+                    'sub' => (string) $p->sub,
                     'ar' => $p->name_ar,
                     'en' => $p->name_en,
                     'dAr' => $p->desc_ar,

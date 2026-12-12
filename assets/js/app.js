@@ -11,11 +11,11 @@
   }
 
   /* ---------- hero ---------- */
-  const BASE = ["flower-table", "chenille-tulips", "gift-arrangement", "makers-studio", "seasonal-gifting"];
+  const BASE = ["flower-box", "chenille-tulips", "gift-arrangement", "makers-studio", "seasonal-gifting"];
   /* an active season adds its occasion photo as slide 2 (theme.js sets FL.theme before the first render) */
   const seasonSlides = () => FL.theme && FL.theme.occ ? [BASE[0], "occ:" + FL.theme.occ, ...BASE.slice(1)] : BASE;
   /* bright photos carry dark text (style: .hero.is-light) */
-  const LIGHT = ["flower-table"];
+  const LIGHT = ["flower-box"];
   const heroTone = () => $(".hero").classList.toggle("is-light", LIGHT.includes(SLIDES[slide]));
   let SLIDES = BASE, slide = 0, slideTimer, heroMore = false, hovering = false, paused = false;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -116,8 +116,7 @@
     $$("#daily-rail a").forEach(a => a.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      state.filter = a.dataset.go; extra = 0; renderShop();
-      $("#shop").scrollIntoView({ behavior: "smooth" });
+      FL.showCat(a.dataset.go);
     });
   }
   /* ---------- photo bouquets ---------- */
@@ -148,10 +147,23 @@
       + FL.catalog.categories.map(c => { const own = freshFirst(P().filter(p => p.cat === c.id)); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(own[0])) : ""; }).join("");
     const n = $$("#cat-rail .cat").length;
     $("#cat-rail").style.setProperty("--cols", n > 11 ? Math.ceil(n / 2) : n);
-    $$("#cat-rail .cat").forEach(b => b.onclick = () => { state.filter = b.dataset.cat; extra = 0; renderShop(); });
+    $$("#cat-rail .cat").forEach(b => b.onclick = () => openShelf(b.dataset.cat));
   }
 
   /* ---------- shop grid ---------- */
+  const openShelf = (id, sub = "") => { state.filter = id; state.sub = sub; extra = 0; renderShop(); };
+  /* what the open shelf holds: one category, or several under one name */
+  const shelf = (id = state.filter) => FL.FAMILIES[id] || [id];
+  const inShelf = (id, sub) => P().filter(p => shelf(id).includes(p.cat) && (!sub || p.sub === sub));
+  /* buttons above the grid: the groups inside a category, or the categories of a family. Empty ones are left out */
+  function renderSubs() {
+    const f = state.filter, box = $("#grid-subs"), family = Object.keys(FL.FAMILIES).find(k => k === f || FL.FAMILIES[k].includes(f));
+    const list = family ? FL.FAMILIES[family].filter(c => inShelf(c).length).map(c => [c, "", tx(catOf(c))])
+      : (FL.GROUPS[f] || []).filter(s => inShelf(f, s).length).map(s => [f, s, txt("g_" + s)]);
+    box.hidden = list.length < 2;
+    box.innerHTML = box.hidden ? "" : [[family || f, "", u().all], ...list].map(([c, s, l]) => `<button type="button" data-cat="${esc(c)}" data-sub="${esc(s)}" aria-pressed="${c === f && s === state.sub}">${esc(l)}</button>`).join("");
+    $$("button", box).forEach((b, i) => b.onclick = () => { openShelf(b.dataset.cat, b.dataset.sub); $$("button", box)[i]?.focus({ preventScroll: true }); });
+  }
   const mqT = matchMedia("(min-width:768px)"), mqD = matchMedia("(min-width:1100px)");
   const cols = () => mqD.matches ? 4 : mqT.matches ? 3 : 2;
   /* the grid grows by STEP pieces per tap, so a long catalog never lands on a phone in one go */
@@ -179,26 +191,27 @@
   function renderShop(focusFrom) {
     const all = state.filter === "all", c = cols(), feat = all && c === 4 && !sort;
     const first = (feat || c === 3 ? 9 : c === 4 ? 12 : 8) + extra;
-    const list = all ? allOrder() : freshFirst(P().filter(p => p.cat === state.filter));
+    const list = all ? allOrder() : freshFirst(inShelf(state.filter, state.sub));
+    renderSubs();
     if (sort) list.sort(SORTS[sort]);
     const collapsed = list.length > first + 2, shown = collapsed ? list.slice(0, first) : list;
     $$("#cat-rail .cat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.filter));
-    $("#grid-title").textContent = all ? u().allGifts : tx(catOf(state.filter));
+    $("#grid-title").textContent = all ? u().allGifts : state.sub ? txt("g_" + state.sub) : FL.FAMILIES[state.filter] ? txt("m_" + state.filter) : tx(catOf(state.filter));
     $("#grid-count").textContent = u().items(list.length);
     const grid = $("#grid"), rem = (shown.length + (feat ? 3 : 0)) % c;
     grid.innerHTML = shown.map((p, i) => cardHTML(p, focusFrom ? Math.max(0, i - focusFrom) : i, feat && !i ? "feat" : "")).join("") + (collapsed ? "" : customTile(rem ? c - rem : c));
     if (focusFrom) $$(".card", grid).slice(0, focusFrom).forEach(el => el.classList.remove("enter"));
     bindCards(grid);
-    $(".card-custom", grid)?.addEventListener("click", () => { if (!all) { state.build.type = state.filter; renderBuilder(); } });
+    $(".card-custom", grid)?.addEventListener("click", () => { if (catOf(state.filter)) { state.build.type = state.filter; renderBuilder(); } });
     const btn = $("#grid-more"); btn.hidden = !collapsed;
     if (collapsed) btn.textContent = u().more(list.length - first);
     if (focusFrom) $$(".card h3 a", grid)[focusFrom]?.focus({ preventScroll: true });
   }
 
-  /* used by other sections to open the shop on one category */
-  FL.showCat = id => {
-    if (!P().some(p => p.cat === id)) return false;
-    state.filter = id; extra = 0; renderShop(); $("#shop").scrollIntoView({ behavior: "smooth" });
+  /* used by the menu and other sections to open the shop on one shelf */
+  FL.showCat = (id, sub = "") => {
+    if (!inShelf(id, sub).length) return false;
+    openShelf(id, sub); $(".grid-head").scrollIntoView({ behavior: "smooth" });
     return true;
   };
 
@@ -271,7 +284,6 @@
       ["life-workspace", "ترابيزة الشغل: فازة ورد موف وبكر خيط وورق تغليف", "The worktable: a vase of purple flowers, thread and wrapping paper"],
       ["life-unbox", "علبة هدية مفتوحة فيها تلات توليبات بنفسجي وأبيض وكارت", "An open gift box with three purple and white tulips and a card"],
       ["life-crochet", "إيدين بتشتغل كروشيه بخيط ليلكي وكريمي", "Hands crocheting with lilac and cream yarn"],
-      ["life-bedside", "أباجورة على شكل توليبة منوّرة جنب السرير", "A glowing tulip lamp on a bedside table"],
       ["life-wrap", "إيدين بتلفّ علبة هدية بورق كريمي", "Hands wrapping a gift box in cream paper"],
       ["life-detail", "توليبة شنيل وردي من قريب", "A pink chenille tulip up close"],
       ["life-receive", "إيد بتسلّم علبة ورد وردي وبرقوقي بشريطة", "A box of pink and plum flowers with a ribbon, handed over"],
@@ -312,8 +324,8 @@
     $("#b-msg").addEventListener("input", updateMsg);
     $("#builder").addEventListener("submit", sendBuilder);
 
-    const qc = new URLSearchParams(location.search).get("cat");
-    if (qc && catOf(qc)) state.filter = qc;
+    const q = new URLSearchParams(location.search), qc = q.get("cat"), qs = q.get("sub") || "";
+    if (qc && inShelf(qc).length) { state.filter = qc; state.sub = (FL.GROUPS[qc] || []).includes(qs) && inShelf(qc, qs).length ? qs : ""; }
     applyLang();
     goSlide(0);
     const hero = $(".hero");
@@ -325,7 +337,7 @@
     hero.addEventListener("focusout", e => { if (!hero.contains(e.relatedTarget)) { hovering = false; startTimer(); } });
     reduceMotion.addEventListener?.("change", startTimer);
     /* cross-page anchors (#custom, #shop, ?cat=..#shop): the browser scrolled before the async content rendered, so scroll again now */
-    const hashEl = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const hashEl = state.filter !== "all" && location.hash === "#shop" ? $(".grid-head") : location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (hashEl) requestAnimationFrame(() => requestAnimationFrame(() => hashEl.scrollIntoView({ block: "start", behavior: "instant" })));
     if (document.readyState === "complete") addMoreSlides(); else addEventListener("load", () => setTimeout(addMoreSlides, 300), { once: true });
   }

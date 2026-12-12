@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Occasion;
 use App\Models\Product;
 use App\Services\CatalogExporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +15,10 @@ class DecemberProductsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites', '2026_12_12_000008_add_everyday_crochet'];
+    /** Fills the product groups too, so on a real shop it always runs after the others. */
+    private const LATEST = '2026_12_12_000009_add_accessories_and_medals';
+
+    private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites', '2026_12_12_000008_add_everyday_crochet', self::LATEST];
 
     private function runMigration(string $name): void
     {
@@ -26,21 +30,22 @@ class DecemberProductsTest extends TestCase
         $repo = json_decode(file_get_contents(base_path('../data/catalog.json')), true);
         foreach (self::MIGRATIONS as $name) {
             Artisan::call('florea:import-catalog');
-            Product::where('is_new', true)->forceDelete();
-            Category::whereIn('id', ['pots', 'plush', 'winter', 'bags', 'books'])->delete();
+            Product::where('is_new', true)->orWhereIn('category_id', ['accessories', 'medals'])->forceDelete();
+            Category::whereIn('id', ['accessories', 'medals'])->delete();
             Product::find('bouquet-tulip')->update(['price' => 999, 'visible' => false]);
-            Product::find('lamp-tulip')->delete();
+            Product::find('frame-classic')->delete();
 
             $this->runMigration($name);
             $this->runMigration($name); // harmless when repeated
+            $this->runMigration(self::LATEST);
 
             $this->assertSame(count($repo['products']), Product::withTrashed()->count());
             $tulip = Product::find('bouquet-tulip');
             $this->assertSame(999, (int) $tulip->price);
             $this->assertFalse($tulip->visible);
-            $this->assertNull(Product::find('lamp-tulip'));
+            $this->assertNull(Product::find('frame-classic'));
 
-            Product::withTrashed()->find('lamp-tulip')->restore();
+            Product::withTrashed()->find('frame-classic')->restore();
             $tulip->update(['price' => collect($repo['products'])->firstWhere('id', 'bouquet-tulip')['price'], 'visible' => true]);
             $this->assertSame($repo, json_decode(app(CatalogExporter::class)->toJson(), true));
         }
@@ -49,10 +54,10 @@ class DecemberProductsTest extends TestCase
     public function test_the_new_mark_moves_to_the_latest_batch(): void
     {
         Artisan::call('florea:import-catalog');
-        Product::where('id', 'glow-lily')->update(['is_new' => true]);
+        Product::where('id', 'bouquet-grand')->update(['is_new' => true]);
         $this->runMigration(self::MIGRATIONS[1]);
-        $this->assertFalse(Product::find('glow-lily')->is_new);
-        $this->assertTrue(Product::find('bouquet-grand')->is_new);
+        $this->assertFalse(Product::find('bouquet-grand')->is_new);
+        $this->assertTrue(Product::find('rose-tea')->is_new);
     }
 
     public function test_two_pieces_move_to_the_crochet_categories(): void
@@ -62,6 +67,27 @@ class DecemberProductsTest extends TestCase
         $this->runMigration(self::MIGRATIONS[2]);
         $this->assertSame('bags', Product::find('acc-tote')->category_id);
         $this->assertSame('books', Product::find('acc-bookmark')->category_id);
+    }
+
+    public function test_the_lamps_are_hidden_but_kept_and_the_key_charms_move(): void
+    {
+        Artisan::call('florea:import-catalog');
+        Category::create(['id' => 'lamps', 'name_ar' => 'أباجورات ورد', 'name_en' => 'Flower lamps', 'sort' => 3]);
+        Category::find('plush')->update(['name_ar' => 'دباديب وميداليات']);
+        Product::where('id', 'key-cat')->update(['category_id' => 'plush', 'sub' => null]);
+        Product::where('id', 'frame-classic')->update(['category_id' => 'lamps']);
+        Occasion::find('newborn')->delete();
+        $this->runMigration(self::LATEST);
+
+        $this->assertFalse(Category::find('lamps')->visible);
+        $this->assertTrue(Product::find('frame-classic')->visible);
+        $this->assertNotContains('frame-classic', array_column(app(CatalogExporter::class)->toArray()['products'], 'id'));
+        $this->assertSame(['accessories', 'keys'], [Product::find('key-cat')->category_id, Product::find('key-cat')->sub]);
+        $this->assertSame('دباديب وقطع كروشيه', Category::find('plush')->name_ar);
+        $this->assertNotNull(Occasion::find('newborn'));
+
+        Category::find('lamps')->update(['visible' => true]); // the dashboard switch brings them back, and nothing hides them again
+        $this->assertContains('frame-classic', array_column(app(CatalogExporter::class)->toArray()['products'], 'id'));
     }
 
     public function test_empty_shop_is_left_to_the_importer(): void

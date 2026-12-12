@@ -36,6 +36,12 @@ return [
     'category_icons' => [
         'chenille-tulip', 'tulip-lamp', 'mini-frame', 'yarn-ball', 'crochet-rose', 'open-gift-box', 'gift-tag',
     ],
+    // The smaller groups inside a category: the shop's menu and filter buttons. Same ids as GROUPS in assets/js/common.js, which holds the shop's texts.
+    'product_groups' => [
+        'bouquets' => ['small' => 'صغير', 'medium' => 'وسط', 'large' => 'كبير', 'box' => 'في بوكس وسلة', 'mix' => 'ميكس جوري وتوليب'],
+        'accessories' => ['hair' => 'إكسسوارات شعر', 'keys' => 'ميداليات مفاتيح', 'brooches' => 'بروشات وأساور', 'favors' => 'فواصل وتوزيعات'],
+        'medals' => ['graduation' => 'تخرج', 'quran' => 'حفظ القرآن', 'sports' => 'بطولات رياضية', 'named' => 'بالاسم والتاريخ'],
+    ],
     'theme' => [
         'options' => $options,
         'default' => $defaults,

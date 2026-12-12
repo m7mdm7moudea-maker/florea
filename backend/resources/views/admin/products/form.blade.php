@@ -37,6 +37,18 @@
     </select>
     @error('category_id')<p class="field-error" role="alert">{{ $message }}</p>@enderror
   </div>
+  <div class="field"><label for="sub">المجموعة جوه الفئة</label>
+    <select id="sub" name="sub">
+      <option value="">من غير مجموعة</option>
+      @foreach (config('florea.product_groups') as $cid => $groups)
+      <optgroup label="{{ $categories->firstWhere('id', $cid)?->name_ar ?? $cid }}">
+        @foreach ($groups as $gid => $label)<option value="{{ $gid }}" @selected($v('sub') === $gid)>{{ $label }}</option>@endforeach
+      </optgroup>
+      @endforeach
+    </select>
+    <p class="hint">بتحدد مكان المنتج في منيو المتجر. اختار من المجموعات اللي تحت نفس الفئة.</p>
+    @error('sub')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+  </div>
 
   <div class="row row--3">
     <div class="field"><label for="price">السعر (جنيه)</label><input type="number" id="price" name="price" value="{{ $v('price', '') }}" min="1" max="100000" step="1" inputmode="numeric" required>@error('price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>

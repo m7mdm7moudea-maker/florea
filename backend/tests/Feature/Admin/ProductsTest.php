@@ -66,6 +66,16 @@ class ProductsTest extends TestCase
         $this->get('/admin/products?cat=empty-cat')->assertOk()->assertSee('لسه مفيش منتجات', false)->assertSee('زوّد منتج');
     }
 
+    public function test_a_group_is_saved_only_inside_its_own_category(): void
+    {
+        $this->post('/admin/products', $this->payload(['sub' => 'box']))->assertRedirect();
+        $this->assertSame('box', Product::find('rose-box')->sub);
+        $this->get('/admin/products/rose-box/edit')->assertOk()->assertSee('<option value="box" selected>', false);
+
+        $this->put('/admin/products/rose-box', $this->payload(['category_id' => 'medals', 'sub' => 'box', 'visible' => 0]))->assertRedirect();
+        $this->assertNull(Product::find('rose-box')->sub);
+    }
+
     public function test_create_product_appears_in_catalog(): void
     {
         $this->post('/admin/products', $this->payload(['category_id' => $this->firstCategory()]))

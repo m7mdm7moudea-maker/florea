@@ -177,16 +177,16 @@ class StorePagesTest extends TestCase
         $this->build();
         $this->assertSame([], $this->build()['changed']);
 
-        Product::find('lamp-tulip')->update(['visible' => false]);
+        Product::find('frame-classic')->update(['visible' => false]);
         $result = $this->build();
 
         $this->assertSame(1, $result['removed']);
-        $this->assertFileDoesNotExist($this->dir.'/products/lamp-tulip.html');
-        $this->assertContains(config('florea.store_url').'/products/lamp-tulip.html', $result['changed']);
-        $this->assertStringNotContainsString('/lamp-tulip.html', File::get($this->dir.'/products/sitemap.xml'));
-        $this->assertFileDoesNotExist($this->dir.'/en/products/lamp-tulip.html');
-        $this->assertContains(config('florea.store_url').'/en/products/lamp-tulip.html', $result['changed']);
-        $this->assertStringNotContainsString('/lamp-tulip.html', File::get($this->dir.'/products/llms.txt').File::get($this->dir.'/products/llms-full.txt'));
+        $this->assertFileDoesNotExist($this->dir.'/products/frame-classic.html');
+        $this->assertContains(config('florea.store_url').'/products/frame-classic.html', $result['changed']);
+        $this->assertStringNotContainsString('/frame-classic.html', File::get($this->dir.'/products/sitemap.xml'));
+        $this->assertFileDoesNotExist($this->dir.'/en/products/frame-classic.html');
+        $this->assertContains(config('florea.store_url').'/en/products/frame-classic.html', $result['changed']);
+        $this->assertStringNotContainsString('/frame-classic.html', File::get($this->dir.'/products/llms.txt').File::get($this->dir.'/products/llms-full.txt'));
     }
 
     public function test_a_changed_template_stops_the_build_instead_of_publishing_empty_pages(): void
@@ -219,7 +219,7 @@ class StorePagesTest extends TestCase
         foreach ([$index, $full] as $txt) {
             $this->assertStringContainsString('فلوريا للورد والهدايا هاند ميد / Floréa Handmade Flowers & Gifts', $txt);
             $this->assertStringNotContainsString('wa.me', $txt); // the placeholder number is never published
-            $this->assertStringContainsString('من 3 لـ 10 أيام بعد العربون', $txt);
+            $this->assertStringContainsString('من 2 لـ 10 أيام بعد العربون', $txt);
         }
 
         Setting::current()->update(['whatsapp' => '201112223334']);
