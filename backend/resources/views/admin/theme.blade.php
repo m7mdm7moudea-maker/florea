@@ -2,6 +2,10 @@
 @section('title', 'شكل الموقع')
 @php
   $labels = [
+    'hero' => ['title' => 'واجهة الصفحة الرئيسية', 'items' => [
+      'calm' => ['الهادية', 'صور كبيرة بتتبدّل بهدوء'],
+      'bloom' => ['المتحركة', 'البوكيه بيتجمّع قدام الزائر وبيغيّر لونه'],
+    ]],
     'mood' => ['title' => 'المزاج', 'items' => [
       'romantic' => ['رومانسي', 'الشكل الحالي: برقوقي ووردي'],
       'night' => ['ليلي', 'باذنجاني وشامبانيا وروز جولد'],
@@ -23,7 +27,7 @@
   ];
 @endphp
 @section('content')
-<div class="page-head"><div><h1>شكل الموقع</h1><p class="lede">اختار المزاج والموسم. الزائر يقدر يبدّل فاتح/داكن بنفسه.</p></div><div class="actions"><a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
+<div class="page-head"><div><h1>شكل الموقع</h1><p class="lede">اختار الواجهة والمزاج والموسم. الزائر يقدر يبدّل فاتح/داكن بنفسه.</p></div><div class="actions"><a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
 <form method="post" action="{{ url('/admin/theme') }}" data-ajax class="stack" id="theme-form">
   @csrf @method('PUT')
   @foreach ($labels as $key => $group)
@@ -38,7 +42,7 @@
     </div>
   @endforeach
   <div class="card stack">
-    <a class="btn btn--block" id="preview" href="{{ $storeUrl }}/?mood={{ $theme['mood'] }}&amp;season={{ $theme['season'] }}&amp;scheme={{ $theme['scheme'] }}" target="_blank" rel="noopener" data-store="{{ $storeUrl }}">عاين على الموقع (بيفتح في تاب جديد)</a>
+    <a class="btn btn--block" id="preview" href="{{ $storeUrl }}/?mood={{ $theme['mood'] }}&amp;season={{ $theme['season'] }}&amp;scheme={{ $theme['scheme'] }}&amp;hero={{ $theme['hero'] }}" target="_blank" rel="noopener" data-store="{{ $storeUrl }}">عاين على الموقع (بيفتح في تاب جديد)</a>
     <p class="hint muted">المعاينة مش بتتحفظ. الحفظ بيغيّر الموقع للكل.</p>
     <button type="submit" class="btn btn--primary btn--block">احفظ شكل الموقع</button>
   </div>
@@ -49,7 +53,7 @@
 (function () {
   var f = document.getElementById('theme-form'), a = document.getElementById('preview');
   function upd() {
-    var q = ['mood', 'season', 'scheme'].map(function (k) { var c = f.querySelector('input[name="' + k + '"]:checked'); return k + '=' + encodeURIComponent(c ? c.value : ''); });
+    var q = ['mood', 'season', 'scheme', 'hero'].map(function (k) { var c = f.querySelector('input[name="' + k + '"]:checked'); return k + '=' + encodeURIComponent(c ? c.value : ''); });
     a.href = a.dataset.store + '/?' + q.join('&');
   }
   f.addEventListener('change', upd);

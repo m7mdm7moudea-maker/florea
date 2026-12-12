@@ -26,6 +26,7 @@ class CatalogExporter
                     'mood' => $s->theme['mood'] ?? config('florea.theme.default.mood'),
                     'season' => $s->theme['season'] ?? config('florea.theme.default.season'),
                     'scheme' => $s->theme['scheme'] ?? config('florea.theme.default.scheme'),
+                    'hero' => $s->theme['hero'] ?? config('florea.theme.default.hero'),
                 ],
             ],
             'categories' => $categories->map(fn ($c) => [

@@ -35,7 +35,7 @@
     vt.ready.then(() => d.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 560, easing: "cubic-bezier(.22,.61,.36,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
     vt.finished.finally(() => d.classList.remove("vt-reveal"));
   }
-  const apply = n => { if (n.mood !== d.dataset.mood || n.season !== d.dataset.season || n.scheme !== d.dataset.scheme) swap(() => Object.assign(d.dataset, n)); };
+  const apply = n => { if (n.mood !== d.dataset.mood || n.season !== d.dataset.season || n.scheme !== d.dataset.scheme || n.hero !== d.dataset.hero) swap(() => Object.assign(d.dataset, n)); };
 
   setSeason(d.dataset.season);
   sync();

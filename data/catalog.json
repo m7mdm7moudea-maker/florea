@@ -39,7 +39,8 @@
     "theme": {
       "mood": "romantic",
       "season": "none",
-      "scheme": "auto"
+      "scheme": "auto",
+      "hero": "calm"
     }
   },
   "categories": [

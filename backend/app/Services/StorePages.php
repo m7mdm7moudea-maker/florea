@@ -71,6 +71,8 @@ class StorePages
         $this->write($out.'/llms.txt', $this->llms($data));
         $this->write($out.'/llms-full.txt', $this->llmsFull($data, $dir));
         $this->write($out.'/indexnow.txt', IndexNow::key());
+        // read in the <head> of the home page, so the first visit already opens with the chosen look
+        $this->write($out.'/theme.js', 'window.flLive='.json_encode($data['settings']['theme']).";\n");
 
         return ['pages' => count($keep), 'removed' => $removed, 'changed' => $changed];
     }

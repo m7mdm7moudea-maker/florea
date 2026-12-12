@@ -25,7 +25,7 @@ check('no-laffora', () => {
 });
 
 check('local-refs-exist', () => {
-  const errors = [], skip = /^(https?:|\/\/|#|data:|mailto:|tel:|javascript:)/i, ids = new Set(catalog().products.map(x => `products/${x.id}.html`));
+  const errors = [], skip = /^(https?:|\/\/|#|data:|mailto:|tel:|javascript:)/i, ids = new Set(['products/theme.js', ...catalog().products.map(x => `products/${x.id}.html`)]);
   const test = (file, ref, base) => {
     ref = ref.trim();
     if (!ref || skip.test(ref) || ref.includes('${')) return;
@@ -86,10 +86,10 @@ check('lang-before-paint', () => {
   const errors = [];
   for (const f of htmlPages()) {
     const s = read(f), head = s.slice(0, s.indexOf('</head>'));
-    const sc = head.indexOf('<script'), ln = head.indexOf('<link rel="stylesheet"');
-    if (sc < 0 || ln < 0 || sc > ln) errors.push(`${f}: first <script> must come before first stylesheet link`);
+    const sc = head.indexOf('<script>'), ln = head.indexOf('<link rel="stylesheet"');
+    if (sc < 0 || ln < 0 || sc > ln) errors.push(`${f}: the first inline <script> must come before first stylesheet link`);
     const first = head.slice(sc, head.indexOf('</script>', sc));
-    if (!/fl-lang/.test(first) || !/\.lang\s*=/.test(first) || !/\.dir\s*=/.test(first)) errors.push(`${f}: first script must set lang/dir from fl-lang`);
+    if (!/fl-lang/.test(first) || !/\.lang\s*=/.test(first) || !/\.dir\s*=/.test(first)) errors.push(`${f}: the first inline script must set lang/dir from fl-lang`);
   }
   return errors;
 });
@@ -475,7 +475,7 @@ check('no-secrets-tracked', () => {
 
 
 /* themes (docs/themes.md): data contract, attributes before first paint, guarded storage, size budget */
-const MOODS = ['romantic', 'night', 'spring'], SEASONS = ['none', 'ramadan', 'valentine', 'mothers-day', 'graduation', 'winter'], SCHEMES = ['auto', 'light', 'dark'];
+const MOODS = ['romantic', 'night', 'spring'], SEASONS = ['none', 'ramadan', 'valentine', 'mothers-day', 'graduation', 'winter'], SCHEMES = ['auto', 'light', 'dark'], HEROES = ['calm', 'bloom'];
 const headScript = f => { const s = read(f), head = s.slice(0, s.indexOf('</head>')), i = head.indexOf('<script>'); return i < 0 ? '' : head.slice(i, head.indexOf('</script>', i)); };
 
 check('theme-defaults', () => {
@@ -486,6 +486,7 @@ check('theme-defaults', () => {
   if (!MOODS.includes(t.mood)) errors.push(`settings.theme.mood must be one of ${MOODS} (got ${t.mood})`);
   if (!SEASONS.includes(t.season)) errors.push(`settings.theme.season must be one of ${SEASONS} (got ${t.season})`);
   if (!SCHEMES.includes(t.scheme)) errors.push(`settings.theme.scheme must be one of ${SCHEMES} (got ${t.scheme})`);
+  if (!HEROES.includes(t.hero)) errors.push(`settings.theme.hero must be one of ${HEROES} (got ${t.hero})`);
   const js = read('assets/js/theme.js'), occ = new Set(c.occasions.map(o => o.id));
   for (const s of SEASONS.slice(1)) {
     const m = js.match(new RegExp(`["']?${s}["']?\\s*:\\s*\\{\\s*occ:\\s*"([^"]+)"`));
@@ -495,6 +496,19 @@ check('theme-defaults', () => {
     if (!new RegExp(`html\\[data-season=${s}\\]\\{`).test(read('assets/css/themes.css'))) errors.push(`themes.css: no rule for season ${s}`);
   }
   for (const m of MOODS.slice(1)) if (!new RegExp(`html\\[data-mood=${m}\\]\\{`).test(read('assets/css/themes.css'))) errors.push(`themes.css: no rule for mood ${m}`);
+  return errors;
+});
+
+/* the moving hero: every piece of every colour is on disk, and the page knows which hero to open before it paints */
+check('hero-bloom', () => {
+  const errors = [], s = read('index.html'), js = read('assets/js/hero-bloom.js');
+  const ids = [...js.matchAll(/\{ id: "([a-z]+)"/g)].map(m => m[1]);
+  if (ids.length < 3) errors.push('hero-bloom.js: expected at least 3 colours');
+  for (const id of ids) for (const n of [1, 2, 3, 4, 5, 6, 'wrap', 'front']) if (!existsSync(join(ROOT, `assets/img/hero/bloom/${id}-${n}.webp`))) errors.push(`missing assets/img/hero/bloom/${id}-${n}.webp`);
+  const live = s.indexOf('<script src="products/theme.js">');
+  if (live < 0 || live > s.indexOf('window.flTheme=')) errors.push('index.html: products/theme.js must load before the head script');
+  if (!/dataset\.hero\s*=/.test(headScript('index.html'))) errors.push('index.html: head script must set data-hero before paint');
+  if (!/prefers-reduced-motion/.test(js)) errors.push('hero-bloom.js must respect prefers-reduced-motion');
   return errors;
 });
 

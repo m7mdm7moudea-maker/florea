@@ -19,6 +19,9 @@
   const heroTone = () => $(".hero").classList.toggle("is-light", LIGHT.includes(SLIDES[slide]));
   let SLIDES = BASE, slide = 0, slideTimer, heroMore = false, hovering = false, paused = false;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  /* the moving hero (hero-bloom.js): its slides are the bouquet's colours */
+  let bloom = false;
+  const isBloom = () => !!FL.bloom && window.flTheme(FL.catalog.settings.theme, 1).hero === "bloom";
   const heroPic = (i, d) => {
     const s = SLIDES[i];
     if (s.startsWith("occ:")) return `<picture data-d="${d}" class="season-pic${i === slide ? " on" : ""}"><img src="assets/img/occ/${s.slice(4)}-social-portrait.webp" alt="" width="1080" height="1350"></picture>`;
@@ -31,12 +34,16 @@
   function addMoreSlides() {
     const box = $("#hero-slides"), d = L() === "ar" ? "rtl" : "ltr";
     heroMore = true;
-    if (box.children.length > 1) return;
+    if (bloom || box.children.length > 1) return;
     box.insertAdjacentHTML("beforeend", SLIDES.map((_, i) => i ? heroPic(i, d) : "").join(""));
     $$("picture", box).forEach((p, j) => p.classList.toggle("on", j === slide));
   }
+  const pauseBtn = () => `<li><button type="button" class="hero-pause" aria-pressed="${paused}" aria-label="${paused ? u().playMotion : u().pauseMotion}"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></li>`;
   function renderHero() {
     const d = L() === "ar" ? "rtl" : "ltr", box = $("#hero-slides"), f = box.firstElementChild;
+    bloom = isBloom();
+    if (bloom) $("#hero-dots").setAttribute("aria-label", L() === "ar" ? "لون البوكيه" : "Bouquet colour");
+    if (bloom) { SLIDES = FL.bloom.colours; slide %= SLIDES.length; return renderBloomDots(); }
     SLIDES = seasonSlides();
     if (!(f && f.dataset.d === d)) box.innerHTML = heroPic(0, d);
     while (box.children.length > 1) box.lastElementChild.remove();
@@ -44,13 +51,22 @@
     heroTone();
     $$("picture", box).forEach((p, j) => p.classList.toggle("on", j === slide));
     $("#hero-dots").innerHTML = SLIDES.map((_, i) => `<li><button type="button" class="${i === slide ? "on" : ""}" aria-label="${u().slide(i + 1, SLIDES.length)}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("")
-      + `<li><button type="button" class="hero-pause" aria-pressed="${paused}" aria-label="${paused ? u().playMotion : u().pauseMotion}"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></li>`;
+      + pauseBtn();
+    dotClicks();
+  }
+  function dotClicks() {
     $$("#hero-dots button:not(.hero-pause)").forEach((b, i) => b.onclick = () => goSlide(i));
     $(".hero-pause").onclick = toggleMotion;
   }
+  function renderBloomDots() {
+    const ar = L() === "ar", tone = { rose: "#ff6f91", sun: "#ffb400", sky: "#3f8fe0" };
+    $("#hero-dots").innerHTML = `<li class="hb-cap" aria-hidden="true">${ar ? "غيّر لون البوكيه" : "Change the colour"}</li>`
+      + SLIDES.map((c, i) => `<li><button type="button" class="hb-dot${i === slide ? " on" : ""}" style="--c:${tone[c.id]}" aria-label="${ar ? c.ar : c.en}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("") + pauseBtn();
+    dotClicks();
+  }
   function startTimer() {
     clearInterval(slideTimer);
-    if (!reduceMotion.matches && !paused && !hovering) slideTimer = setInterval(() => goSlide(slide + 1), 6000);
+    if (!reduceMotion.matches && !paused && !hovering) slideTimer = setInterval(() => { if (!bloom || !document.hidden && scrollY < innerHeight * .7) goSlide(slide + 1); }, bloom ? 7500 : 6000);
   }
   function toggleMotion() {
     paused = !paused;
@@ -60,9 +76,12 @@
   }
   function goSlide(i) {
     slide = (i + SLIDES.length) % SLIDES.length;
-    if (!heroMore && slide) addMoreSlides();
-    heroTone();
-    $$("#hero-slides picture").forEach((p, j) => p.classList.toggle("on", j === slide));
+    if (bloom) FL.bloom.go(slide);
+    else {
+      if (!heroMore && slide) addMoreSlides();
+      heroTone();
+      $$("#hero-slides picture").forEach((p, j) => p.classList.toggle("on", j === slide));
+    }
     $$("#hero-dots button:not(.hero-pause)").forEach((b, j) => {
       b.classList.remove("on"); b.removeAttribute("aria-current");
       if (j === slide) { void b.offsetWidth; b.classList.add("on"); b.setAttribute("aria-current", "true"); }
@@ -329,8 +348,9 @@
     applyLang();
     goSlide(0);
     const hero = $(".hero");
+    FL.heroNext = () => goSlide(slide + 1);
     if (matchMedia("(hover:hover)").matches) {
-      hero.addEventListener("mouseenter", () => { hovering = true; clearInterval(slideTimer); });
+      hero.addEventListener("mouseenter", () => { if (bloom) return; hovering = true; clearInterval(slideTimer); });
       hero.addEventListener("mouseleave", () => { hovering = false; startTimer(); });
     }
     hero.addEventListener("focusin", () => { hovering = true; clearInterval(slideTimer); });

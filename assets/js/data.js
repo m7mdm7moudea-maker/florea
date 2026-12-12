@@ -19,10 +19,10 @@
       .finally(() => clearTimeout(timer));
   };
 
-  /* ?mood=&season=&scheme= preview a theme on this page only (the head script paints it, this keeps the catalog in step) */
+  /* ?mood=&season=&scheme=&hero= preview a theme on this page only (the head script paints it, this keeps the catalog in step) */
   const previewTheme = c => {
     const q = new URLSearchParams(location.search), t = Object.assign({}, c.settings.theme);
-    ["mood", "season", "scheme"].forEach(k => { const v = q.get(k); if (v && /^[a-z0-9-]+$/.test(v)) { t[k] = v; FL.themePreview = true; } });
+    ["mood", "season", "scheme", "hero"].forEach(k => { const v = q.get(k); if (v && /^[a-z0-9-]+$/.test(v)) { t[k] = v; FL.themePreview = true; } });
     c.settings.theme = t;
   };
 

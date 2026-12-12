@@ -256,6 +256,18 @@ class StorePagesTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_the_chosen_look_is_written_for_the_first_paint(): void
+    {
+        $file = $this->dir.'/products/theme.js';
+        $this->build();
+        $this->assertSame('window.flLive={"mood":"romantic","season":"none","scheme":"auto","hero":"calm"};'."\n", File::get($file));
+
+        config(['florea.live_pages' => true, 'florea.store_dir' => $this->dir]);
+        (new AppServiceProvider($this->app))->boot();
+        $this->actingAs(User::factory()->create())->put('/admin/theme', ['mood' => 'romantic', 'season' => 'none', 'scheme' => 'auto', 'hero' => 'bloom'])->assertSessionHasNoErrors();
+        $this->assertStringContainsString('"hero":"bloom"', File::get($file));
+    }
+
     public function test_indexnow_gets_changed_pages_in_production_only(): void
     {
         IndexNow::submit(['https://x.test/a']);

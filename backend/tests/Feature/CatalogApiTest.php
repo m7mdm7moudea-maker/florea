@@ -63,7 +63,7 @@ class CatalogApiTest extends TestCase
         Artisan::call('florea:import-catalog');
 
         $res = $this->getJson('/api/catalog');
-        $res->assertOk()->assertJsonStructure(['settings' => ['theme' => ['mood', 'season', 'scheme']]]);
+        $res->assertOk()->assertJsonStructure(['settings' => ['theme' => ['mood', 'season', 'scheme', 'hero']]]);
         $this->assertStringContainsString('max-age=60', $res->headers->get('Cache-Control'));
         $this->assertStringContainsString('public', $res->headers->get('Cache-Control'));
     }

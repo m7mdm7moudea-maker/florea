@@ -47,15 +47,24 @@
 
 في الهيدر قبل زرار اللغة. 44px لمس (40px + هالة)، `aria-pressed` = الداكن شغّال، والاسم مترجم («الوضع الداكن» / "Dark mode"). الضغط بيفتح الثيم الجديد في دايرة طالعة من الزرار (View Transitions؛ فوري مع reduced motion). الاختيار بيتخزّن في `fl-scheme` جوه `try`. أول زيارة بتتبع `prefers-color-scheme` (لو الأدمن سايبها `auto`)، وبتفضل تتبع النظام لحد ما الزائر يختار. مود `night` مع `auto` بيبدأ داكن.
 
+## واجهة الرئيسية: الهادية والمتحركة
+
+- **`calm`**: الصور الكبيرة اللي بتتبدّل (`assets/img/hero/*.webp`).
+- **`bloom`**: بوكيه شنيل بيتجمّع وردة وردة على خلفية لون واحد، وكل ٧.٥ ثانية بيتغيّر لونه (وردي، شمس، سما). الزائر يقدر يختار اللون، أو يضغط على البوكيه، أو يوقف الحركة. مع `prefers-reduced-motion` البوكيه بيظهر جاهز من غير حركة ولا تبديل.
+- الكود في `assets/js/hero-bloom.js`، والشكل في آخر `assets/css/scenes.css`، والقطع في `assets/img/hero/bloom/` (٦ قطع ولفة من طبقتين لكل لون). لون جديد = ٨ صور بنفس الأسامي وسطر في `COLOURS` وسطر ألوان في الـ CSS.
+- المعاينة: `?hero=bloom` أو `?hero=calm`.
+- `products/theme.js` بيتكتب على السيرفر من الداشبورد (`StorePages`) وبيتقرا في أول الـ `<head>`، فأول زيارة بتفتح على الشكل المختار من غير وميض. الملف مش في الريبو، فطبيعي يدي 404 محليًا.
+
 ## للداشبورد
 
 ```json
-"settings": { "theme": { "mood": "romantic", "season": "none", "scheme": "auto" } }
+"settings": { "theme": { "mood": "romantic", "season": "none", "scheme": "auto", "hero": "calm" } }
 ```
 
 - `mood`: `romantic | night | spring`
 - `season`: `none | ramadan | valentine | mothers-day | graduation | winter`
 - `scheme`: `auto | light | dark` (افتراضي الزائر قبل ما يختار؛ اختياره بيكسب)
+- `hero`: `calm | bloom` (واجهة الرئيسية، تحت)
 - أي قيمة غلط بترجع للافتراضي. `node tests/check-site.mjs` (`theme-defaults`) بيتأكد من القيم ومن إن مناسبة كل موسم موجودة وصورتها على الديسك.
 - الداشبورد يكتب الـ object ده بس، ومحتاجش يلمس CSS ولا JS.
 

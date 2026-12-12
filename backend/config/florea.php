@@ -9,8 +9,9 @@ $options = [
     'mood' => ['romantic', 'night', 'spring'],
     'season' => ['none', 'ramadan', 'valentine', 'mothers-day', 'graduation', 'winter'],
     'scheme' => ['auto', 'light', 'dark'],
+    'hero' => ['calm', 'bloom'],
 ];
-$defaults = ['mood' => 'romantic', 'season' => 'none', 'scheme' => 'auto'];
+$defaults = ['mood' => 'romantic', 'season' => 'none', 'scheme' => 'auto', 'hero' => 'calm'];
 foreach ($defaults as $key => $fallback) {
     $value = $catalogTheme[$key] ?? null;
     $defaults[$key] = is_string($value) && in_array($value, $options[$key], true) ? $value : $fallback;

@@ -80,8 +80,10 @@ class SettingsTest extends TestCase
         $this->put('/admin/theme', ['mood' => 'night', 'season' => 'xmas', 'scheme' => 'auto'])->assertSessionHasErrors('season');
         $this->put('/admin/theme', ['mood' => 'night', 'season' => 'none', 'scheme' => 'blue'])->assertSessionHasErrors('scheme');
 
-        $this->put('/admin/theme', ['mood' => 'night', 'season' => 'ramadan', 'scheme' => 'dark'])->assertRedirect('/admin/theme');
-        $this->assertSame(['mood' => 'night', 'season' => 'ramadan', 'scheme' => 'dark'], $this->getJson('/api/catalog')->json('settings.theme'));
+        $this->put('/admin/theme', ['mood' => 'night', 'season' => 'none', 'scheme' => 'auto', 'hero' => 'loud'])->assertSessionHasErrors('hero');
+
+        $this->put('/admin/theme', ['mood' => 'night', 'season' => 'ramadan', 'scheme' => 'dark', 'hero' => 'bloom'])->assertRedirect('/admin/theme');
+        $this->assertSame(['mood' => 'night', 'season' => 'ramadan', 'scheme' => 'dark', 'hero' => 'bloom'], $this->getJson('/api/catalog')->json('settings.theme'));
     }
 
     public function test_theme_page_lists_every_option_and_opens_store_preview_in_new_tab(): void
@@ -94,7 +96,7 @@ class SettingsTest extends TestCase
                 $this->assertStringContainsString('name="'.$key.'" value="'.$v.'"', $html);
             }
         }
-        $this->assertStringContainsString('href="https://store.example.test/?mood=romantic&amp;season=none&amp;scheme=auto"', $html);
+        $this->assertStringContainsString('href="https://store.example.test/?mood=romantic&amp;season=none&amp;scheme=auto&amp;hero=calm"', $html);
         $this->assertStringContainsString('target="_blank"', $html);
         $this->assertStringContainsString('rel="noopener"', $html);
         $this->assertStringNotContainsString('<iframe', $html);

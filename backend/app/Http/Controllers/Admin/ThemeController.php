@@ -35,12 +35,13 @@ class ThemeController extends Controller
             'mood' => ['required', Rule::in($opts['mood'])],
             'season' => ['required', Rule::in($opts['season'])],
             'scheme' => ['required', Rule::in($opts['scheme'])],
+            'hero' => ['required', Rule::in($opts['hero'])],
         ], [
             'in' => 'الاختيار ده مش من الاختيارات المتاحة.',
             'required' => 'اختار واحد.',
         ]);
 
-        Setting::current()->update(['theme' => ['mood' => $data['mood'], 'season' => $data['season'], 'scheme' => $data['scheme']]]);
+        Setting::current()->update(['theme' => ['mood' => $data['mood'], 'season' => $data['season'], 'scheme' => $data['scheme'], 'hero' => $data['hero']]]);
 
         return $this->saved($request, 'اتحفظ شكل الموقع', url('/admin/theme'));
     }
