@@ -10,7 +10,7 @@ const check = (name, fn) => checks.push({ name, fn });
 
 const list = (dir, exts) => {
   const d = join(ROOT, dir);
-  return existsSync(d) ? readdirSync(d).filter(f => statSync(join(d, f)).isFile() && (!exts || exts.includes(extname(f)))).map(f => join(dir, f)) : [];
+  return existsSync(d) ? readdirSync(d).filter(f => statSync(join(d, f)).isFile() && !/^google[0-9a-f]{16}\.html$/.test(f) /* Search Console's ownership file, not a page */ && (!exts || exts.includes(extname(f)))).map(f => join(dir, f)) : [];
 };
 const read = rel => readFileSync(join(ROOT, rel), 'utf8');
 const textFiles = () => [...list('', ['.html']), ...list('assets/js', ['.js']), ...list('assets/css', ['.css']), ...list('scripts'), 'manifest.webmanifest'].filter(f => existsSync(join(ROOT, f)));
