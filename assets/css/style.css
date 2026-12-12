@@ -29,7 +29,6 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 html[lang="en"] body{line-height:1.6}
 [hidden]{display:none !important}
 html.i18n-pending [data-i18n]{visibility:hidden}
-html.i18n-pending #pdp{visibility:hidden} /* the page arrives in Arabic; English is drawn by product.js */
 .js .static-list{display:none} /* product links for readers without JavaScript; the grid replaces them */
 #pdp:empty{min-height:100vh} /* keeps the footer from jumping while the product loads */
 img{max-width:100%;display:block}
@@ -95,7 +94,7 @@ html[dir="ltr"] .nav a::after{--o:left}
 .logo img.logo-ar{height:52px}
 html[lang="ar"] .logo-en, html[lang="en"] .logo-ar { display: none }
 .tools{display:flex;justify-content:flex-end;align-items:center;gap:6px}
-.lang-btn{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.04em}
+.lang-btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.04em}
 .lang-btn:hover{border-color:var(--plum)}
 .count{position:absolute;top:3px;inset-inline-end:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--mulberry);color:var(--white);font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
 .count.bump{animation:bump .5s var(--ease-out)}
@@ -256,6 +255,7 @@ html[lang="en"] .card-body h3{font-size:20px;line-height:1.15;margin-block:2px 4
 .card-buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
 .price{font-weight:700;white-space:nowrap;color:var(--plum);font-size:16px}
 html[lang="en"] .price{font-weight:600}
+.price small{font-size:.72em;font-weight:400;color:var(--muted)}
 .price s{color:var(--muted);font-weight:400;font-size:.85em;margin-inline-start:6px}
 .quick{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--plum);background:transparent;color:var(--plum);display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s,transform .25s var(--ease-out)}
 .quick:hover{background:var(--plum);color:var(--ivory)}
@@ -547,6 +547,19 @@ body.cart-open .toast{bottom:auto;top:20px}
   .promo-track,.gallery-track{animation:none !important}
   .gallery{overflow-x:auto}
 }
+
+/* ---------- /faq/, /about/, /how-to-order/ (scripts/build-pages.mjs) ---------- */
+.doc{max-width:980px;padding-block:10px clamp(50px,7vw,100px)}
+.doc h1{font-size:clamp(30px,5vw,46px);margin-bottom:10px}
+.doc h2{font-size:clamp(23px,3vw,30px);margin-block:clamp(34px,5vw,54px) 12px}
+.doc > p{max-width:40em;margin-block:12px}
+.doc > p a,.doc-list a{color:var(--mulberry);text-underline-offset:4px}
+.doc-list{margin:0;padding-inline-start:1.2em;display:grid;gap:10px}
+.doc .steps{max-width:none;margin-top:28px}
+.doc .story-pics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.doc .story-pics img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm)}
+.doc-next{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(34px,5vw,54px)}
+@media (max-width:600px){.doc .story-pics{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- product page ---------- */
 .pdp-wrap{padding-block:10px clamp(40px,6vw,80px)}

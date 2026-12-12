@@ -69,7 +69,7 @@
       if (!list.length) return;
       const pick = i => {
         const p = list[chosen = i], name = ar ? p.ar : p.en;
-        if (!$("#lamp-off").getAttribute("src").endsWith(offOf(p))) { show($("#lamp-off"), offOf(p)); show($("#lamp-on"), onOf(p)); }
+        if (!$("#lamp-off").getAttribute("src").endsWith(offOf(p))) { show($("#lamp-off"), offOf(p)); show($("#lamp-on"), onOf(p)); $("#lamp-off").alt = ar ? `${name} من غير نور` : `${name}, switched off`; $("#lamp-on").alt = ar ? `${name} بالنور` : `${name}, switched on`; }
         $("#lamp-name").innerHTML = `<a href="${FL.productUrl(p.id)}">${FL.esc(name)}</a>`;
         [...$("#lamp-pick").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
       };
@@ -87,7 +87,7 @@
     let seen = false;
     const paint = () => {
       if (!seen || shown === month) return;
-      const im = new Image(); im.width = im.height = 600; im.alt = ""; im.src = pic(shown = month);
+      const im = new Image(); im.width = im.height = 600; im.alt = FL.MONTHS[month][document.documentElement.lang === "ar" ? 2 : 3]; im.src = pic(shown = month);
       const old = [...stage.children];
       stage.append(im);
       (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.classList.add("on"); setTimeout(() => old.forEach(o => o.remove()), 700); });

@@ -81,7 +81,7 @@
       <img src="${esc(small(imgsOf(p)[0]))}" alt="" width="64" height="80" loading="lazy" onerror="window.FL&&FL.imgFallback(this)">
       <span class="s-txt"><b>${esc(pName(p))}</b><small>${esc(tx(catOf(p.cat)))}</small><span class="price">${money(p.price)}</span></span></a>${heart(p.id, pName(p))}</li>`;
 
-    const empty = (msg, cta) => `<div class="s-empty"><img src="assets/img/empty-wishlist.svg" alt="" width="160" height="160"><p aria-hidden="true">${esc(msg)}</p>${cta ? `<a class="btn btn-dark" href="index.html#shop">${esc(u().emptyCta)}</a>` : ""}</div>`;
+    const empty = (msg, cta) => `<div class="s-empty"><img src="assets/img/empty-wishlist.svg" alt="" width="160" height="160"><p aria-hidden="true">${esc(msg)}</p>${cta ? `<a class="btn btn-dark" href="${FL.home("#shop")}">${esc(u().emptyCta)}</a>` : ""}</div>`;
 
     function build() {
       dlg = document.createElement("dialog");

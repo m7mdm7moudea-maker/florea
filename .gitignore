@@ -4,6 +4,7 @@ Thumbs.db
 
 # written on the server from the dashboard's catalog (php artisan florea:build-pages)
 /products/
+/en/products/
 
 # backend (Laravel)
 backend/.env

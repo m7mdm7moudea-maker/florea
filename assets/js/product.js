@@ -1,7 +1,7 @@
-/* Floréa product page: products/<id>.html (already has its text; this makes it live) or product.html?id=<id> */
+/* Floréa product page: [en/]products/<id>.html (already has its text; this makes it live) or [en/]product.html?id=<id> */
 (() => {
   const FL = window.FL;
-  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, moneyText, brandName, waLink, imgsOf, cardHTML, bindCards,
+  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, priceBoth, brandName, imgsOf, altOf, home, cardHTML, bindCards,
     applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon } = FL;
 
   const T = {
@@ -48,7 +48,7 @@
   const absUrl = path => new URL(path, window.FLOREA.siteUrl + "/").href;
   const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
 
-  const pageUrl = p => absUrl(`products/${encodeURIComponent(p.id)}.html`);
+  const pageUrl = p => absUrl(`${L() === "en" ? "en/" : ""}products/${encodeURIComponent(p.id)}.html`);
 
   function setSeo(p, name, desc, imgs) {
     setMeta('meta[name="robots"]', "index, follow, max-image-preview:large"); /* product.html itself is noindex */
@@ -70,11 +70,11 @@
     setMeta('meta[name="twitter:image"]', image);
     const ld = {
       "@context": "https://schema.org", "@type": "Product",
-      name, description: desc, url, image: imgs.map(absUrl), productID: p.id,
+      name, alternateName: ar ? p.en : p.ar, description: desc, url, image: imgs.map(absUrl), productID: p.id, sku: p.id, /* as StorePages::productLd() */
       brand: { "@type": "Brand", name: window.FLOREA.brand[L()] }
     };
     if (typeof p.price === "number" && p.price > 0)
-      ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/MadeToOrder", itemCondition: "https://schema.org/NewCondition" };
+      ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/MadeToOrder", itemCondition: "https://schema.org/NewCondition", seller: { "@id": absUrl("#store") } };
     let s = document.getElementById("ld-product");
     if (!s) { s = document.createElement("script"); s.type = "application/ld+json"; s.id = "ld-product"; document.head.appendChild(s); }
     s.textContent = JSON.stringify(ld).replace(/</g, "\\u003c");
@@ -104,7 +104,7 @@
     setMeta('meta[name="robots"]', "noindex");
     document.getElementById("ld-product")?.remove();
     $("#pdp").innerHTML = `<div class="pdp-nf"><img src="assets/img/deco/gift-box.svg" alt="" width="90" height="90">
-      <h1>${t().nfTitle}</h1><p class="muted">${t().nfText}</p><a class="btn btn-dark" href="index.html#shop">${t().nfCta}</a></div>`;
+      <h1>${t().nfTitle}</h1><p class="muted">${t().nfText}</p><a class="btn btn-dark" href="${home("#shop")}">${t().nfCta}</a></div>`;
     $("#related").hidden = true; barIO?.disconnect(); document.body.classList.remove("has-buybar");
   }
 
@@ -117,14 +117,14 @@
     const notes = tt.notes(FL.catalog.settings.depositPercent);
     $("#pdp").innerHTML = `
       <nav class="crumbs" aria-label="${L() === "ar" ? "مسار الصفحة" : "Breadcrumb"}"><ol>
-        <li><a href="index.html#shop">${tt.home}</a></li>
-        <li><a href="index.html?cat=${esc(p.cat)}#shop">${esc(tx(catOf(p.cat)))}</a></li>
+        <li><a href="${home("#shop")}">${tt.home}</a></li>
+        <li><a href="${home(`?cat=${esc(p.cat)}#shop`)}">${esc(tx(catOf(p.cat)))}</a></li>
         <li aria-current="page">${esc(name)}</li></ol></nav>
       <div class="pdp">
         <div class="pdp-gallery" role="group" aria-roledescription="carousel" aria-label="${tt.gallery}" tabindex="0" id="g">
           <div class="g-main">
             <div class="g-track" id="g-track">${imgs.map((src, i) => `<div class="g-slide" role="group" aria-roledescription="slide" aria-label="${tt.of(i + 1, imgs.length)}" data-i="${i}">
-              <img src="${src}" alt="${esc(name)}${i ? " · " + (i + 1) : ""}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="window.FL&&FL.imgFallback(this)"></div>`).join("")}</div>
+              <img src="${src}" alt="${esc(altOf(p, i))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="window.FL&&FL.imgFallback(this)"></div>`).join("")}</div>
             ${many ? `<button class="g-btn g-prev" type="button" aria-label="${tt.prev}">${chev}</button><button class="g-btn g-next" type="button" aria-label="${tt.next}">${chev}</button>
             <span class="g-count" aria-hidden="true" id="g-count"></span>
             <span class="g-dots" aria-hidden="true" id="g-dots">${imgs.map(() => "<i></i>").join("")}</span>` : ""}
@@ -135,7 +135,7 @@
         <div class="pdp-info">
           <p class="eyebrow dark">${esc(tx(catOf(p.cat)))}</p>
           <div class="pdp-title"><h1>${esc(name)}</h1>${FL.heartHTML(p.id, name)}</div>
-          <p class="price pdp-price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
+          <p class="price pdp-price">${priceBoth(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
           <p class="muted pdp-desc">${esc(desc)}</p>
           <div class="pdp-form">
             ${p.id === MONTH_PID ? `<label class="field"><span>${tt.month}</span><select id="p-month"><option value="0">${tt.monthPh}</option>${FL.MONTHS.map((_, i) => `<option value="${i + 1}"${month === i + 1 ? " selected" : ""}>${esc(monthText(i + 1))}</option>`).join("")}</select></label>` : ""}

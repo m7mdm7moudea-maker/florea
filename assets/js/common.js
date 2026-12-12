@@ -1,4 +1,4 @@
-/* Floréa shared code: data helpers, i18n strings, cart, header. Used by index.html and product.html.
+/* Floréa shared code: data helpers, i18n strings, cart, header. Used by every page.
    Loaded after data.js; the catalog arrives asynchronously (FL.loadCatalog), so nothing here reads FL.catalog at load time. */
 (() => {
   const FL = window.FL;
@@ -40,16 +40,14 @@
     how_eyebrow: "How to order", how_title: "Four steps to their door",
     s1: "Choose your gift", s1p: "From the shop, or design one in your colours.", s2: "Send us the order", s2p: "One tap sends every detail to us on WhatsApp.",
     s3: "Confirm with a deposit", s3p: "50% now, the rest on delivery. We confirm the other details with you on WhatsApp.", s4: "Receive and smile", s4p: "We confirm the delivery date and method with you on WhatsApp.",
-    n1: "Deposit", n1p: "Orders are confirmed with a 50% deposit so we can start.",
-    n2: "Shipping", n2p: "Shipping cost depends on the governorate you choose when you order, and we confirm the other details with you on WhatsApp.",
-    n3: "Making time", n3p: "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first.",
+    how_more: "Ordering, deposit and shipping in full",
     st_eyebrow: "Our story", st_title: "Someone in every fold",
     st_p1: `${BRAND.en} started with a simple idea: the right little detail can make a gift mean something. You bring the idea and we shape it by hand into a bouquet, a flower lamp, a frame or a keepsake that fits one person.`,
-    st_p2: "Every piece is made to order: we listen first, choose the colours together, stay honest about materials and timing.",
+    st_more: "More about us",
     st_cta: "See our work on Instagram",
-    faq_eyebrow: "FAQ", faq_title: "Before you ask", faq_sub: "Can't find your question? Message us on WhatsApp.",
+    faq_eyebrow: "FAQ", faq_title: "Before you ask", faq_sub: "Can't find your question? Message us on WhatsApp.", faq_more: "All questions and answers",
     cta_title: "Someone on your mind right now?", cta_sub: "Tell us who and what for, and we'll suggest a gift that feels like them.", cta_wa: "Chat on WhatsApp", cta_ig: "Instagram",
-    f_about: "Forever in Bloom. Handmade flowers & personalized gifts in Egypt, made to order.",
+    f_about: "Forever in Bloom. Handmade flowers & personalized gifts in Egypt, made to order.", f_sister: "Our sister bookshop: Rafeeq",
     m_colors: "Colours you'd like (optional)", m_colors_ph: "e.g. pink and white", m_card: "Card message (optional)",
     add: "Add to bag", order_now: "Order it now on WhatsApp",
     cart_title: "Gift bag", subtotal: "Total", ship_note: "Shipping depends on the governorate and is confirmed with you.",
@@ -86,7 +84,10 @@
         ["الطلب بياخد قد إيه؟", "المدة بتختلف حسب القطعة، وبنأكدهالك بالظبط وقت الطلب. لو عندك ميعاد قريب قولنا الأول، وبعدها الشحن حسب المحافظة."],
         ["الشحن بيتحسب إزاي؟", "مصاريف الشحن بتتحدد حسب المحافظة اللي بتختارها وقت الطلب، وبنأكد باقي التفاصيل معاك على واتساب."],
         ["إزاي أدفع؟", "بنأكد الطلب بعربون ٥٠٪ والباقي عند الاستلام، وبنقولك طرق الدفع المتاحة وقت التأكيد."],
-        ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."]
+        ["ممكن أطلب حاجة مش موجودة؟", "أكيد. ابعتلنا صورة أو فكرة من قسم «صمّم هديتك» وهنقولك نقدر نعملها إزاي."],
+        ["هشوف التصميم قبل ما تبدأوا؟", "أيوه، في الهدايا اللي بتصمّمها بنفسك بنبعتلك صورة التصميم على واتساب قبل ما نبدأ."],
+        ["أقدر أحط صوري في الهدية؟", "أيوه، في البراويز وبوكيهات الصور. ارفع الصورة من صفحة المنتج أو ابعتها على واتساب بعد الطلب."],
+        ["إزاي أتابع طلبي؟", "من صفحة «تتبّع طلبك» بكود الطلب ورقم الموبايل اللي طلبت بيه."]
       ] },
     en: { all: "All", allGifts: "All gifts", more: n => `Show more gifts (${n} left)`, sortBest: "Featured", sortNew: "Newest first", sortLow: "Price: low to high", sortHigh: "Price: high to low", best: "Most loved", isNew: "New", quick: "Add to bag", added: "Added to your bag 🤍", empty: "Your bag is empty", emptyCta: "Find a gift",
       deposit: p => `Deposit (${p}%)`, colors: "Colours", card: "Card", remove: "Remove", copied: "Order copied. Send it to us on Instagram", copyFail: "We couldn't copy your order automatically. Copy the text below yourself and send it to us on Instagram.",
@@ -101,7 +102,10 @@
         ["How long does it take?", "Timing depends on the piece, and we confirm it with you when you order. If your date is close, tell us first. Shipping then depends on your governorate."],
         ["How is shipping worked out?", "Shipping cost depends on the governorate you choose when you order, and we confirm the other details with you on WhatsApp."],
         ["How do I pay?", "A 50% deposit confirms the order and the rest is paid on delivery. We tell you the available payment methods when we confirm."],
-        ["Can I order something that's not listed?", "Of course. Send us a photo or idea from “Design yours” and we'll tell you how we can make it."]
+        ["Can I order something that's not listed?", "Of course. Send us a photo or idea from “Design yours” and we'll tell you how we can make it."],
+        ["Will I see the design before you start?", "Yes. For gifts you design yourself, we send you a picture of the design on WhatsApp before we start."],
+        ["Can I add my own photos?", "Yes, to frames and photo bouquets. Upload the photo on the product page, or send it on WhatsApp after you order."],
+        ["How do I follow my order?", "On the order tracking page, with your order code and the mobile number you ordered with."]
       ] }
   };
   const COLORS = [
@@ -119,7 +123,7 @@
     try { const c = JSON.parse(lsGet("fl-cart") || "[]"); return Array.isArray(c) ? c : []; } catch { return []; }
   }
   const state = {
-    lang: lsGet("fl-lang") === "en" ? "en" : "ar",
+    lang: document.documentElement && document.documentElement.lang === "en" ? "en" : "ar", /* the head script settles it: a page in its own language keeps it, the others follow fl-lang */
     filter: "all",
     cart: readCart(),
     build: { type: null, colors: [], occ: null },
@@ -136,6 +140,8 @@
   /* moneyText: plain text (WhatsApp messages). money: same inside <bdi> so a price keeps its digit/symbol order in RTL; insert it with innerHTML only */
   const moneyText = n => new Intl.NumberFormat(L() === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(n);
   const money = n => `<bdi>${moneyText(n)}</bdi>`;
+  /* product page price: Latin digits first, so a copied or quoted price reads the same everywhere, then the Arabic ones. Same text as StorePages::price() */
+  const priceBoth = n => L() === "ar" ? `<bdi>${Number(n).toLocaleString("en-US")} ج.م. <small aria-hidden="true">(${num(n)})</small></bdi>` : money(n);
   const brandName = () => BRAND[L()];
   const waLink = text => `https://wa.me/${FL.catalog.settings.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
   /* empty handle -> "" and every Instagram link/button hides itself (see initCommon); fill settings.instagram to bring them back */
@@ -162,10 +168,20 @@
   /* every product has its own page, products/<id>.html, written from the dashboard's catalog (backend StorePages). Copies of the store
      without the dashboard behind them (localhost, GitHub Pages) use the one generic page instead */
   const LIVE = location.hostname === new URL(window.FLOREA.siteUrl).hostname;
-  const productUrl = (id, query = "") => LIVE ? `products/${encodeURIComponent(id)}.html${query && "?" + query}` : `product.html?id=${encodeURIComponent(id)}${query && "&" + query}`;
+  const root = () => L() === "en" ? "en/" : "./"; /* English pages live under en/ with the same names */
+  const productUrl = (id, query = "") => root() + (LIVE ? `products/${encodeURIComponent(id)}.html${query && "?" + query}` : `product.html?id=${encodeURIComponent(id)}${query && "&" + query}`);
+  /* a place on the home page: home("#shop"), home("?cat=lamps#shop"). Already there, "#shop" keeps the address, so nothing reloads */
+  const home = to => to[0] === "#" && $("#shop") ? location.pathname + location.search + to : root() + to;
   const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
   /* a second, different photo (the "-square" file is only a crop of the first one) */
   const altImg = p => imgsOf(p).slice(1).find(s => !/-square\.webp$/.test(s)) || "";
+
+  /* what a product photo shows, from its own name and description (colours, flowers, occasion). Same rule as StorePages::alt() */
+  const altOf = (p, i = 0) => {
+    if (i) return `${pName(p)} · ${num(i + 1)}`;
+    const d = (L() === "ar" ? p.dAr : p.dEn).trim(), short = d.length > 140 ? d.split(/[.\n]/)[0] : d;
+    return `${pName(p)}: ${short.replace(/\.$/, "")}`;
+  };
 
   /* favourite toggle (state lives in search.js: FL.favs); same markup on cards and inside the search dialog */
   const heartHTML = (id, name) => `<button class="fav" type="button" data-fav="${esc(id)}" aria-pressed="${FL.isFav ? FL.isFav(id) : false}" aria-label="${esc(u().favItem + ": " + name)}"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C-1 7 6 2 12 8c6-6 13-1 7.3 5Z"/></svg></button>`;
@@ -176,7 +192,7 @@
   const cardHTML = (p, i = 0, variant = "") => `
       <article class="card${variant ? " card-" + variant : ""} enter" style="--i:${Math.min(i, 8)}">
         <div class="card-media"><a class="card-img" href="${productUrl(p.id)}" tabindex="-1" aria-hidden="true"${altImg(p) ? ` data-alt="${esc(altImg(p))}"` : ""}>
-          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="${CARD_SIZES[variant] || CARD_SIZES[""]}"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
+          <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="${CARD_SIZES[variant] || CARD_SIZES[""]}"` : ""} alt="${esc(altOf(p))}" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         </a>
         ${p.new ? `<span class="badge">${u().isNew}</span>` : p.best && variant !== "big" ? `<span class="badge">${u().best}</span>` : ""}
         ${heartHTML(p.id, pName(p))}</div>
@@ -213,8 +229,19 @@
     $$("[data-i18n-ph]").forEach(el => { const k = el.dataset.i18nPh; el.placeholder = lang === "ar" ? AR["ph_" + k] : EN[k]; });
     $$("[data-i18n-aria]").forEach(el => { const k = el.dataset.i18nAria; el.setAttribute("aria-label", lang === "ar" ? AR["aria_" + k] : EN[k]); });
     document.documentElement.classList.remove("i18n-pending");
-    const lb = $("#lang-btn"); lb.textContent = lang === "ar" ? "EN" : "عربي"; lb.lang = lang === "ar" ? "en" : "ar";
+    const lb = $("#lang-btn"); lb.textContent = lang === "ar" ? "EN" : "عربي"; lb.lang = lb.hreflang = lang === "ar" ? "en" : "ar";
     if (FL.syncFavs) FL.syncFavs(); /* the favourites button label carries a count that was just reset */
+  }
+
+  /* the language link. A page with a twin in the other language (<html data-path>) goes there, like any link; the rest (track.html) redraw in place */
+  function bindLang(redraw) {
+    const a = $("#lang-btn"), path = document.documentElement.dataset.path;
+    if (a) a.onclick = e => {
+      const to = L() === "ar" ? "en" : "ar";
+      lsSet("fl-lang", to);
+      if (path !== undefined) { a.href = (to === "en" ? "en/" : "./") + path + location.search + location.hash; return; }
+      e.preventDefault(); state.lang = to; redraw();
+    };
   }
 
   /* ---------- cart ---------- */
@@ -245,7 +272,7 @@
         <a class="btn btn-dark" href="track.html?code=${encodeURIComponent(state.done)}">${u().track}</a></div>`;
       $("#cart-form").hidden = true;
     } else if (!state.cart.length) {
-      lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${$("#shop") ? "#shop" : "index.html#shop"}" data-close-cart>${u().emptyCta}</a></div>`;
+      lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${home("#shop")}" data-close-cart>${u().emptyCta}</a></div>`;
       $("#cart-form").hidden = true;
     } else {
       lines.innerHTML = state.cart.map((l, i) => {
@@ -387,7 +414,9 @@
     $$("[data-ig], [data-ig-only]").forEach(el => { el.hidden = !ig; if (ig && el.tagName === "A") el.href = ig; });
     const yr = new Date().getFullYear(); $$("[data-year]").forEach(y => y.textContent = yr.toLocaleString(y.closest(".logo-ar") ? "ar-EG" : "en-US", { useGrouping: false }));
 
-    $("#lang-btn").onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); onLang(); };
+    bindLang(onLang);
+    /* written as en/#shop because of <base>: with ?cat= or a campaign tag in the address that would reload the page */
+    $$("a[href*='#']").forEach(a => { if (a.hash && !a.search && a.pathname === location.pathname) a.href = location.pathname + location.search + a.hash; });
     $("#menu-btn").onclick = () => { const o = $("#drawer-nav").classList.toggle("open"); $("#menu-btn").setAttribute("aria-expanded", o); };
     const closeMenu = back => { const n = $("#drawer-nav"); if (!n.classList.contains("open")) return; n.classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); if (back) $("#menu-btn").focus(); };
     $$("#drawer-nav a").forEach(a => a.addEventListener("click", () => { $("#drawer-nav").classList.remove("open"); $("#menu-btn").setAttribute("aria-expanded", false); }));
@@ -422,11 +451,10 @@
       /* nothing works without the catalog, so don't leave dead buttons in the header */
       ["#cart-btn", "#search-btn", "#fav-btn", "#menu-btn"].forEach(s => { const b = $(s); if (b) b.hidden = true; });
     };
-    const lb = $("#lang-btn");
-    if (lb) lb.onclick = () => { state.lang = L() === "ar" ? "en" : "ar"; lsSet("fl-lang", state.lang); render(); };
+    bindLang(render);
     render();
   }
 
-  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
-    MONTHS, productUrl, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
+  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
+    MONTHS, productUrl, home, altOf, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

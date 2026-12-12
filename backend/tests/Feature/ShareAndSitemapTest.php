@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\StorePages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
@@ -79,6 +80,15 @@ class ShareAndSitemapTest extends TestCase
             ->assertSee('<lastmod>', false)
             ->assertDontSee('/products/bouquet-rose.html', false);
         $this->assertStringNotContainsString('track.html', $res->getContent());
+
+        // text pages and products, each in both languages, each entry naming the set
+        $xml = simplexml_load_string($res->getContent());
+        $visible = Product::where('visible', true)->count();
+        $this->assertCount(2 * ($visible + count(StorePages::PATHS)), $xml->url);
+        $res->assertSee('<loc>'.$store.'/en/products/bouquet-tulip.html</loc>', false)
+            ->assertSee('<loc>'.$store.'/how-to-order/</loc>', false)
+            ->assertSee('<loc>'.$store.'/en/faq/</loc>', false);
+        $this->assertSame(count($xml->url), substr_count($res->getContent(), 'hreflang="x-default"'));
     }
 
     public function test_backend_robots_blocks_admin_and_api(): void

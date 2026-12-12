@@ -18,6 +18,7 @@ foreach ($defaults as $key => $fallback) {
 
 return [
     'brand_ar' => 'فلوريا',
+    'brand_en' => 'Floréa',
     'store_url' => env('STORE_URL', 'http://localhost:8140'),
     // product pages, sitemap.xml and llms.txt are written next to the store's files (App\Services\StorePages)
     'store_dir' => base_path('..'),

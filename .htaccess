@@ -12,21 +12,21 @@ RewriteRule (^|/)\.(?!well-known) - [R=404,L]
 RewriteRule ^README\.md$ - [R=404,L]
 
 # products/ is written from the dashboard's catalog (php artisan florea:build-pages): one full page per product,
-# the sitemap, the summary for AI assistants and the IndexNow key
+# the sitemap, the summaries for AI assistants and the IndexNow key. en/products/ is the same in English
 RewriteCond %{DOCUMENT_ROOT}/products/$1 -f
-RewriteRule ^(sitemap\.xml|llms\.txt|indexnow\.txt)$ /products/$1 [L]
+RewriteRule ^(sitemap\.xml|llms(?:-full)?\.txt|indexnow\.txt)$ /products/$1 [L]
 # older addresses of a product move to its page
 RewriteCond %{QUERY_STRING} ^id=([a-z0-9-]+)(?:&(.*))?$
-RewriteCond %{DOCUMENT_ROOT}/products/%1.html -f
-RewriteRule ^product\.html$ /products/%1.html?%2 [R=301,L]
+RewriteCond %{DOCUMENT_ROOT}/$1products/%1.html -f
+RewriteRule ^(en/)?product\.html$ /$1products/%1.html?%2 [R=301,L]
 RewriteCond %{DOCUMENT_ROOT}/products/$1.html -f
 RewriteRule ^p/([a-z0-9-]+)\.html$ /products/$1.html [R=301,L]
 # a product whose page is not written yet opens on the generic one
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^products/([a-z0-9-]+)\.html$ /product.html?id=$1 [R=302,L]
-# one address for the home page
-RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
-RewriteRule ^index\.html$ / [R=301,L]
+RewriteRule ^(en/)?products/([a-z0-9-]+)\.html$ /$1product.html?id=$2 [R=302,L]
+# one address for the pages that are a folder: /, /en/, /faq/, /en/faq/ …
+RewriteCond %{THE_REQUEST} /index\.html[\s?]
+RewriteRule ^((?:en/)?(?:(?:faq|about|how-to-order)/)?)index\.html$ /$1 [R=301,L]
 # css/js links carry ?v=<hash of the files> (scripts/stamp-assets.mjs): safe to keep for a year
 RewriteCond %{QUERY_STRING} ^v=[0-9]+$
 RewriteRule \.(css|js)$ - [E=VERSIONED:1]

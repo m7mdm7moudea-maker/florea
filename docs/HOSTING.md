@@ -49,7 +49,7 @@
   3. «Deploy» بيشغّل `.cpanel.yml`: composer، وmigrate، وimport-catalog `--if-empty` (عمره ما يكتب فوق تعديلات اللوحة)، وstorage:link، وprune-uploads، والكاشات.
   - تعديلات المتجر بس محتاجة «Deploy HEAD Commit» كمان، علشان صفحات المنتجات تتولّد بنسخة الـ CSS/JS الجديدة.
 - **cPanel بيعدّل `backend/public/.htaccess` و`.user.ini`** لما نسخة PHP تتغير. النسخ اللي في الريبو مطابقة لكلامه، و`php.ini` و`cgi-bin` متجاهلين. لو اتغيّروا تاني والـ update رفض («could not contact the remote repository»)، رجّع الملفين لنسخة الريبو بـ `Fileman/save_file_content` كـ urlencoded، لأن FormData بيحوّل نهايات السطور لـ CRLF.
-- **الكاش:** ملفات CSS/JS والخطوط عليها `?v=` (بصمة المحتوى) وبتتكاش سنة، والـ HTML بيرجع `no-cache`، فأي نشر بيوصل للزوار على طول. بعد أي تعديل في CSS أو JS شغّل `node scripts/build-home.mjs` وبعده `node scripts/stamp-assets.mjs`، و`node tests/check-site.mjs` بيفشل لو اتنست.
+- **الكاش:** ملفات CSS/JS والخطوط عليها `?v=` (بصمة المحتوى) وبتتكاش سنة، والـ HTML بيرجع `no-cache`، فأي نشر بيوصل للزوار على طول. بعد أي تعديل في CSS أو JS أو `index.html` أو `product.html` أو `data/catalog.json` شغّل بالترتيب: `node scripts/stamp-assets.mjs`، وبعده `node scripts/build-pages.mjs`، وبعده `node scripts/build-sitemap.mjs`. و`node tests/check-site.mjs` بيفشل لو اتنست.
 - **اتأكد بعد النشر (١٢ ديسمبر):**
   - `/up` بيرجّع 200، و`/api/catalog` فيه 41 منتج وفيه `settings.theme`.
   - `/admin` بيروح لصفحة الدخول، و`/admin/setup` من غير توكن بيرجّع 404.
@@ -59,9 +59,24 @@
 - **أول أدمن:** Mohamed بيفتح File Manager على `florea/backend/.env`، وينسخ `SETUP_TOKEN`، ويفتح `https://florea-admin.rafeeqbooks.com/admin/setup?token=…`، ويكتب بياناته بنفسه. وبعدها الصفحة بتتقفل.
 
 ## صفحات المنتجات ومحركات البحث (ديسمبر ٢٠٢٦)
-- **`products/`** صفحة HTML كاملة لكل منتج، ومعاها `sitemap.xml` و`llms.txt` وملف مفتاح IndexNow. بيولّدها `php artisan florea:build-pages` من قاعدة اللوحة: مع كل Deploy، وبعد أي تعديل في المنتجات أو الشكل من اللوحة. المجلد متجاهل في git، فماتعدّلش فيه بإيدك.
-- **العناوين القديمة:** `product.html?id=…` و`p/….html` بيتحوّلوا 301 للصفحة الجديدة. منتج من غير صفحة لسه ← 302 لـ `product.html`.
-- **`/sitemap.xml` و`/llms.txt`** بيتقدّموا من `products/` عن طريق `.htaccess`. ملف `sitemap.xml` اللي في الريبو احتياطي لـ GitHub Pages.
+- **`products/` و`en/products/`** صفحة HTML كاملة لكل منتج بالعربي وتوأمها بالإنجليزي، ومعاهم `sitemap.xml` و`llms.txt` و`llms-full.txt` وملف مفتاح IndexNow. بيولّدهم `php artisan florea:build-pages` من قاعدة اللوحة: مع كل Deploy، وبعد أي تعديل في المنتجات أو الشكل من اللوحة. المجلدين متجاهلين في git، فماتعدّلش فيهم بإيدك.
+- **باقي الصفحات** بيكتبها `scripts/build-pages.mjs` وبتتحفظ في git: `/faq/` و`/about/` و`/how-to-order/`، وكل اللي تحت `/en/`. كلامها من `assets/js/common.js` ومن السكربت نفسه، والهيدر والفوتر من `product.html`. ماتعدّلش فيها بإيدك: عدّل المصدر وشغّل السكربت.
+- **الإنجليزي:** كل صفحة ليها توأم تحت `/en/`، والاتنين بيشاوروا على بعض بـ `hreflang`. زرار اللغة لينك حقيقي للتوأم، واللي اختار إنجليزي وفتح صفحة عربي بيروح للتوأم لوحده. `track.html` و`404.html` مالهمش توأم (مش للبحث) وبيبدّلوا في مكانهم.
+- **نسخة المنتج اتنين لازم يفضلوا زي بعض:** كلام صفحة المنتج في `assets/js/product.js` وفي `backend/lang/{ar,en}/store.php`، ووصف الصور والسعر في `assets/js/common.js` (`altOf` و`priceBoth`) وفي `StorePages` (`alt` و`price`). اختبار `StorePagesTest` بيفشل لو الكلام اختلف.
+- **العناوين القديمة:** `product.html?id=…` و`p/….html` بيتحوّلوا 301 للصفحة الجديدة. منتج من غير صفحة لسه ← 302 لـ `product.html`. و`/faq` من غير شرطة ← 301 لـ `/faq/`.
+- **`/sitemap.xml` و`/llms.txt` و`/llms-full.txt`** بيتقدّموا من `products/` عن طريق `.htaccess`. `llms.txt` فهرس قصير، و`llms-full.txt` الكتالوج كله والأسئلة. ملف `sitemap.xml` اللي في الريبو احتياطي لـ GitHub Pages.
+- **اسم رفيق** مسموح في لينك الفوتر و`/about/` و`llms` بس (`no-mixed-brand` في `tests/check-site.mjs`).
 - **IndexNow:** بيبعت الصفحات اللي اتغيّرت لـ Bing وأخواته لوحده، والإنتاج بس (`florea.live_pages`).
 - **الخطوط:** نسخ woff2 مخفّفة من `scripts/build-fonts.py`.
-- **اتأكد بعد الرفع:** `curl -I https://florea.rafeeqbooks.com/sitemap.xml` و`/llms.txt` (200)، وأي `product.html?id=…` (301).
+- **اتأكد بعد الرفع:** `curl -I https://florea.rafeeqbooks.com/sitemap.xml` و`/llms.txt` و`/llms-full.txt` و`/en/` و`/faq/` و`/en/products/bouquet-tulip.html` (200)، وأي `product.html?id=…` (301).
+
+### ناقص من العميلة (مش مكتوب في الموقع لحد ما ييجي)
+- **الشحن:** المناطق والأسعار والمدد. بعدها يتكتبوا في `/how-to-order/` والأسئلة، ويتضاف `shippingDetails`.
+- **مدة التنفيذ** لكل نوع (بوكيه، أباجورة، برواز، كروشيه).
+- **العربون والإرجاع:** العربون بيرجع إمتى، وسياسة الإرجاع أو الاستبدال. بعدها يتضاف `hasMerchantReturnPolicy`.
+- **المدينة أو عنوان الورشة**، لو هيتعلن. بعدها يتضاف `address`.
+- **رقم الواتساب الحقيقي** ولينكات انستجرام وفيسبوك. بعدها يتضاف `telephone` و`sameAs`.
+
+**نسبة العربون (٥٠٪)** مكتوبة كنص في `index.html` و`assets/js/common.js` و`scripts/build-pages.mjs`. لو اتغيّرت من اللوحة، الشنطة وصفحات المنتجات و`llms` بيتحدّثوا لوحدهم، لكن النص ده لازم يتعدّل بالإيد ويتشغّل `build-pages.mjs`.
+
+كل رقم يتحط في JSON-LD لازم يكون ظاهر في الصفحة. فحص `structured-data` بيمنع الحقول دي لحد ما القيم تتكتب، فعدّله ساعتها.

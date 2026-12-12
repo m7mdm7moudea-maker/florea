@@ -1,28 +1,12 @@
 /* Floréa storefront — vanilla JS, no build step */
 (() => {
   const FL = window.FL;
-  const {$, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, money, brandName, SLOGAN, waLink, igLink, save, toast,
-    imgsOf, cardHTML, bindCards, applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon} = FL;
+  const {$, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, waLink, toast,
+    imgsOf, altOf, home, cardHTML, bindCards, applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon} = FL;
 
-  /* ---------- language ---------- */
+  /* ---------- draw: titles and meta tags are in the page itself, one page per language ---------- */
   function applyLang() {
     applyI18n();
-    const lang = L();
-    document.title = lang === "ar" ? `${brandName()} | ${SLOGAN.ar} - ورد وهدايا هاند ميد` : `${brandName()} | ${SLOGAN.en} - Handmade flowers & gifts`;
-    const seo = lang === "ar"
-      ? { desc: `${brandName()}: بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد حسب الطلب في مصر.`, ogd: `${SLOGAN.ar}. هدايا هاند ميد بتتعمل بالطلب في مصر.`, loc: "ar_EG", alt: "en_US" }
-      : { desc: `${brandName()}: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order in Egypt.`, ogd: `${SLOGAN.en}. Handmade gifts, made to order in Egypt.`, loc: "en_US", alt: "ar_EG" };
-    const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
-    setMeta('meta[name="description"]', seo.desc);
-    setMeta('meta[property="og:description"]', seo.ogd);
-    setMeta('meta[name="twitter:description"]', seo.ogd);
-    setMeta('meta[property="og:title"]', document.title);
-    setMeta('meta[name="twitter:title"]', document.title);
-    setMeta('meta[property="og:site_name"]', brandName());
-    const ld = document.getElementById("ld-store");
-    if (ld) { try { const j = JSON.parse(ld.textContent); j.name = brandName(); j.description = lang === "ar" ? `${SLOGAN.ar}. ورد شنيل وأباجورات ورد وبراويز وكروشيه هاند ميد بتتعمل بالطلب في مصر.` : `${SLOGAN.en}. Handmade chenille flowers, flower lamps, keepsake frames and crochet, made to order in Egypt.`; ld.textContent = JSON.stringify(j, null, 2); } catch {} }
-    setMeta('meta[property="og:locale"]', seo.loc);
-    setMeta('meta[property="og:locale:alternate"]', seo.alt);
     splitTitle(); renderAll();
   }
 
@@ -126,8 +110,8 @@
   function renderDaily() {
     const list = DAILY.map(([cat, id]) => { const own = P().filter(p => p.cat === cat), p = own.find(x => x.id === id) || own[0]; return p && [catOf(cat), own.length, p]; }).filter(Boolean);
     $("#daily").hidden = list.length < 2;
-    $("#daily-rail").innerHTML = list.map(([c, n, p]) => { const src = imgsOf(p)[1] || imgsOf(p)[0]; return `<a class="daily-tile" href="index.html?cat=${esc(c.id)}#shop" data-go="${esc(c.id)}">
-        <span class="daily-ph"><img src="${small(src)}" srcset="${small(src)} 400w, ${src} 800w" sizes="(min-width:1000px) 400px, 74vw" alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)"></span>
+    $("#daily-rail").innerHTML = list.map(([c, n, p]) => { const src = imgsOf(p)[1] || imgsOf(p)[0]; return `<a class="daily-tile" href="${home(`?cat=${esc(c.id)}#shop`)}" data-go="${esc(c.id)}">
+        <span class="daily-ph"><img src="${small(src)}" srcset="${small(src)} 400w, ${src} 800w" sizes="(min-width:1000px) 400px, 74vw" alt="${esc(pName(p))}" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)"></span>
         <b>${esc(tx(c))}</b><small>${u().items(n)}</small></a>`; }).join("");
     $$("#daily-rail a").forEach(a => a.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -150,15 +134,18 @@
     $("#loved").hidden = !list.length;
     $("#loved-rail").innerHTML = list.map((p, i) => cardHTML(p, i, "big")).join("");
     bindCards($("#loved-rail"));
+    /* the same list for search engines: written from data/catalog.json by build-pages.mjs, kept in step with the dashboard here */
+    const ld = $("#ld-loved");
+    if (ld && list.length) ld.textContent = JSON.stringify({ ...JSON.parse(ld.textContent), itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: pName(p), url: `${window.FLOREA.siteUrl}/${L() === "en" ? "en/" : ""}products/${encodeURIComponent(p.id)}.html` })) }).replace(/</g, "\\u003c");
   }
 
   /* ---------- categories: photo tiles that filter the grid below ---------- */
   function renderCats() {
-    const ph = src => `<img src="${small(src)}" alt="" loading="lazy" width="400" height="500" onerror="window.FL&&FL.imgFallback(this)">`;
+    const ph = p => `<img src="${small(imgsOf(p)[0])}" alt="${esc(pName(p))}" loading="lazy" width="400" height="500" onerror="window.FL&&FL.imgFallback(this)">`;
     const tile = (id, label, n, img, cls = "") => `<button class="cat${cls}" type="button" data-cat="${id}" aria-pressed="${state.filter === id}">
         <span class="cat-ph">${img}</span><b>${label}</b><small>${u().items(n)}</small></button>`;
     $("#cat-rail").innerHTML = tile("all", u().all, P().length, `<img src="assets/img/brand/bouquet-chenille-sm.webp" alt="" width="175" height="217" loading="lazy">`, " cat-all")
-      + FL.catalog.categories.map(c => { const own = freshFirst(P().filter(p => p.cat === c.id)); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(imgsOf(own[0])[0])) : ""; }).join("");
+      + FL.catalog.categories.map(c => { const own = freshFirst(P().filter(p => p.cat === c.id)); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(own[0])) : ""; }).join("");
     const n = $$("#cat-rail .cat").length;
     $("#cat-rail").style.setProperty("--cols", n > 11 ? Math.ceil(n / 2) : n);
     $$("#cat-rail .cat").forEach(b => b.onclick = () => { state.filter = b.dataset.cat; extra = 0; renderShop(); });
@@ -186,7 +173,7 @@
     return [...out, ...P().filter(p => p.best)];
   }
   /* closing tile: invites a custom order and fills whatever is left of the last row */
-  const customTile = span => `<a class="card-custom" style="grid-column:span ${span}" href="#custom">
+  const customTile = span => `<a class="card-custom" style="grid-column:span ${span}" href="${home("#custom")}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C7 3 3 4 3 8s5 5 9 3Zm0 0c5-8 9-7 9-3s-5 5-9 3ZM12 11l-5 9-2-3-3 1m10-7 5 9 2-3 3 1"/></svg>
       <b>${txt("cu_title")}</b><span>${txt("nav_custom")}</span></a>`;
   function renderShop(focusFrom) {
@@ -221,7 +208,7 @@
     const feat = FL.theme && FL.theme.occ, list = [...FL.catalog.occasions].sort((a, b) => (b.id === feat) - (a.id === feat));
     $("#occ-rail").classList.toggle("has-feat", list[0]?.id === feat);
     $("#occ-rail").innerHTML = list.map(o => `<button class="occ${o.id === feat ? " occ-feat" : ""}" type="button" data-occ="${o.id}">${o.id === feat ? '<i class="occ-charm" aria-hidden="true"></i>' : ""}
-      <img src="assets/img/occ/${o.id}-480.webp" srcset="assets/img/occ/${o.id}-480.webp 480w, assets/img/occ/${o.id}-social-portrait.webp 1080w" sizes="(max-width:700px) 200px, 280px" alt="" loading="lazy" width="1080" height="1350">
+      <img src="assets/img/occ/${o.id}-480.webp" srcset="assets/img/occ/${o.id}-480.webp 480w, assets/img/occ/${o.id}-social-portrait.webp 1080w" sizes="(max-width:700px) 200px, 280px" alt="${esc((L() === "ar" ? "هدية لمناسبة: " : "A gift for: ") + tx(o))}" loading="lazy" width="1080" height="1350">
       <span>${esc(tx(o))}<svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>`).join("");
     $$("#occ-rail .occ").forEach(b => b.onclick = () => {
       state.build.occ = b.dataset.occ; renderBuilder(); $("#custom").scrollIntoView({ behavior: "smooth" });
@@ -244,6 +231,7 @@
     $$("#b-occ button").forEach(x => x.onclick = () => { b.occ = b.occ === x.dataset.v ? null : x.dataset.v; renderBuilder(); });
     // live summary card
     const img = $("#pv-img"); const first = b.type ? P().find(p => p.cat === b.type) : P()[0], src = small(IMG(first.id));
+    img.alt = pName(first);
     if (!img.src.endsWith(src)) { img.classList.add("swap"); setTimeout(() => { img.src = src; img.onload = () => img.classList.remove("swap"); }, 250); }
     const kind = $("#pv-kind"); kind.textContent = b.type ? tx(catOf(b.type)) : u().pick; kind.classList.toggle("empty", !b.type);
     $("#pv-dots").innerHTML = b.colors.map(i => `<i style="--c:${COLORS[i].c}"></i>`).join("");
@@ -275,12 +263,26 @@
 
   /* ---------- misc renders ---------- */
   function renderFaq() {
-    $("#faq-list").innerHTML = u().faq.map(([q, a], i) => `<details ${i ? "" : "open"}><summary>${q}<i></i></summary><div class="faq-a">${a}</div></details>`).join("");
+    /* the first questions only; the rest are on /faq/ */
+    $("#faq-list").innerHTML = u().faq.slice(0, 3).map(([q, a], i) => `<details ${i ? "" : "open"}><summary>${q}<i></i></summary><div class="faq-a">${a}</div></details>`).join("");
   }
   function renderGallery() {
-    const imgs = ["life-workspace", "life-unbox", "life-crochet", "life-bedside", "life-wrap", "life-detail", "life-receive", "life-desk", "life-texture", "life-materials", "life-ribbon", "craft"];
-    const html = imgs.map(n => `<img src="assets/img/life/${n}-480.webp" srcset="assets/img/life/${n}-480.webp 480w, assets/img/life/${n}-960.webp 960w" sizes="(max-width:1300px) 20vw, 260px" alt="" loading="lazy" width="960" height="1200" onerror="window.FL&&FL.imgFallback(this)">`).join("");
-    $("#gallery-track").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
+    const ar = L() === "ar", imgs = [
+      ["life-workspace", "ترابيزة الشغل: فازة ورد موف وبكر خيط وورق تغليف", "The worktable: a vase of purple flowers, thread and wrapping paper"],
+      ["life-unbox", "علبة هدية مفتوحة فيها تلات توليبات بنفسجي وأبيض وكارت", "An open gift box with three purple and white tulips and a card"],
+      ["life-crochet", "إيدين بتشتغل كروشيه بخيط ليلكي وكريمي", "Hands crocheting with lilac and cream yarn"],
+      ["life-bedside", "أباجورة على شكل توليبة منوّرة جنب السرير", "A glowing tulip lamp on a bedside table"],
+      ["life-wrap", "إيدين بتلفّ علبة هدية بورق كريمي", "Hands wrapping a gift box in cream paper"],
+      ["life-detail", "توليبة شنيل وردي من قريب", "A pink chenille tulip up close"],
+      ["life-receive", "إيد بتسلّم علبة ورد وردي وبرقوقي بشريطة", "A box of pink and plum flowers with a ribbon, handed over"],
+      ["life-desk", "فازة كريمي فيها ورد برقوقي ووردي على مكتب خشب", "A cream vase of plum and pink flowers on a wooden desk"],
+      ["life-texture", "شريطة ساتان برقوقي وخيط ليلكي وورق كريمي", "Plum satin ribbon, lilac yarn and cream paper"],
+      ["life-materials", "سلوك شنيل وردي وليلكي ومقص وشريطة", "Pink and lilac chenille stems, scissors and ribbon"],
+      ["life-ribbon", "إيدين بتربط شريطة موف على بوكيه ورد شنيل", "Hands tying a mauve ribbon around a chenille bouquet"],
+      ["craft", "إيدين بتتني بتلة شنيل وردي", "Hands bending a pink chenille petal"]
+    ];
+    const html = imgs.map(([n, a, e]) => `<img src="assets/img/life/${n}-480.webp" srcset="assets/img/life/${n}-480.webp 480w, assets/img/life/${n}-960.webp 960w" sizes="(max-width:1300px) 20vw, 260px" alt="${ar ? a : e}" loading="lazy" width="960" height="1200" onerror="window.FL&&FL.imgFallback(this)">`).join("");
+    $("#gallery-track").innerHTML = html + html.replace(/ alt="[^"]*"/g, ' alt=""').replace(/<img /g, '<img aria-hidden="true" ');
   }
   function renderAll() {
     renderPromo(); renderHero(); renderNew(); renderDaily(); renderPhotos(); FL.renderLamps?.(); FL.renderMonths?.(); renderLoved(); renderCats(); renderSort(); renderShop(); renderOcc(); renderBuilder(); renderFaq(); renderGov(); renderCart();

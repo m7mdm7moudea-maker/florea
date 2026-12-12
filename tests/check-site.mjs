@@ -13,7 +13,10 @@ const list = (dir, exts) => {
   return existsSync(d) ? readdirSync(d).filter(f => statSync(join(d, f)).isFile() && !/^google[0-9a-f]{16}\.html$/.test(f) /* Search Console's ownership file, not a page */ && (!exts || exts.includes(extname(f)))).map(f => join(dir, f)) : [];
 };
 const read = rel => readFileSync(join(ROOT, rel), 'utf8');
-const textFiles = () => [...list('', ['.html']), ...list('assets/js', ['.js']), ...list('assets/css', ['.css']), ...list('scripts'), 'manifest.webmanifest'].filter(f => existsSync(join(ROOT, f)));
+/* written by scripts/build-pages.mjs, beside the pages at the root */
+const CONTENT = ['faq', 'about', 'how-to-order'], SUBPAGES = [...CONTENT, 'en', ...CONTENT.map(d => `en/${d}`)].flatMap(d => list(d, ['.html'])).map(f => f.replaceAll('\\', '/'));
+const htmlPages = () => [...list('', ['.html']), ...SUBPAGES];
+const textFiles = () => [...htmlPages(), ...list('assets/js', ['.js']), ...list('assets/css', ['.css']), ...list('scripts'), 'manifest.webmanifest'].filter(f => existsSync(join(ROOT, f)));
 
 check('no-laffora', () => {
   const re = /laffora|لافورا|lf-(cart|lang)/i, errors = [];
@@ -22,20 +25,21 @@ check('no-laffora', () => {
 });
 
 check('local-refs-exist', () => {
-  const errors = [], skip = /^(https?:|\/\/|#|data:|mailto:|tel:|javascript:)/i;
-  const test = (file, ref) => {
+  const errors = [], skip = /^(https?:|\/\/|#|data:|mailto:|tel:|javascript:)/i, ids = new Set(catalog().products.map(x => `products/${x.id}.html`));
+  const test = (file, ref, base) => {
     ref = ref.trim();
     if (!ref || skip.test(ref) || ref.includes('${')) return;
     const p = ref.split(/[?#]/)[0];
-    if (p.startsWith('products/') && catalog().products.some(x => p === `products/${x.id}.html`)) return; // written on the server (backend StorePages)
-    const target = p.startsWith('/') ? join(ROOT, p) : join(ROOT, dirname(file), p);
+    if (ids.has(p.replace(/^en\//, ''))) return; // written on the server (backend StorePages)
+    const target = p.startsWith('/') ? join(ROOT, p) : join(ROOT, dirname(file), base, p);
     if (!existsSync(target)) errors.push(`${file}: ${ref}`);
   };
-  for (const f of [...list('', ['.html']), ...list('assets/css', ['.css'])]) {
+  for (const f of [...htmlPages(), ...list('assets/css', ['.css'])]) {
+    const base = (read(f).match(/<base href="(\.[^"]*)">/) || [, ''])[1];
     const s = read(f).replace(/url\(\s*"data:[^"]*"\s*\)|url\(\s*'data:[^']*'\s*\)/g, ''); /* inline SVGs reference their own ids (href='#g'), not files */
-    for (const m of s.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/g)) test(f, m[1]);
-    for (const m of s.matchAll(/\bsrcset\s*=\s*["']([^"']*)["']/g)) m[1].split(',').forEach(c => test(f, c.trim().split(/\s+/)[0]));
-    for (const m of s.matchAll(/url\(\s*["']?([^"')]*)["']?\s*\)/g)) test(f, m[1]);
+    for (const m of s.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/g)) test(f, m[1], base);
+    for (const m of s.matchAll(/\bsrcset\s*=\s*["']([^"']*)["']/g)) m[1].split(',').forEach(c => test(f, c.trim().split(/\s+/)[0], base));
+    for (const m of s.matchAll(/url\(\s*["']?([^"')]*)["']?\s*\)/g)) test(f, m[1], base);
   }
   return errors;
 });
@@ -50,7 +54,7 @@ check('no-google-fonts', () => {
 
 check('logo-per-language', () => {
   const errors = [];
-  for (const f of list('', ['.html'])) {
+  for (const f of htmlPages()) {
     const s = read(f);
     const logo = s.match(/<a\b[^>]*class="[^"]*\blogo\b[^"]*"[^>]*>([\s\S]*?)<\/a>/);
     if (!logo || !/<img\b[^>]*class="logo-ar"/.test(logo[1]) || !/<img\b[^>]*class="logo-en"/.test(logo[1])) errors.push(`${f}: a.logo must contain img.logo-ar and img.logo-en`);
@@ -80,7 +84,7 @@ check('tokens', () => {
 
 check('lang-before-paint', () => {
   const errors = [];
-  for (const f of list('', ['.html'])) {
+  for (const f of htmlPages()) {
     const s = read(f), head = s.slice(0, s.indexOf('</head>'));
     const sc = head.indexOf('<script'), ln = head.indexOf('<link rel="stylesheet"');
     if (sc < 0 || ln < 0 || sc > ln) errors.push(`${f}: first <script> must come before first stylesheet link`);
@@ -171,18 +175,21 @@ check('bdi-prices', () => {
 
 check('no-unsupported-claims', () => {
   const errors = [], re = /توصيل لكل|لكل محافظات|لكل المحافظات|الدفع كامل|سنين|for years|across Egypt|All governorates|full payment|delivered to/i;
-  for (const f of [...list('', ['.html']), ...list('assets/js', ['.js']), 'data/catalog.json']) read(f).split(/\r?\n/).forEach((l, i) => { if (re.test(l)) errors.push(`${f}:${i + 1}: ${l.trim().slice(0, 70)}`); });
+  for (const f of [...htmlPages(), ...list('assets/js', ['.js']), 'data/catalog.json']) read(f).split(/\r?\n/).forEach((l, i) => { if (re.test(l)) errors.push(`${f}:${i + 1}: ${l.trim().slice(0, 70)}`); });
   return errors;
 });
 
+/* each page speaks with one name: فلوريا in Arabic, Floréa in English, never both on a line. The sister shop (رفيق / Rafeeq) is
+   named in the footer link and on /about/ only (and in llms.txt, backend StorePages), nowhere else */
 check('no-mixed-brand', () => {
   const errors = [];
-  for (const f of list('', ['.html'])) read(f).split(/\r?\n/).forEach((l, i) => {
-    if (/^\s*"alternateName":/.test(l)) return; // structured data for search engines, never shown
-    const t = l;
-    if (/فلوريا/.test(t) && /Floréa/.test(t)) errors.push(`${f}:${i + 1}: both brand names on one line`);
+  for (const f of htmlPages()) read(f).split(/\r?\n/).forEach((l, i) => {
+    if (/فلوريا/.test(l) && /Floréa/.test(l)) errors.push(`${f}:${i + 1}: both brand names on one line`);
     if (/فلوريا\s*[·|\-–—/]\s*Floréa|Floréa\s*[·|\-–—/]\s*فلوريا/.test(l)) errors.push(`${f}:${i + 1}: separator between brand names`);
+    if (/رفيق|Rafeeq|\/\/rafeeqbooks\.com/.test(l) && !/data-i18n="f_sister"/.test(l) && !/(^|\/)about\//.test(f)) errors.push(`${f}:${i + 1}: the sister shop belongs in the footer link and /about/ only`);
   });
+  for (const f of list('assets/js', ['.js'])) read(f).split(/\r?\n/).forEach((l, i) => { if (/رفيق|Rafeeq/.test(l) && !/f_sister:/.test(l)) errors.push(`${f}:${i + 1}: names the sister shop`); });
+  for (const f of ['index.html', 'product.html', 'track.html', ...SUBPAGES]) if ((read(f).match(/href="https:\/\/rafeeqbooks\.com\/(?:en)?" data-i18n="f_sister"/g) || []).length !== 1) errors.push(`${f}: the footer needs one link to rafeeqbooks.com`);
   return errors;
 });
 
@@ -292,9 +299,64 @@ check('track-page', () => {
 });
 
 /* what readers without JavaScript get on the home page, and the cache stamp: both written by scripts */
-const { buildHome } = await import('../scripts/build-home.mjs');
+const { buildPages, PATHS } = await import('../scripts/build-pages.mjs');
 const { version, PAGES } = await import('../scripts/stamp-assets.mjs');
-check('static-home', () => read('index.html') === buildHome(read('index.html')) ? [] : ['index.html is behind the catalog or the FAQ: run node scripts/build-home.mjs']);
+check('written-pages', () => Object.entries(buildPages()).filter(([f, html]) => !existsSync(join(ROOT, f)) || read(f).replace(/\r\n/g, '\n') !== html).map(([f]) => `${f} is behind its sources: run node scripts/build-pages.mjs`));
+
+/* ar and en pages name each other, and both carry the same three hreflang links. Product pages: backend StorePagesTest */
+check('english-twins', () => {
+  const errors = [], url = (lang, p) => `${SITE}/${lang === 'en' ? 'en/' : ''}${p}`;
+  for (const p of PATHS) for (const lang of ['ar', 'en']) {
+    const f = `${lang === 'en' ? 'en/' : ''}${p}index.html`, s = read(f);
+    if (!new RegExp(`<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-path="${p}"`).test(s)) errors.push(`${f}: <html> needs lang, dir and data-path="${p}"`);
+    if (!s.includes(`<link rel="canonical" href="${url(lang, p)}">`)) errors.push(`${f}: canonical`);
+    if (/name="robots" content="[^"]*noindex/.test(s)) errors.push(`${f}: noindex`);
+    for (const [code, l] of [['ar', 'ar'], ['en', 'en'], ['x-default', 'ar']]) if (!s.includes(`<link rel="alternate" hreflang="${code}" href="${url(l, p)}">`)) errors.push(`${f}: hreflang ${code}`);
+    if (!s.includes(`id="lang-btn" href="${lang === 'ar' ? 'en/' : './'}${p}"`)) errors.push(`${f}: the language link must point at its twin`);
+    if ((s.match(/<h1\b/g) || []).length !== 1) errors.push(`${f}: one <h1>`);
+  }
+  /* no Arabic left in the text of an English page, besides the name and the link to the Arabic page */
+  for (const f of SUBPAGES.filter(f => f.startsWith('en/'))) {
+    const text = read(f).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '').replace(/<img class="logo-ar[^>]*>|<span class="logo-ar">[\s\S]*?فلوريا[^<]*<\/span>|<a class="lang-btn"[^>]*>[^<]*<\/a>|<span lang="ar"[^>]*>[^<]*<\/span>/g, '');
+    const m = text.match(/.{0,30}[\u0600-\u06FF].{0,30}/);
+    if (m) errors.push(`${f}: Arabic text: ${m[0]}`);
+    const bare = text.match(/<a\b[^>]*href="(?:#[\w-]+|\.\/#[^"]*|(?:products|faq|about|how-to-order)\/[^"]*)"/);
+    if (bare) errors.push(`${f}: link leaves the English pages: ${bare[0].slice(0, 80)}`);
+  }
+  return errors;
+});
+
+/* every block parses, and an @id that is only mentioned is declared on the same page */
+check('structured-data', () => {
+  const errors = [];
+  for (const f of ['index.html', 'product.html', ...SUBPAGES]) {
+    const declared = new Set(), used = new Set(), types = [];
+    const walk = o => {
+      if (Array.isArray(o)) return o.forEach(walk);
+      if (!o || typeof o !== 'object') return;
+      if (o['@id']) (Object.keys(o).length > 1 ? declared : used).add(o['@id']);
+      if (o['@type']) types.push(o['@type']);
+      Object.values(o).forEach(walk);
+    };
+    for (const m of read(f).matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) try { walk(JSON.parse(m[1])); } catch (e) { errors.push(`${f}: JSON-LD ${e.message}`); }
+    for (const id of used) if (!declared.has(id)) errors.push(`${f}: ${id} is mentioned and not declared`);
+    if (!declared.has(`${SITE}/#store`)) errors.push(`${f}: the OnlineStore block is missing`);
+    if (types.includes('FAQPage') !== /(^|\/)faq\//.test(f)) errors.push(`${f}: FAQPage belongs on /faq/, where every question is shown`);
+    if (types.includes('ItemList') !== /^(en\/)?index\.html$/.test(f)) errors.push(`${f}: ItemList belongs on the home page`);
+    for (const k of ['telephone', 'address', 'shippingDetails', 'hasMerchantReturnPolicy', 'aggregateRating']) if (read(f).includes(`"${k}"`)) errors.push(`${f}: ${k} needs a real, published value first (docs/HOSTING.md)`);
+  }
+  return errors;
+});
+
+/* a photo says what it shows; alt="" is for decoration: hidden from screen readers, or beside text that says the same */
+check('image-alt', () => {
+  const errors = [];
+  for (const f of ['index.html', 'product.html', ...SUBPAGES]) for (const m of read(f).replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/<img\b[^>]*>/g)) {
+    if (!/\balt="/.test(m[0])) errors.push(`${f}: no alt: ${m[0].slice(0, 80)}`);
+    else if (/\balt=""/.test(m[0]) && !/brand-emblem|aria-hidden="true"/.test(m[0])) errors.push(`${f}: empty alt: ${m[0].slice(0, 80)}`);
+  }
+  return errors;
+});
 check('asset-stamps', () => {
   const v = version(), errors = [];
   for (const f of PAGES) for (const m of read(f).matchAll(/"(assets\/[\w/-]+\.(?:css|js))(?:\?v=(\d+))?"/g)) if (m[2] !== v) errors.push(`${f}: ${m[1]} has an old ?v=: run node scripts/stamp-assets.mjs`);
@@ -303,14 +365,16 @@ check('asset-stamps', () => {
 check('viewport-before-scripts', () => ['index.html', 'product.html'].filter(f => read(f).indexOf('name="viewport"') > read(f).indexOf('<script>')).map(f => `${f}: the viewport tag must come before the head script (it picks the hero image to preload)`));
 check('not-found-page', () => /ErrorDocument 404 \/404\.html/.test(read('.htaccess')) && /content="noindex"/.test(read('404.html')) ? [] : ['404.html must be the 404 page and carry noindex']);
 check('product-links', () => /(?:href="|= `)product\.html\?id=\$\{/.test(['common.js', 'search.js', 'scenes.js'].map(f => read(`assets/js/${f}`)).join('\n')) ? ['link to a product with FL.productUrl(id)'] : []);
-check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ is generated on the server and must not be in git'] : []);
+check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products', 'en/products'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ and en/products/ are generated on the server and must not be in git'] : []);
 
 check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
   const errors = [];
-  const expected = catalog().products.length + 1;
-  if (locs.length !== expected) errors.push(`expected ${expected} URLs (home + one per product), got ${locs.length}`);
+  const xml = read('sitemap.xml'), expected = (catalog().products.length + PATHS.length) * 2;
+  if (locs.length !== expected) errors.push(`expected ${expected} URLs (text pages and products, in both languages), got ${locs.length}: run node scripts/build-sitemap.mjs`);
+  if (xml.split('hreflang="en"').length - 1 !== expected) errors.push('every entry needs its hreflang links');
+  for (const p of PATHS) for (const l of ['', 'en/']) if (!locs.includes(`${SITE}/${l}${p}`)) errors.push(`missing /${l}${p}`);
   for (const l of locs) if (!l.startsWith(SITE)) errors.push(`not under siteUrl: ${l}`);
   return errors;
 });
@@ -318,7 +382,7 @@ check('sitemap', () => {
 check('robots', () => {
   const s = read('robots.txt'), errors = [];
   if (!/^Disallow: \/admin\/\s*$/m.test(s)) errors.push('robots.txt: missing Disallow: /admin/');
-  if (!s.includes(`Sitemap: ${SITE}/sitemap.xml`)) errors.push('robots.txt: missing Sitemap line');
+  if ([...s.matchAll(/^Sitemap: (\S+)/gm)].map(m => m[1]).join() !== `${SITE}/sitemap.xml`) errors.push('robots.txt: one Sitemap line, the store\'s own (the dashboard host is not for crawlers)');
   return errors;
 });
 
@@ -449,8 +513,6 @@ check('config-api', () => {
   if (!/apiTimeoutMs:\s*3000\b/.test(s)) errors.push('config.js: apiTimeoutMs must be 3000');
   return errors;
 });
-
-check('robots-backend-sitemap', () => /^Sitemap: https:\/\/florea-admin\.rafeeqbooks\.com\/sitemap\.xml\s*$/m.test(read('robots.txt')) ? [] : ['robots.txt: missing the florea-admin Sitemap line']);
 
 let failed = 0;
 for (const { name, fn } of checks) {
