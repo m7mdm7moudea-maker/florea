@@ -70,7 +70,7 @@
       const pick = i => {
         const p = list[chosen = i], name = ar ? p.ar : p.en;
         if (!$("#lamp-off").getAttribute("src").endsWith(offOf(p))) { show($("#lamp-off"), offOf(p)); show($("#lamp-on"), onOf(p)); }
-        $("#lamp-name").innerHTML = `<a href="product.html?id=${FL.esc(p.id)}">${FL.esc(name)}</a>`;
+        $("#lamp-name").innerHTML = `<a href="${FL.productUrl(p.id)}">${FL.esc(name)}</a>`;
         [...$("#lamp-pick").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
       };
       $("#lamp-pick").innerHTML = list.length < 2 ? "" : list.map(p => `<button type="button" aria-label="${FL.esc(ar ? p.ar : p.en)}"><img src="${FL.esc(onOf(p).replace("-800.webp", "-400.webp"))}" alt="" loading="lazy" width="64" height="64"></button>`).join("");
@@ -103,7 +103,7 @@
         const m = FL.MONTHS[month = i];
         [...btns.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
         $("#month-name").textContent = m[2 + o]; $("#month-mean").textContent = m[4 + o];
-        $("#month-link").href = `product.html?id=${PID}&month=${i + 1}`;
+        $("#month-link").href = FL.productUrl(PID, `month=${i + 1}`);
         paint();
       };
       [...btns.children].forEach((b, i) => b.onclick = () => pick(i));

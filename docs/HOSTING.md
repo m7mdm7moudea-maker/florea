@@ -14,7 +14,7 @@
 
 ## الرفع (كل تحديث)
 1. `git push origin main` من الجهاز (GitHub Pages بيتحدث لوحده كمان).
-2. cPanel → Git Version Control → `florea` → Manage → Pull or Deploy → **Update from Remote**.
+2. cPanel → Git Version Control → `florea` → Manage → Pull or Deploy → **Update from Remote**، وبعدها **Deploy HEAD Commit** (لازم مع كل رفع: آخر خطوة فيه بتولّد صفحات المنتجات، شوف «صفحات المنتجات» تحت).
    أو من API الجلسة: `VersionControl/update?repository_root=/home/rafeeq63/florea&branch=main`.
 3. اتأكد: `curl -I https://florea.rafeeqbooks.com/` (200)، و`curl -I https://florea.rafeeqbooks.com/docs/HOSTING.md` (404).
 
@@ -47,9 +47,9 @@
   1. `git push origin main`.
   2. cPanel، Git Version Control، florea: «Update from Remote»، وبعدها «Deploy HEAD Commit». أو بالـ API: `VersionControl/update` وبعده `VersionControlDeployment/create`.
   3. «Deploy» بيشغّل `.cpanel.yml`: composer، وmigrate، وimport-catalog `--if-empty` (عمره ما يكتب فوق تعديلات اللوحة)، وstorage:link، وprune-uploads، والكاشات.
-  - تعديلات المتجر بس (HTML/CSS/JS) يكفيها «Update from Remote».
+  - تعديلات المتجر بس محتاجة «Deploy HEAD Commit» كمان، علشان صفحات المنتجات تتولّد بنسخة الـ CSS/JS الجديدة.
 - **cPanel بيعدّل `backend/public/.htaccess` و`.user.ini`** لما نسخة PHP تتغير. النسخ اللي في الريبو مطابقة لكلامه، و`php.ini` و`cgi-bin` متجاهلين. لو اتغيّروا تاني والـ update رفض («could not contact the remote repository»)، رجّع الملفين لنسخة الريبو بـ `Fileman/save_file_content` كـ urlencoded، لأن FormData بيحوّل نهايات السطور لـ CRLF.
-- **الكاش:** ملفات CSS/JS عليها `?v=` في الـ HTML، وبتترجع `no-cache`. فأي نشر بيوصل للزوار على طول. ولما تغيّر JS أو CSS، حدّث رقم `?v=` في `index.html` و`product.html` و`track.html`.
+- **الكاش:** ملفات CSS/JS والخطوط عليها `?v=` (بصمة المحتوى) وبتتكاش سنة، والـ HTML بيرجع `no-cache`، فأي نشر بيوصل للزوار على طول. بعد أي تعديل في CSS أو JS شغّل `node scripts/build-home.mjs` وبعده `node scripts/stamp-assets.mjs`، و`node tests/check-site.mjs` بيفشل لو اتنست.
 - **اتأكد بعد النشر (١٢ ديسمبر):**
   - `/up` بيرجّع 200، و`/api/catalog` فيه 41 منتج وفيه `settings.theme`.
   - `/admin` بيروح لصفحة الدخول، و`/admin/setup` من غير توكن بيرجّع 404.
@@ -57,3 +57,11 @@
   - الـ CORS بيرد على المتجر بس.
   - المتجر بيقرا من الـ API (`FL.catalogSource = "api"`).
 - **أول أدمن:** Mohamed بيفتح File Manager على `florea/backend/.env`، وينسخ `SETUP_TOKEN`، ويفتح `https://florea-admin.rafeeqbooks.com/admin/setup?token=…`، ويكتب بياناته بنفسه. وبعدها الصفحة بتتقفل.
+
+## صفحات المنتجات ومحركات البحث (ديسمبر ٢٠٢٦)
+- **`products/`** صفحة HTML كاملة لكل منتج، ومعاها `sitemap.xml` و`llms.txt` وملف مفتاح IndexNow. بيولّدها `php artisan florea:build-pages` من قاعدة اللوحة: مع كل Deploy، وبعد أي تعديل في المنتجات أو الشكل من اللوحة. المجلد متجاهل في git، فماتعدّلش فيه بإيدك.
+- **العناوين القديمة:** `product.html?id=…` و`p/….html` بيتحوّلوا 301 للصفحة الجديدة. منتج من غير صفحة لسه ← 302 لـ `product.html`.
+- **`/sitemap.xml` و`/llms.txt`** بيتقدّموا من `products/` عن طريق `.htaccess`. ملف `sitemap.xml` اللي في الريبو احتياطي لـ GitHub Pages.
+- **IndexNow:** بيبعت الصفحات اللي اتغيّرت لـ Bing وأخواته لوحده، والإنتاج بس (`florea.live_pages`).
+- **الخطوط:** نسخ woff2 مخفّفة من `scripts/build-fonts.py`.
+- **اتأكد بعد الرفع:** `curl -I https://florea.rafeeqbooks.com/sitemap.xml` و`/llms.txt` (200)، وأي `product.html?id=…` (301).

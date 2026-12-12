@@ -77,7 +77,7 @@
     const { $, $$, esc, u, pName, tx, catOf, prodOf, money, small, imgsOf, heartHTML: heart } = FL;
     let dlg = null, mode = "search", opener = null, timer = 0;
 
-    const item = p => `<li class="s-item"><a class="s-link" href="product.html?id=${esc(p.id)}">
+    const item = p => `<li class="s-item"><a class="s-link" href="${FL.productUrl(p.id)}">
       <img src="${esc(small(imgsOf(p)[0]))}" alt="" width="64" height="80" loading="lazy" onerror="window.FL&&FL.imgFallback(this)">
       <span class="s-txt"><b>${esc(pName(p))}</b><small>${esc(tx(catOf(p.cat)))}</small><span class="price">${money(p.price)}</span></span></a>${heart(p.id, pName(p))}</li>`;
 

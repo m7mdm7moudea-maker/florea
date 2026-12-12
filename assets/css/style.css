@@ -29,6 +29,9 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 html[lang="en"] body{line-height:1.6}
 [hidden]{display:none !important}
 html.i18n-pending [data-i18n]{visibility:hidden}
+html.i18n-pending #pdp{visibility:hidden} /* the page arrives in Arabic; English is drawn by product.js */
+.js .static-list{display:none} /* product links for readers without JavaScript; the grid replaces them */
+#pdp:empty{min-height:100vh} /* keeps the footer from jumping while the product loads */
 img{max-width:100%;display:block}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}

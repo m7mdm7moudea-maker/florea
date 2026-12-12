@@ -19,6 +19,9 @@ foreach ($defaults as $key => $fallback) {
 return [
     'brand_ar' => 'فلوريا',
     'store_url' => env('STORE_URL', 'http://localhost:8140'),
+    // product pages, sitemap.xml and llms.txt are written next to the store's files (App\Services\StorePages)
+    'store_dir' => base_path('..'),
+    'live_pages' => (bool) env('STORE_LIVE_PAGES', env('APP_ENV') === 'production'),
     'store_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('STORE_ORIGINS', 'http://localhost:8140'))))),
     'setup_token' => env('SETUP_TOKEN'),
     'custom_lead_days' => 7,

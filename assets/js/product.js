@@ -1,4 +1,4 @@
-/* Floréa product page: product.html?id=<id> */
+/* Floréa product page: products/<id>.html (already has its text; this makes it live) or product.html?id=<id> */
 (() => {
   const FL = window.FL;
   const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, moneyText, brandName, waLink, imgsOf, cardHTML, bindCards,
@@ -25,7 +25,7 @@
       nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLOREA.brand.en}` }
   };
   const t = () => T[L()];
-  const id = new URLSearchParams(location.search).get("id");
+  const id = document.body.dataset.product || new URLSearchParams(location.search).get("id");
   /* the birth month bouquet asks for a month; the choice travels with the colours line of the order */
   const MONTH_PID = "bouquet-month";
   let month = Math.min(12, Math.max(0, parseInt(new URLSearchParams(location.search).get("month"), 10) || 0));
@@ -48,15 +48,13 @@
   const absUrl = path => new URL(path, window.FLOREA.siteUrl + "/").href;
   const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute("content", v);
 
-  /* the backend renders the share page when the catalog came from it (covers products added in the dashboard); else the static p/{id}.html */
-  const shareUrl = p => FL.catalogSource === "api"
-    ? `${window.FLOREA.apiUrl.replace(/\/api$/, "")}/p/${encodeURIComponent(p.id)}`
-    : absUrl(`p/${encodeURIComponent(p.id)}.html`);
+  const pageUrl = p => absUrl(`products/${encodeURIComponent(p.id)}.html`);
 
   function setSeo(p, name, desc, imgs) {
+    setMeta('meta[name="robots"]', "index, follow, max-image-preview:large"); /* product.html itself is noindex */
     const ar = L() === "ar", title = t().pageTitle(name);
-    const url = absUrl(`product.html?id=${encodeURIComponent(p.id)}`);
-    const image = absUrl(`assets/img/og/${p.id}.jpg`); /* 1200x630 share image, matches the static og:image:width/height */
+    const url = pageUrl(p);
+    const image = /^https?:/.test(imgs[0]) ? imgs[0] : absUrl(`assets/img/og/${p.id}.jpg`); /* 1200x630 share image, matches the static og:image:width/height */
     document.title = title;
     setMeta('meta[name="description"]', desc);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
@@ -103,9 +101,7 @@
 
   function renderNotFound() {
     document.title = t().nfTitle + " | " + brandName();
-    if (!document.querySelector('meta[name="robots"]')) {
-      const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m);
-    }
+    setMeta('meta[name="robots"]', "noindex");
     document.getElementById("ld-product")?.remove();
     $("#pdp").innerHTML = `<div class="pdp-nf"><img src="assets/img/deco/gift-box.svg" alt="" width="90" height="90">
       <h1>${t().nfTitle}</h1><p class="muted">${t().nfText}</p><a class="btn btn-dark" href="index.html#shop">${t().nfCta}</a></div>`;
@@ -178,7 +174,7 @@
     $("#p-wa").onclick = () => { add(); FL.openCart(); };
     bindPhoto();
     $("#p-share").onclick = async () => {
-      const url = shareUrl(p), title = `${pName(p)} | ${brandName()}`;
+      const url = pageUrl(p), title = `${pName(p)} | ${brandName()}`;
       try {
         if (navigator.share) await navigator.share({ title, url });
         else { await navigator.clipboard.writeText(url); toast(t().copied); }

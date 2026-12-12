@@ -159,6 +159,10 @@
   const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); };
 
   /* product images: config `images` array, falling back to the single legacy image */
+  /* every product has its own page, products/<id>.html, written from the dashboard's catalog (backend StorePages). Copies of the store
+     without the dashboard behind them (localhost, GitHub Pages) use the one generic page instead */
+  const LIVE = location.hostname === new URL(window.FLOREA.siteUrl).hostname;
+  const productUrl = (id, query = "") => LIVE ? `products/${encodeURIComponent(id)}.html${query && "?" + query}` : `product.html?id=${encodeURIComponent(id)}${query && "&" + query}`;
   const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
   /* a second, different photo (the "-square" file is only a crop of the first one) */
   const altImg = p => imgsOf(p).slice(1).find(s => !/-square\.webp$/.test(s)) || "";
@@ -171,14 +175,14 @@
   const CARD_SIZES = { new: "(max-width:999px) 62vw, 240px", lead: "(max-width:999px) 62vw, 480px", "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 72vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
   const cardHTML = (p, i = 0, variant = "") => `
       <article class="card${variant ? " card-" + variant : ""} enter" style="--i:${Math.min(i, 8)}">
-        <div class="card-media"><a class="card-img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true"${altImg(p) ? ` data-alt="${esc(altImg(p))}"` : ""}>
+        <div class="card-media"><a class="card-img" href="${productUrl(p.id)}" tabindex="-1" aria-hidden="true"${altImg(p) ? ` data-alt="${esc(altImg(p))}"` : ""}>
           <img src="${small(imgsOf(p)[0])}" ${srcset(imgsOf(p)[0]) ? `srcset="${srcset(imgsOf(p)[0])}" sizes="${CARD_SIZES[variant] || CARD_SIZES[""]}"` : ""} alt="" loading="lazy" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)">
         </a>
         ${p.new ? `<span class="badge">${u().isNew}</span>` : p.best && variant !== "big" ? `<span class="badge">${u().best}</span>` : ""}
         ${heartHTML(p.id, pName(p))}</div>
         <div class="card-body">
           <span class="card-cat">${esc(tx(catOf(p.cat)))}</span>
-          <h3><a href="product.html?id=${p.id}">${esc(pName(p))}</a></h3>
+          <h3><a href="${productUrl(p.id)}">${esc(pName(p))}</a></h3>
           <div class="card-buy"><span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
             <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}" title="${esc(u().quick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.6 13H3.4ZM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8M12 12v5m-2.5-2.5h5"/></svg></button></div>
         </div>
@@ -424,5 +428,5 @@
   }
 
   Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, brandName, BRAND, SLOGAN, waLink, igLink, save, toast,
-    MONTHS, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
+    MONTHS, productUrl, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
 })();

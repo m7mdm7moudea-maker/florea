@@ -27,6 +27,7 @@ check('local-refs-exist', () => {
     ref = ref.trim();
     if (!ref || skip.test(ref) || ref.includes('${')) return;
     const p = ref.split(/[?#]/)[0];
+    if (p.startsWith('products/') && catalog().products.some(x => p === `products/${x.id}.html`)) return; // written on the server (backend StorePages)
     const target = p.startsWith('/') ? join(ROOT, p) : join(ROOT, dirname(file), p);
     if (!existsSync(target)) errors.push(`${file}: ${ref}`);
   };
@@ -177,6 +178,7 @@ check('no-unsupported-claims', () => {
 check('no-mixed-brand', () => {
   const errors = [];
   for (const f of list('', ['.html'])) read(f).split(/\r?\n/).forEach((l, i) => {
+    if (/^\s*"alternateName":/.test(l)) return; // structured data for search engines, never shown
     const t = l;
     if (/فلوريا/.test(t) && /Floréa/.test(t)) errors.push(`${f}:${i + 1}: both brand names on one line`);
     if (/فلوريا\s*[·|\-–—/]\s*Floréa|Floréa\s*[·|\-–—/]\s*فلوريا/.test(l)) errors.push(`${f}:${i + 1}: separator between brand names`);
@@ -288,6 +290,20 @@ check('track-page', () => {
   if (!/FL\.api\s*=/.test(read('assets/js/data.js'))) errors.push('data.js: FL.api missing');
   return errors;
 });
+
+/* what readers without JavaScript get on the home page, and the cache stamp: both written by scripts */
+const { buildHome } = await import('../scripts/build-home.mjs');
+const { version, PAGES } = await import('../scripts/stamp-assets.mjs');
+check('static-home', () => read('index.html') === buildHome(read('index.html')) ? [] : ['index.html is behind the catalog or the FAQ: run node scripts/build-home.mjs']);
+check('asset-stamps', () => {
+  const v = version(), errors = [];
+  for (const f of PAGES) for (const m of read(f).matchAll(/"(assets\/[\w/-]+\.(?:css|js))(?:\?v=(\d+))?"/g)) if (m[2] !== v) errors.push(`${f}: ${m[1]} has an old ?v=: run node scripts/stamp-assets.mjs`);
+  return errors;
+});
+check('viewport-before-scripts', () => ['index.html', 'product.html'].filter(f => read(f).indexOf('name="viewport"') > read(f).indexOf('<script>')).map(f => `${f}: the viewport tag must come before the head script (it picks the hero image to preload)`));
+check('not-found-page', () => /ErrorDocument 404 \/404\.html/.test(read('.htaccess')) && /content="noindex"/.test(read('404.html')) ? [] : ['404.html must be the 404 page and carry noindex']);
+check('product-links', () => /(?:href="|= `)product\.html\?id=\$\{/.test(['common.js', 'search.js', 'scenes.js'].map(f => read(`assets/js/${f}`)).join('\n')) ? ['link to a product with FL.productUrl(id)'] : []);
+check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ is generated on the server and must not be in git'] : []);
 
 check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];

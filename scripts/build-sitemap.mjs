@@ -1,4 +1,4 @@
-// Generates sitemap.xml from data/catalog.json and assets/js/config.js (run: node scripts/build-sitemap.mjs)
+// Generates the fallback sitemap.xml (the live one is products/sitemap.xml, from the dashboard) from data/catalog.json and assets/js/config.js (run: node scripts/build-sitemap.mjs)
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ const { siteUrl } = cfg.FLOREA;
 const { products } = JSON.parse(readFileSync(join(root, "data/catalog.json"), "utf8"));
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const urls = [`${siteUrl}/`, ...products.map(p => `${siteUrl}/product.html?id=${encodeURIComponent(p.id)}`)];
+const urls = [`${siteUrl}/`, ...products.map(p => `${siteUrl}/products/${encodeURIComponent(p.id)}.html`)];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

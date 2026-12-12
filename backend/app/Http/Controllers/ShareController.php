@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\StorePages;
 use Illuminate\Contracts\View\View;
 
 class ShareController extends Controller
@@ -24,7 +25,7 @@ class ShareController extends Controller
         return view('share.product', [
             'product' => $product,
             'brand' => config('florea.brand_ar'),
-            'target' => $store.'/product.html?id='.rawurlencode($product->id),
+            'target' => app(StorePages::class)->url($product->id),
             'page' => url('/p/'.rawurlencode($product->id)),
             'image' => $image,
             'hasJpeg' => $hasJpeg,

@@ -11,7 +11,28 @@ RewriteRule ^(\.git|docs|scripts|tests|backend|\.claude|\.superpowers)(/|$) - [R
 RewriteRule (^|/)\.(?!well-known) - [R=404,L]
 RewriteRule ^README\.md$ - [R=404,L]
 
-ErrorDocument 404 /index.html
+# products/ is written from the dashboard's catalog (php artisan florea:build-pages): one full page per product,
+# the sitemap, the summary for AI assistants and the IndexNow key
+RewriteCond %{DOCUMENT_ROOT}/products/$1 -f
+RewriteRule ^(sitemap\.xml|llms\.txt|indexnow\.txt)$ /products/$1 [L]
+# older addresses of a product move to its page
+RewriteCond %{QUERY_STRING} ^id=([a-z0-9-]+)(?:&(.*))?$
+RewriteCond %{DOCUMENT_ROOT}/products/%1.html -f
+RewriteRule ^product\.html$ /products/%1.html?%2 [R=301,L]
+RewriteCond %{DOCUMENT_ROOT}/products/$1.html -f
+RewriteRule ^p/([a-z0-9-]+)\.html$ /products/$1.html [R=301,L]
+# a product whose page is not written yet opens on the generic one
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^products/([a-z0-9-]+)\.html$ /product.html?id=$1 [R=302,L]
+# one address for the home page
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+RewriteRule ^index\.html$ / [R=301,L]
+# css/js links carry ?v=<hash of the files> (scripts/stamp-assets.mjs): safe to keep for a year
+RewriteCond %{QUERY_STRING} ^v=[0-9]+$
+RewriteRule \.(css|js)$ - [E=VERSIONED:1]
+
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
@@ -22,6 +43,7 @@ ErrorDocument 404 /index.html
   </FilesMatch>
   <FilesMatch "\.(css|js)$">
     Header set Cache-Control "no-cache"
+    Header set Cache-Control "public, max-age=31536000, immutable" env=VERSIONED
   </FilesMatch>
   <FilesMatch "\.(html|json|xml|txt)$">
     Header set Cache-Control "no-cache"

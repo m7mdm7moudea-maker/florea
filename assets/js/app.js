@@ -8,7 +8,7 @@
   function applyLang() {
     applyI18n();
     const lang = L();
-    document.title = lang === "ar" ? `${brandName()} | ورد وهدايا هاند ميد` : `${brandName()} | Handmade flowers & gifts`;
+    document.title = lang === "ar" ? `${brandName()} | ${SLOGAN.ar} - ورد وهدايا هاند ميد` : `${brandName()} | ${SLOGAN.en} - Handmade flowers & gifts`;
     const seo = lang === "ar"
       ? { desc: `${brandName()}: بوكيهات ورد شنيل، أباجورات ورد، براويز وكروشيه معمولة بالإيد حسب الطلب في مصر.`, ogd: `${SLOGAN.ar}. هدايا هاند ميد بتتعمل بالطلب في مصر.`, loc: "ar_EG", alt: "en_US" }
       : { desc: `${brandName()}: chenille bouquets, flower lamps, keepsake frames and crochet, handmade to order in Egypt.`, ogd: `${SLOGAN.en}. Handmade gifts, made to order in Egypt.`, loc: "en_US", alt: "ar_EG" };

@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
+# Store summary for AI assistants: https://florea.rafeeqbooks.com/llms.txt
+
 Sitemap: https://florea.rafeeqbooks.com/sitemap.xml
 Sitemap: https://florea-admin.rafeeqbooks.com/sitemap.xml

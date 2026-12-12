@@ -25,8 +25,7 @@ class ShareAndSitemapTest extends TestCase
             ->assertSee('<meta property="og:image" content="'.$store.'/assets/img/og/bouquet-tulip.jpg">', false)
             ->assertSee('<meta property="og:image:width" content="1200">', false)
             ->assertSee('<meta property="og:image:type" content="image/jpeg">', false)
-            ->assertSee('<link rel="canonical" href="'.$store.'/product.html?id=bouquet-tulip">', false)
-            ->assertSee('product.html?id=bouquet-tulip', false);
+            ->assertSee('<link rel="canonical" href="'.$store.'/products/bouquet-tulip.html">', false);
     }
 
     public function test_share_page_for_new_product_uses_first_upload(): void
@@ -76,9 +75,9 @@ class ShareAndSitemapTest extends TestCase
         $res = $this->get('/sitemap.xml')->assertOk();
         $this->assertStringContainsString('application/xml', $res->headers->get('Content-Type'));
         $res->assertSee('<loc>'.$store.'/</loc>', false)
-            ->assertSee('product.html?id=bouquet-tulip', false)
+            ->assertSee('<loc>'.$store.'/products/bouquet-tulip.html</loc>', false)
             ->assertSee('<lastmod>', false)
-            ->assertDontSee('product.html?id=bouquet-rose', false);
+            ->assertDontSee('/products/bouquet-rose.html', false);
         $this->assertStringNotContainsString('track.html', $res->getContent());
     }
 

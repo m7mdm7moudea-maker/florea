@@ -2,6 +2,9 @@
 Thumbs.db
 .DS_Store
 
+# written on the server from the dashboard's catalog (php artisan florea:build-pages)
+/products/
+
 # backend (Laravel)
 backend/.env
 backend/.env.*
