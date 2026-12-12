@@ -611,8 +611,8 @@
       "best": false,
       "leadDays": 5,
       "images": [
-        "assets/img/products/box-heart-800.webp",
-        "assets/img/products/box-heart-square.webp"
+        "assets/img/products/box-heart-chenille-800.webp",
+        "assets/img/products/box-heart-chenille-square.webp"
       ]
     },
     {
@@ -627,8 +627,8 @@
       "best": false,
       "leadDays": 3,
       "images": [
-        "assets/img/products/box-mini-800.webp",
-        "assets/img/products/box-mini-square.webp"
+        "assets/img/products/box-mini-chenille-800.webp",
+        "assets/img/products/box-mini-chenille-square.webp"
       ]
     },
     {
@@ -700,15 +700,15 @@
       "cat": "custom",
       "ar": "هدية تخرّج",
       "en": "Graduation gift",
-      "dAr": "بوكيه شنيل بألوان كليتك ومعاه قبعة تخرّج كروشيه صغيرة. قولنا الألوان ونعملها.",
-      "dEn": "A chenille bouquet in your college colours with a tiny crochet graduation cap. Tell us the colours.",
+      "dAr": "بوكيه شنيل بألوان كليتك ومعاه قبعة تخرّج صغيرة. قولنا الألوان ونعملها.",
+      "dEn": "A chenille bouquet in your college colours with a tiny graduation cap. Tell us the colours.",
       "price": 640,
       "old": null,
       "best": false,
       "leadDays": 5,
       "images": [
-        "assets/img/products/custom-graduation-800.webp",
-        "assets/img/products/custom-graduation-square.webp"
+        "assets/img/products/custom-graduation-chenille-800.webp",
+        "assets/img/products/custom-graduation-chenille-square.webp"
       ]
     },
     {
@@ -716,15 +716,15 @@
       "cat": "custom",
       "ar": "بوكيه بألوانك",
       "en": "Bouquet in your colours",
-      "dAr": "إنت بتختار الألوان وإحنا بنشكّل البوكيه، ومعاه قلب كروشيه صغير على الشريطة.",
-      "dEn": "You choose the colours, we shape the bouquet, with a small crochet heart on the ribbon.",
+      "dAr": "إنت بتختار الألوان وإحنا بنشكّل البوكيه، ومعاه قلب شنيل صغير على الشريطة.",
+      "dEn": "You choose the colours, we shape the bouquet, with a small chenille heart on the ribbon.",
       "price": 600,
       "old": null,
       "best": false,
       "leadDays": 5,
       "images": [
-        "assets/img/products/custom-colors-800.webp",
-        "assets/img/products/custom-colors-square.webp"
+        "assets/img/products/custom-colors-chenille-800.webp",
+        "assets/img/products/custom-colors-chenille-square.webp"
       ]
     },
     {
@@ -739,8 +739,8 @@
       "best": false,
       "leadDays": 4,
       "images": [
-        "assets/img/products/custom-pair-800.webp",
-        "assets/img/products/custom-pair-square.webp"
+        "assets/img/products/custom-pair-chenille-800.webp",
+        "assets/img/products/custom-pair-chenille-square.webp"
       ]
     }
   ],
