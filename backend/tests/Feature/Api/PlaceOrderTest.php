@@ -231,4 +231,16 @@ class PlaceOrderTest extends TestCase
         $this->postJson('/api/orders', $missing)->assertCreated();
         $this->assertNull(OrderItem::orderByDesc('id')->first()->photo_path);
     }
+
+    public function test_the_place_on_google_maps_is_kept_and_anything_else_is_dropped_without_losing_the_order(): void
+    {
+        $send = fn (mixed $map) => $this->postJson('/api/orders', $this->payload([['product', 'bouquet-tulip', 1]], [], ['map_url' => $map]))->assertCreated();
+
+        $send('https://maps.app.goo.gl/AbC123');
+        $this->assertSame('https://maps.app.goo.gl/AbC123', Order::latest('id')->first()->map_url);
+        foreach (['https://evil.example/maps', ['x'], null] as $bad) {
+            $send($bad);
+            $this->assertNull(Order::latest('id')->first()->map_url);
+        }
+    }
 }

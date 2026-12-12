@@ -60,17 +60,17 @@
 <link rel="apple-touch-icon" href="assets/icons/app-regular-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://florea-admin.rafeeqbooks.com" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css?v=199684509575019">
-<link rel="stylesheet" href="assets/css/style.css?v=199684509575019">
-<link rel="stylesheet" href="assets/css/themes.css?v=199684509575019">
-<script defer src="assets/js/config.js?v=199684509575019"></script>
-<script defer src="assets/js/data.js?v=199684509575019"></script>
-<script defer src="assets/js/common.js?v=199684509575019"></script>
-<script defer src="assets/js/order.js?v=199684509575019"></script>
-<script defer src="assets/js/theme.js?v=199684509575019"></script>
-<script defer src="assets/js/search.js?v=199684509575019"></script>
-<script defer src="assets/js/product.js?v=199684509575019"></script>
-<script defer src="assets/js/offer.js?v=199684509575019"></script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=134160367086976">
+<link rel="stylesheet" href="assets/css/style.css?v=134160367086976">
+<link rel="stylesheet" href="assets/css/themes.css?v=134160367086976">
+<script defer src="assets/js/config.js?v=134160367086976"></script>
+<script defer src="assets/js/data.js?v=134160367086976"></script>
+<script defer src="assets/js/common.js?v=134160367086976"></script>
+<script defer src="assets/js/order.js?v=134160367086976"></script>
+<script defer src="assets/js/theme.js?v=134160367086976"></script>
+<script defer src="assets/js/search.js?v=134160367086976"></script>
+<script defer src="assets/js/product.js?v=134160367086976"></script>
+<script defer src="assets/js/offer.js?v=134160367086976"></script>
 </head>
 <body class="pdp-page">
 <a class="skip" href="#main" data-i18n="skip">انتقل للمحتوى</a>
@@ -147,6 +147,7 @@
       <a href="./#shop" data-i18n="nav_shop">المتجر</a>
       <a href="./#custom" data-i18n="nav_custom">صمّم هديتك</a>
       <a href="how-to-order/" data-i18n="nav_how">إزاي تطلب</a>
+      <a href="track.html" data-i18n="nav_track">تابع طلبك</a>
       <a href="faq/" data-i18n="nav_faq">أسئلة</a>
       <a href="about/" data-i18n="nav_story">حكايتنا</a>
     </nav>
@@ -183,6 +184,7 @@
       <label class="field"><span data-i18n="f_name">الاسم</span><input id="c-name" required autocomplete="name"></label>
       <label class="field"><span data-i18n="f_phone">رقم الموبايل</span><input id="c-phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr"></label>
       <label class="field"><span data-i18n="f_gov">المحافظة</span><select id="c-gov" required></select></label>
+      <div class="field map-field" id="c-map" role="group" aria-labelledby="c-map-l"></div>
       <label class="field"><span data-i18n="f_date">محتاجها إمتى؟ (اختياري)</span><input id="c-date" type="date"></label>
       <label class="field"><span data-i18n="f_notes">ملاحظات</span><textarea id="c-notes" rows="2"></textarea></label>
       <button class="btn btn-dark wide" type="submit" data-i18n="send_wa">ابعت الطلب على واتساب</button>

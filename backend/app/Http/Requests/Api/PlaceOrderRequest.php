@@ -34,6 +34,8 @@ class PlaceOrderRequest extends FormRequest
             }],
             'customer.governorate' => ['required', 'string', Rule::in(Setting::current()->governorates ?? [])],
             'customer.wanted_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.Today::date()->addDays(365)->toDateString()],
+            // never a reason to refuse an order: what is not a Google Maps link is dropped (MapLink)
+            'customer.map_url' => ['nullable'],
             'customer.notes' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*' => ['array'],

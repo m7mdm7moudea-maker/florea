@@ -8,6 +8,7 @@
   const T = {
     ar: {
       title: "تتبّع طلبك", lead: "اكتب كود الطلب ورقم الموبايل اللي طلبت بيه، وهنوريك وصل لفين.",
+      mine: "طلباتك من الجهاز ده",
       code: "كود الطلب", phone: "رقم الموبايل", go: "تتبّع الطلب", going: "ثانية واحدة...",
       pageTitle: "تتبّع طلبك | فلوريا", fill: "اكتب كود الطلب ورقم الموبايل الأول.",
       notFound: "مش لاقيين طلب بالكود والرقم دول، اتأكد منهم أو كلّمنا واتساب",
@@ -21,6 +22,7 @@
     },
     en: {
       title: "Track your order", lead: "Enter your order code and the mobile number you ordered with, and we'll show you where it is.",
+      mine: "Your orders from this device",
       code: "Order code", phone: "Mobile number", go: "Track order", going: "One moment...",
       pageTitle: "Track your order | Floréa", fill: "Please enter your order code and mobile number first.",
       notFound: "We couldn't find an order with that code and number. Please check them, or message us on WhatsApp.",
@@ -114,13 +116,22 @@
     $("#t-go").textContent = busy ? tt.going : tt.go;
   }
 
+  /* the orders placed from this device open with one press, nothing to type */
+  function renderMine() {
+    const box = $("#t-mine"), list = FL.myOrders(), open = result && result.code;
+    box.hidden = !list.length;
+    box.innerHTML = list.length ? `<h2>${esc(t().mine)}</h2><div class="track-mine-list">${list.map((o, i) => `<button type="button" data-mine="${i}"${o.code === open ? ' aria-pressed="true"' : ""}><bdi dir="ltr">${esc(o.code)}</bdi></button>`).join("")}</div>` : "";
+    FL.$$("[data-mine]").forEach(b => b.onclick = () => openMine(list[b.dataset.mine]));
+  }
+  function openMine(o) { $("#t-code").value = o.code; $("#t-phone").value = o.phone; submit(); }
+
   function render() {
     applyI18n(); renderPromo(); renderGov(); renderCart();
-    renderStatic(); renderMsg(); renderResult();
+    renderStatic(); renderMsg(); renderResult(); renderMine();
   }
 
   async function submit(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (busy) return;
     const code = $("#t-code").value.trim(), phone = $("#t-phone").value.trim();
     result = null;
@@ -132,8 +143,8 @@
       else problem = status === 404 || status === 422 ? "notFound" : "net";
     } catch { problem = "net"; }
     busy = false; $("#t-go").disabled = false;
-    renderStatic(); renderMsg(); renderResult();
-    if (result) $("#t-result").scrollIntoView({ block: "start", behavior: "smooth" });
+    renderStatic(); renderMsg(); renderResult(); renderMine();
+    if (result && e) $("#t-result").scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   /* the track page must work even when the catalog can't load: it only needs the WhatsApp number, so fall back to a bare shell */
@@ -148,6 +159,8 @@
     $("#t-form").addEventListener("submit", submit);
     $("#t-code").addEventListener("input", () => { if (problem === "fill") { problem = null; renderMsg(); } });
     render();
+    const mine = FL.myOrders(), known = pre ? mine.find(o => o.code === pre.trim().toUpperCase()) : mine[0];
+    if (known) openMine(known);
   }
 
   Promise.all([FL.loadCatalog().catch(() => null), FL.domReady()]).then(start);

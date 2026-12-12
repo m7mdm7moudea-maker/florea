@@ -40,7 +40,7 @@ function setup({ fetchImpl, popupBlocked = false, orderTimeoutMs, ig = '' } = {}
     return fetchImpl(url, opts);
   };
   const ctx = vm.createContext({ window: win, document: doc, fetch, AbortController, URLSearchParams, URL, setTimeout, clearTimeout, console, Promise, Error,
-    location: win.location, navigator: { clipboard: { writeText: async t => { copies.push(t); } } }, matchMedia: () => ({ matches: false }), addEventListener() {} });
+    location: win.location, localStorage: win.localStorage, navigator: { clipboard: { writeText: async t => { copies.push(t); } } }, matchMedia: () => ({ matches: false }), addEventListener() {} });
   for (const f of ['data.js', 'common.js', 'order.js']) vm.runInContext(src(f), ctx, { filename: f });
   const FL = win.FL;
   FL.catalog = catalog;
@@ -196,4 +196,27 @@ test('closed blank tab falls back to location.href', async () => {
   popup.closed = true;
   await FL.submitOrder('wa');
   assert.ok(win.location.href.startsWith('https://wa.me/'));
+});
+
+test('the device remembers a registered order, and not an unregistered one', async () => {
+  const ok = setup({ fetchImpl: () => reply(201, { code: 'FL-0011' }) });
+  await ok.FL.submitOrder('wa');
+  assert.deepEqual(JSON.parse(JSON.stringify(ok.FL.myOrders())), [{ code: 'FL-0011', phone: '01012345678' }]);
+  const failed = setup({ fetchImpl: () => reply(500, {}) });
+  await failed.FL.submitOrder('wa');
+  assert.equal(failed.FL.myOrders().length, 0);
+});
+
+test('a pasted Google Maps link goes with the order and the message; any other link stops it', async () => {
+  const { FL, calls, popup, els } = setup({ fetchImpl: () => reply(201, { code: 'FL-0012' }) });
+  els['#c-map-in'] = null; FL.renderMap();
+  const paste = v => els['#c-map-in'].oninput({ target: { value: v } });
+  els['#c-map-in'].focus = () => {};
+  paste('https://evil.example/maps');
+  assert.equal(FL.mapOk(), false);
+  paste('مكاني https://maps.app.goo.gl/AbC123');
+  assert.equal(FL.mapOk(), true);
+  await FL.submitOrder('wa');
+  assert.equal(calls[0].body.customer.map_url, 'https://maps.app.goo.gl/AbC123');
+  assert.match(decoded(popup.location.href), /المكان على الخريطة: https:\/\/maps\.app\.goo\.gl\/AbC123/);
 });

@@ -103,6 +103,7 @@
     <div><dt>التليفون</dt><dd><bdi class="code">{{ $order->phone }}</bdi></dd></div>
     <div><dt>المحافظة</dt><dd>{{ $order->governorate }}</dd></div>
     <div><dt>العنوان</dt><dd>{{ $order->address ?: 'مفيش عنوان متسجّل' }}</dd></div>
+    @if ($order->map_url)<div><dt>المكان</dt><dd><a class="btn btn--sm" href="{{ $order->map_url }}" target="_blank" rel="noopener noreferrer">افتحه على خرائط جوجل</a></dd></div>@endif
     <div><dt>تاريخ التسليم</dt><dd>{{ Fmt::date($order->due_date) }}@if ($order->wanted_date) <span class="muted">(العميلة طلبت {{ Fmt::date($order->wanted_date) }})</span>@endif</dd></div>
     @if ($order->notes)<div><dt>ملاحظات</dt><dd>{{ $order->notes }}</dd></div>@endif
   </dl>

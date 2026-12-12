@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\DueDate;
+use App\Support\MapLink;
 use App\Support\Money;
 use App\Support\Phone;
 use App\Support\Today;
@@ -112,6 +113,7 @@ class OrderPlacer
             'phone' => Phone::normalize($customer['phone']) ?? $customer['phone'],
             'governorate' => $customer['governorate'],
             'address' => $isAdmin ? ($customer['address'] ?? null) : null,
+            'map_url' => is_string($customer['map_url'] ?? null) ? MapLink::normalize($customer['map_url']) : null,
             'wanted_date' => $wanted?->toDateString(),
             'due_date' => $due['due']->toDateString(),
             'rush' => $due['rush'],

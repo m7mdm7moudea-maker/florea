@@ -33,6 +33,7 @@
       ? { kind: "custom", qty: 1, spec: { type: l.spec.type, colors: l.spec.colors || [], occ: l.spec.occ || "", card: l.spec.card || "" } }
       : Object.assign({ kind: "product", product_id: l.id, qty: l.qty }, l.colors ? { colors: l.colors } : {}, l.card ? { card_text: l.card } : {}, l.photo ? { photo: l.photo } : {}));
     const customer = { name: val("c-name").trim(), phone: FL.normPhone(val("c-phone")), governorate: val("c-gov") };
+    if (FL.orderMap()) customer.map_url = FL.orderMap();
     if (val("c-date")) customer.wanted_date = val("c-date");
     if (val("c-notes").trim()) customer.notes = val("c-notes").trim();
     const body = { customer, items };
@@ -89,12 +90,52 @@
 
   /* registered: empty the bag, remember the code for the "your order is registered" panel */
   function done(code) {
+    FL.rememberOrder(code);
     FL.state.cart = [];
     FL.state.done = code;
     store("fl-ref", "");
     FL.save();
     FL.renderCart();
   }
+
+  /* ---- the delivery place on Google Maps, optional: the phone's own place, or a link pasted from Google Maps
+     (App\Support\MapLink on the server keeps Google's own map addresses only) ---- */
+  const MAP_LINK = /https?:\/\/(?:(?:www\.|maps\.)?google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl\/|goo\.gl\/maps)[^\s<>"'\\]*/i;
+  let place = "", mapState = ""; /* mapState: "" | "going" | "mapNo" | "mapFail" | "mapBad" */
+  FL.orderMap = () => (place.match(MAP_LINK) || [""])[0];
+  FL.renderMap = () => {
+    const box = FL.$("#c-map"), u = FL.u(), link = FL.orderMap(), esc = FL.esc;
+    if (!box) return;
+    const at = /[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(link);
+    const label = `<span id="c-map-l">${esc(u.mapL)}</span>`;
+    if (link) {
+      box.innerHTML = `${label}<div class="map-set">${at ? `<iframe title="${esc(u.mapL)}" loading="lazy" referrerpolicy="no-referrer" src="https://maps.google.com/maps?q=${at[1]},${at[2]}&amp;z=16&amp;hl=${FL.L()}&amp;output=embed"></iframe>` : ""}
+        <p><b>${esc(u.mapOk)}</b><a href="${esc(link)}" target="_blank" rel="noopener">${esc(u.mapOpen)}</a><button type="button" id="c-map-x">${esc(u.mapChange)}</button></p></div>`;
+      FL.$("#c-map-x").onclick = () => { place = mapState = ""; FL.renderMap(); FL.$("#c-map-go").focus(); };
+      return;
+    }
+    const bad = mapState && mapState !== "going";
+    box.innerHTML = `${label}<button class="btn btn-outline" type="button" id="c-map-go"${mapState === "going" ? " disabled" : ""}>${esc(mapState === "going" ? u.mapGoing : u.mapGo)}</button>
+      <input id="c-map-in" type="text" inputmode="url" dir="ltr" autocomplete="off" maxlength="2000" aria-labelledby="c-map-l" placeholder="${esc(u.mapPaste)}" value="${esc(place)}">
+      ${bad ? `<small class="map-bad" role="alert">${esc(u[mapState])}</small>` : `<small class="muted">${esc(u.mapHint)} <a href="https://www.google.com/maps" target="_blank" rel="noopener">${esc(u.mapName)}</a></small>`}`;
+    FL.$("#c-map-go").onclick = locate;
+    FL.$("#c-map-in").oninput = e => { place = e.target.value.trim(); if (FL.orderMap()) { mapState = ""; FL.renderMap(); } };
+  };
+  function locate() {
+    const end = s => { mapState = s; FL.renderMap(); };
+    if (!navigator.geolocation) return end("mapFail");
+    end("going");
+    navigator.geolocation.getCurrentPosition(
+      p => { place = `https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; end(""); },
+      e => end(e.code === 1 ? "mapNo" : "mapFail"),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  /* something was typed that is not a Google Maps link: say so before the order goes */
+  FL.mapOk = () => {
+    if (!place || FL.orderMap()) return true;
+    mapState = "mapBad"; FL.renderMap(); FL.$("#c-map-in").focus();
+    return false;
+  };
 
   /* ---- frame photo: shrink in the browser (2000px WebP, JPEG where WebP can't be encoded), then POST /api/uploads ---- */
   const MAX_SIDE = 2000;

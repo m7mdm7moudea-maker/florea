@@ -16,7 +16,7 @@
     skip: "Skip to content", menu: "Menu", cart: "Gift bag", search: "Search", favs: "Favourites", scheme: "Dark mode",
     promo: "Offers", mainnav: "Main navigation", logo: "Floréa", dots: "Hero slides", down: "Scroll down", prev: "Previous", next: "Next",
     workshop: "From the workshop", links: "Links", wa: "WhatsApp", ig: "Instagram", close: "Close",
-    nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order",
+    nav_shop: "Shop", nav_occasions: "Occasions", nav_custom: "Design yours", nav_story: "Our story", nav_faq: "FAQ", nav_how: "How to order", nav_track: "Track your order",
     m_bouquets: "Bouquets", m_accessories: "Accessories", m_medals: "Award medals", "m_crochet-all": "Crochet", "m_gifts-all": "Gifts & boxes", m_all: "See all", subs: "Groups",
     g_small: "Small", g_medium: "Medium", g_large: "Large", g_box: "Box & basket", g_mix: "Roses & tulips",
     g_hair: "Hair accessories", g_keys: "Keyrings", g_brooches: "Brooches & wristbands", g_favors: "Bookmarks & favours",
@@ -86,7 +86,7 @@
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «ميدالية»، وهنوريك الهدايا المناسبة.",
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
       count: n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} نتايج` : `${n.toLocaleString("ar-EG")} نتيجة`,
-      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك بالكود والموبايل.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
+      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", mapL: "مكانك على خرائط جوجل (اختياري)", mapGo: "حدد مكاني دلوقتي", mapGoing: "بنحدد مكانك…", mapPaste: "أو الصق لينك المكان هنا", mapOk: "مكانك اتحدد", mapOpen: "افتحه", mapChange: "غيّره", mapNo: "المتصفح مانع تحديد المكان. اسمح بيه، أو انسخ لينك المكان من خرائط جوجل.", mapFail: "ماقدرناش نحدد مكانك. جرّب تاني، أو انسخ لينك المكان من خرائط جوجل.", mapBad: "ده مش لينك من خرائط جوجل. انسخه من زرار «مشاركة» في الخرائط.", mapHint: "الهدية رايحة لحد تاني؟ انسخ لينك المكان من", mapName: "خرائط جوجل", mapLine: "المكان على الخريطة", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك من هنا في أي وقت.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
       faq: [
         ["الورد بيدبل؟", "الشنيل والكروشيه مش بيدبلوا زي الورد الطبيعي. وللحفاظ عليهم، خليهم بعيد عن المية والشمس المباشرة."],
         ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، وبنأكد التفاصيل معاك على واتساب."],
@@ -106,7 +106,7 @@
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “medal”, and we'll show matching gifts.",
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
       count: n => n === 1 ? "1 result" : `${n} results`,
-      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order with the code and your mobile.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
+      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", mapL: "Your place on Google Maps (optional)", mapGo: "Use my current location", mapGoing: "Finding your location…", mapPaste: "Or paste the place's link here", mapOk: "Location set", mapOpen: "Open", mapChange: "Change", mapNo: "Your browser blocks location. Allow it, or paste the place's link from Google Maps.", mapFail: "We couldn't find your location. Try again, or paste the place's link from Google Maps.", mapBad: "This isn't a Google Maps link. Copy it from the Share button in Maps.", mapHint: "Sending the gift to someone else? Copy the place's link from", mapName: "Google Maps", mapLine: "Place on the map", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order from here at any time.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
       faq: [
         ["Do the flowers wilt?", "Chenille and crochet don't wilt like fresh flowers. To look after them, keep them away from water and direct sun."],
         ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we confirm the details with you on WhatsApp."],
@@ -257,6 +257,15 @@
     };
   }
 
+  /* ---------- what this device remembers: her details for the next order, and her last orders for track.html ---------- */
+  const lsJson = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) || fallback; } catch { return fallback; } };
+  const myOrders = () => { const o = lsJson("fl-orders", []); return Array.isArray(o) ? o.filter(x => x && /^FL-\d+$/.test(x.code) && typeof x.phone === "string") : []; };
+  function rememberOrder(code) {
+    const phone = normPhone($("#c-phone").value);
+    lsSet("fl-orders", JSON.stringify([{ code, phone }, ...myOrders().filter(o => o.code !== code)].slice(0, 5)));
+    lsSet("fl-me", JSON.stringify({ name: $("#c-name").value.trim(), phone, gov: $("#c-gov").value }));
+  }
+
   /* ---------- cart ---------- */
   function addToCart(id, qty, colors = "", card = "", extra = {}) {
     const ex = state.cart.find(l => l.kind !== "custom" && l.id === id && l.colors === colors && l.card === card && l.photo === extra.photo && !!l.photoLater === !!extra.photoLater);
@@ -285,7 +294,7 @@
         <a class="btn btn-dark" href="track.html?code=${encodeURIComponent(state.done)}">${u().track}</a></div>`;
       $("#cart-form").hidden = true;
     } else if (!state.cart.length) {
-      lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${home("#shop")}" data-close-cart>${u().emptyCta}</a></div>`;
+      lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${home("#shop")}" data-close-cart>${u().emptyCta}</a>${myOrders().length ? `<br><br><a class="btn btn-outline" href="track.html">${u().track}</a>` : ""}</div>`;
       $("#cart-form").hidden = true;
     } else {
       lines.innerHTML = state.cart.map((l, i) => {
@@ -345,6 +354,7 @@
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
     out.push(`${ar ? "الموبايل" : "Mobile"}: ${normPhone($("#c-phone").value)}`); /* Latin digits so WhatsApp turns it into a link */
     out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
+    if (FL.orderMap && FL.orderMap()) out.push(`${u().mapLine}: ${FL.orderMap()}`);
     if ($("#c-date").value) out.push(`${ar ? "محتاجها يوم" : "Needed by"}: ${dateText($("#c-date").value)}`);
     if ($("#c-notes").value.trim()) out.push(`${ar ? "ملاحظات" : "Notes"}: ${$("#c-notes").value.trim()}`);
     if (opts.code) out.push("", `${u().trackLine}: ${window.FLOREA.siteUrl}/track.html?code=${opts.code}`);
@@ -364,7 +374,7 @@
       if (bad && !first) first = el;
     });
     if (first) { toast(first.id === "c-phone" && phoneBad ? u().phone : u().fill); first.focus(); }
-    return !first;
+    return !first && (!FL.mapOk || FL.mapOk());
   }
   /* modal handling: page behind the drawer is inert, focus moves in, Tab wraps, focus returns on close */
   const BEHIND = ".skip, .promo, #header, main, .footer, .wa-float";
@@ -398,7 +408,11 @@
     if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
   }
   function renderGov() {
-    $("#c-gov").innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${esc(g)}</option>`).join("");
+    const sel = $("#c-gov"), me = lsJson("fl-me", {}), keep = sel.value || me.gov || "";
+    [["#c-name", me.name], ["#c-phone", me.phone]].forEach(([s, v]) => { if (v && !$(s).value) $(s).value = v; });
+    sel.innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${esc(g)}</option>`).join("");
+    if (FL.catalog.settings.governorates.includes(keep)) sel.value = keep;
+    if (FL.renderMap) FL.renderMap();
   }
 
   /* copy failed (blocked clipboard, in-app browsers): show the order in a selectable box with a clear message. null hides the box. */
@@ -474,5 +488,5 @@
   }
 
   Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
-    MONTHS, productUrl, home, altOf, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, initCommon, imgFallback, showLoadError });
+    MONTHS, productUrl, home, altOf, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, myOrders, rememberOrder, initCommon, imgFallback, showLoadError });
 })();
