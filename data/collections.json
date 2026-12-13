@@ -381,6 +381,74 @@
     "h2": "Choose mum's gift",
     "intro": "A gift mum keeps: a bouquet of family photos with carnations and lilies, a chenille carnation bouquet in pink and fuchsia, or a bouquet of two crochet shawls, one for her and one for her daughter. We make it in the colours she loves, with a card in your words. Every gift is made to order, so order early before Mother's Day."
    }
+  },
+  "anniversary": {
+   "match": ["عيد الجواز", "عيد جواز"],
+   "ar": {
+    "title": "هدايا عيد جواز هاند ميد: ورد وبوكيهات صور | فلوريا",
+    "description": "هدايا عيد جواز هاند ميد: دستة ورد شنيل أحمر، بوكيه بصوركم، علبة ورد جوري، وردة في قبة إزاز وبرواز قلب ورد. بتتعمل بالطلب ومابتدبلش.",
+    "h1": "هدايا عيد جواز",
+    "h2": "اختار هدية عيد الجواز",
+    "intro": "سنة كمان سوا تستاهل ورد يفضل: دستة ورد شنيل أحمر، علبة ورد جوري تتحط على الترابيزة من غير فازة، ووردة جوه قبة إزاز بنور دافي. ولو عايزين الهدية تحكي حكايتكم، فيه بوكيهات بصوركم وقلب ورد حوالين صورة. اكتب التاريخ أو كلامك على الكارت، واطلب قبل الميعاد عشان القطعة بتتعمل مخصوص."
+   },
+   "en": {
+    "title": "Handmade wedding anniversary gifts and flowers | Floréa",
+    "description": "Handmade anniversary gifts: a dozen red chenille roses, a bouquet with your photos, a hat box of roses, a rose under glass and a flower heart frame.",
+    "h1": "Wedding anniversary gifts",
+    "h2": "Choose the anniversary gift",
+    "intro": "Another year together deserves flowers that stay: a dozen red chenille roses, a round box of roses that needs no vase, and a rose under a glass dome with a warm light. If you want the gift to tell your story, there are bouquets with your photos and a heart of flowers around one picture. Write the date or your words on the card, and order ahead, because each piece is made for you."
+   }
+  },
+  "friendship": {
+   "match": ["لصاحبتك", "صاحبتك", "للصحاب", "الصحاب"],
+   "ar": {
+    "title": "هدايا لصاحبتك هاند ميد: ورد وإكسسوارات | فلوريا",
+    "description": "هدايا هاند ميد لصاحبتك: وردة شنيل بلفة كاملة، بوكيه صور الشلة، ميدالية توليب كروشيه، بروش وردة وطقم توك. هدايا خفيفة ومعاها كلامك.",
+    "h1": "هدايا لصاحبتك وللصحاب",
+    "h2": "اختار هدية صاحبتك",
+    "intro": "هدية لصاحبتك مش لازم تكون كبيرة: وردة ليليوم واحدة ملفوفة بالكامل، ميدالية توليب كروشيه للشنطة، أو طقم توك بألوان هادية. ولو عيد ميلادها قرّب، فيه بوكيه بصوركم مع بعض وبوكيه بفراشات شنيل. قولنا لونها المفضل، واكتب الكلام اللي بينكم على الكارت."
+   },
+   "en": {
+    "title": "Handmade gifts for a friend: flowers and charms | Floréa",
+    "description": "Handmade gifts for a friend: one chenille lily in a full wrap, a bouquet of your photos, a crochet tulip charm, a rose brooch and a set of scrunchies.",
+    "h1": "Gifts for a friend",
+    "h2": "Choose your friend's gift",
+    "intro": "A gift for a friend does not have to be big: a single lily in a full wrap, a crochet tulip charm for her bag, or a set of scrunchies in soft colours. If her birthday is close, there is a bouquet with photos of you both and one with chenille butterflies. Tell us her favourite colour and write your own words on the card."
+   }
+  },
+  "ramadan-eid": {
+   "match": ["رمضان", "هدية العيد", "للعيد", "صور العيد"],
+   "ar": {
+    "title": "هدايا رمضان والعيد هاند ميد | فلوريا",
+    "description": "هدايا رمضان والعيد هاند ميد: غلاف مصحف كروشيه، ميدالية ختم القرآن، بوكيه صور العيد بهلال دهبي، أباجورة دانتيل وشال كروشيه كريمي.",
+    "h1": "هدايا رمضان والعيد",
+    "h2": "اختار هدية رمضان أو العيد",
+    "intro": "لرمضان: غلاف مصحف كروشيه أخضر بيتعمل على مقاس مصحفك، وميدالية للي ختم القرآن، وأباجورة دانتيل بنور هادي لليالي الشهر. وللعيد: بوكيه بصور العيلة وهلال دهبي، وشال كروشيه كريمي لماما أو لتيتة. كل قطعة بتتعمل بالطلب، فاطلب بدري قبل زحمة الموسم."
+   },
+   "en": {
+    "title": "Handmade Ramadan and Eid gifts | Floréa",
+    "description": "Handmade gifts for Ramadan and Eid: a crochet Mushaf cover, a Quran khatma medal, an Eid photo bouquet with a golden crescent, a lace lamp and a cream crochet shawl.",
+    "h1": "Ramadan and Eid gifts",
+    "h2": "Choose the Ramadan or Eid gift",
+    "intro": "For Ramadan: a green crochet Mushaf cover made to the size of your copy, a medal for someone who completed the Quran, and a lace lamp with a quiet light for the nights. For Eid: a bouquet of family photos with a golden crescent, and a cream crochet shawl for mum or grandma. Every piece is made to order, so order before the season gets busy."
+   }
+  },
+  "thank-you": {
+   "match": ["شكر", "تشكره"],
+   "ar": {
+    "title": "هدايا شكر هاند ميد: ورد وعلب صغيرة | فلوريا",
+    "description": "هدايا شكر هاند ميد: بوكيه توليب شنيل، قرنفل، وردة في لفة صغيرة، علبة ميني بكارت، وفواصل كتب للمدرسين. اكتب كلمة الشكر وإحنا نكتبها على الكارت.",
+    "h1": "هدايا شكر",
+    "h2": "اختار هدية الشكر",
+    "intro": "كلمة شكر معاها ورد بتفضل: بوكيه توليب أو قرنفل شنيل للي وقف جنبك، وردة واحدة في لفة صغيرة، أو علبة ميني فيها توليبة وكارت بكلامك. وللمدرسين فيه فاصل كتاب بوردة جوخ وطقم فواصل كروشيه. ابعتلنا كلمة الشكر مع الطلب ونكتبها على الكارت."
+   },
+   "en": {
+    "title": "Handmade thank-you gifts: flowers and small boxes | Floréa",
+    "description": "Handmade thank-you gifts: a chenille tulip bouquet, carnations, one rosebud in a small wrap, a mini box with a card, and bookmarks for teachers.",
+    "h1": "Thank-you gifts",
+    "h2": "Choose the thank-you gift",
+    "intro": "A thank-you that comes with flowers is kept: a bouquet of chenille tulips or carnations for someone who stood by you, one rosebud in a small wrap, or a mini box with a tulip and a card in your words. For teachers there is a felt rose bookmark and a set of crochet bookmarks. Send us your words with the order and we write them on the card."
+   }
   }
  }
 }

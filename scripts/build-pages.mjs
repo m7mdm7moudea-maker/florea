@@ -27,10 +27,16 @@ export const collectionPath = id => `collections/${shelfSlug(id)}/`;
 /* Arabic without its marks, so «تخرّج» and «تخرج» are the same word. Same rule as StoreCollections::plain() */
 const plain = s => s.replace(/[\u064B-\u0652\u0640]/g, "");
 /** The occasions that get a page: enough products name them in their own Arabic text. Same rule as StoreCollections::all(). */
-export const occasionPages = () => occasions.filter(o => {
-  const rule = COLLECTIONS.occasions[o.id];
-  return rule && products.filter(p => rule.match.some(m => plain(`${p.ar} ${p.dAr}`).includes(plain(m)))).length >= COLLECTIONS.minOccasionProducts;
-}).map(o => ({ id: o.id, path: `occasions/${o.id}/`, ...COLLECTIONS.occasions[o.id] }));
+const named = rule => products.filter(p => rule.match.some(m => plain(`${p.ar} ${p.dAr}`).includes(plain(m))));
+export const occasionPages = () => occasions.filter(o => COLLECTIONS.occasions[o.id] && named(COLLECTIONS.occasions[o.id]).length >= COLLECTIONS.minOccasionProducts)
+  .map(o => ({ id: o.id, path: `occasions/${o.id}/`, ...COLLECTIONS.occasions[o.id] }));
+/** Every category and occasion page with its first product, in the order of StoreCollections::all(). */
+export const listingPages = () => {
+  const own = ids => categories.filter(c => ids.includes(c.id)).flatMap(c => products.filter(p => p.cat === c.id));
+  return [...categories.map(c => [`collections/${c.id}/`, own([c.id])[0]]),
+    ...Object.entries(COLLECTIONS.families).map(([slug, f]) => [`collections/${slug}/`, own(f.cats)[0]]),
+    ...occasionPages().map(o => [o.path, named(o)[0]])].filter(([, first]) => first).map(([path, first]) => ({ path, first }));
+};
 const PHONE = `+${settings.whatsapp}`; // the store's WhatsApp and phone; also in the dashboard settings
 
 /** The full name, the same everywhere: it tells this store from others called فلوريا. Also in the footer and StorePages::llms(). */

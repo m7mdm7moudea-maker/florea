@@ -24,6 +24,9 @@ class DecemberProductsTest extends TestCase
     /** Eight shawl bouquets, 2026-12-13: inserted on their own, nothing else is touched. */
     private const SHAWL_BOUQUETS = '2026_12_13_000005_add_shawl_bouquets';
 
+    /** Names and descriptions in the words people search with, 2026-12-13: only texts nobody edited. */
+    private const TEXTS = '2026_12_13_000006_describe_products_in_search_words';
+
     private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites', '2026_12_12_000008_add_everyday_crochet', self::LATEST];
 
     private function runMigration(string $name): void
@@ -141,9 +144,36 @@ class DecemberProductsTest extends TestCase
         $this->assertSame(collect($repo['products'])->where('id', '!=', 'shawl-plum')->values()->all(), json_decode(app(CatalogExporter::class)->toJson(), true)['products']);
     }
 
+    public function test_old_texts_become_the_new_ones_and_the_owners_stay(): void
+    {
+        $repo = json_decode(file_get_contents(base_path('../data/catalog.json')), true);
+        $texts = json_decode(file_get_contents(database_path('data/2026_12_13_product_texts.json')), true);
+        Artisan::call('florea:import-catalog');
+        foreach ($texts as $id => $fields) {
+            Product::findOrFail($id)->update(array_map(fn ($text) => $text[0], $fields));
+        }
+        $this->assertNotSame($repo['products'], json_decode(app(CatalogExporter::class)->toJson(), true)['products']);
+        Product::find('bouquet-royal')->update(['name_ar' => 'اسم كتبته صاحبة المحل', 'price' => 999, 'visible' => false]);
+        Product::find('bouquet-sky')->update(['desc_ar' => $texts['bouquet-sky']['desc_ar'][0].' ']); // one character is an edit too
+
+        $this->runMigration(self::TEXTS);
+        $this->runMigration(self::TEXTS); // harmless when repeated
+
+        $royal = Product::find('bouquet-royal');
+        $this->assertSame('اسم كتبته صاحبة المحل', $royal->name_ar);
+        $this->assertSame($texts['bouquet-royal']['name_en'][1], $royal->name_en); // field by field
+        $this->assertSame([999, false], [(int) $royal->price, $royal->visible]);
+        $this->assertSame($texts['bouquet-sky']['desc_ar'][0].' ', Product::find('bouquet-sky')->desc_ar);
+
+        $mine = collect($repo['products'])->keyBy('id');
+        $royal->update(['name_ar' => $mine['bouquet-royal']['ar'], 'price' => $mine['bouquet-royal']['price'], 'visible' => true]);
+        Product::find('bouquet-sky')->update(['desc_ar' => $mine['bouquet-sky']['dAr']]);
+        $this->assertSame($repo, json_decode(app(CatalogExporter::class)->toJson(), true));
+    }
+
     public function test_empty_shop_is_left_to_the_importer(): void
     {
-        foreach ([...self::MIGRATIONS, self::SHAWL_BOUQUETS] as $name) {
+        foreach ([...self::MIGRATIONS, self::SHAWL_BOUQUETS, self::TEXTS] as $name) {
             $this->runMigration($name);
         }
         $this->assertSame(0, Product::count());
