@@ -10,11 +10,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const good = (tag) => ({ settings: { whatsapp: '201000000000', governorates: ['القاهرة'], theme: { mood: 'romantic', season: 'none', scheme: 'auto' } }, categories: [{ id: 'c' }], occasions: [], products: [{ id: tag }] });
 const reply = (status, body) => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });
 
-function load({ api, stat, search = '', timeout = 50 }) {
+function load({ api, stat, copy = () => reply(404, {}), search = '', timeout = 50 }) {
   const calls = [];
   const fetch = (url, opts = {}) => {
     calls.push(url);
-    const h = /\/api\/catalog$/.test(url) ? api : stat;
+    const h = /\/api\/catalog$/.test(url) ? api : url === 'products/catalog.json' ? copy : stat;
     if (h === 'hang') return new Promise((_, rej) => opts.signal && opts.signal.addEventListener('abort', () => rej(new Error('aborted'))));
     return h();
   };
@@ -51,6 +51,21 @@ test('falls back when api shape is invalid', async () => {
   const { FL } = load({ api: () => reply(200, { products: [] }), stat: () => reply(200, good('from-static')) });
   await FL.loadCatalog();
   assert.equal(FL.catalogSource, 'static');
+});
+
+test('prefers the server copy written by the dashboard over the repo file', async () => {
+  const { FL, calls } = load({ api: () => reply(500, {}), copy: () => reply(200, good('from-copy')), stat: () => reply(200, good('from-static')) });
+  const c = await FL.loadCatalog();
+  assert.equal(FL.catalogSource, 'copy');
+  assert.equal(c.products[0].id, 'from-copy');
+  assert.deepEqual(calls.slice(1), ['products/catalog.json']);
+});
+
+test('a broken server copy still falls back to the repo file', async () => {
+  const { FL } = load({ api: 'hang', copy: () => reply(200, { products: [] }), stat: () => reply(200, good('from-static')) });
+  const c = await FL.loadCatalog();
+  assert.equal(FL.catalogSource, 'static');
+  assert.equal(c.products[0].id, 'from-static');
 });
 
 test('rejects with Error("catalog") when both fail', async () => {

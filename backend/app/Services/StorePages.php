@@ -14,6 +14,7 @@ use RuntimeException;
  * - `products/{id}.html`: the real product page (product.html with the product's text, price, photos and meta tags in it)
  * - `en/products/{id}.html`: the same page in English, from en/product.html
  * - `products/sitemap.xml`, `llms.txt` (an index), `llms-full.txt` (the whole catalog) and the IndexNow key, served from the root by .htaccess
+ * - `products/catalog.json`: the same JSON as /api/catalog, read by the store when the API does not answer
  *
  * Both folders are generated, so they are not in git. They are rebuilt on every deploy (`florea:build-pages`) and after
  * every catalog change in the dashboard (AppServiceProvider). A missing page falls back to product.html?id= (.htaccess).
@@ -71,6 +72,9 @@ class StorePages
         $this->write($out.'/llms.txt', $this->llms($data));
         $this->write($out.'/llms-full.txt', $this->llmsFull($data, $dir));
         $this->write($out.'/indexnow.txt', IndexNow::key());
+        // the store's fallback when the API is down (assets/js/data.js): the live catalog, so it is never older than the
+        // last dashboard change. data/catalog.json in the repo stays the last resort (refreshed by «حدّث النسخة الاحتياطية»)
+        $this->write($out.'/catalog.json', $this->catalog->encode($data));
         // read in the <head> of the home page, so the first visit already opens with the chosen look
         $this->write($out.'/theme.js', 'window.flLive='.json_encode($data['settings']['theme']).";\n");
 

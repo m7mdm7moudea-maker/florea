@@ -1,9 +1,12 @@
 /* Floréa data layer: FL.loadCatalog() -> Promise<Catalog>.
-   Reads the dashboard API first (FLOREA.apiUrl/catalog, limited to apiTimeoutMs) and falls back to data/catalog.json,
-   so the store keeps working when the API is down or slow. FL.catalogSource tells which one answered. */
+   Reads the dashboard API first (FLOREA.apiUrl/catalog, limited to apiTimeoutMs). When the API is down or slow it reads the
+   server's copy, products/catalog.json, which the dashboard rewrites after every change (backend StorePages), and last
+   data/catalog.json from the repo, so the store keeps working with the latest prices it can find.
+   FL.catalogSource tells which one answered: "api", "copy" or "static". */
 (() => {
   const FL = window.FL = window.FL || {};
   const TIMEOUT_MS = 8000;
+  const COPY = "products/catalog.json"; // not in git: written on the server only, so a 404 here locally is expected
   let pending = null;
 
   const valid = c => c && typeof c === "object" && c.settings && typeof c.settings.whatsapp === "string" && Array.isArray(c.settings.governorates) && c.settings.governorates.length &&
@@ -33,6 +36,7 @@
       ? getJson(window.FLOREA.apiUrl + "/catalog", window.FLOREA.apiTimeoutMs || 3000).then(c => { FL.catalogSource = "api"; return c; })
       : Promise.reject(new Error("no api"));
     pending = api
+      .catch(() => getJson(COPY, TIMEOUT_MS).then(c => { FL.catalogSource = "copy"; return c; }))
       .catch(() => getJson(window.FLOREA.catalogUrl, TIMEOUT_MS).then(c => { FL.catalogSource = "static"; return c; }))
       .then(c => { previewTheme(c); FL.catalog = c; return c; })
       .catch(() => { pending = null; throw new Error("catalog"); });

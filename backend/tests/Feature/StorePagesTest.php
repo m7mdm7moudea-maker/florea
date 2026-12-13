@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
+use App\Services\CatalogExporter;
 use App\Services\StorePages;
 use App\Support\IndexNow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -266,6 +267,21 @@ class StorePagesTest extends TestCase
         (new AppServiceProvider($this->app))->boot();
         $this->actingAs(User::factory()->create())->put('/admin/theme', ['mood' => 'romantic', 'season' => 'none', 'scheme' => 'auto', 'hero' => 'bloom'])->assertSessionHasNoErrors();
         $this->assertStringContainsString('"hero":"bloom"', File::get($file));
+    }
+
+    public function test_the_store_fallback_copy_of_the_catalog_follows_the_dashboard(): void
+    {
+        $file = $this->dir.'/products/catalog.json';
+        $this->build();
+        $this->assertSame(app(CatalogExporter::class)->toJson(), File::get($file));
+
+        config(['florea.live_pages' => true, 'florea.store_dir' => $this->dir]);
+        (new AppServiceProvider($this->app))->boot();
+        $best = fn () => collect(json_decode(File::get($file), true)['products'])->firstWhere('id', 'bouquet-tulip')['best'];
+        $before = $best();
+        $this->actingAs(User::factory()->create())->post('/admin/products/bouquet-tulip/toggle', ['field' => 'best'])->assertSessionHasNoErrors();
+        $this->assertSame(! $before, $best());
+        $this->assertSame(app(CatalogExporter::class)->toJson(), File::get($file));
     }
 
     public function test_indexnow_gets_changed_pages_in_production_only(): void
