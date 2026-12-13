@@ -36,7 +36,9 @@ html[data-scheme=dark] .fav:hover{background:var(--plum);color:var(--paper)}
 html[data-scheme=dark] .icon-btn:hover{background:rgba(245,234,226,.08)}
 html[data-scheme=dark] :is(.badge,.pv-occ){color:var(--ivory)}
 html[data-scheme=dark] .count{color:var(--paper)}
-html[data-scheme=dark] .chips button{background:transparent}
+html[data-scheme=dark] .chips button:not([aria-pressed=true]){background:transparent}
+/* the chosen chip: light fill, dark text (--ivory is a dark surface in this scheme) */
+html[data-scheme=dark] .chips button[aria-pressed=true]{color:var(--paper)}
 html[data-scheme=dark] .g-count{background:rgba(0,0,0,.6);color:var(--ink)}
 html[data-scheme=dark] .g-dots i.on{background:var(--ink)}
 html[data-scheme=dark] .wa-float{color:var(--on-deep)}

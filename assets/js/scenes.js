@@ -110,4 +110,36 @@
       pick(month);
     };
   }
+  /* ---------- photo bouquets: the line of pictures drifts slowly on its own, there and back; any touch hands it over ---------- */
+  const rail = $("#photo-rail");
+  if (rail && "IntersectionObserver" in window) {
+    let seen = false, held = 0, dir = 1, acc = 0, last = 0, raf = 0, wake = 0;
+    const SPEED = 26; /* px per second */
+    const step = t => {
+      raf = 0;
+      const dt = Math.min(64, t - (last || t)); last = t;
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (!seen || held || still() || document.hidden || max < 8) { rail.classList.remove("drift"); last = 0; return; }
+      rail.classList.add("drift");
+      acc += SPEED * dt / 1000;
+      if (acc >= 1) {
+        const px = Math.floor(acc), at = Math.abs(rail.scrollLeft); acc -= px;
+        if (dir > 0 && at >= max - 1) dir = -1; else if (dir < 0 && at <= 1) dir = 1;
+        /* in a right-to-left page "forward" is towards the left: scrollLeft runs from 0 down to -max */
+        rail.scrollLeft += px * dir * (getComputedStyle(rail).direction === "rtl" ? -1 : 1);
+      }
+      raf = requestAnimationFrame(step);
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+    const hold = () => { held = 1; clearTimeout(wake); };
+    const free = () => { clearTimeout(wake); wake = setTimeout(() => { held = 0; go(); }, 2600); };
+    rail.addEventListener("pointerenter", hold); rail.addEventListener("pointerleave", free);
+    rail.addEventListener("touchstart", hold, { passive: true }); rail.addEventListener("touchend", free);
+    rail.addEventListener("wheel", () => { hold(); free(); }, { passive: true });
+    rail.addEventListener("focusin", hold); rail.addEventListener("focusout", free);
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) go(); }, { threshold: .35 }).observe(rail);
+    document.addEventListener("visibilitychange", go);
+    calm.addEventListener?.("change", go);
+    new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  }
 })();
