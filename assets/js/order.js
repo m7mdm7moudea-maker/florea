@@ -60,10 +60,15 @@
     busy(true);
     try {
       let code = null;
+      /* "save my details": a guest who typed a password gets an account first, so this order joins it. Any failure there
+         only means the order goes as a guest's (account.js says why); the order itself is never held back */
+      const made = FL.accountFromOrder ? await FL.accountFromOrder() : null;
       try {
-        const r = await FL.api("/orders", FL.orderPayload(), window.FLOREA.orderTimeoutMs || 8000);
+        const token = FL.account && FL.account() ? FL.account().token : "";
+        const r = await FL.api("/orders", FL.orderPayload(), window.FLOREA.orderTimeoutMs || 8000, { token });
         if (r && (r.status === 200 || r.status === 201) && r.json && typeof r.json.code === "string") code = r.json.code;
       } catch { code = null; }
+      if (made && FL.accountOrderNote) FL.accountOrderNote(made, code);
       const text = FL.orderText(code ? { code } : { unregistered: true });
       if (wa) {
         const url = FL.waLink(text);
@@ -96,6 +101,7 @@
     store("fl-ref", "");
     FL.save();
     FL.renderCart();
+    if (FL.onOrderDone) FL.onOrderDone(code);
   }
 
   /* ---- the delivery place on Google Maps, optional: the phone's own place, or a link pasted from Google Maps

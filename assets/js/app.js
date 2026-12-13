@@ -331,7 +331,7 @@
   /* ---------- init ---------- */
   function start() {
     initCommon(applyLang);
-    FL.initSearch();
+    FL.initSearch(); FL.initAccount();
     ["#wa-float", "#wa-cta"].forEach(s => $(s).href = waLink(""));
     renderGallery();
 

@@ -153,7 +153,7 @@
   function start() {
     if (!FL.catalog) FL.catalog = bareCatalog();
     initCommon(render);
-    FL.initSearch();
+    FL.initSearch(); FL.initAccount();
     const pre = new URLSearchParams(location.search).get("code");
     if (pre) $("#t-code").value = pre.trim().slice(0, 20);
     $("#t-form").addEventListener("submit", submit);

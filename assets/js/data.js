@@ -39,13 +39,16 @@
     return pending;
   };
 
-  /* FL.api(path, body?, timeoutMs?) -> Promise<{status, json}>. POST JSON when there is a body, GET otherwise.
+  /* FL.api(path, body?, timeoutMs?, {method?, token?}) -> Promise<{status, json}>. POST JSON when there is a body, GET otherwise;
+     token: a store account's sign-in (account.js), sent as a bearer header, never in the address.
      Rejects on a network error or timeout (HTTP errors such as 404/422 resolve with their status). */
-  FL.api = (path, body, timeoutMs) => {
+  FL.api = (path, body, timeoutMs, extra = {}) => {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeoutMs || window.FLOREA.apiTimeoutMs || 3000);
     const opts = { signal: ctl.signal, headers: { Accept: "application/json" } };
     if (body !== undefined) { opts.method = "POST"; opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    if (extra.method) opts.method = extra.method;
+    if (extra.token) opts.headers.Authorization = "Bearer " + extra.token;
     return fetch(window.FLOREA.apiUrl + path, opts)
       .then(r => r.json().catch(() => null).then(json => ({ status: r.status, json })))
       .finally(() => clearTimeout(timer));

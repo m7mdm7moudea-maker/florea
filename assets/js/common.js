@@ -57,7 +57,9 @@
     add: "Add to bag", order_now: "Order it now on WhatsApp",
     cart_title: "Gift bag", subtotal: "Total", ship_note: "Shipping depends on the governorate and is confirmed with you.",
     f_name: "Name", f_phone: "Mobile number", f_gov: "Governorate", f_date: "Needed by (optional)", f_notes: "Notes",
-    send_wa: "Send order on WhatsApp", copy_ig: "Copy order for Instagram"
+    send_wa: "Send order on WhatsApp", copy_ig: "Copy order for Instagram",
+    account: "My account", f_pass: "Save my details and create an account (optional)",
+    f_pass_h: "Choose a password of 8 or more characters and we'll create an account to follow your orders and favourites on any device."
   };
   /* birth month flowers: [month ar, month en, flower ar, flower en, meaning ar, meaning en] */
   const MONTHS = [
@@ -87,6 +89,20 @@
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
       count: n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} نتايج` : `${n.toLocaleString("ar-EG")} نتيجة`,
       pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", mapL: "مكانك على خرائط جوجل (اختياري)", mapGo: "حدد مكاني دلوقتي", mapGoing: "بنحدد مكانك…", mapPaste: "أو الصق لينك المكان هنا", mapOk: "مكانك اتحدد", mapOpen: "افتحه", mapChange: "غيّره", mapNo: "المتصفح مانع تحديد المكان. اسمح بيه، أو انسخ لينك المكان من خرائط جوجل.", mapFail: "ماقدرناش نحدد مكانك. جرّب تاني، أو انسخ لينك المكان من خرائط جوجل.", mapBad: "ده مش لينك من خرائط جوجل. انسخه من زرار «مشاركة» في الخرائط.", mapHint: "الهدية رايحة لحد تاني؟ انسخ لينك المكان من", mapName: "خرائط جوجل", mapLine: "المكان على الخريطة", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك من هنا في أي وقت.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
+      /* store accounts (account.js) */
+      aTitle: "حسابك", aIn: "دخول", aNew: "حساب جديد", aTabs: "دخول أو حساب جديد", aLead: "ادخل بحسابك علشان تلاقي مفضّلتك وشنطتك وطلباتك على أي جهاز.",
+      aName: "الاسم", aPhone: "رقم الموبايل", aPass: "كلمة السر", aPassNew: "كلمة سر جديدة", aPassHint: "٨ حروف أو أرقام على الأقل.", aGo: "ادخل", aCreate: "اعمل حسابي", aWait: "ثانية واحدة…",
+      aForgot: "نسيت كلمة السر؟ كلّمنا على واتساب", aForgotWa: "أهلاً فلوريا، نسيت كلمة السر بتاعة حسابي على الموقع.",
+      aBad: "الرقم أو كلمة السر مش مظبوطين. جرّب تاني.", aTaken: "الرقم ده عليه حساب قبل كده. ادخل بيه، ولو نسيت كلمة السر كلّمنا واتساب.", aMany: "محاولات كتير ورا بعض. استنى شوية وجرّب تاني.",
+      aNet: "مش قادرين نوصل للحساب دلوقتي. شنطتك ومفضّلتك محفوظين على الجهاز ده، وتقدر تطلب عادي.", aFillIn: "اكتب رقم الموبايل وكلمة السر.", aFillName: "اكتب اسمك (حرفين على الأقل).", aShort: "كلمة السر لازم تكون ٨ حروف أو أرقام على الأقل.",
+      aHello: n => `أهلاً يا ${n} 🤍`, aWelcome: n => `أهلاً يا ${n} 🤍 دخلت حسابك`, aOrders: "طلباتي", aNoOrders: "لسه مفيش طلبات على حسابك. أي طلب تبعته وإنت داخل هيظهر هنا.",
+      aOrdersWait: "بنجيب طلباتك…", aOrdersNet: "مش قادرين نجيب طلباتك دلوقتي. جرّب كمان شوية.", aTrack: "تابعه", aPlaced: d => `اتطلب ${d}`,
+      aOld: "طلب قديم مش ظاهر هنا؟", aOldHint: "اكتب كوده، ولو كان متسجّل بنفس رقم حسابك هنضيفه لطلباتك.", aOldCode: "كود الطلب", aOldGo: "ضيفه", aOldOk: "اتضاف لطلباتك 🤍", aOldNo: "مالقيناش طلب بالكود ده على رقم حسابك.",
+      aFavs: "مفضّلتي", aBag: "الشنطة", aPassChange: "غيّر كلمة السر", aPassCur: "كلمة السر الحالية", aPassSave: "احفظ كلمة السر", aPassOk: "كلمة السر اتغيّرت، وأي جهاز تاني كان داخل خرج.", aPassBadCur: "كلمة السر الحالية مش مظبوطة.",
+      aOut: "اخرج من حسابي", aOutDone: "خرجت من حسابك. مفضّلتك وشنطتك محفوظين فيه.", aGone: "خرجت من حسابك على الجهاز ده. ادخل تاني.",
+      aNudge: "سجّل علشان تلاقيها على أي جهاز.", aNudgeGo: "اعمل حساب", aNudgeIn: "عندي حساب", aBtnIn: n => `حسابي: ${n}`,
+      aOrderAcct: n => `الطلب هيتسجّل في حسابك باسم ${n}.`, aOrderMade: "عملنالك حساب، وطلبك هيظهر في «طلباتي» 🤍", aOrderTaken: "الرقم ده عليه حساب قبل كده، فالطلب اتبعت من غير ما يدخل فيه. ادخل حسابك وضيفه بكوده.", aOrderNoAcct: "ماقدرناش نعمل حسابك دلوقتي، بس طلبك اتبعت عادي.",
+      aSt: { new: "جديد", deposit_paid: "العربون اتدفع", in_progress: "بيتعمل", ready: "جاهز", shipped: "اتشحن", delivered: "اتسلّم", cancelled: "اتلغى" },
       faq: [
         ["الورد بيدبل؟", "الشنيل والكروشيه مش بيدبلوا زي الورد الطبيعي. وللحفاظ عليهم، خليهم بعيد عن المية والشمس المباشرة."],
         ["أقدر أغيّر الألوان؟", "أيوه، كل منتج بيتعمل بالطلب فتقدر تختار الألوان وكلام الكارت، وبنأكد التفاصيل معاك على واتساب."],
@@ -107,6 +123,19 @@
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
       count: n => n === 1 ? "1 result" : `${n} results`,
       pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", mapL: "Your place on Google Maps (optional)", mapGo: "Use my current location", mapGoing: "Finding your location…", mapPaste: "Or paste the place's link here", mapOk: "Location set", mapOpen: "Open", mapChange: "Change", mapNo: "Your browser blocks location. Allow it, or paste the place's link from Google Maps.", mapFail: "We couldn't find your location. Try again, or paste the place's link from Google Maps.", mapBad: "This isn't a Google Maps link. Copy it from the Share button in Maps.", mapHint: "Sending the gift to someone else? Copy the place's link from", mapName: "Google Maps", mapLine: "Place on the map", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order from here at any time.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
+      aTitle: "Your account", aIn: "Sign in", aNew: "New account", aTabs: "Sign in or create an account", aLead: "Sign in to find your favourites, your bag and your orders on any device.",
+      aName: "Name", aPhone: "Mobile number", aPass: "Password", aPassNew: "New password", aPassHint: "At least 8 characters.", aGo: "Sign in", aCreate: "Create my account", aWait: "One moment…",
+      aForgot: "Forgot your password? Message us on WhatsApp", aForgotWa: "Hello Floréa, I forgot the password of my account on the website.",
+      aBad: "That mobile number or password isn't right. Please try again.", aTaken: "This number already has an account. Sign in with it, or message us on WhatsApp if you forgot the password.", aMany: "Too many tries in a row. Please wait a little and try again.",
+      aNet: "We can't reach your account right now. Your bag and favourites are kept on this device, and you can still order.", aFillIn: "Enter your mobile number and password.", aFillName: "Enter your name (2 letters or more).", aShort: "The password needs at least 8 characters.",
+      aHello: n => `Hello ${n} 🤍`, aWelcome: n => `Hello ${n} 🤍 You're signed in`, aOrders: "My orders", aNoOrders: "No orders on your account yet. Anything you order while signed in will show here.",
+      aOrdersWait: "Getting your orders…", aOrdersNet: "We can't get your orders right now. Please try again in a little while.", aTrack: "Track", aPlaced: d => `Ordered ${d}`,
+      aOld: "An older order isn't here?", aOldHint: "Enter its code. If it was placed with your account's mobile number, we'll add it to your orders.", aOldCode: "Order code", aOldGo: "Add it", aOldOk: "Added to your orders 🤍", aOldNo: "We couldn't find an order with that code on your account's number.",
+      aFavs: "My favourites", aBag: "Bag", aPassChange: "Change password", aPassCur: "Current password", aPassSave: "Save password", aPassOk: "Password changed. Any other device that was signed in has been signed out.", aPassBadCur: "The current password isn't right.",
+      aOut: "Sign out", aOutDone: "You're signed out. Your favourites and bag are kept in your account.", aGone: "You were signed out on this device. Please sign in again.",
+      aNudge: "Sign up to find them on any device.", aNudgeGo: "Create an account", aNudgeIn: "I have an account", aBtnIn: n => `My account: ${n}`,
+      aOrderAcct: n => `This order will be saved to your account (${n}).`, aOrderMade: "We created your account, and your order is under “My orders” 🤍", aOrderTaken: "This number already has an account, so the order went without joining it. Sign in and add it with its code.", aOrderNoAcct: "We couldn't create your account right now, but your order went through.",
+      aSt: { new: "New", deposit_paid: "Deposit paid", in_progress: "Being made", ready: "Ready", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" },
       faq: [
         ["Do the flowers wilt?", "Chenille and crochet don't wilt like fresh flowers. To look after them, keep them away from water and direct sun."],
         ["Can I change the colours?", "Yes. Everything is made to order, so you choose the colours and the card, and we confirm the details with you on WhatsApp."],
@@ -159,9 +188,11 @@
   const waLink = text => `https://wa.me/${FL.catalog.settings.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
   /* empty handle -> "" and every Instagram link/button hides itself (see initCommon); fill settings.instagram to bring them back */
   const igLink = () => { const h = String(FL.catalog.settings.instagram || "").trim().replace(/^@/, ""); return h ? `https://instagram.com/${h}` : ""; };
-  const save = () => lsSet("fl-cart", JSON.stringify(state.cart));
+  /* every bag change ends here; a signed-in account (account.js) keeps its copy in step through FL.onCartSave */
+  const save = () => { lsSet("fl-cart", JSON.stringify(state.cart)); if (FL.onCartSave) FL.onCartSave(); };
   /* drops cart lines whose product no longer exists in the catalog (old cart, or edited storage), silently */
   function sanitizeCart() {
+    if (!FL.catalog.products.length) return; /* the bare catalog of track.html knows no products: never empty the bag from it */
     const before = state.cart.length;
     state.cart = state.cart.filter(l => l && typeof l === "object" && Number.isFinite(l.qty) && l.qty >= 1 &&
       (l.kind === "custom" ? l.spec && typeof l.spec === "object" && catOf(l.spec.type) : prodOf(l.id)));
@@ -244,6 +275,7 @@
     document.documentElement.classList.remove("i18n-pending");
     const lb = $("#lang-btn"); lb.textContent = lang === "ar" ? "EN" : "عربي"; lb.lang = lb.hreflang = lang === "ar" ? "en" : "ar";
     if (FL.syncFavs) FL.syncFavs(); /* the favourites button label carries a count that was just reset */
+    if (FL.syncAccount) FL.syncAccount(); /* so does the account button (the signed-in name) */
   }
 
   /* the language link. A page with a twin in the other language (<html data-path>) goes there, like any link; the rest (track.html) redraw in place */
@@ -373,8 +405,13 @@
       el.setAttribute("aria-invalid", bad);
       if (bad && !first) first = el;
     });
-    if (first) { toast(first.id === "c-phone" && phoneBad ? u().phone : u().fill); first.focus(); }
-    return !first && (!FL.mapOk || FL.mapOk());
+    if (first) { toast(first.id === "c-phone" && phoneBad ? u().phone : u().fill); first.focus(); return false; }
+    /* the optional "create an account" password: empty is fine, too short is said before the order goes */
+    const pass = $("#c-pass");
+    if (pass && !pass.closest("[hidden]") && pass.value && pass.value.length < 8) {
+      pass.closest(".field").classList.add("invalid"); pass.setAttribute("aria-invalid", "true"); toast(u().aShort); pass.focus(); return false;
+    }
+    return !FL.mapOk || FL.mapOk();
   }
   /* modal handling: page behind the drawer is inert, focus moves in, Tab wraps, focus returns on close */
   const BEHIND = ".skip, .promo, #header, main, .footer, .wa-float";
@@ -408,7 +445,8 @@
     if (t) $("#promo-track").innerHTML = Array.from({ length: 6 }, (_, i) => `<span${i ? ' aria-hidden="true"' : ""}>${esc(t)}</span>`).join("");
   }
   function renderGov() {
-    const sel = $("#c-gov"), me = lsJson("fl-me", {}), keep = sel.value || me.gov || "";
+    /* a signed-in account fills its own name and mobile; otherwise the details of the last order from this device */
+    const sel = $("#c-gov"), me = Object.assign(lsJson("fl-me", {}), (FL.accountMe && FL.accountMe()) || {}), keep = sel.value || me.gov || "";
     [["#c-name", me.name], ["#c-phone", me.phone]].forEach(([s, v]) => { if (v && !$(s).value) $(s).value = v; });
     sel.innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${esc(g)}</option>`).join("");
     if (FL.catalog.settings.governorates.includes(keep)) sel.value = keep;
@@ -481,12 +519,12 @@
       $("#load-retry").onclick = () => location.reload();
       const lb = $("#lang-btn"); if (lb) lb.textContent = t.toggle;
       /* nothing works without the catalog, so don't leave dead buttons in the header */
-      ["#cart-btn", "#search-btn", "#fav-btn", "#menu-btn"].forEach(s => { const b = $(s); if (b) b.hidden = true; });
+      ["#cart-btn", "#search-btn", "#fav-btn", "#menu-btn", "#acct-btn"].forEach(s => { const b = $(s); if (b) b.hidden = true; });
     };
     bindLang(render);
     render();
   }
 
-  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
+  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, phoneOk, lsGet, lsSet, BEHIND, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
     MONTHS, productUrl, home, altOf, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, myOrders, rememberOrder, initCommon, imgFallback, showLoadError });
 })();

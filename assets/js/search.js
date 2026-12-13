@@ -59,7 +59,15 @@
     } catch { return new Set(); }
   }
   const favs = readFavs();
-  const saveFavs = () => { try { store().setItem(KEY, JSON.stringify([...favs])); } catch { /* private mode: keep in memory */ } };
+  /* a signed-in account (account.js) keeps its copy in step through FL.onFavsSave */
+  const saveFavs = () => { try { store().setItem(KEY, JSON.stringify([...favs])); } catch { /* private mode: keep in memory */ } if (FL.onFavsSave) FL.onFavsSave(); };
+  /* replaces the whole list (an account's copy arriving from another device), then redraws every heart */
+  function setFavs(ids) {
+    favs.clear();
+    ids.forEach(id => { if (typeof id === "string") favs.add(id); });
+    saveFavs();
+    if (FL.syncFavs) FL.syncFavs();
+  }
   function toggleFav(id) {
     const on = !favs.has(id);
     if (on) favs.add(id); else favs.delete(id);
@@ -71,7 +79,7 @@
   /* favourite products that still exist in the catalog (stored ids of discontinued products are ignored) */
   const favProducts = () => FL.catalog ? FL.catalog.products.filter(p => favs.has(p.id)) : [];
 
-  Object.assign(FL, { normalize, search, favs, toggleFav, favProducts, isFav: id => favs.has(id) });
+  Object.assign(FL, { normalize, search, favs, toggleFav, setFavs, favProducts, isFav: id => favs.has(id) });
 
   /* ---------- UI ---------- */
   function initSearch() {
@@ -139,7 +147,8 @@
       /* the count line is the live region: it also carries the empty-state text so screen readers announce it */
       count.textContent = list.length ? u().count(list.length) : (mode === "favs" ? u().favEmpty : u().noResults);
       count.classList.toggle("sr", !list.length);
-      body.innerHTML = msg || `<ul class="s-list">${list.map(item).join("")}</ul>`;
+      /* favourites of a guest: offer an account so they follow her to any device (account.js) */
+      body.innerHTML = msg || `<ul class="s-list">${list.map(item).join("")}</ul>${mode === "favs" && FL.accountNudge ? FL.accountNudge() : ""}`;
     }
 
     function open(m, btn) {
