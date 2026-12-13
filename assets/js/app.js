@@ -206,7 +206,7 @@
   /* closing tile: invites a custom order and fills whatever is left of the last row */
   const customTile = span => `<a class="card-custom" style="grid-column:span ${span}" href="${home("#custom")}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11C7 3 3 4 3 8s5 5 9 3Zm0 0c5-8 9-7 9-3s-5 5-9 3ZM12 11l-5 9-2-3-3 1m10-7 5 9 2-3 3 1"/></svg>
-      <b>${txt("cu_title")}</b><span>${txt("nav_custom")}</span></a>`;
+      <b>${txt("cu_eyebrow")}</b><span>${txt("nav_custom")}</span></a>`;
   function renderShop(focusFrom) {
     const all = state.filter === "all", c = cols(), feat = all && c === 4 && !sort;
     const first = (feat || c === 3 ? 9 : c === 4 ? 12 : 8) + extra;

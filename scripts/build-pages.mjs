@@ -101,11 +101,11 @@ const swap = (html, re, to) => {
   return html.replace(re, typeof to === "function" ? to : () => to);
 };
 const alternates = path => [["ar", "ar"], ["en", "en"], ["x-default", "ar"]].map(([code, lang]) => `<link rel="alternate" hreflang="${code}" href="${pageUrl(lang, path)}">`).join("\n");
-/** m: title, desc, og (a shorter description for shares, optional) */
+/** m: title, desc (the same two for search results and for shares) */
 function setHead(html, lang, path, m) {
-  const url = pageUrl(lang, path), og = m.og || m.desc;
-  const meta = { 'name="description"': m.desc, 'property="og:site_name"': brand[lang], 'property="og:title"': m.title, 'property="og:description"': og, 'property="og:url"': url,
-    'property="og:locale"': lang === "ar" ? "ar_EG" : "en_US", 'property="og:locale:alternate"': lang === "ar" ? "en_US" : "ar_EG", 'name="twitter:title"': m.title, 'name="twitter:description"': og };
+  const url = pageUrl(lang, path);
+  const meta = { 'name="description"': m.desc, 'property="og:site_name"': brand[lang], 'property="og:title"': m.title, 'property="og:description"': m.desc, 'property="og:url"': url,
+    'property="og:locale"': lang === "ar" ? "ar_EG" : "en_US", 'property="og:locale:alternate"': lang === "ar" ? "en_US" : "ar_EG", 'name="twitter:title"': m.title, 'name="twitter:description"': m.desc };
   for (const [k, v] of Object.entries(meta)) html = swap(html, new RegExp(`<meta ${k} content="[^"]*">`), `<meta ${k} content="${esc(v)}">`);
   html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`);
   return swap(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
@@ -139,24 +139,27 @@ const crumbsLd = (lang, path, h1) => ({ "@context": "https://schema.org", "@type
 
 const PAGE = {
   "faq/": {
-    ar: { h1: "أسئلة شائعة", title: "أسئلة شائعة عن ورد الشنيل والطلب | فلوريا", desc: "إجابات فلوريا عن العناية بورد الشنيل والكروشيه، تغيير الألوان، مدة التنفيذ، الشحن حسب المحافظة، والدفع بعربون ٥٠٪." },
-    en: { h1: "Frequently asked questions", title: "Questions about chenille flowers and ordering | Floréa", desc: "Floréa's answers on caring for chenille and crochet flowers, changing the colours, making time, shipping by governorate and paying a 50% deposit." },
+    ar: { h1: "أسئلة شائعة عن ورد الشنيل والكروشيه", title: "أسئلة عن ورد الشنيل والكروشيه والطلب | فلوريا", desc: "ورد الشنيل بيدبل؟ وإيه الفرق بينه وبين الكروشيه؟ إجابات فلوريا عن العناية بالورد، تغيير الألوان، مدة التنفيذ، الشحن، والدفع بعربون ٥٠٪." },
+    en: { h1: "Questions about chenille and crochet flowers", title: "Chenille & crochet flowers: your questions | Floréa", desc: "Do chenille flowers wilt? How do they differ from crochet? Floréa's answers on care, colours, making time, shipping by governorate and the 50% deposit." },
     data: lang => [ld(faqLd(lang), "ld-faq")],
-    body: lang => `<div class="faq-list">${faqList(UI[lang].faq)}</div>
+    body: lang => `<h2>${lang === "ar" ? "الورد والتصميم" : "The flowers and the design"}</h2>
+<div class="faq-list">${faqList(UI[lang].faq.filter(q => q[2]))}</div>
+<h2>${lang === "ar" ? "الطلب والشحن والدفع" : "Ordering, shipping and payment"}</h2>
+<div class="faq-list">${faqList(UI[lang].faq.filter(q => !q[2]))}</div>
 <div class="doc-next">${lang === "ar" ? `<a class="btn btn-dark" href="./#shop">شوف الهدايا</a><a class="btn btn-outline" href="how-to-order/">إزاي تطلب</a><a class="btn btn-outline" href="track.html">تتبّع طلبك</a>`
     : `<a class="btn btn-dark" href="en/#shop">See the gifts</a><a class="btn btn-outline" href="en/how-to-order/">How to order</a><a class="btn btn-outline" href="track.html">Track your order</a>`}</div>`
   },
   "how-to-order/": {
-    ar: { h1: "إزاي تطلب من فلوريا", title: "إزاي تطلب: الخطوات والعربون والشحن | فلوريا", desc: "خطوات الطلب من فلوريا: اختار هديتك أو صمّمها، ابعت الطلب على واتساب، أكّد بعربون ٥٠٪ والباقي عند الاستلام. والشحن حسب المحافظة." },
-    en: { h1: "How to order from Floréa", title: "How to order: steps, deposit and shipping | Floréa", desc: "Ordering from Floréa: choose a gift or design your own, send the order on WhatsApp, confirm with a 50% deposit and pay the rest on delivery. Shipping depends on your governorate." },
+    ar: { h1: "إزاي تطلب بوكيه أو هدية من فلوريا", title: "إزاي تطلب بوكيه أو هدية هاند ميد أونلاين | فلوريا", desc: "خطوات طلب بوكيه ورد أو هدية هاند ميد من فلوريا: اختارها أو صمّمها، ابعت الطلب على واتساب، أكّد بعربون ٥٠٪ والباقي عند الاستلام، والشحن حسب المحافظة." },
+    en: { h1: "How to order a bouquet or gift from Floréa", title: "How to order a handmade bouquet or gift | Floréa", desc: "Ordering a handmade bouquet or gift from Floréa: choose or design it, send the order on WhatsApp, confirm with a 50% deposit and pay the rest on delivery." },
     body: (lang, home) => {
       const steps = home.match(/<ol class="steps reveal">[\s\S]*?<\/ol>/)[0].replace(" reveal", "");
       return lang === "ar" ? `<p>كل قطعة في فلوريا بتتعمل لما تطلبها. الطلب بيبدأ من الموقع ويتأكد معاك على واتساب.</p>
 <h2>الخطوات</h2>
 ${steps}
-<h2>عن العربون</h2>
+<h2>العربون والدفع</h2>
 <p>الطلب بيتأكد بعربون ٥٠٪ عشان نبدأ الشغل، والباقي عند الاستلام. بنقولك طرق الدفع المتاحة وقت التأكيد.</p>
-<h2>عن الشحن</h2>
+<h2>الشحن وتكلفته</h2>
 <p>الشحن غالبًا من ٧٠ لـ ١٢٠ جنيه حسب المحافظة وحجم القطعة. بنأكدلك المبلغ على واتساب قبل ما تدفع العربون.</p>
 <h2>مدة التنفيذ والتوصيل</h2>
 <p>التجهيز من يومين لـ ١٠ أيام بعد العربون، والمدة مكتوبة في صفحة كل منتج. الهدية اللي من تصميمك بتاخد حوالي ٧ أيام.</p>
@@ -172,7 +175,7 @@ ${steps}
         : `<p>Every Floréa piece is made when you order it. You start on this site and we confirm the order with you on WhatsApp.</p>
 <h2>The steps</h2>
 ${steps}
-<h2>The deposit</h2>
+<h2>Deposit and payment</h2>
 <p>Orders are confirmed with a 50% deposit so we can start, and the rest is paid on delivery. We tell you the available payment methods when we confirm.</p>
 <h2>Shipping</h2>
 <p>Shipping is usually EGP 70 to 120, depending on the governorate and the size of the piece, and we confirm the amount on WhatsApp before you pay the deposit.</p>
@@ -191,17 +194,17 @@ ${steps}
   },
   "about/": {
     type: "AboutPage",
-    ar: { h1: "عن فلوريا", title: "عن فلوريا: ورد شنيل وهدايا هاند ميد في مصر", desc: "فلوريا للورد والهدايا هاند ميد: متجر أونلاين في مصر لورد الشنيل والإكسسوارات وميداليات التكريم والكروشيه، وكل قطعة بتتعمل بالإيد حسب الطلب." },
-    en: { h1: "About Floréa", title: "About Floréa: handmade chenille flowers and gifts in Egypt", desc: "Floréa Handmade Flowers & Gifts is an online store in Egypt for chenille flowers, accessories, award medals and crochet, every piece handmade to order." },
+    ar: { h1: "عن فلوريا: ورد شنيل وهدايا هاند ميد", title: "عن فلوريا: متجر ورد شنيل وكروشيه وهدايا هاند ميد", desc: "فلوريا متجر أونلاين في مصر لبوكيهات ورد الشنيل والكروشيه والإكسسوارات وميداليات التكريم. اعرف إزاي بنعمل الورد بالإيد، وكل قطعة بتتعمل حسب الطلب." },
+    en: { h1: "About Floréa: handmade flowers and gifts", title: "About Floréa: handmade chenille flowers and gifts in Egypt", desc: "Floréa is an online store in Egypt for chenille and crochet flower bouquets, accessories and award medals. See how we make each flower by hand, to order." },
     body: (lang, home) => {
       const imgs = [...home.matchAll(/<img src="assets\/img\/scenes\/make-\d\.webp"[^>]*>/g)].map(m => m[0]).join("\n");
       const kinds = categories.filter(c => products.some(p => p.cat === c.id)).map(c => `<li><a href="${lang === "en" ? "en/" : ""}${collectionPath(c.id)}">${esc(c[lang])}</a></li>`).join("\n");
       return lang === "ar" ? `<p>فلوريا بدأت بفكرة بسيطة: إن تفصيلة صغيرة تقدر تخلّي الهدية أقرب للقلب. بنبدأ بفكرتك، ونحوّلها بإيدينا لبوكيه أو ميدالية أو برواز أو هدية شبه الشخص اللي اخترته.</p>
 <p>كل قطعة بتتعمل مخصوص: بنسمعك الأول، نختار الألوان سوا، ونكون صريحين معاك في الخامات والمواعيد.</p>
-<h2>إزاي الوردة بتتعمل</h2>
+<h2>إزاي بنعمل ورد الشنيل بالإيد</h2>
 <p>الشنيل سلك ملفوف بوبر ناعم. بنختار اللون، بنتني البتلات واحدة واحدة بالإيد، بنجمّع القلب والساق والورق، وبعدها نلفّ البوكيه بالورق والشريط وكارت بكلامك. عشان كده مفيش وردتين زي بعض بالظبط.</p>
 <div class="story-pics">${imgs}</div>
-<h2>بنعمل إيه</h2>
+<h2>بنعمل إيه: بوكيهات وكروشيه وهدايا</h2>
 <ul class="doc-list">
 ${kinds}
 </ul>
@@ -215,10 +218,10 @@ ${kinds}
 <div class="doc-next"><a class="btn btn-dark" href="./#shop">شوف الهدايا</a><a class="btn btn-outline" href="how-to-order/">إزاي تطلب</a></div>`
         : `<p>${EN.st_p1}</p>
 <p>Every piece is made to order: we listen first, choose the colours together, and stay honest about materials and timing.</p>
-<h2>How a flower is made</h2>
+<h2>How we make chenille flowers by hand</h2>
 <p>Chenille is wire wrapped in a soft pile. We choose the colour, bend the petals by hand one at a time, build the heart, stem and leaves, then wrap the bouquet in paper and ribbon with a card in your words. That is why no two flowers are exactly alike.</p>
 <div class="story-pics">${imgs}</div>
-<h2>What we make</h2>
+<h2>What we make: bouquets, crochet and gifts</h2>
 <ul class="doc-list">
 ${kinds}
 </ul>
@@ -254,8 +257,8 @@ function docPage(shell, home, lang, path) {
 }
 
 const EN_HEAD = {
-  home: { title: "Floréa | Forever in Bloom - Handmade flowers & gifts", desc: "Floréa: chenille bouquets, accessories, award medals and crochet, handmade to order in Egypt.", og: "Forever in Bloom. Handmade gifts, made to order in Egypt." },
-  product: { title: "Floréa | Handmade flowers & gifts", desc: "Floréa: handmade flowers and gifts, made to order in Egypt.", og: "Handmade flowers and gifts, made to order in Egypt." }
+  home: { title: "Chenille & Crochet Flower Bouquets in Egypt | Floréa", desc: "Floréa makes chenille and crochet flower bouquets and handmade gifts in Egypt for graduations, engagements, birthdays and new babies. Choose your colours and we make it to order." },
+  product: { title: "Floréa | Handmade flowers & gifts", desc: "Floréa: handmade flowers and gifts, made to order in Egypt." }
 };
 
 /** Every written page: { "index.html": html, "en/index.html": html, … } with \n line ends. */

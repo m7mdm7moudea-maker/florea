@@ -7,8 +7,8 @@
 <!-- written from the dashboard (StorePages): the look chosen there, known before the first paint -->
 <script src="products/theme.js"></script>
 <script>(function(){var d=document.documentElement,l=d.lang,p=d.dataset.path,s;try{s=localStorage.getItem('fl-lang');if(l==='en'&&!s)localStorage.setItem('fl-lang','en')}catch(e){}d.classList.add('js');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(s==='en'&&l==='ar'){d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},3000);location.replace('en/'+p+location.search+location.hash)}})();window.flTheme=function(a,dry){var d=document.documentElement,q=new URLSearchParams(location.search),k,c,m,s;a=a||{};try{k=localStorage.getItem('fl-scheme')}catch(e){}function v(x,l){return l.indexOf(x)>-1?x:0}var M=['romantic','night','spring'],S=['none','ramadan','valentine','mothers-day','graduation','winter'],C=['auto','light','dark'],H=['calm','bloom'];m=v(q.get('mood'),M)||v(a.mood,M)||'romantic';s=v(q.get('season'),S)||v(a.season,S)||'none';c=v(q.get('scheme'),C)||v(k,C.slice(1))||v(a.scheme,C)||'auto';var h=v(q.get('hero'),H)||v(a.hero,H)||'calm';if(c==='auto')c=m==='night'||matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!dry){d.dataset.mood=m;d.dataset.season=s;d.dataset.scheme=c;d.dataset.hero=h}return{mood:m,season:s,scheme:c,hero:h}};var t=window.flLive;if(!t)try{t=JSON.parse(localStorage.getItem('fl-theme'))}catch(e){}flTheme(t);(function(){var d=document.documentElement,h='assets/img/hero/',r=d.lang==='ar'?'rtl':'ltr',L=d.dataset.hero==='bloom'?['room-blush','blush-wrap','blush-front'].concat([1,2,3,4,5,6].map(function(n){return'blush-'+n})).map(function(n){return['bloom/'+n+'.webp','all']}):[['flower-box-mobile.webp','(max-width:767px)'],['flower-box-'+r+'-1280.webp','(min-width:768px) and (max-width:1399px)'],['flower-box-'+r+'-1920.webp','(min-width:1400px)']];L.forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.href=h+x[0];k.media=x[1];document.head.appendChild(k)})})();</script>
-<title>Floréa | Forever in Bloom - Handmade flowers &amp; gifts</title>
-<meta name="description" content="Floréa: chenille bouquets, accessories, award medals and crochet, handmade to order in Egypt.">
+<title>Chenille &amp; Crochet Flower Bouquets in Egypt | Floréa</title>
+<meta name="description" content="Floréa makes chenille and crochet flower bouquets and handmade gifts in Egypt for graduations, engagements, birthdays and new babies. Choose your colours and we make it to order.">
 <link rel="canonical" href="https://florea.rafeeqbooks.com/en/">
 <link rel="alternate" hreflang="ar" href="https://florea.rafeeqbooks.com/">
 <link rel="alternate" hreflang="en" href="https://florea.rafeeqbooks.com/en/">
@@ -16,8 +16,8 @@
 <meta name="theme-color" content="#482D43">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Floréa">
-<meta property="og:title" content="Floréa | Forever in Bloom - Handmade flowers &amp; gifts">
-<meta property="og:description" content="Forever in Bloom. Handmade gifts, made to order in Egypt.">
+<meta property="og:title" content="Chenille &amp; Crochet Flower Bouquets in Egypt | Floréa">
+<meta property="og:description" content="Floréa makes chenille and crochet flower bouquets and handmade gifts in Egypt for graduations, engagements, birthdays and new babies. Choose your colours and we make it to order.">
 <meta property="og:url" content="https://florea.rafeeqbooks.com/en/">
 <meta property="og:image" content="https://florea.rafeeqbooks.com/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -25,8 +25,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Floréa | Forever in Bloom - Handmade flowers &amp; gifts">
-<meta name="twitter:description" content="Forever in Bloom. Handmade gifts, made to order in Egypt.">
+<meta name="twitter:title" content="Chenille &amp; Crochet Flower Bouquets in Egypt | Floréa">
+<meta name="twitter:description" content="Floréa makes chenille and crochet flower bouquets and handmade gifts in Egypt for graduations, engagements, birthdays and new babies. Choose your colours and we make it to order.">
 <meta name="twitter:image" content="https://florea.rafeeqbooks.com/assets/img/og.jpg">
 <!-- store-data:begin --><script type="application/ld+json" id="ld-store">{
  "@context": "https://schema.org",
@@ -125,20 +125,20 @@
 <link rel="apple-touch-icon" href="assets/icons/app-regular-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://florea-admin.rafeeqbooks.com" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css?v=203021114421492">
-<link rel="stylesheet" href="assets/css/style.css?v=203021114421492">
-<link rel="stylesheet" href="assets/css/scenes.css?v=203021114421492">
-<link rel="stylesheet" href="assets/css/themes.css?v=203021114421492">
-<script defer src="assets/js/config.js?v=203021114421492"></script>
-<script defer src="assets/js/data.js?v=203021114421492"></script>
-<script defer src="assets/js/common.js?v=203021114421492"></script>
-<script defer src="assets/js/order.js?v=203021114421492"></script>
-<script defer src="assets/js/theme.js?v=203021114421492"></script>
-<script defer src="assets/js/search.js?v=203021114421492"></script>
-<script defer src="assets/js/account.js?v=203021114421492"></script>
-<script defer src="assets/js/app.js?v=203021114421492"></script>
-<script defer src="assets/js/offer.js?v=203021114421492"></script>
-<script defer src="assets/js/scenes.js?v=203021114421492"></script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=221215228464838">
+<link rel="stylesheet" href="assets/css/style.css?v=221215228464838">
+<link rel="stylesheet" href="assets/css/scenes.css?v=221215228464838">
+<link rel="stylesheet" href="assets/css/themes.css?v=221215228464838">
+<script defer src="assets/js/config.js?v=221215228464838"></script>
+<script defer src="assets/js/data.js?v=221215228464838"></script>
+<script defer src="assets/js/common.js?v=221215228464838"></script>
+<script defer src="assets/js/order.js?v=221215228464838"></script>
+<script defer src="assets/js/theme.js?v=221215228464838"></script>
+<script defer src="assets/js/search.js?v=221215228464838"></script>
+<script defer src="assets/js/account.js?v=221215228464838"></script>
+<script defer src="assets/js/app.js?v=221215228464838"></script>
+<script defer src="assets/js/offer.js?v=221215228464838"></script>
+<script defer src="assets/js/scenes.js?v=221215228464838"></script>
 </head>
 <body>
 <a class="skip" href="en/#main" data-i18n="skip">Skip to content</a>
@@ -208,9 +208,9 @@
     <div class="hero-shade"></div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow" data-i18n="hero_eyebrow">Handmade to order in Egypt</p>
-        <h1 class="hero-title" id="hero-title" data-i18n="hero_title">Forever <em>in Bloom</em></h1>
-        <p class="hero-sub" data-i18n="hero_sub">We shape chenille flowers by hand and make accessories, award medals and crochet in the colours and details you choose.</p>
+        <h1 class="hero-h"><span class="eyebrow" data-i18n="hero_eyebrow">Handmade flower bouquets in Egypt</span>
+          <span class="hero-title" id="hero-title" data-i18n="hero_title">Forever <em>in Bloom</em></span></h1>
+        <p class="hero-sub" data-i18n="hero_sub">Flowers that never wilt, shaped by hand, and accessories, medals and crochet shawls in your colours.</p>
       </div>
       <div class="hero-actions">
         <div class="hero-cta">
@@ -221,7 +221,7 @@
       </div>
     </div>
   </section>
-  <script src="assets/js/hero-bloom.js?v=203021114421492"></script>
+  <script src="assets/js/hero-bloom.js?v=221215228464838"></script>
 
   <!-- TRUST STRIP -->
   <section class="trust scallop-up" id="trust">
@@ -298,7 +298,7 @@
     <div class="wrap">
       <div class="sec-head reveal">
         <p class="eyebrow dark" data-i18n="cats_eyebrow">Shop by kind</p>
-        <h2 data-i18n="cats_title">Find a gift that feels like them</h2>
+        <h2 data-i18n="cats_title">Handmade bouquets and gifts that feel like them</h2>
       </div>
       <div class="rail cat-rail" id="cat-rail" role="group" data-i18n-aria="cats" aria-label="Shop by kind"></div>
       <div class="grid-head"><h3 id="grid-title"></h3><span class="muted" id="grid-count" role="status" aria-live="polite"></span>
@@ -533,7 +533,7 @@
       <div class="sec-head row reveal">
         <div>
           <p class="eyebrow dark" data-i18n="ph_eyebrow">Photo bouquets</p>
-          <h2 data-i18n="ph_title">Your photos among the flowers</h2>
+          <h2 data-i18n="ph_title">A flower bouquet with your photos</h2>
         </div>
         <p class="muted" data-i18n="ph_sub">Send us your pictures. We print them and set them between chenille flowers in one bouquet.</p>
       </div>
@@ -547,8 +547,8 @@
     <div class="wrap">
       <div class="sec-head row reveal">
         <div>
-          <p class="eyebrow" data-i18n="occ_eyebrow">For every occasion</p>
-          <h2 data-i18n="occ_title">Tell us the moment. We'll do the rest.</h2>
+          <p class="eyebrow" data-i18n="occ_eyebrow">Tell us the moment. We'll do the rest.</p>
+          <h2 data-i18n="occ_title">Gifts for graduations, engagements and birthdays</h2>
         </div>
         <div class="rail-ctrl">
           <button class="icon-btn light" type="button" id="occ-prev" data-i18n-aria="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -582,8 +582,8 @@
     <div class="wrap custom-grid">
       <div class="custom-copy">
         <div class="sec-head reveal">
-          <p class="eyebrow dark" data-i18n="cu_eyebrow">Design yours</p>
-          <h2 data-i18n="cu_title">Your idea, made by hand</h2>
+          <p class="eyebrow dark" data-i18n="cu_eyebrow">Your idea, made by hand</p>
+          <h2 data-i18n="cu_title">Design a gift in your colours and words</h2>
           <p class="muted" data-i18n="cu_sub">Pick the kind, the colours and the words on the card. We'll send you a design preview before we start.</p>
         </div>
         <form class="builder" id="builder" novalidate>
@@ -629,8 +629,8 @@
       <button class="bloom" type="button" id="bloom" data-i18n-aria="bloom" aria-label="Watch the flower open"></button>
       <div class="making-copy">
         <div class="sec-head reveal">
-          <p class="eyebrow" data-i18n="mk_eyebrow">From the workshop</p>
-          <h2 data-i18n="mk_title">From wire to flower</h2>
+          <p class="eyebrow" data-i18n="mk_eyebrow">From wire to flower</p>
+          <h2 data-i18n="mk_title">How we make chenille flowers</h2>
           <p data-i18n="mk_sub">Every petal is a chenille stem we bend by hand, so no two flowers are exactly alike.</p>
         </div>
         <ol class="mk-steps reveal">
@@ -687,8 +687,8 @@
   <section class="section faq" id="faq">
     <div class="wrap faq-grid">
       <div class="sec-head reveal">
-        <p class="eyebrow dark" data-i18n="faq_eyebrow">FAQ</p>
-        <h2 data-i18n="faq_title">Before you ask</h2>
+        <p class="eyebrow dark" data-i18n="faq_eyebrow">Before you ask</p>
+        <h2 data-i18n="faq_title">Questions about chenille and crochet flowers</h2>
         <p class="muted" data-i18n="faq_sub">Can't find your question? Message us on WhatsApp.</p>
         <a class="btn-text" href="en/faq/" data-i18n="faq_more">All questions and answers</a>
       </div>
