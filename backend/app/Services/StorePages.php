@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Services\Family\FamilyShops;
+use App\Services\Family\FamilyView;
 use App\Support\Fmt;
 use App\Support\IndexNow;
 use RuntimeException;
@@ -15,6 +17,8 @@ use RuntimeException;
  * - `en/products/{id}.html`: the same page in English, from en/product.html
  * - `collections/{slug}/index.html` and `occasions/{id}/index.html` (and their English twins): the category and occasion
  *   pages, each with its own title and text and the products it lists (StoreCollections decides which pages exist)
+ * - `family/index.html` and `family/bundles/{slug}/index.html` (and their English twins): «عائلة المتاجر» (docs/FAMILY.md), only
+ *   while there is something to show
  * - `products/sitemap.xml`, `llms.txt` (an index), `llms-full.txt` (the whole catalog) and the IndexNow key, served from the root by .htaccess
  * - `products/catalog.json`: the same JSON as /api/catalog, read by the store when the API does not answer
  *
@@ -32,7 +36,7 @@ class StorePages
     /** Set in the old demo catalog: not a real number, so it is never published as a contact. */
     private const PLACEHOLDER_WHATSAPP = '201000000000';
 
-    public function __construct(private CatalogExporter $catalog, private StoreCollections $collections) {}
+    public function __construct(private CatalogExporter $catalog, private StoreCollections $collections, private FamilyView $family) {}
 
     /**
      * @param  string  $dir  folder that holds product.html
@@ -43,6 +47,7 @@ class StorePages
         $data = $this->catalog->toArray();
         $keep = array_map(fn ($p) => $p['id'].'.html', $data['products']);
         $listings = $this->collections->all($data);
+        $family = $this->family();
         $removed = 0;
         $changed = [];
         // English first: an Arabic page sends visitors who chose English to its twin, so the twin must exist by then
@@ -57,7 +62,7 @@ class StorePages
                 throw new RuntimeException("Cannot create {$out}");
             }
             foreach ($data['products'] as $product) {
-                if ($this->write($out.'/'.$product['id'].'.html', $this->page($template, $product, $data, $dir, $lang))) {
+                if ($this->write($out.'/'.$product['id'].'.html', $this->page($template, $product, $data, $dir, $lang, $family))) {
                     $changed[] = $this->url($product['id'], $lang);
                 }
             }
@@ -78,6 +83,7 @@ class StorePages
                     $changed[] = $this->pageUrl($c['path'], $lang);
                 }
             }
+            $changed = [...$changed, ...$this->familyPages($dir, $template, $family, $data, $lang)];
             // a category that was hidden or emptied, an occasion no product names any more
             foreach ([StoreCollections::COLLECTIONS, StoreCollections::OCCASIONS] as $kind) {
                 foreach (glob($dir.'/'.$this->prefix($lang).$kind.'/*', GLOB_ONLYDIR) ?: [] as $old) {
@@ -151,6 +157,10 @@ class StorePages
         foreach ($this->collections->all($data) as $c) {
             $date = collect($c['products'])->map(fn ($p) => $dates[$p['id']]->updated_at ?? null)->filter()->max();
             $xml .= $entry($this->pageUrl($c['path']), $this->pageUrl($c['path'], 'en'), $date?->toDateString(), $this->absolute($c['products'][0]['images'][0]));
+        }
+        $family = $this->family();
+        if ($family['on'] && $family['campaign']) {
+            $xml .= $entry($this->pageUrl('family/'), $this->pageUrl('family/', 'en'), null);
         }
         foreach ($ids as $id => $images) {
             $date = $dates[$id]->updated_at ?? null;
@@ -280,7 +290,7 @@ class StorePages
      * @param  array<string, mixed>  $p  product as the catalog exports it
      * @param  array<string, mixed>  $data  catalog
      */
-    private function page(string $html, array $p, array $data, string $dir, string $lang): string
+    private function page(string $html, array $p, array $data, string $dir, string $lang, array $family): string
     {
         $categories = array_column($data['categories'], null, 'id');
         $brand = (string) config("florea.brand_{$lang}");
@@ -331,7 +341,82 @@ class StorePages
         $view = ['p' => $p, 'lang' => $lang, 't' => trans('store', [], $lang), 'home' => $lang === 'en' ? 'en/' : './', 'categories' => $categories, 'deposit' => (int) $data['settings']['depositPercent'], 'related' => $this->related($p, $data['products'])];
         $html = $this->swap($html, '/<div class="wrap pdp-wrap" id="pdp"><\/div>/', '<div class="wrap pdp-wrap" id="pdp">'.view('store.product', $view)->render().'</div>');
 
-        return $this->swap($html, '/<section class="section related-sec scallop-up" id="related" hidden>.*?<\/section>/s', view('store.related', $view)->render());
+        return $this->swap($html, '/<section class="section related-sec scallop-up" id="related" hidden>.*?<\/section>/s', $this->familySlot($p, $family).view('store.related', $view)->render());
+    }
+
+    /** What the sister shops bring here now (FamilyView). A store without them, or with a broken copy, gets its own pages as ever. */
+    private function family(): array
+    {
+        return rescue(fn () => $this->family->forStore(), ['on' => false]);
+    }
+
+    /** The place assets/js/family.js fills on a product that has a card or is part of a bundle: kept empty here, so nothing moves when it comes. */
+    private function familySlot(array $p, array $family): string
+    {
+        if (! $family['on']) {
+            return '';
+        }
+        $m = $family['matches'];
+        $classes = implode(' ', array_keys(array_filter([
+            'm' => isset($m['product']->{$p['id']}) || isset($m['category']->{$p['cat']}) || $m['any'] !== null,
+            's' => collect($family['bundles'])->contains(fn ($b) => collect($b['parts'])->contains(fn ($x) => $x['shop'] === FamilyShops::me() && $x['ok'] && $x['product']['id'] === $p['id'])),
+        ])));
+
+        return $classes === '' ? '' : "<section class=\"fam-slot {$classes}\" id=\"fam-slot\"></section>\n  ";
+    }
+
+    /**
+     * /family/ while there is a campaign or a bundle, and one page for each bundle. Search engines are invited only to /family/ and only
+     * during a campaign: the same bundle is written in the three shops.
+     *
+     * @return list<string> public URLs search engines should look at again
+     */
+    private function familyPages(string $dir, string $template, array $family, array $data, string $lang): array
+    {
+        $base = $dir.'/'.$this->prefix($lang);
+        $changed = [];
+        $pages = [];
+        if ($family['on'] && ($family['campaign'] || $family['bundles'])) {
+            $t = trans('family', [], $lang);
+            $c = $family['campaign'];
+            $own = array_column($data['products'], null, 'id');
+            $image = $c ? ($own[$c['own'][0] ?? '']['images'][0] ?? $c['picks'][0]['product']['image']) : 'assets/img/og.jpg';
+            $pages['family/'] = ['family', $c['title'][$lang] ?? $t['title'], $c['blurb'][$lang] ?? $t['lead'], $image, ['c' => $c]];
+            foreach ($family['bundles'] as $b) {
+                $pages["family/bundles/{$b['slug']}/"] = ['family-bundle', $b['title'][$lang], $b['blurb'][$lang] ?? $t['lead'], $b['parts'][0]['product']['image'] ?? $image, ['b' => $b]];
+            }
+            $common = [
+                'lang' => $lang, 't' => $t, 'crumb' => trans('store.breadcrumb', [], $lang), 'home' => $lang === 'en' ? 'en/' : './', 'family' => $family, 'own' => $own,
+                'categories' => array_column($data['categories'], null, 'id'),
+                'names' => array_column($family['shops'], 'name', 'id') + array_map(fn ($name) => ['ar' => $name, 'en' => $name], array_combine(FamilyShops::ids(), array_map(FamilyShops::name(...), FamilyShops::ids()))),
+            ];
+            foreach ($pages as $path => [$name, $title, $lead, $photo, $more]) {
+                $index = $path === 'family/' && $c !== null;
+                $html = $this->folderPage($template, $path, $lang, $title.' | '.config("florea.brand_{$lang}"), $lead, $this->absolute($photo), $index ? 'index, follow, max-image-preview:large' : 'noindex, follow');
+                $html = $this->swap($html, '/(<link rel="stylesheet" href="assets\/css\/)style(\.css[^"]*">)/', '$0'."\n".'$1family$2', true);
+                $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="col-page fam-page">');
+                $html = $this->swap($html, '/assets\/js\/product\.js/', 'assets/js/collection.js');
+                $html = $this->swap($html, '/<main id="main">.*<\/main>/s', '<main id="main">'."\n".view('store.'.$name, $more + $common + ['title' => $title, 'lead' => $lead])->render().'</main>');
+                if (! is_dir($base.$path) && ! mkdir($base.$path, 0755, true) && ! is_dir($base.$path)) {
+                    throw new RuntimeException("Cannot create {$base}{$path}");
+                }
+                if ($this->write($base.$path.'index.html', $html) && $index) {
+                    $changed[] = $this->pageUrl($path, $lang);
+                }
+            }
+        }
+        foreach ([...glob($base.'family/bundles/*', GLOB_ONLYDIR) ?: [], $base.'family/bundles', $base.'family'] as $old) {
+            $path = substr($old, strlen($base)).'/';
+            if (! isset($pages[$path]) && is_file($old.'/index.html')) {
+                unlink($old.'/index.html');
+                $changed[] = $this->pageUrl($path, $lang);
+            }
+            if (is_dir($old) && count(scandir($old)) === 2) {
+                rmdir($old);
+            }
+        }
+
+        return $changed;
     }
 
     /**
@@ -350,34 +435,7 @@ class StorePages
         $categories = array_column($data['categories'], null, 'id');
         $image = $this->absolute($c['products'][0]['images'][0]);
 
-        $meta = [
-            'name="robots"' => 'index, follow, max-image-preview:large',
-            'name="description"' => $x['description'],
-            'property="og:type"' => 'website',
-            'property="og:title"' => $x['title'],
-            'property="og:description"' => $x['description'],
-            'property="og:url"' => $url,
-            'property="og:image"' => $image,
-            'name="twitter:title"' => $x['title'],
-            'name="twitter:description"' => $x['description'],
-            'name="twitter:image"' => $image,
-        ];
-        foreach ($meta as $attribute => $value) {
-            $html = $this->swap($html, '/<meta '.preg_quote($attribute, '/').' content="[^"]*">/', "<meta {$attribute} content=\"".e($value).'">');
-        }
-        // a product photo, not the 1200x630 share card
-        $html = $this->swap($html, '/<meta property="og:image:width" content="[^"]*">\s*<meta property="og:image:height" content="[^"]*">\s*/', '');
-        $html = $this->swap($html, '/<title>[^<]*<\/title>/', '<title>'.e($x['title']).'</title>');
-        $alternates = '';
-        foreach (['ar' => 'ar', 'en' => 'en', 'x-default' => 'ar'] as $code => $twin) {
-            $alternates .= "\n".'<link rel="alternate" hreflang="'.$code.'" href="'.e($this->pageUrl($c['path'], $twin)).'">';
-        }
-        $html = $this->swap($html, '/<link rel="canonical" href="[^"]*">/', '<link rel="canonical" href="'.e($url).'">'.$alternates);
-        // two folders deep (three in English): every relative link of the template keeps working
-        $html = $this->swap($html, '/<meta charset="utf-8">(?:\s*<base [^>]*>)?/', "<meta charset=\"utf-8\">\n<base href=\"".($lang === 'en' ? '../../../' : '../../').'">');
-        $html = $this->swap($html, '/ data-path="[^"]*"/', ' data-path="'.e($c['path']).'"');
-        $html = $this->swap($html, '/(<a class="lang-btn" id="lang-btn" href=")[^"]*"/', '$1'.($lang === 'en' ? './' : 'en/').$c['path'].'"', true);
-        $html = $this->swap($html, '/(<a class="skip" href=")[^"]*"/', '$1'.$self.'#main"', true);
+        $html = $this->folderPage($html, $c['path'], $lang, $x['title'], $x['description'], $image, 'index, follow, max-image-preview:large');
 
         $home = $this->pageUrl('', $lang);
         $parent = $this->parentOf($c, $all);
@@ -404,6 +462,42 @@ class StorePages
         ];
 
         return $this->swap($html, '/<main id="main">.*<\/main>/s', '<main id="main">'."\n".view('store.collection', $view)->render().'</main>');
+    }
+
+    /** The template's <head> and its language link, for a page that is a folder of its own. The body is the caller's. */
+    private function folderPage(string $html, string $path, string $lang, string $title, string $description, string $image, string $robots): string
+    {
+        $url = $this->pageUrl($path, $lang);
+        $meta = [
+            'name="robots"' => $robots,
+            'name="description"' => $description,
+            'property="og:type"' => 'website',
+            'property="og:title"' => $title,
+            'property="og:description"' => $description,
+            'property="og:url"' => $url,
+            'property="og:image"' => $image,
+            'name="twitter:title"' => $title,
+            'name="twitter:description"' => $description,
+            'name="twitter:image"' => $image,
+        ];
+        foreach ($meta as $attribute => $value) {
+            $html = $this->swap($html, '/<meta '.preg_quote($attribute, '/').' content="[^"]*">/', "<meta {$attribute} content=\"".e($value).'">');
+        }
+        // a product photo, not the 1200x630 share card
+        $html = $this->swap($html, '/<meta property="og:image:width" content="[^"]*">\s*<meta property="og:image:height" content="[^"]*">\s*/', '');
+        $html = $this->swap($html, '/<title>[^<]*<\/title>/', '<title>'.e($title).'</title>');
+        $alternates = '';
+        foreach (['ar' => 'ar', 'en' => 'en', 'x-default' => 'ar'] as $code => $twin) {
+            $alternates .= "\n".'<link rel="alternate" hreflang="'.$code.'" href="'.e($this->pageUrl($path, $twin)).'">';
+        }
+        $html = $this->swap($html, '/<link rel="canonical" href="[^"]*">/', '<link rel="canonical" href="'.e($url).'">'.$alternates);
+        // as many folders up as the page is deep (one more in English): every relative link of the template keeps working
+        $html = $this->swap($html, '/<meta charset="utf-8">(?:\s*<base [^>]*>)?/', "<meta charset=\"utf-8\">\n<base href=\"".str_repeat('../', substr_count($path, '/') + ($lang === 'en' ? 1 : 0)).'">');
+        $html = $this->swap($html, '/ data-path="[^"]*"/', ' data-path="'.e($path).'"');
+        $html = $this->swap($html, '/(<a class="lang-btn" id="lang-btn" href=")[^"]*"/', '$1'.($lang === 'en' ? './' : 'en/').$path.'"', true);
+        $html = $this->swap($html, '/(<a class="skip" href=")[^"]*"/', '$1'.$this->prefix($lang).$path.'#main"', true);
+
+        return $html;
     }
 
     /** A category that sits on one of the menu's joined shelves is shown under it. */
@@ -559,7 +653,7 @@ class StorePages
     /** Fails loudly when product.html changed shape, instead of publishing 70 pages with the template's own text. */
     private function swap(string $html, string $pattern, string $with, bool $groups = false): string
     {
-        $out = preg_replace_callback($pattern, fn ($m) => $groups ? str_replace('$1', $m[1], $with) : $with, $html, 1, $count);
+        $out = preg_replace_callback($pattern, fn ($m) => $groups ? strtr($with, ['$0' => $m[0], '$1' => $m[1], '$2' => $m[2] ?? '']) : $with, $html, 1, $count);
         if ($count !== 1 || $out === null) {
             throw new RuntimeException("product.html: nothing matches {$pattern}");
         }

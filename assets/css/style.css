@@ -664,6 +664,10 @@ html[dir="ltr"] .g-prev svg,html[dir="rtl"] .g-next svg{transform:scaleX(-1)}
 .pdp-nf{text-align:center;padding-block:clamp(50px,9vw,110px);display:flex;flex-direction:column;align-items:center;gap:16px}
 .pdp-nf img{opacity:.6}
 .pdp-nf .muted{max-width:440px}
+/* room for the family-of-shops card, kept by the server only on a product that has one (family.js fills it, family.css draws it) */
+.fam-slot{padding-block:8px clamp(30px,5vw,56px)}
+.fam-slot.m{min-height:290px}.fam-slot.s{min-height:90px}.fam-slot.m.s{min-height:354px}
+@media (min-width:700px){.fam-slot.m{min-height:236px}.fam-slot.m.s{min-height:300px}}
 .related-sec{--sc:var(--ivory);background:var(--ivory);padding-block:clamp(44px,7vw,90px)}
 .related-sec .sec-head{margin-bottom:14px}
 /* sticky add-to-bag (small screens) */

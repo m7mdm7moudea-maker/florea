@@ -1,4 +1,4 @@
-/* Floréa category and occasion pages ([en/]collections/<slug>/, [en/]occasions/<id>/, written by backend StorePages):
+/* Floréa category, occasion and family pages ([en/]collections/<slug>/, [en/]occasions/<id>/, [en/]family/, written by backend StorePages):
    the products are already in the HTML. This adds the bag, search and favourites, and brings each card up to date
    with the catalog: today's price, the heart and the add button. */
 (() => {
@@ -18,6 +18,8 @@
       });
       bindCards(grid);
     });
+    /* a family bundle's page: this store's own part goes in the bag */
+    $$("[data-part]").forEach(b => { b.hidden = !FL.prodOf(b.dataset.part); b.onclick = () => FL.addToCart(b.dataset.part, +b.dataset.qty || 1); });
   }
 
   Promise.all([FL.loadCatalog(), FL.domReady()]).then(() => { initCommon(draw); FL.initSearch(); FL.initAccount(); draw(); liveCards(); },

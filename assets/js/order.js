@@ -1,7 +1,9 @@
 /* Floréa orders: every order from the bag goes through FL.submitOrder.
    It opens the WhatsApp window on the click itself (iOS Safari and in-app browsers block window.open after a network wait),
    registers the order with the dashboard API, then points that window at WhatsApp. If registration fails or is slow the
-   message goes out anyway, marked «اتبعت من غير تسجيل». The customer never sees a technical error and an order is never lost. */
+   message goes out anyway, marked «اتبعت من غير تسجيل». The customer never sees a technical error and an order is never lost.
+   The one exception is an order with a sister shop's code (family.js): only the server can give its price, so without its answer
+   nothing is sent, and the bag says to try again or to take the code off. */
 (() => {
   const FL = window.FL;
 
@@ -37,7 +39,9 @@
     if (val("c-date")) customer.wanted_date = val("c-date");
     if (val("c-notes").trim()) customer.notes = val("c-notes").trim();
     const body = { customer, items };
-    return Object.assign({ client_ref: refFor(JSON.stringify(body)) }, body);
+    /* the code is not part of the bag's signature: whatever happens to it, one bag makes one order */
+    const f = FL.family && FL.family.benefit();
+    return Object.assign({ client_ref: refFor(JSON.stringify(body)) }, body, f ? { family: { token: f.token, items_total: f.items_total, discount: f.discount } } : {});
   };
 
   const busy = on => {
@@ -59,7 +63,8 @@
     if (wa || igUrl) { try { w = window.open("", "_blank"); } catch { w = null; } }
     busy(true);
     try {
-      let code = null;
+      let code = null, answer = null;
+      const benefit = FL.family ? FL.family.benefit() : null;
       /* "save my details": a guest who typed a password gets an account first, so this order joins it. Any failure there
          only means the order goes as a guest's (account.js says why); the order itself is never held back */
       const made = FL.accountFromOrder ? await FL.accountFromOrder() : null;
@@ -67,13 +72,19 @@
         const token = FL.account && FL.account() ? FL.account().token : "";
         const r = await FL.api("/orders", FL.orderPayload(), window.FLOREA.orderTimeoutMs || 8000, { token });
         if (r && (r.status === 200 || r.status === 201) && r.json && typeof r.json.code === "string") code = r.json.code;
+        answer = r;
       } catch { code = null; }
       if (made && FL.accountOrderNote) FL.accountOrderNote(made, code);
-      const text = FL.orderText(code ? { code } : { unregistered: true });
+      if (benefit && !code) {
+        if (w) { try { w.close(); } catch { /* nothing to close */ } }
+        FL.family.refused(answer);
+        return;
+      }
+      const text = FL.orderText(code ? { code, family: FL.family && FL.family.told(answer.json, benefit) } : { unregistered: true });
       if (wa) {
         const url = FL.waLink(text);
         if (w && !w.closed) w.location.href = url; else window.location.href = url;
-        if (code) done(code);
+        if (code) done(code, answer.json);
         return;
       }
       /* Instagram has no prefilled message: copy the text, then open the profile */
@@ -82,7 +93,7 @@
         FL.showCopyFallback(null);
         FL.toast(FL.u().copied);
         if (w) w.location.href = igUrl;
-        if (code) done(code);
+        if (code) done(code, answer.json);
       } catch {
         if (w) { try { w.close(); } catch { /* nothing to close */ } }
         FL.showCopyFallback(text); /* never say "copied" unless it really was */
@@ -94,9 +105,11 @@
   };
 
   /* registered: empty the bag, remember the code for the "your order is registered" panel */
-  function done(code) {
+  function done(code, json) {
     FL.rememberOrder(code);
     FL.state.cart = [];
+    FL.state.doneFamily = json && json.family; /* codes for the sister shops, earned with this order */
+    if (FL.family) FL.family.used();
     FL.state.done = code;
     store("fl-ref", "");
     FL.save();

@@ -9,6 +9,30 @@
   const srcset = src => /-800\.webp$/.test(src) ? `${small(src)} 400w, ${src} 800w` : "";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+  /* ---------- family of shops (docs/FAMILY.md) ----------
+     family.js and its styles are asked for only when the dashboard has something to show (catalog settings.family), after the page has loaded.
+     A code from a sister shop arrives as #family=F1.x.y: it is kept here at once, whatever the page, and leaves the address bar */
+  const FAMILY_CODE = /^F1\.[\w-]+\.[\w-]+$/, VER = (/\?v=\d+/.exec((document.currentScript || {}).src || "") || [""])[0];
+  const arrived = /^#family=(.+)$/.exec(location.hash);
+  if (arrived) {
+    let code = ""; try { code = decodeURIComponent(arrived[1]); } catch { /* not a code */ }
+    if (code.length <= 400 && FAMILY_CODE.test(code)) { try { window.localStorage.setItem("fl-family", code); } catch { /* storage blocked */ } FL.familyArrived = true; }
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  let family = null;
+  const loadFamily = () => family = family || new Promise((ok, no) => {
+    const css = document.createElement("link"), js = document.createElement("script");
+    css.rel = "stylesheet"; css.href = "assets/css/family.css" + VER;
+    js.src = "assets/js/family.js" + VER;
+    css.onload = css.onerror = () => { js.onload = () => ok(FL.family); js.onerror = no; document.head.append(js); };
+    if (document.querySelector('link[href^="assets/css/family.css"]')) css.onload(); else document.head.append(css);
+  });
+  const startFamily = () => {
+    if (!FL.catalog.settings.family) return;
+    const go = () => (window.requestIdleCallback || setTimeout)(() => loadFamily().then(f => f.start()).catch(() => { /* the store is whole without it */ }));
+    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+  };
+
   /* ---------- i18n ---------- */
   const BRAND = window.FLOREA.brand;
   const SLOGAN = { ar: "ورد يزهر للأبد", en: "Forever in Bloom" };
@@ -240,7 +264,7 @@
 
   /* product card. variant: "" (grid, related), "big" (most-loved rail, arch photo), "feat" (wide desktop tile).
      The add button sits in the text row so it never covers the photo; the heart is on the photo's inline-end corner. */
-  /* new and big are 57 to 65vw wide on a phone. They ask for a little less, so a 2x screen takes the 400px file (about 28 KB) instead of the 800px one (110 KB) */
+  /* new and big are 57 to 65vw wide on a phone. They ask for a little less, so a phone of up to about 800 real pixels takes the 400px file (28 KB) instead of the 800px one (110 KB); a wider or sharper one still takes the big file */
   const CARD_SIZES = { new: "(max-width:999px) 55vw, 240px", lead: "(max-width:999px) 62vw, 480px", "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 55vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
   const cardHTML = (p, i = 0, variant = "") => `
       <article class="card${variant ? " card-" + variant : ""} enter" style="--i:${Math.min(i, 8)}">
@@ -347,6 +371,7 @@
     if (!state.cart.length && state.done) {
       lines.innerHTML = `<div class="empty-cart order-done" role="status"><img src="assets/img/deco/gift-box.svg" alt=""><h3>${u().doneTitle(esc(state.done))}</h3><p>${u().doneText}</p><br>
         <a class="btn btn-dark" href="track.html?code=${encodeURIComponent(state.done)}">${u().track}</a></div>`;
+      if (state.doneFamily) loadFamily().then(f => f.codes($(".order-done"), state.doneFamily)).catch(() => {});
       $("#cart-form").hidden = true;
     } else if (!state.cart.length) {
       lines.innerHTML = `<div class="empty-cart"><img src="assets/img/deco/gift-box.svg" alt=""><p>${u().empty}</p><br><a class="btn btn-dark" href="${home("#shop")}" data-close-cart>${u().emptyCta}</a>${myOrders().length ? `<br><br><a class="btn btn-outline" href="track.html">${u().track}</a>` : ""}</div>`;
@@ -372,6 +397,7 @@
       $("#c-dep-label").textContent = u().deposit(pct);
       $("#c-dep").innerHTML = total || !hasCustom ? money(FL.deposit(total, pct)) : "—";
     }
+    if (FL.family) FL.family.cart(); /* a sister shop's code: its line and the total after it */
     $$("[data-inc]").forEach(b => b.onclick = () => { state.cart[b.dataset.inc].qty++; save(); renderCart(); });
     $$("[data-dec]").forEach(b => b.onclick = () => { const l = state.cart[b.dataset.dec]; if (--l.qty < 1) state.cart.splice(b.dataset.dec, 1); save(); renderCart(); });
     $$("[data-rm]").forEach(b => b.onclick = () => { state.cart.splice(b.dataset.rm, 1); save(); renderCart(); });
@@ -382,7 +408,8 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), d = m && new Date(+m[1], +m[2] - 1, +m[3]);
     return d && !isNaN(d) ? d.toLocaleDateString(L() === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" }) : v;
   };
-  /* opts: {code} for a registered order, {unregistered:true} when the order could not be registered and is sent anyway */
+  /* opts: {code} for a registered order, {unregistered:true} when the order could not be registered and is sent anyway.
+     family: {lines, total, deposit} of an order registered with a sister shop's code, from the server's answer */
   function orderText(opts = {}) {
     const ar = L() === "ar", total = itemsTotal(), hasCustom = state.cart.some(isCustom), pct = FL.catalog.settings.depositPercent;
     const out = [];
@@ -403,7 +430,7 @@
       if (l.card) out.push(`   ${u().card}: «${l.card}»`);
       if (l.photoLater || (opts.unregistered && l.photo)) out.push(`   ${u().photoLine}: ${u().photoLater}`);
     });
-    if (total || !hasCustom) out.push("", `${ar ? "الإجمالي" : "Total"}: ${moneyText(total)}`, `${u().deposit(pct)}: ${moneyText(FL.deposit(total, pct))}`);
+    if (total || !hasCustom) out.push("", ...(opts.family ? opts.family.lines : []), `${ar ? "الإجمالي" : "Total"}: ${moneyText(opts.family ? opts.family.total : total)}`, `${u().deposit(pct)}: ${moneyText(opts.family ? opts.family.deposit : FL.deposit(total, pct))}`);
     if (hasCustom) out.push("", u().priceNote);
     out.push("");
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
@@ -434,6 +461,7 @@
     if (pass && !pass.closest("[hidden]") && pass.value && pass.value.length < 8) {
       pass.closest(".field").classList.add("invalid"); pass.setAttribute("aria-invalid", "true"); toast(u().aShort); pass.focus(); return false;
     }
+    if (FL.family && !FL.family.ready()) return false; /* the total is being worked out with the code */
     return !FL.mapOk || FL.mapOk();
   }
   /* modal handling: page behind the drawer is inert, focus moves in, Tab wraps, focus returns on close */
@@ -520,6 +548,7 @@
     $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) FL.submitOrder("wa"); });
     $("#copy-order").onclick = () => { if (validCart()) FL.submitOrder("ig"); };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
+    startFamily();
     const hdr = $("#header");
     /* the WhatsApp bubble waits until the first screen (which has its own CTA) is scrolled away */
     const onScroll = () => { hdr.classList.toggle("scrolled", scrollY > 10); document.body.classList.toggle("past-top", scrollY > 360); };
@@ -548,6 +577,6 @@
     render();
   }
 
-  Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, phoneOk, lsGet, lsSet, BEHIND, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
+  Object.assign(window.FL, { loadFamily, FAMILY_CODE, sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, phoneOk, lsGet, lsSet, BEHIND, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
     MONTHS, productUrl, home, altOf, imgsOf, heartHTML, quickHTML, cardHTML, bindCards, catUrl, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, myOrders, rememberOrder, initCommon, imgFallback, showLoadError });
 })();

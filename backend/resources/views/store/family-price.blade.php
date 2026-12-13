@@ -1,0 +1,1 @@
+@if ($p['price'] === null)<span class="price pending">{{ $t['ask'] }}</span>@else<span class="price">{!! \App\Services\StorePages::money((int) round($p['price']), $lang) !!}@if ($p['old_price'] ?? null)<s>{!! \App\Services\StorePages::money((int) round($p['old_price']), $lang) !!}</s>@endif</span>@endif

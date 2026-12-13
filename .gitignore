@@ -9,6 +9,8 @@ Thumbs.db
 /en/collections/
 /occasions/
 /en/occasions/
+/family/
+/en/family/
 
 # backend (Laravel)
 backend/.env

@@ -220,3 +220,55 @@ test('a pasted Google Maps link goes with the order and the message; any other l
   assert.equal(calls[0].body.customer.map_url, 'https://maps.app.goo.gl/AbC123');
   assert.match(decoded(popup.location.href), /المكان على الخريطة: https:\/\/maps\.app\.goo\.gl\/AbC123/);
 });
+
+/* ---------- a sister shop's code (family.js): only the server can give the price, so nothing is sent without its answer ---------- */
+const CODE = 'F1.abc.def';
+function withCode(opts) {
+  const s = setup(opts);
+  vm.runInContext(src('family.js'), vm.createContext({ window: s.win, document: {}, console, Number, Date, JSON, setTimeout, clearTimeout }));
+  const quote = { items_total: 590, discount: 50, total: 540, deposit_due: 270, title: { ar: 'هديتك من عائلتنا', en: 'A gift' }, gift: null };
+  const told = s.FL.family.told, refused = [];
+  s.FL.family = { benefit: () => ({ token: CODE, ...quote }), told, refused: r => refused.push(r), used: () => { s.used = true; }, cart() {}, ready: () => true };
+  return Object.assign(s, { refused });
+}
+
+test('with a code: the numbers she saw go with the order, the message has the discount the server saved', async () => {
+  const s = withCode({ fetchImpl: () => reply(201, { code: 'FL-0009', total: 540, deposit_due: 270, family_discount: 50, family_gift: null }) });
+  await s.FL.submitOrder('wa');
+  assert.deepEqual({ ...s.calls[0].body.family }, { token: CODE, items_total: 590, discount: 50 });
+  const text = decoded(s.popup.location.href);
+  assert.match(text, /عائلة المتاجر \(هديتك من عائلتنا\): − /);
+  assert.match(text, /الإجمالي: [^\n]*٥٤٠/);
+  assert.match(text, /العربون[^\n]*٢٧٠/);
+  assert.ok(s.used);
+});
+
+test('with a code and no answer, a refusal or an error: no message goes out, the window closes, the bag stays', async () => {
+  for (const fetchImpl of ['hang', () => Promise.reject(new Error('net')), () => reply(500, {}), () => reply(422, { errors: { family_code: ['x'] } })]) {
+    const s = withCode({ fetchImpl, orderTimeoutMs: 30 });
+    await s.FL.submitOrder('wa');
+    assert.equal(s.popup.location.href, '');
+    assert.equal(s.popup.closed, true);
+    assert.equal(s.refused.length, 1);
+    assert.equal(s.FL.state.cart.length, 1);
+    await s.FL.submitOrder('ig');
+    assert.equal(s.copies.length, 0);
+  }
+});
+
+test('taking the code off keeps the same client_ref: one bag makes one order', async () => {
+  const s = withCode({ fetchImpl: () => reply(422, { errors: { family_code: ['x'] } }) });
+  await s.FL.submitOrder('wa');
+  s.FL.family.benefit = () => null;
+  await s.FL.submitOrder('wa');
+  assert.equal(s.calls[0].body.client_ref, s.calls[1].body.client_ref);
+  assert.equal('family' in s.calls[1].body, false);
+});
+
+test('an order the server had already saved without the code is told at its own total', async () => {
+  const s = withCode({ fetchImpl: () => reply(200, { code: 'FL-0010', deposit_due: 295 }) });
+  await s.FL.submitOrder('wa');
+  const text = decoded(s.popup.location.href);
+  assert.doesNotMatch(text, /عائلة المتاجر/);
+  assert.match(text, /الإجمالي: [^\n]*٥٩٠/);
+});

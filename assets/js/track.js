@@ -94,6 +94,7 @@
       <h3>${esc(tt.items)}</h3>
       <ul class="track-items">${r.items.map(i => `<li>${esc(L() === "en" && i.name_en ? i.name_en : i.name)}${i.qty > 1 ? ` <bdi>× ${esc(num(i.qty))}</bdi>` : ""}</li>`).join("")}</ul>
       ${balanceLine(r)}`;
+    if (r.family) FL.loadFamily().then(f => { if (result === r) f.codes(box, r.family); }).catch(() => { /* the order itself is on the page */ });
   }
 
   function renderMsg() {

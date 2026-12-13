@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'home' => 'Home',
+    'title' => 'Gifts from our family of shops',
+    'lead' => 'Pieces that go together, from Floréa and our sister shops.',
+    'own' => 'From Floréa',
+    'theirs' => 'From our sister shops',
+    'bundles' => 'Complete gifts',
+    'open' => 'See the gift',
+    'mark' => 'Our family of shops',
+    'sister' => 'From our sister shop :shop · separate order and delivery',
+    'here' => 'From Floréa · add it to your bag here',
+    'see' => 'See it at :shop',
+    'finish' => 'Continue at :shop',
+    'new_tab' => 'opens in a new page',
+    'add' => 'Add to bag',
+    'ask' => 'Price on request',
+    'gone' => 'Not available right now',
+    'gone_title' => 'A piece from :shop',
+    'sum' => 'Approximate total of the products',
+    'separate' => 'Each shop has its own order, payment and delivery.',
+    'parts' => 'In this gift',
+    'more' => 'More gifts from our family',
+];
