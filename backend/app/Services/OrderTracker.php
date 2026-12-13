@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Customer;
 use App\Models\Order;
 use App\Support\Phone;
 
@@ -26,11 +27,39 @@ class OrderTracker
 
         $parts = preg_split('/\s+/u', trim($order->customer_name)) ?: [];
 
+        return $this->summary($order) + [
+            'first_name' => $parts[0] ?? '',
+            'events' => $order->events->map(fn ($e) => [
+                'status' => $e->status->value,
+                'label' => $e->status->label(),
+                'at' => $e->at->timezone(config('app.timezone'))->toIso8601String(),
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * The account's own orders, newest first, in the tracking page's words. Only orders linked to this account (placed signed in,
+     * or claimed with their code): never every order that happens to carry the same mobile. `phone` is the number the order was
+     * placed with, so the store can open track.html for it; the account holder placed or proved every one of these orders.
+     */
+    public function forCustomer(Customer $customer, int $limit = 30): array
+    {
+        return Order::withMoney()
+            ->where('customer_id', $customer->id)
+            ->with(['items.product' => fn ($q) => $q->withTrashed(), 'items'])
+            ->orderByDesc('orders.id')->limit($limit)->get()
+            ->map(fn (Order $o) => $this->summary($o) + [
+                'phone' => $o->phone,
+                'placed_at' => $o->created_at->timezone(config('app.timezone'))->toDateString(),
+            ])->values()->all();
+    }
+
+    private function summary(Order $order): array
+    {
         return [
             'code' => $order->code,
             'status' => $order->status->value,
             'status_label' => $order->status->label(),
-            'first_name' => $parts[0] ?? '',
             'due_date' => $order->due_date->toDateString(),
             'price_pending' => (bool) $order->price_pending,
             'balance' => $order->price_pending ? null : $order->balance(),
@@ -38,11 +67,6 @@ class OrderTracker
                 'name' => $i->product?->name_ar ?? $i->name_snapshot,
                 'name_en' => $i->product?->name_en ?? $i->name_snapshot,
                 'qty' => (int) $i->qty,
-            ])->values()->all(),
-            'events' => $order->events->map(fn ($e) => [
-                'status' => $e->status->value,
-                'label' => $e->status->label(),
-                'at' => $e->at->timezone(config('app.timezone'))->toIso8601String(),
             ])->values()->all(),
         ];
     }

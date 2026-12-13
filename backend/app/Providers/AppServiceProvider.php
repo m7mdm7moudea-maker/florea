@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Services\StorePages;
 use App\Support\IndexNow;
+use App\Support\Phone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -37,6 +38,23 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay((int) config('florea.uploads.global_per_day'))->by('uploads-global'),
         ]);
         RateLimiter::for('track', fn (Request $r) => Limit::perMinute(10)->by('track:'.$r->ip()));
+        // store accounts: password guessing is slowed per address and per mobile (whatever address it comes from)
+        RateLimiter::for('account-login', function (Request $r) {
+            $phone = is_string($r->input('phone')) ? Phone::normalize($r->input('phone')) : null;
+            $who = $r->attributes->get('customer')?->phone ?? $phone ?? 'ip:'.$r->ip();
+
+            return [
+                Limit::perMinute(10)->by('acct-login-m:'.$r->ip()),
+                Limit::perDay(100)->by('acct-login-d:'.$r->ip()),
+                Limit::perHour(20)->by('acct-login-p:'.$who),
+            ];
+        });
+        RateLimiter::for('account-register', fn (Request $r) => [
+            Limit::perMinute(5)->by('acct-reg-m:'.$r->ip()),
+            Limit::perDay(30)->by('acct-reg-d:'.$r->ip()),
+        ]);
+        RateLimiter::for('account', fn (Request $r) => Limit::perMinute(120)->by('acct:'.$r->ip()));
+        RateLimiter::for('account-claim', fn (Request $r) => Limit::perMinute(10)->by('acct-claim:'.$r->ip()));
 
         $this->rebuildStorePagesAfterCatalogChanges();
     }

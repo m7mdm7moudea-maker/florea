@@ -17,7 +17,8 @@ return [
 
     'paths' => ['api/*'],
 
-    'allowed_methods' => ['GET', 'POST'],
+    // PUT: a store account replaces its favourites and bag (routes/api.php)
+    'allowed_methods' => ['GET', 'POST', 'PUT'],
 
     // config/florea.php sorts after this file, so read it directly.
     'allowed_origins' => (require __DIR__.'/florea.php')['store_origins'],

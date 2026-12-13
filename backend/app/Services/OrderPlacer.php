@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\OrderItem;
@@ -32,7 +33,7 @@ class OrderPlacer
      *
      * @param array{client_ref?:?string, customer:array, items:array, shipping_fee?:int, discount?:int} $data
      */
-    public function place(array $data, OrderSource $source, ?User $by = null): Order
+    public function place(array $data, OrderSource $source, ?User $by = null, ?Customer $customer = null): Order
     {
         $ref = $data['client_ref'] ?? null;
         if ($ref !== null && ($existing = Order::where('client_ref', $ref)->first())) {
@@ -40,7 +41,7 @@ class OrderPlacer
         }
 
         try {
-            return DB::transaction(fn () => $this->create($data, $source, $by));
+            return DB::transaction(fn () => $this->create($data, $source, $by, $customer));
         } catch (UniqueConstraintViolationException $e) {
             // A concurrent retry with the same client_ref won the race: hand back its order.
             if ($ref !== null && ($existing = Order::where('client_ref', $ref)->first())) {
@@ -50,7 +51,7 @@ class OrderPlacer
         }
     }
 
-    private function create(array $data, OrderSource $source, ?User $by): Order
+    private function create(array $data, OrderSource $source, ?User $by, ?Customer $account): Order
     {
         $settings = Setting::current();
         $customer = $data['customer'];
@@ -108,6 +109,7 @@ class OrderPlacer
         $order = Order::create([
             'client_ref' => $data['client_ref'] ?? null,
             'source' => $source,
+            'customer_id' => $account?->id,
             'status' => OrderStatus::New,
             'customer_name' => trim($customer['name']),
             'phone' => Phone::normalize($customer['phone']) ?? $customer['phone'],

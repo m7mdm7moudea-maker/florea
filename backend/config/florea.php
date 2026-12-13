@@ -27,6 +27,11 @@ return [
     'store_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('STORE_ORIGINS', 'http://localhost:8140'))))),
     'setup_token' => env('SETUP_TOKEN'),
     'custom_lead_days' => 7,
+    // store accounts: a sign-in lapses after this many days without use; each account keeps its newest devices only
+    'account' => [
+        'token_days' => 180,
+        'max_devices' => 10,
+    ],
     // Public photo uploads share a cPanel disk with other sites: cap them and clean orphans.
     'uploads' => [
         'per_ip_per_day' => (int) env('UPLOADS_PER_IP_PER_DAY', 30),

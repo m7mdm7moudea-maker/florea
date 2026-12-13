@@ -58,6 +58,7 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
 
     Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('customers/{phone}', [CustomerController::class, 'show'])->where('phone', '[0-9]{11}')->name('customers.show');
+    Route::post('customers/{phone}/password', [CustomerController::class, 'resetPassword'])->where('phone', '[0-9]{11}')->name('customers.password');
     Route::get('badge', BadgeController::class)->name('badge');
     Route::get('/', TodayController::class)->name('home');
 });

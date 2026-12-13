@@ -6,17 +6,20 @@ use App\Enums\OrderSource;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PlaceOrderRequest;
 use App\Models\Order;
+use App\Services\CustomerTokens;
 use App\Services\OrderPlacer;
 use Illuminate\Http\JsonResponse;
 
 class OrderController extends Controller
 {
-    public function store(PlaceOrderRequest $request, OrderPlacer $placer): JsonResponse
+    public function store(PlaceOrderRequest $request, OrderPlacer $placer, CustomerTokens $tokens): JsonResponse
     {
         $data = $request->validated();
         $hasCustom = collect($data['items'])->contains(fn ($i) => $i['kind'] === 'custom');
+        // signed in: the order joins the account's «طلباتي». A stale or unknown token never stops an order: it is placed as a guest's.
+        $customer = $tokens->fromRequest($request);
 
-        $order = $placer->place($data, $hasCustom ? OrderSource::SiteCustom : OrderSource::Site);
+        $order = $placer->place($data, $hasCustom ? OrderSource::SiteCustom : OrderSource::Site, null, $customer);
         $created = $order->wasRecentlyCreated;
         $order = Order::withMoney()->findOrFail($order->id);
 
