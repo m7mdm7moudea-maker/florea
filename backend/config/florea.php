@@ -27,6 +27,12 @@ return [
     'store_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('STORE_ORIGINS', 'http://localhost:8140'))))),
     'setup_token' => env('SETUP_TOKEN'),
     'custom_lead_days' => 7,
+    // «متاجري» in the dashboard: plain links to the owner's other dashboards (no shared sign-in). `current` is this one.
+    'stores' => [
+        'rafeeq' => ['name' => 'رفيق', 'initial' => 'ر', 'url' => env('STORES_RAFEEQ_URL', 'https://rafeeqbooks.com/admin')],
+        'sumu' => ['name' => 'سُمو', 'initial' => 'س', 'url' => env('STORES_SUMU_URL', 'https://sumuhijab.com/admin')],
+        'florea' => ['name' => 'فلوريا', 'initial' => 'ف', 'url' => env('STORES_FLOREA_URL', 'https://florea-admin.rafeeqbooks.com'), 'current' => true],
+    ],
     // store accounts: a sign-in lapses after this many days without use; each account keeps its newest devices only
     'account' => [
         'token_days' => 180,

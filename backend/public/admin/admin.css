@@ -276,3 +276,29 @@ section.card+section.card,section.card+details.card{margin-top:14px}
   .auth-box .logo{height:96px;margin-bottom:22px}
 }
 @media (prefers-reduced-motion:reduce){.bloom img{transition:none}}
+
+/* «متاجري»: the owner's other dashboards (partials/stores). Phone: a corner of the top bar; desktop: the foot of the sidebar */
+.stores{position:absolute;inset-inline-end:10px;top:8px}
+.stores summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;color:var(--plum);font-size:15px;cursor:pointer;list-style:none}
+.stores summary::-webkit-details-marker{display:none}
+.stores summary:hover,.stores[open] summary{background:var(--blush)}
+.stores summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.stores summary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stores ul{list-style:none;margin:6px 0 0;padding:8px;position:absolute;inset-inline-end:0;min-width:240px;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--soft);display:grid;gap:4px;z-index:60}
+.stores li a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-sm);text-decoration:none;color:var(--ink)}
+.stores li a:hover{background:var(--blush)}
+.stores li a[aria-current="page"]{background:var(--ivory);font-weight:700}
+.stores li a > span:not(.st-mark){display:flex;flex-direction:column;line-height:1.4}
+.stores small{font-size:13px;color:var(--muted);font-weight:400}
+.st-mark{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-family:var(--arabic);font-size:17px;font-weight:700;color:var(--white);background:var(--muted)}
+.st-mark--florea{background:var(--plum)}
+.st-mark--rafeeq{background:var(--olive)}
+.st-mark--sumu{background:var(--mauve)}
+@media (min-width:1024px){
+  .sidebar .stores{position:relative;inset:auto;margin-top:auto;padding-top:12px;border-top:2px dashed var(--line)}
+  .sidebar .stores summary{padding:12px 14px;border-radius:var(--r-sm);font-size:17px;color:var(--muted)}
+  .sidebar .stores summary svg{width:24px;height:24px}
+  .sidebar .stores ul{inset-inline-start:0;inset-inline-end:auto;bottom:100%;margin:0 0 6px}
+  .sidebar .stores li a{color:var(--ink);font-size:16px}
+  .sidebar .stores li a[aria-current="page"]{background:var(--ivory);color:var(--plum)}
+}

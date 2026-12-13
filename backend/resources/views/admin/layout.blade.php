@@ -24,12 +24,13 @@
 <body data-badge-url="{{ url('/admin/badge') }}">
 <a class="skip" href="#main">روح للمحتوى</a>
 <div class="app">
-  <header class="topbar"><a href="{{ url('/admin') }}"><img src="{{ url('admin/logo-ar.svg') }}" alt="فلوريا" width="72" height="46"></a></header>
+  <header class="topbar"><a href="{{ url('/admin') }}"><img src="{{ url('admin/logo-ar.svg') }}" alt="فلوريا" width="72" height="46"></a>@include('admin.partials.stores')</header>
   <nav class="sidebar" aria-label="القائمة الرئيسية">
     <a class="brand" href="{{ url('/admin') }}"><img src="{{ url('admin/logo-ar.svg') }}" alt="فلوريا" width="100" height="64"></a>
     @foreach ($nav as $key => [$label, $href, $icon])
       <a href="{{ $href }}" @if ($tab === $key) aria-current="page" @endif><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $label }}</span>@if ($key === 'orders')<span class="tab-badge" data-badge hidden></span>@endif</a>
     @endforeach
+    @include('admin.partials.stores')
   </nav>
   <main class="main" id="main">
     @include('admin.partials.flash')
