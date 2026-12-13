@@ -8,6 +8,7 @@
         'settings' => '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
         'theme' => '<path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.2-2.4-2.6-2.1-2 .5-4.4-1.8-3.9-3.9C15 4.600 13.700 3 12 3z"/><circle cx="8.500" cy="12" r="1"/><circle cx="12" cy="16.500" r="1"/><circle cx="15.500" cy="12.500" r="1"/>',
         'popup' => '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/>',
+        'family' => '<circle cx="7" cy="8" r="2.6"/><circle cx="17" cy="8" r="2.6"/><circle cx="12" cy="16" r="2.6"/><path d="M9.600 8h4.800M8.300 10.300l2.400 3.500M15.700 10.300l-2.400 3.500"/>',
         'backup' => '<path d="M12 4v11M7 11l5 5 5-5"/><path d="M5 20h14"/>',
         'logout' => '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
     ];
@@ -19,6 +20,7 @@
   <a href="{{ url('/admin/settings') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['settings'] !!}</svg></span><span><strong>الإعدادات</strong><small>واتساب، العربون، المحافظات</small></span></a>
   <a href="{{ url('/admin/theme') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['theme'] !!}</svg></span><span><strong>شكل الموقع</strong><small>المزاج والموسم والفاتح أو الداكن</small></span></a>
   <a href="{{ url('/admin/popup') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['popup'] !!}</svg></span><span><strong>نافذة العروض</strong><small>النافذة اللي بتظهر لأول زيارة: شغّلها أو اقفلها أو غيّر كلامها</small></span></a>
+  <a href="{{ url('/admin/family') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['family'] !!}</svg></span><span><strong>عائلة المتاجر</strong><small>رفيق وسُمو وفلوريا مع بعض: الشريط والحملة والهدايا الكاملة والأكواد</small></span></a>
   <a href="{{ url('/admin/catalog-backup') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['backup'] !!}</svg></span><span><strong>حدّث النسخة الاحتياطية</strong><small>نزّل catalog.json بآخر تعديلاتك. حط الملف مكان <bdi class="code">data/catalog.json</bdi> في الريبو واعمله commit.</small></span></a>
   <form method="post" action="{{ url('/admin/logout') }}">@csrf
     <button type="submit" class="danger"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['logout'] !!}</svg></span><span><strong>تسجيل الخروج</strong><small>اخرج من اللوحة على الجهاز ده</small></span></button>

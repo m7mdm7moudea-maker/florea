@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\MoreController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderPhotoController;
@@ -44,6 +45,10 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
     Route::get('popup', [PopupController::class, 'edit'])->name('popup');
     Route::put('popup', [PopupController::class, 'update'])->name('popup.update');
+    Route::get('family', [FamilyController::class, 'edit'])->name('family');
+    Route::put('family', [FamilyController::class, 'update'])->name('family.update');
+    Route::put('family/local', [FamilyController::class, 'local'])->name('family.local');
+    Route::get('family/products', [FamilyController::class, 'products'])->name('family.products');
     Route::get('catalog-backup', BackupController::class)->name('backup');
     Route::post('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
     Route::post('products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');
