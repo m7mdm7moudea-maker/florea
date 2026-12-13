@@ -18,6 +18,9 @@ class DecemberProductsTest extends TestCase
     /** Fills the product groups too, so on a real shop it always runs after the others. */
     private const LATEST = '2026_12_12_000009_add_accessories_and_medals';
 
+    /** The six easy lamps shown again on 2026-12-13, after LATEST had hidden the category. */
+    private const LAMPS_BACK = '2026_12_13_000003_show_flower_lamps_again';
+
     private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites', '2026_12_12_000008_add_everyday_crochet', self::LATEST];
 
     private function runMigration(string $name): void
@@ -38,6 +41,7 @@ class DecemberProductsTest extends TestCase
             $this->runMigration($name);
             $this->runMigration($name); // harmless when repeated
             $this->runMigration(self::LATEST);
+            $this->runMigration(self::LAMPS_BACK); // on the real shop it follows, and the repo catalog has the six lamps again
 
             $this->assertSame(count($repo['products']), Product::withTrashed()->count());
             $tulip = Product::find('bouquet-tulip');
@@ -72,7 +76,7 @@ class DecemberProductsTest extends TestCase
     public function test_the_lamps_are_hidden_but_kept_and_the_key_charms_move(): void
     {
         Artisan::call('florea:import-catalog');
-        Category::create(['id' => 'lamps', 'name_ar' => 'أباجورات ورد', 'name_en' => 'Flower lamps', 'sort' => 3]);
+        Category::updateOrCreate(['id' => 'lamps'], ['name_ar' => 'أباجورات ورد', 'name_en' => 'Flower lamps', 'sort' => 3]);
         Category::find('plush')->update(['name_ar' => 'دباديب وميداليات']);
         Product::where('id', 'key-cat')->update(['category_id' => 'plush', 'sub' => null]);
         Product::where('id', 'frame-classic')->update(['category_id' => 'lamps']);
@@ -88,6 +92,20 @@ class DecemberProductsTest extends TestCase
 
         Category::find('lamps')->update(['visible' => true]); // the dashboard switch brings them back, and nothing hides them again
         $this->assertContains('frame-classic', array_column(app(CatalogExporter::class)->toArray()['products'], 'id'));
+    }
+
+    public function test_only_the_six_easy_lamps_come_back(): void
+    {
+        Artisan::call('florea:import-catalog');
+        Product::where('id', 'frame-classic')->update(['category_id' => 'lamps']); // stands in for a lamp that stays hidden
+        $this->runMigration(self::LATEST);
+        $this->assertFalse(Category::find('lamps')->visible);
+
+        $this->runMigration(self::LAMPS_BACK);
+
+        $shown = collect(app(CatalogExporter::class)->toArray()['products'])->where('cat', 'lamps')->pluck('id')->sort()->values()->all();
+        $this->assertSame(['clamp-granny', 'clamp-lace', 'clamp-mushroom', 'clamp-tulip', 'glow-bud', 'lamp-bud'], $shown);
+        $this->assertFalse(Product::find('frame-classic')->visible);
     }
 
     public function test_empty_shop_is_left_to_the_importer(): void

@@ -96,6 +96,12 @@
       "en": "Potted flowers"
     },
     {
+      "id": "lamps",
+      "icon": "tulip-lamp",
+      "ar": "أباجورات ورد",
+      "en": "Flower lamps"
+    },
+    {
       "id": "frames",
       "icon": "mini-frame",
       "ar": "براويز بتفاصيلك",
@@ -1739,6 +1745,119 @@
         "assets/img/products/pot-succulent-800.webp",
         "assets/img/products/pot-succulent-2-800.webp",
         "assets/img/products/pot-succulent-square.webp"
+      ]
+    },
+    {
+      "id": "lamp-bud",
+      "cat": "lamps",
+      "sub": "",
+      "ar": "نايت لايت براعم توليب",
+      "en": "Tulip bud night light",
+      "dAr": "تلات براعم توليب شنيل وردي فاتح بتنوّر نور دافي، في أصيص سيراميك كريمي صغير.",
+      "dEn": "Three pale pink chenille tulip buds with a warm glow, in a small cream ceramic pot.",
+      "price": 560,
+      "old": null,
+      "best": false,
+      "new": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/lamp-bud-800.webp",
+        "assets/img/products/lamp-bud-square.webp"
+      ]
+    },
+    {
+      "id": "glow-bud",
+      "cat": "lamps",
+      "sub": "",
+      "ar": "نايت لايت برعم وردي",
+      "en": "Pink bud night light",
+      "dAr": "برعم توليب شنيل وردي فاتح بنور هادي، على ساق قصير وقاعدة حلقة صغيرة. حلو لأوضة الأطفال.",
+      "dEn": "A pale pink chenille tulip bud with a soft light, on a short stem and a small ring base. Sweet for a child's room.",
+      "price": 560,
+      "old": null,
+      "best": false,
+      "new": false,
+      "leadDays": 4,
+      "images": [
+        "assets/img/products/glow-bud-800.webp",
+        "assets/img/products/glow-bud-off-800.webp",
+        "assets/img/products/glow-bud-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-tulip",
+      "cat": "lamps",
+      "sub": "",
+      "ar": "أباجورة توليب كروشيه",
+      "en": "Crochet tulip lamp",
+      "dAr": "توليبة كروشيه وردي كبيرة، النور طالع من بين الغرز، على ساق ملفوف بالخيط الأخضر وقاعدة خشب.",
+      "dEn": "A big blush crochet tulip with light coming through the stitches, on a green yarn-wrapped stem and a wooden base.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": false,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-tulip-800.webp",
+        "assets/img/products/clamp-tulip-off-800.webp",
+        "assets/img/products/clamp-tulip-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-mushroom",
+      "cat": "lamps",
+      "sub": "",
+      "ar": "أباجورة مشروم كروشيه",
+      "en": "Crochet mushroom lamp",
+      "dAr": "مشروم كروشيه بطربوش عنابي منقّط كريمي وساق منوّر، وجنبه ديزي صغيرة. بتحبها أوض الأطفال.",
+      "dEn": "A crochet mushroom with a burgundy cap, cream dots and a glowing stem, with a little daisy at its foot.",
+      "price": 700,
+      "old": null,
+      "best": false,
+      "new": false,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-mushroom-800.webp",
+        "assets/img/products/clamp-mushroom-off-800.webp",
+        "assets/img/products/clamp-mushroom-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-lace",
+      "cat": "lamps",
+      "sub": "",
+      "ar": "أباجورة دانتيل كروشيه",
+      "en": "Crochet lace lamp",
+      "dAr": "أباجورة كلاسيك بغطا كروشيه كريمي مخرّم، بترسم نقشة ورد هادية على الحيطة، وقاعدتها خشب فاتح.",
+      "dEn": "A classic lamp with an openwork cream crochet shade that draws a quiet floral pattern on the wall, on a light wood base.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": false,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-lace-800.webp",
+        "assets/img/products/clamp-lace-off-800.webp",
+        "assets/img/products/clamp-lace-square.webp"
+      ]
+    },
+    {
+      "id": "clamp-granny",
+      "cat": "lamps",
+      "sub": "",
+      "ar": "أباجورة مربعات جراني",
+      "en": "Granny square lamp",
+      "dAr": "غطا أباجورة من مربعات كروشيه بالوردي والليلكي والكريمي والبرقوقي، على قاعدة خشب بسيطة.",
+      "dEn": "A lamp shade of crochet granny squares in blush, lilac, cream and plum, on a simple wooden base.",
+      "price": 760,
+      "old": null,
+      "best": false,
+      "new": false,
+      "leadDays": 6,
+      "images": [
+        "assets/img/products/clamp-granny-800.webp",
+        "assets/img/products/clamp-granny-off-800.webp",
+        "assets/img/products/clamp-granny-square.webp"
       ]
     },
     {

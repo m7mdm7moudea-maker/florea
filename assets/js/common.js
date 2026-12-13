@@ -21,7 +21,7 @@
     g_small: "Small", g_medium: "Medium", g_large: "Large", g_box: "Box & basket", g_mix: "Roses & tulips",
     g_hair: "Hair accessories", g_keys: "Keyrings", g_brooches: "Brooches & wristbands", g_favors: "Bookmarks & favours",
     g_graduation: "Graduation", g_quran: "Quran completion", g_sports: "Sports days", g_named: "Name & date",
-    "c_photo-bouquets": "Photo bouquets", c_winter: "Scarves & mitts", c_bags: "Bags & pouches", c_books: "Book covers & marks", c_shawls: "Shawls", c_plush: "Plushies", c_crochet: "Crochet flowers", "c_gift-boxes": "Gift boxes", c_frames: "Frames", c_pots: "Potted flowers",
+    "c_photo-bouquets": "Photo bouquets", c_winter: "Scarves & mitts", c_bags: "Bags & pouches", c_books: "Book covers & marks", c_shawls: "Shawls", c_plush: "Plushies", c_crochet: "Crochet flowers", "c_gift-boxes": "Gift boxes", c_frames: "Frames", c_pots: "Potted flowers", c_lamps: "Lamps",
     hero_eyebrow: "Handmade to order in Egypt",
     hero_title: "Forever <em>in Bloom</em>",
     hero_sub: "We shape chenille flowers by hand and make accessories, award medals and crochet in the colours and details you choose.",
@@ -79,7 +79,7 @@
   /* the shop's shelves: groups inside a category (product `sub`, same ids as config florea.product_groups) and several categories under one name.
      The menu (scripts/build-pages.mjs) and the buttons above the grid (app.js) both follow this; the words are m_, g_ and c_ above and in the menu */
   const GROUPS = { bouquets: ["small", "medium", "large", "box", "mix"], accessories: ["hair", "keys", "brooches", "favors"], medals: ["graduation", "quran", "sports", "named"] };
-  const FAMILIES = { "crochet-all": ["winter", "bags", "books", "shawls", "plush", "crochet"], "gifts-all": ["gift-boxes", "frames", "pots"] };
+  const FAMILIES = { "crochet-all": ["winter", "bags", "books", "shawls", "plush", "crochet"], "gifts-all": ["gift-boxes", "frames", "pots", "lamps"] };
   const AR = {}; // filled from the HTML on load
   const UI = {
     ar: { all: "الكل", allGifts: "كل الهدايا", sortBest: "ترشيحاتنا", sortNew: "الجديد الأول", sortLow: "السعر من الأقل", sortHigh: "السعر من الأعلى", more: n => `اعرض هدايا كمان (فاضل ${Number(n).toLocaleString("ar-EG")})`, best: "الأكثر طلباً", isNew: "جديد", quick: "أضف للشنطة", added: "اتضافت للشنطة 🤍", empty: "الشنطة لسه فاضية", emptyCta: "اختار هدية",
@@ -276,6 +276,19 @@
     const lb = $("#lang-btn"); lb.textContent = lang === "ar" ? "EN" : "عربي"; lb.lang = lb.hreflang = lang === "ar" ? "en" : "ar";
     if (FL.syncFavs) FL.syncFavs(); /* the favourites button label carries a count that was just reset */
     if (FL.syncAccount) FL.syncAccount(); /* so does the account button (the signed-in name) */
+    hideEmptyShelves();
+  }
+
+  /* a menu link whose shelf is empty in this catalog (a category switched off in the dashboard, like the lamps) is hidden,
+     and shown again when the catalog has it. The bare catalog of the tracking page has no products: leave the menu alone. */
+  function hideEmptyShelves() {
+    const prods = (FL.catalog && FL.catalog.products) || [];
+    if (!prods.length) return;
+    $$("#header a[data-cat], #drawer-nav a[data-cat]").forEach(a => {
+      const cats = FAMILIES[a.dataset.cat] || [a.dataset.cat], sub = a.dataset.sub;
+      const li = a.closest("li");
+      if (li) li.hidden = !prods.some(p => cats.includes(p.cat) && (!sub || p.sub === sub));
+    });
   }
 
   /* the language link. A page with a twin in the other language (<html data-path>) goes there, like any link; the rest (track.html) redraw in place */

@@ -64,7 +64,7 @@
     const offOf = p => NIGHT[p.id] ? NIGHT[p.id].replace("-on-", "-off-") : (p.images || []).find(s => /-off-800\.webp$/.test(s));
     const show = (el, src) => { el.srcset = `${src.replace("-800.webp", "-400.webp")} 400w, ${src} 800w`; el.src = src; };
     FL.renderLamps = () => {
-      const list = FL.catalog.products.filter(p => p.cat === "lamps" && offOf(p)).sort((a, b) => (b.id in NIGHT) - (a.id in NIGHT)).slice(0, 5), ar = document.documentElement.lang === "ar";
+      const list = FL.catalog.products.filter(p => p.cat === "lamps" && offOf(p)).sort((a, b) => (b.id in NIGHT) - (a.id in NIGHT)).slice(0, 6), ar = document.documentElement.lang === "ar";
       $("#nightlamp").hidden = !list.length;
       if (!list.length) return;
       const pick = i => {

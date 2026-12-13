@@ -57,7 +57,7 @@ const { GROUPS, FAMILIES } = win.FL;
 const AR_MENU = { m_bouquets: "بوكيهات ورد", m_accessories: "إكسسوارات", m_medals: "ميداليات تكريم", "m_crochet-all": "كروشيه", "m_gifts-all": "هدايا وبوكسات", m_all: "الكل",
   g_small: "صغير", g_medium: "وسط", g_large: "كبير", g_box: "في بوكس وسلة", g_mix: "ميكس جوري وتوليب", g_hair: "إكسسوارات شعر", g_keys: "ميداليات مفاتيح", g_brooches: "بروشات وأساور", g_favors: "فواصل وتوزيعات",
   g_graduation: "تخرج", g_quran: "حفظ القرآن", g_sports: "بطولات رياضية", g_named: "بالاسم والتاريخ",
-  "c_photo-bouquets": "بوكيهات بالصور", c_winter: "سكارفات وجوانتيات", c_bags: "شنط وجرابات", c_books: "أغلفة وفواصل كتب", c_shawls: "شالات", c_plush: "دباديب", c_crochet: "ورد كروشيه", "c_gift-boxes": "علب هدايا", c_frames: "براويز بتفاصيلك", c_pots: "ورد في أصيص" };
+  "c_photo-bouquets": "بوكيهات بالصور", c_winter: "سكارفات وجوانتيات", c_bags: "شنط وجرابات", c_books: "أغلفة وفواصل كتب", c_shawls: "شالات", c_plush: "دباديب", c_crochet: "ورد كروشيه", "c_gift-boxes": "علب هدايا", c_frames: "براويز بتفاصيلك", c_pots: "ورد في أصيص", c_lamps: "أباجورات" };
 const EXTRA = { bouquets: ["photo-bouquets"] }; // categories listed under another one
 const shelfLink = (key, cat, sub = "") => `<a href="./?cat=${cat}${sub && `&amp;sub=${sub}`}#shop" data-cat="${cat}"${sub && ` data-sub="${sub}"`} data-i18n="${key}">${AR_MENU[key]}</a>`;
 const SHELVES = ["bouquets", "accessories", "medals", "crochet-all", "gifts-all"].map(id => [id, [...(GROUPS[id] || []).map(s => shelfLink(`g_${s}`, id, s)), ...(FAMILIES[id] || EXTRA[id] || []).map(c => shelfLink(`c_${c}`, c))]]);
