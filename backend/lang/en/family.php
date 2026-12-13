@@ -21,5 +21,9 @@ return [
     'sum' => 'Approximate total of the products',
     'separate' => 'Each shop has its own order, payment and delivery.',
     'parts' => 'In this gift',
+    'look' => 'Shop the scene',
+    'look_note' => 'An imagined picture, to show the pieces together. Each piece is shown as it really is on its own page.',
+    'ours' => 'From Floréa',
+    'details' => 'See details',
     'more' => 'More gifts from our family',
 ];

@@ -93,7 +93,7 @@
           if (me !== seq) return;
           if (!r.ok || !r.data) { list.replaceChildren(h("p", { class: "field-error", role: "alert" }, (r.data && r.data.message) || "مش قادرين نجيب المنتجات دلوقتي. جرّب تاني."), h("button", { type: "button", class: "btn btn--sm", onclick: load }, "جرّب تاني")); return; }
           list.replaceChildren.apply(list, r.data.products.length ? r.data.products.map(function (p) {
-            return h("button", { type: "button", role: "listitem", onclick: function () { set(p); touch(part); closed(); var b = box.querySelector("button"); if (b) b.focus(); } }, productRow(p), o.note ? h("small", { class: "muted" }, o.note(p)) : null);
+            return h("button", { type: "button", role: "listitem", onclick: function () { set(p); touch(part); closed(); picked(box); var b = box.querySelector("button"); if (b) b.focus(); } }, productRow(p), o.note ? h("small", { class: "muted" }, o.note(p)) : null);
           }) : [h("p", { class: "hint" }, "مفيش منتج بالاسم ده في " + SHOPS[shop] + ". جرّب كلمة تانية.")]);
         }).catch(function () { if (me === seq) list.replaceChildren(h("p", { class: "field-error", role: "alert" }, "النت فصل. جرّب تاني.")); });
       }
@@ -103,6 +103,15 @@
     }
     closed();
     return box;
+  }
+
+  /* the photos of what is chosen so far, side by side and in sight while choosing: pieces shown together should suit each other */
+  function picked(el) { el.dispatchEvent(new CustomEvent("picked", { bubbles: true })); }
+  function beside(get, kids) {
+    var photos = h("div", {}), strip = h("div", { class: "fam-beside" }, photos, h("p", { class: "hint" }, "اختار قطع ألوانها قريبة من بعض."));
+    function draw() { photos.replaceChildren.apply(photos, get().filter(function (p) { return p && p.image; }).map(function (p) { return h("img", { src: p.image, alt: (p.title && p.title.ar) || "", referrerpolicy: "no-referrer" }); })); photos.hidden = !photos.children.length; }
+    draw();
+    return h("div", { class: "stack", onpicked: draw }, strip, kids);
   }
 
   /* ---------- rows that open: one card, bundle or offer ---------- */
@@ -145,12 +154,12 @@
           make: function () { return { on_shop: ME, on_type: "any", on_ref: null, label: both({ ar: "يكمّل اختيارك", en: "Goes well with it" }), note: both(), product: null }; },
           name: function (m) { return m.product ? ((m.product.title && m.product.title.ar) || m.product.id) + " ← " + (where(m) || "؟") : ""; },
           form: function (m, at, again) {
-            var reset = function () { m.on_ref = m.on_type === "any" ? null : ""; m.on_title = null; if (m.product && m.product.shop === m.on_shop) m.product = null; again(); };
+            var reset = function () { m.on_ref = m.on_type === "any" ? null : ""; m.on_title = m.on_image = null; if (m.product && m.product.shop === m.on_shop) m.product = null; again(); };
             return [h("div", { class: "row row--2" }, choose("matches", at + "on_shop", "يظهر في متجر", m, "on_shop", Object.keys(SHOPS).map(function (s) { return [s, SHOPS[s]]; }), { on: reset }),
               choose("matches", at + "on_type", "في صفحة", m, "on_type", [["any", "أي منتج"], ["category", "منتجات قسم معيّن"], ["product", "منتج معيّن"]], { on: reset })),
-            m.on_type === "any" ? null : picker("matches", at + "on_ref", m.on_type === "product" ? "المنتج اللي الكارت هيظهر في صفحته" : "القسم", function () { return m.on_ref ? m : null; }, function (p) {
-              m.on_ref = m.on_type === "product" ? p.id : p.category.id; m.on_title = m.on_type === "product" ? p.title.ar : p.category.title.ar; }, { shop: function () { return m.on_shop; }, text: where, cta: m.on_type === "product" ? "اختار المنتج" : "اختار أي منتج من القسم", note: m.on_type === "category" ? function (p) { return "قسم: " + p.category.title.ar; } : null }),
-            picker("matches", at + "product", "المنتج اللي يظهر في الكارت", function () { return m.product; }, function (p) { m.product = p; }, { skip: m.on_shop }),
+            beside(function () { return [m.on_type === "any" ? null : { image: m.on_image || (m.on_shop === ME && boot.photos[m.on_type][m.on_ref]) }, m.product]; }, [m.on_type === "any" ? null : picker("matches", at + "on_ref", m.on_type === "product" ? "المنتج اللي الكارت هيظهر في صفحته" : "القسم", function () { return m.on_ref ? m : null; }, function (p) {
+              m.on_ref = m.on_type === "product" ? p.id : p.category.id; m.on_image = p.image; m.on_title = m.on_type === "product" ? p.title.ar : p.category.title.ar; }, { shop: function () { return m.on_shop; }, text: where, cta: m.on_type === "product" ? "اختار المنتج" : "اختار أي منتج من القسم", note: m.on_type === "category" ? function (p) { return "قسم: " + p.category.title.ar; } : null }),
+            picker("matches", at + "product", "المنتج اللي يظهر في الكارت", function () { return m.product; }, function (p) { m.product = p; }, { skip: m.on_shop })]),
             pair("matches", at + "label", "العنوان", m, "label", { ar: "يكمّل اختيارك", en: "Goes well with it" }), pair("matches", at + "note", "جملة صغيرة (اختياري)", m, "note", { max: 160, ar: "كتاب صغير مع البوكيه" })];
           }
         })];
@@ -164,11 +173,11 @@
         (function draw() {
           box.replaceChildren.apply(box, w.picks.map(function (p, i) {
             return h("div", { class: "fam-line" }, picker("campaign", "picks." + i + ".product", "منتج " + num(i + 1), function () { return p.product; }, function (x) { p.product = x; }),
-              h("button", { type: "button", class: "btn btn--danger btn--sm", "aria-label": "شيل منتج " + num(i + 1), onclick: function () { w.picks.splice(i, 1); touch("campaign"); draw(); } }, "شيله"));
+              h("button", { type: "button", class: "btn btn--danger btn--sm", "aria-label": "شيل منتج " + num(i + 1), onclick: function () { w.picks.splice(i, 1); touch("campaign"); draw(); picked(box); } }, "شيله"));
           }).concat([h("button", { type: "button", class: "btn", onclick: function () { w.picks.push({ product: null }); touch("campaign"); draw(); var b = box.querySelectorAll(".fam-pick"); b[b.length - 1].querySelector("button").click(); } }, "+ ضيف منتج")]));
         })();
         return [pair("campaign", "title", "اسم الحملة", w, "title", { ar: "هدايا عيد الأم من عائلتنا", en: "Mother's Day gifts from our family" }), pair("campaign", "blurb", "سطر تعريف", w, "blurb", { max: 200 }), dates("campaign", "", w),
-          h("h3", {}, "المنتجات"), h("p", { class: "hint" }, "كل متجر بيعرض منتجاته الأول وبعدها منتجات المتجرين التانيين."), box];
+          h("h3", {}, "المنتجات"), h("p", { class: "hint" }, "كل متجر بيعرض منتجاته الأول وبعدها منتجات المتجرين التانيين."), beside(function () { return w.picks.map(function (p) { return p.product; }); }, box)];
       }
     },
     bundles: {
@@ -181,13 +190,32 @@
           name: function (b) { return b.title.ar; },
           form: function (b, at, again) {
             return [check("bundles", "", function () { return b.enabled; }, function (on) { b.enabled = on; }, "الهدية دي شغّالة"), pair("bundles", at + "title", "اسم الهدية", b, "title", { ar: "هدية كاملة" }), pair("bundles", at + "blurb", "سطر تعريف", b, "blurb", { max: 200 }),
-              h("div", { class: "stack", "data-path": at + "parts" }, b.parts.map(function (p, i) {
+              beside(function () { return b.parts.map(function (p) { return p.product; }); }, h("div", { class: "stack", "data-path": at + "parts" }, b.parts.map(function (p, i) {
                 return h("div", { class: "fam-line" }, picker("bundles", at + "parts." + i + ".product", "قطعة " + num(i + 1), function () { return p.product; }, function (x) { p.product = x; }), input("bundles", at + "parts." + i + ".qty", "العدد", p, "qty", { type: "number", min: 1 }),
                   b.parts.length > 1 ? h("button", { type: "button", class: "btn btn--danger btn--sm", "aria-label": "شيل قطعة " + num(i + 1), onclick: function () { b.parts.splice(i, 1); touch("bundles"); again(); } }, "شيلها") : null);
-              }), b.parts.length < 3 ? h("button", { type: "button", class: "btn btn--sm", onclick: function () { b.parts.push({ qty: 1, product: null }); touch("bundles"); again(); } }, "+ قطعة من متجر تاني") : h("p", { class: "hint" }, "قطعة واحدة من كل متجر، لحد ٣.")),
+              }), b.parts.length < 3 ? h("button", { type: "button", class: "btn btn--sm", onclick: function () { b.parts.push({ qty: 1, product: null }); touch("bundles"); again(); } }, "+ قطعة من متجر تاني") : h("p", { class: "hint" }, "قطعة واحدة من كل متجر، لحد ٣."))),
               choose("bundles", at + "offer_id", "مربوطة بعرض؟ (اختياري)", b, "offer_id", [[null, "لأ"]].concat(((state.offers || {}).items || []).map(function (o) { return [o.id, (o.title && o.title.ar) || "عرض " + o.id]; })), { number: true, hint: "لو اخترت عرض، شروطه بتتكتب تحت الهدية." }), dates("bundles", at, b)];
           }
         })];
+      }
+    },
+    looks: {
+      title: "تسوّق المشهد", lead: "صورة واحدة فيها منتجات من المتاجر التلاتة، والزائر بيضغط على أي قطعة يشوفها ويشتريها. بيظهر في صفحات المنتجات اللي في الصورة، وفي صفحة العائلة، وفي الرئيسية مع الحملة.",
+      open: function (s) { return { enabled: !!(s && s.enabled), items: ((s && s.items) || []).map(function (l) { return { slug: l.slug, enabled: l.enabled === true, title: both(l.title), starts_at: day(l.starts_at), ends_at: day(l.ends_at), layers: (l.layers || []).map(function (x) { return { key: x.key, enabled: x.enabled === true }; }) }; }) }; },
+      form: function (w) {
+        if (!w.items.length) return [h("p", { class: "hint" }, "لسه مفيش مشاهد جاهزة. الصور بتتجهز برّه اللوحة وبتيجي مع التحديث.")];
+        var products = {};
+        state.looks.items.forEach(function (l) { l.layers.forEach(function (x) { products[l.slug + "/" + x.key] = x.product; }); });
+        return [h("div", { class: "stack", "data-path": "items" }, w.items.map(function (l, i) {
+          var at = "items." + i + ".", files = boot.looks[l.slug], flag = h("span", {}, badge(l.enabled, l));
+          return h("details", { class: "irow", open: w.items.length === 1 }, h("summary", { class: "between" }, h("strong", {}, l.title.ar || l.slug), flag), h("div", { class: "stack" },
+            files ? h("img", { class: "fam-shot", src: files.image, alt: "صورة المشهد", loading: "lazy", width: 800, height: 1000 }) : h("p", { class: "field-error" }, "صور المشهد ده لسه مش موجودة في فلوريا، فمش هيظهر هنا."),
+            check("looks", "", function () { return l.enabled; }, function (on) { l.enabled = on; flag.replaceChildren(badge(on, l)); }, "المشهد ده شغّال"), pair("looks", at + "title", "اسم المشهد", l, "title"), dates("looks", at, l),
+            h("div", { class: "stack", "data-path": at + "layers" }, h("h3", {}, "القطع"), h("p", { class: "hint" }, "القطعة المقفولة بتفضل في الصورة بس مبتتضغطش. كل قطعة مربوطة بمنتجها، ومبتتغيرش من هنا."), l.layers.map(function (x) {
+              var p = products[l.slug + "/" + x.key], name = (files && files.labels[x.key]) || x.key;
+              return check("looks", p ? (p.title.ar === name ? "" : " — " + p.title.ar) + (p.available === false ? " (مش متاح دلوقتي، فمش هيتضغط)" : "") : " — منتجها مش موجود دلوقتي، فمش هتتضغط", function () { return x.enabled; }, function (on) { x.enabled = on; }, name);
+            }))));
+        }))];
       }
     },
     offers: {

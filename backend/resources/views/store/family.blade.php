@@ -1,4 +1,4 @@
-{{-- /family/ (docs/FAMILY.md): the campaign, then the bundles. $c: FamilyView's campaign or null. assets/js/collection.js brings the store's own cards up to date --}}
+{{-- /family/ (docs/FAMILY.md): the looks, the campaign, then the bundles. $c: FamilyView's campaign or null. assets/js/collection.js brings the store's own cards up to date --}}
 @php
     use App\Services\StorePages;
     $small = fn ($src) => preg_replace('/-800\.webp$/', '-400.webp', $src);
@@ -13,6 +13,9 @@
 <h1>{{ $title }}</h1>
 <p class="col-intro">{{ $lead }}</p>
 </header>
+@foreach ($family['looks'] as $l)
+@include('store.family-look', ['first' => $loop->first])
+@endforeach
 @if ($mine)
 <h2>{{ $t['own'] }}</h2>
 <div class="grid col-grid" data-ids="{{ implode(',', array_column($mine, 'id')) }}">

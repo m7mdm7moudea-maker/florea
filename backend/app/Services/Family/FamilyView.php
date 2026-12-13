@@ -61,6 +61,30 @@ class FamilyView
                 'offer' => $offer ? ['title' => $offer['title'], 'terms' => $offer['terms']] : null];
         }
 
+        $looks = [];
+        foreach ($s['looks']['enabled'] ?? false ? $s['looks']['items'] : [] as $l) {
+            if (! $l['enabled'] || ! self::within($l) || ($files = FamilyLooks::files($l['slug'])) === null) {
+                continue;
+            }
+            $layers = [];
+            foreach ($l['layers'] as $x) {
+                // a piece that is off, gone or not heard of for a day stays in the picture, and is simply not answering
+                if (! $x['enabled'] || ($files['layers'][$x['key']]['shop'] ?? null) !== $x['shop']) {
+                    continue;
+                }
+                if ($x['shop'] === $me) {
+                    if ($o = $own[$x['product']['id']] ?? null) {
+                        $layers[] = ['key' => $x['key'], 'shop' => $me, 'id' => $o['id'], 'cat' => $o['cat']];
+                    }
+                } elseif ($sibling($x)) {
+                    $layers[] = ['key' => $x['key'], 'shop' => $x['shop'], 'product' => $x['product']];
+                }
+            }
+            if (count($layers) > 1) {
+                $looks[] = ['slug' => $l['slug'], 'title' => $l['title'], 'alt' => $files['alt'], 'width' => $files['width'], 'height' => $files['height'], 'v' => $files['v'], 'layers' => $layers];
+            }
+        }
+
         $out = [
             'on' => true,
             'shops' => $shops,
@@ -68,10 +92,11 @@ class FamilyView
             'matches' => $matches,
             'campaign' => $campaign,
             'bundles' => $bundles,
+            'looks' => $looks,
             // a customer may have a code for this store: the bag shows its field
             'redeem' => FamilyToken::ready() && collect($offers)->contains('redeem_shop', $me),
         ];
-        $empty = $out['strip'] === null && $campaign === null && $bundles === [] && ! $out['redeem'] && $matches['any'] === null && (array) $matches['product'] === [] && (array) $matches['category'] === [];
+        $empty = $out['strip'] === null && $campaign === null && $bundles === [] && $looks === [] && ! $out['redeem'] && $matches['any'] === null && (array) $matches['product'] === [] && (array) $matches['category'] === [];
 
         return $empty ? ['on' => false] : $out;
     }

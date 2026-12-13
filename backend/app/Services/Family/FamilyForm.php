@@ -26,7 +26,20 @@ class FamilyForm
             'campaign' => $this->campaign($in, $on),
             'bundles' => ['enabled' => $on, 'items' => $items($this->bundle(...))],
             'offers' => ['enabled' => $on, 'items' => $items($this->offer(...))],
+            'looks' => ['enabled' => $on, 'items' => $items($this->look(...))],
         };
+    }
+
+    /** Which product is which piece is drawn in the picture itself, so it is not sent: only what may change. */
+    private function look(array $l, int $i): array
+    {
+        $at = "items.{$i}.";
+        $layers = array_map(fn ($x) => ['key' => (string) ($x['key'] ?? ''), 'enabled' => ($x['enabled'] ?? false) === true], $this->rows($l['layers'] ?? []));
+        if (($l['enabled'] ?? false) === true && count(array_filter($layers, fn ($x) => $x['enabled'])) < 2) {
+            $this->errors[$at.'layers'] = 'شغّل قطعتين على الأقل، أو اقفل المشهد.';
+        }
+
+        return ['slug' => (string) ($l['slug'] ?? ''), 'enabled' => ($l['enabled'] ?? false) === true, 'title' => $this->text($l, 'title', $at, 'اكتب اسم المشهد بالعربي.')] + $this->dates($l, $at) + ['layers' => $layers];
     }
 
     private function match(array $m, int $i): array

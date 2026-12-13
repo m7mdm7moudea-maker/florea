@@ -7,8 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\CatalogExporter;
+use App\Services\Family\FamilyFeed;
 use App\Services\Family\FamilyForm;
 use App\Services\Family\FamilyHub;
+use App\Services\Family\FamilyLooks;
 use App\Services\Family\FamilyShape;
 use App\Services\Family\FamilyShops;
 use App\Services\Family\FamilySnapshot;
@@ -49,7 +52,11 @@ class FamilyController extends Controller
                 // names for what is already linked to one of this store's own products or categories
                 'products' => Product::query()->pluck('name_ar', 'id'),
                 'categories' => Category::query()->pluck('name_ar', 'id'),
+                'photos' => $this->photos(),
                 'url' => url('/admin/family'),
+                // the pictures of the looks this store has the files of
+                'looks' => collect($state['looks']['items'] ?? [])->pluck('slug')->filter(fn ($slug) => is_string($slug))->mapWithKeys(fn ($slug) => [$slug => ($f = FamilyLooks::files($slug))
+                    ? ['image' => rtrim((string) config('florea.store_url'), '/').'/'.FamilyLooks::DIR."/{$slug}/base-800.webp?v={$f['v']}", 'labels' => array_map(fn ($l) => $l['label']['ar'], $f['layers'])] : null]),
             ],
         ]);
     }
@@ -68,7 +75,7 @@ class FamilyController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        $data = $request->validate(['part' => ['required', 'in:'.implode(',', FamilyShape::SECTIONS)], 'base_version' => ['required', 'integer', 'min:0'], 'data' => ['required', 'array']]);
+        $data = $request->validate(['part' => ['required', 'in:'.implode(',', [...FamilyShape::SECTIONS, 'looks'])], 'base_version' => ['required', 'integer', 'min:0'], 'data' => ['required', 'array']]);
         $form = new FamilyForm;
         // read as sent: the names are ours, and true, false and null must stay what they are
         $body = $form->part($data['part'], (array) json_decode($request->getContent(), true)['data']);
@@ -135,6 +142,18 @@ class FamilyController extends Controller
         }
         // the shape the pages need is the shape this screen needs
         return FamilyShape::snapshot($json) === null ? [null, 'رفيق رد بشكل مش مفهوم. غالبًا واحد من المتجرين محتاج تحديث.'] : [$json, null];
+    }
+
+    /** This store's own photos, for seeing a card's product beside the page it will be on: each product's, and a category's first. */
+    private function photos(): array
+    {
+        $out = ['product' => [], 'category' => []];
+        foreach (app(CatalogExporter::class)->toArray()['products'] as $p) {
+            $out['product'][$p['id']] = $image = app(FamilyFeed::class)->image($p['images'][0]);
+            $out['category'][$p['cat']] ??= $image;
+        }
+
+        return $out;
     }
 
     private function refusal(int $status): string

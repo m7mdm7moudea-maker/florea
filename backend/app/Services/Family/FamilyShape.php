@@ -29,6 +29,8 @@ class FamilyShape
             }
         }
         $c = $raw['campaign'];
+        // came later than the rest: a hub that does not have it yet is still understood
+        $looks = is_array($raw['looks'] ?? null) ? $raw['looks'] : [];
 
         return [
             'version' => $raw['version'],
@@ -51,6 +53,7 @@ class FamilyShape
             ],
             'bundles' => ['enabled' => $raw['bundles']['enabled'], 'items' => self::each($raw['bundles']['items'], self::bundle(...))],
             'offers' => ['enabled' => $raw['offers']['enabled'], 'items' => self::each($raw['offers']['items'], self::offer(...))],
+            'looks' => ['enabled' => ($looks['enabled'] ?? null) === true, 'items' => self::each((array) ($looks['items'] ?? []), self::look(...))],
         ];
     }
 
@@ -148,6 +151,26 @@ class FamilyShape
             'starts_at' => self::date($b['starts_at'] ?? null), 'ends_at' => self::date($b['ends_at'] ?? null),
             'parts' => $parts, 'offer_id' => is_int($b['offer_id'] ?? null) ? $b['offer_id'] : null,
         ];
+    }
+
+    /** The feed's product does not name its shop: when the hub does not either, it is the one the product's address belongs to. */
+    private static function look(array $l): ?array
+    {
+        $title = self::text($l['title'] ?? null);
+        $slug = self::slug($l['slug'] ?? null);
+        if (! self::datesOk($l) || $title === null || $slug === null || ! is_array($l['layers'] ?? null)) {
+            return null;
+        }
+
+        return ['slug' => $slug, 'enabled' => ($l['enabled'] ?? null) === true, 'title' => $title,
+            'starts_at' => self::date($l['starts_at'] ?? null), 'ends_at' => self::date($l['ends_at'] ?? null),
+            'layers' => self::each($l['layers'], function (array $x): ?array {
+                $said = $x['product']['shop'] ?? $x['shop'] ?? null;
+                $shop = collect(FamilyShops::known($said) ? [$said] : FamilyShops::ids())->first(fn ($id) => self::product($x['product'] ?? null, $id) !== null);
+
+                return $shop === null || self::slug($x['key'] ?? null) === null ? null : ['key' => $x['key'], 'enabled' => ($x['enabled'] ?? null) === true, 'shop' => $shop,
+                    'product' => self::product($x['product'], $shop), 'product_refreshed_at' => self::date($x['product_refreshed_at'] ?? null)];
+            })];
     }
 
     private static function offer(array $o): ?array

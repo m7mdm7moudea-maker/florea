@@ -329,3 +329,11 @@ section.card+section.card,section.card+details.card{margin-top:14px}
 .fam-results button{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--white);cursor:pointer}
 .fam-results button:hover{background:var(--blush)}
 .fam-unsaved{color:#6B4A0E;font-weight:600}
+.fam-shot{width:200px;height:auto;border-radius:var(--r-sm)}
+.fam-part .stack{grid-template-columns:minmax(0,1fr)}
+.fam-part .stack>*{min-width:0}
+.fam-beside{position:sticky;top:60px;z-index:2;padding:10px 0;background:var(--white)}
+.fam-beside>div{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.fam-beside img{flex:none;width:72px;height:90px;border-radius:10px;object-fit:cover;background:var(--blush)}
+.fam-beside .hint{margin:0}
+@media (min-width:1000px){.fam-beside{top:0}}

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Services\Family\FamilyLooks;
 use App\Services\Family\FamilyShops;
 use App\Services\Family\FamilyView;
 use App\Support\Fmt;
@@ -358,7 +359,8 @@ class StorePages
         }
         $m = $family['matches'];
         $classes = implode(' ', array_keys(array_filter([
-            'm' => isset($m['product']->{$p['id']}) || isset($m['category']->{$p['cat']}) || $m['any'] !== null,
+            // a page with a look (which family.js puts after the related pieces) has no card
+            'm' => FamilyLooks::forProduct($family['looks'], $p['id'], $p['cat']) === null && (isset($m['product']->{$p['id']}) || isset($m['category']->{$p['cat']}) || $m['any'] !== null),
             's' => collect($family['bundles'])->contains(fn ($b) => collect($b['parts'])->contains(fn ($x) => $x['shop'] === FamilyShops::me() && $x['ok'] && $x['product']['id'] === $p['id'])),
         ])));
 
@@ -366,7 +368,7 @@ class StorePages
     }
 
     /**
-     * /family/ while there is a campaign or a bundle, and one page for each bundle. Search engines are invited only to /family/ and only
+     * /family/ while there is a campaign, a look or a bundle, and one page for each bundle. Search engines are invited only to /family/ and only
      * during a campaign: the same bundle is written in the three shops.
      *
      * @return list<string> public URLs search engines should look at again
@@ -376,11 +378,14 @@ class StorePages
         $base = $dir.'/'.$this->prefix($lang);
         $changed = [];
         $pages = [];
-        if ($family['on'] && ($family['campaign'] || $family['bundles'])) {
+        if ($family['on'] && ($family['campaign'] || $family['bundles'] || $family['looks'])) {
             $t = trans('family', [], $lang);
             $c = $family['campaign'];
             $own = array_column($data['products'], null, 'id');
             $image = $c ? ($own[$c['own'][0] ?? '']['images'][0] ?? $c['picks'][0]['product']['image']) : 'assets/img/og.jpg';
+            if ($l = $family['looks'][0] ?? null) {
+                $image = FamilyLooks::DIR."/{$l['slug']}/base-1120.webp";
+            }
             $pages['family/'] = ['family', $c['title'][$lang] ?? $t['title'], $c['blurb'][$lang] ?? $t['lead'], $image, ['c' => $c]];
             foreach ($family['bundles'] as $b) {
                 $pages["family/bundles/{$b['slug']}/"] = ['family-bundle', $b['title'][$lang], $b['blurb'][$lang] ?? $t['lead'], $b['parts'][0]['product']['image'] ?? $image, ['b' => $b]];

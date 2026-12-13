@@ -51,7 +51,7 @@ class FamilyFeed
     }
 
     /** The store's own photos have a 400px copy. An uploaded one is on this host, with its full address already. */
-    private function image(string $src): string
+    public function image(string $src): string
     {
         $src = preg_replace('/^(assets\/img\/products\/.*)-800\.webp$/', '$1-400.webp', $src);
 
