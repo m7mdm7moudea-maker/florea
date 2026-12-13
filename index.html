@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- written from the dashboard (StorePages): the look chosen there, known before the first paint -->
 <script src="products/theme.js"></script>
-<script>(function(){var d=document.documentElement,l=d.lang,p=d.dataset.path,s;try{s=localStorage.getItem('fl-lang');if(l==='en'&&!s)localStorage.setItem('fl-lang','en')}catch(e){}d.classList.add('js');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(s==='en'&&l==='ar'){d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},3000);location.replace('en/'+p+location.search+location.hash)}})();window.flTheme=function(a,dry){var d=document.documentElement,q=new URLSearchParams(location.search),k,c,m,s;a=a||{};try{k=localStorage.getItem('fl-scheme')}catch(e){}function v(x,l){return l.indexOf(x)>-1?x:0}var M=['romantic','night','spring'],S=['none','ramadan','valentine','mothers-day','graduation','winter'],C=['auto','light','dark'],H=['calm','bloom'];m=v(q.get('mood'),M)||v(a.mood,M)||'romantic';s=v(q.get('season'),S)||v(a.season,S)||'none';c=v(q.get('scheme'),C)||v(k,C.slice(1))||v(a.scheme,C)||'auto';var h=v(q.get('hero'),H)||v(a.hero,H)||'calm';if(c==='auto')c=m==='night'||matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!dry){d.dataset.mood=m;d.dataset.season=s;d.dataset.scheme=c;d.dataset.hero=h}return{mood:m,season:s,scheme:c,hero:h}};var t=window.flLive;if(!t)try{t=JSON.parse(localStorage.getItem('fl-theme'))}catch(e){}flTheme(t);(function(){var d=document.documentElement,h='assets/img/hero/',r=d.lang==='ar'?'rtl':'ltr',L=d.dataset.hero==='bloom'?['room-blush','blush-wrap','blush-front'].concat([1,2,3,4,5,6].map(function(n){return'blush-'+n})).map(function(n){return['bloom/'+n+'.webp','all']}):[['flower-box-mobile.webp','(max-width:767px)'],['flower-box-'+r+'-1280.webp','(min-width:768px) and (max-width:1399px)'],['flower-box-'+r+'-1920.webp','(min-width:1400px)']];L.forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.href=h+x[0];k.media=x[1];document.head.appendChild(k)})})();</script>
+<script>(function(){var d=document.documentElement,l=d.lang,p=d.dataset.path,s;try{s=localStorage.getItem('fl-lang');if(l==='en'&&!s)localStorage.setItem('fl-lang','en')}catch(e){}d.classList.add('js');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';if(s==='en'&&l==='ar'){d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},3000);location.replace('en/'+p+location.search+location.hash)}})();window.flTheme=function(a,dry){var d=document.documentElement,q=new URLSearchParams(location.search),k,c,m,s;a=a||{};try{k=localStorage.getItem('fl-scheme')}catch(e){}function v(x,l){return l.indexOf(x)>-1?x:0}var M=['romantic','night','spring'],S=['none','ramadan','valentine','mothers-day','graduation','winter'],C=['auto','light','dark'],H=['calm','bloom'];m=v(q.get('mood'),M)||v(a.mood,M)||'romantic';s=v(q.get('season'),S)||v(a.season,S)||'none';c=v(q.get('scheme'),C)||v(k,C.slice(1))||v(a.scheme,C)||'auto';var h=v(q.get('hero'),H)||v(a.hero,H)||'calm';if(c==='auto')c=m==='night'||matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!dry){d.dataset.mood=m;d.dataset.season=s;d.dataset.scheme=c;d.dataset.hero=h}return{mood:m,season:s,scheme:c,hero:h}};var t=window.flLive;if(!t)try{t=JSON.parse(localStorage.getItem('fl-theme'))}catch(e){}flTheme(t);if(document.documentElement.dataset.hero==='bloom')['room-blush','blush-wrap','blush-front',1,2,3,4,5,6].forEach(function(n){var k=document.createElement('link');k.rel='preload';k.as='image';k.href='assets/img/hero/bloom/'+(n>0?'blush-'+n:n)+'.webp';document.head.appendChild(k)});</script>
+<!-- the first photo of the hero (its <picture> is further down, with the same three files). One of the three is fetched, by screen width -->
+<link rel="preload" as="image" href="assets/img/hero/flower-box-mobile.webp" media="(max-width:767px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/hero/flower-box-rtl-1280.webp" media="(min-width:768px) and (max-width:1399px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/hero/flower-box-rtl-1920.webp" media="(min-width:1400px)" fetchpriority="high">
 <title>بوكيه ورد شنيل وكروشيه وهدايا هاند ميد | فلوريا</title>
 <meta name="description" content="فلوريا متجر مصري لبوكيهات ورد الشنيل والكروشيه والهدايا الهاند ميد: تخرج وخطوبة وعيد ميلاد ومولود جديد. اختار ألوانك واكتب كلام الكارت، وإحنا نعملها بالطلب.">
 <link rel="canonical" href="https://florea.rafeeqbooks.com/">
@@ -124,20 +128,20 @@
 <link rel="apple-touch-icon" href="assets/icons/app-regular-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://florea-admin.rafeeqbooks.com" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css?v=48143164255544">
-<link rel="stylesheet" href="assets/css/style.css?v=48143164255544">
-<link rel="stylesheet" href="assets/css/scenes.css?v=48143164255544">
-<link rel="stylesheet" href="assets/css/themes.css?v=48143164255544">
-<script defer src="assets/js/config.js?v=48143164255544"></script>
-<script defer src="assets/js/data.js?v=48143164255544"></script>
-<script defer src="assets/js/common.js?v=48143164255544"></script>
-<script defer src="assets/js/order.js?v=48143164255544"></script>
-<script defer src="assets/js/theme.js?v=48143164255544"></script>
-<script defer src="assets/js/search.js?v=48143164255544"></script>
-<script defer src="assets/js/account.js?v=48143164255544"></script>
-<script defer src="assets/js/app.js?v=48143164255544"></script>
-<script defer src="assets/js/offer.js?v=48143164255544"></script>
-<script defer src="assets/js/scenes.js?v=48143164255544"></script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=191212213367314">
+<link rel="stylesheet" href="assets/css/style.css?v=191212213367314">
+<link rel="stylesheet" href="assets/css/scenes.css?v=191212213367314">
+<link rel="stylesheet" href="assets/css/themes.css?v=191212213367314">
+<script defer src="assets/js/config.js?v=191212213367314"></script>
+<script defer src="assets/js/data.js?v=191212213367314"></script>
+<script defer src="assets/js/common.js?v=191212213367314"></script>
+<script defer src="assets/js/order.js?v=191212213367314"></script>
+<script defer src="assets/js/theme.js?v=191212213367314"></script>
+<script defer src="assets/js/search.js?v=191212213367314"></script>
+<script defer src="assets/js/account.js?v=191212213367314"></script>
+<script defer src="assets/js/app.js?v=191212213367314"></script>
+<script defer src="assets/js/offer.js?v=191212213367314"></script>
+<script defer src="assets/js/scenes.js?v=191212213367314"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">انتقل للمحتوى</a>
@@ -202,8 +206,7 @@
 
   <!-- HERO -->
   <section class="hero is-light" id="top">
-    <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
-    <script>(function(){if(document.documentElement.dataset.hero==='bloom')return;var r=document.documentElement.dir==='rtl'?'rtl':'ltr',s='assets/img/hero/flower-box-';document.getElementById('hero-slides').innerHTML='<picture class="on" data-d="'+r+'"><source media="(max-width:767px)" srcset="'+s+'mobile.webp"><source media="(min-width:1400px)" srcset="'+s+r+'-1920.webp"><img src="'+s+r+'-1280.webp" alt="" fetchpriority="high" width="1280" height="720"></picture>'})();</script>
+    <div class="hero-slides" id="hero-slides" aria-hidden="true"><picture class="on" data-d="rtl"><source media="(max-width:767px)" srcset="assets/img/hero/flower-box-mobile.webp"><source media="(min-width:1400px)" srcset="assets/img/hero/flower-box-rtl-1920.webp"><img src="assets/img/hero/flower-box-rtl-1280.webp" alt="" aria-hidden="true" fetchpriority="high" width="1280" height="720"></picture></div>
     <div class="hero-shade"></div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
@@ -219,8 +222,10 @@
         <ul class="hero-dots" id="hero-dots" data-i18n-aria="dots" aria-label="صور الواجهة"></ul>
       </div>
     </div>
+    <!-- the title comes in word by word, and the rest after it: started here, so the first screen does not wait for the scripts or the catalog -->
+    <script>(function(){var h=document.getElementById('hero-title'),r=document.getElementById('top'),i=0;h.removeAttribute('data-i18n');(function walk(n){[].slice.call(n.childNodes).forEach(function(c){if(c.nodeType===1)return walk(c);if(c.nodeType!==3)return;var f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w))return f.append(w);var s=document.createElement('span');s.className='w';s.style.setProperty('--i',i++);s.textContent=w;f.append(s)});c.replaceWith(f)})})(h);requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.add('ready')})})})();</script>
   </section>
-  <script src="assets/js/hero-bloom.js?v=48143164255544"></script>
+  <script src="assets/js/hero-bloom.js?v=191212213367314"></script>
 
   <!-- TRUST STRIP -->
   <section class="trust scallop-up" id="trust">

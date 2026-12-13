@@ -129,6 +129,8 @@ function toEnglish(html, path, m) {
     .replace(/<[^>]*\bdata-i18n-aria="(\w+)"[^>]*>/g, (tag, k) => tag.replace(/aria-label="[^"]*"/, `aria-label="${esc(t(k))}"`))
     .replace(/<[^>]*\bdata-i18n-ph="(\w+)"[^>]*>/g, (tag, k) => tag.replace(/placeholder="[^"]*"/, `placeholder="${esc(t(k))}"`))
     .replace(/alt="[^"]*" data-en-alt="([^"]*)"/g, 'alt="$1"');
+  // the hero photo with its empty side on the left
+  html = html.replaceAll("flower-box-rtl-", "flower-box-ltr-").replace('<picture class="on" data-d="rtl">', '<picture class="on" data-d="ltr">');
   // with a <base>, "#shop" alone would point at the Arabic home page
   html = html.replace(/href="#([\w-]+)"/g, `href="en/${path}#$1"`)
     .replace(/href="\.\/([^"]*)"/g, 'href="en/$1"')

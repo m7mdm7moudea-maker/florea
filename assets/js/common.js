@@ -240,7 +240,8 @@
 
   /* product card. variant: "" (grid, related), "big" (most-loved rail, arch photo), "feat" (wide desktop tile).
      The add button sits in the text row so it never covers the photo; the heart is on the photo's inline-end corner. */
-  const CARD_SIZES = { new: "(max-width:999px) 62vw, 240px", lead: "(max-width:999px) 62vw, 480px", "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 72vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
+  /* new and big are 57 to 65vw wide on a phone. They ask for a little less, so a 2x screen takes the 400px file (about 28 KB) instead of the 800px one (110 KB) */
+  const CARD_SIZES = { new: "(max-width:999px) 55vw, 240px", lead: "(max-width:999px) 62vw, 480px", "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 55vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
   const cardHTML = (p, i = 0, variant = "") => `
       <article class="card${variant ? " card-" + variant : ""} enter" style="--i:${Math.min(i, 8)}">
         <div class="card-media"><a class="card-img" href="${productUrl(p.id)}" tabindex="-1" aria-hidden="true"${altImg(p) ? ` data-alt="${esc(altImg(p))}"` : ""}>
@@ -277,7 +278,8 @@
     const lang = L();
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    $$("[data-i18n]").forEach(el => { const k = el.dataset.i18n; el.innerHTML = lang === "ar" ? AR[k] : (EN[k] ?? AR[k]); });
+    /* a page written in this language already says it: touching every text again would lay the whole page out twice */
+    $$("[data-i18n]").forEach(el => { const k = el.dataset.i18n, t = lang === "ar" ? AR[k] : (EN[k] ?? AR[k]); if (el.innerHTML !== t) el.innerHTML = t; });
     $$("[data-i18n-ph]").forEach(el => { const k = el.dataset.i18nPh; el.placeholder = lang === "ar" ? AR["ph_" + k] : EN[k]; });
     $$("[data-i18n-aria]").forEach(el => { const k = el.dataset.i18nAria; el.setAttribute("aria-label", lang === "ar" ? AR["aria_" + k] : EN[k]); });
     document.documentElement.classList.remove("i18n-pending");

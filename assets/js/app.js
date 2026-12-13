@@ -6,8 +6,7 @@
 
   /* ---------- draw: titles and meta tags are in the page itself, one page per language ---------- */
   function applyLang() {
-    applyI18n();
-    splitTitle(); renderAll();
+    applyI18n(); renderAll();
   }
 
   /* ---------- hero ---------- */
@@ -24,19 +23,37 @@
   const isBloom = () => !!FL.bloom && window.flTheme(FL.catalog.settings.theme, 1).hero === "bloom";
   const heroPic = (i, d) => {
     const s = SLIDES[i];
-    if (s.startsWith("occ:")) return `<picture data-d="${d}" class="season-pic${i === slide ? " on" : ""}"><img src="assets/img/occ/${s.slice(4)}-social-portrait.webp" alt="" width="1080" height="1350"></picture>`;
-    return `<picture data-d="${d}" class="${i === slide ? "on" : ""}">
-      <source media="(max-width:767px)" srcset="assets/img/hero/${s}-mobile.webp">
+    return s.startsWith("occ:") ? `<img src="assets/img/occ/${s.slice(4)}-social-portrait.webp" alt="" width="1080" height="1350">`
+      : `<source media="(max-width:767px)" srcset="assets/img/hero/${s}-mobile.webp">
       <source media="(min-width:1400px)" srcset="assets/img/hero/${s}-${d}-1920.webp">
-      <img src="assets/img/hero/${s}-${d}-1280.webp" alt="" ${i ? "" : 'fetchpriority="high"'} width="1280" height="720"></picture>`;
+      <img src="assets/img/hero/${s}-${d}-1280.webp" alt="" width="1280" height="720">`;
   };
-  /* slide 1 is rendered inline in index.html (and preloaded); the rest load after the page's load event */
+  const heroShell = (i, d, inner = "") => `<picture data-d="${d}" class="${SLIDES[i].startsWith("occ:") ? "season-pic" : ""}">${inner}</picture>`;
+  /* slide 1 is in index.html (and preloaded). The others are fetched one by one, each a turn before it shows */
+  function fetchSlide(i) {
+    i %= SLIDES.length;
+    const p = $("#hero-slides").children[i];
+    if (p && !p.firstElementChild) p.innerHTML = heroPic(i, p.dataset.d);
+  }
   function addMoreSlides() {
     const box = $("#hero-slides"), d = L() === "ar" ? "rtl" : "ltr";
     heroMore = true;
     if (bloom || box.children.length > 1) return;
-    box.insertAdjacentHTML("beforeend", SLIDES.map((_, i) => i ? heroPic(i, d) : "").join(""));
-    $$("picture", box).forEach((p, j) => p.classList.toggle("on", j === slide));
+    box.insertAdjacentHTML("beforeend", SLIDES.map((_, i) => i ? heroShell(i, d) : "").join(""));
+    fetchSlide(slide); fetchSlide(slide + 1);
+    showSlide();
+  }
+  /* the photo on screen stays until the next one has arrived: on a slow line a turn never shows an empty hero */
+  function showSlide() {
+    const pics = $$("#hero-slides picture"), p = pics[slide], img = p && $("img", p);
+    if (!img) return;
+    if (!pics.some(x => x.classList.contains("on"))) pics[0].classList.add("on");
+    const turn = () => {
+      if (bloom || !p.isConnected || $("#hero-slides").children[slide] !== p) return;
+      heroTone();
+      pics.forEach(x => x.classList.toggle("on", x === p));
+    };
+    if (img.complete) turn(); else img.onload = img.onerror = turn;
   }
   const pauseBtn = () => `<li><button type="button" class="hero-pause" aria-pressed="${paused}" aria-label="${paused ? u().playMotion : u().pauseMotion}"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></li>`;
   function renderHero() {
@@ -45,11 +62,9 @@
     if (bloom) $("#hero-dots").setAttribute("aria-label", L() === "ar" ? "لون البوكيه" : "Bouquet colour");
     if (bloom) { SLIDES = FL.bloom.colours; slide %= SLIDES.length; return renderBloomDots(); }
     SLIDES = seasonSlides();
-    if (!(f && f.dataset.d === d)) box.innerHTML = heroPic(0, d);
+    if (!(f && f.dataset.d === d)) box.innerHTML = heroShell(0, d, heroPic(0, d));
     while (box.children.length > 1) box.lastElementChild.remove();
-    if (heroMore) addMoreSlides();
-    heroTone();
-    $$("picture", box).forEach((p, j) => p.classList.toggle("on", j === slide));
+    if (heroMore) addMoreSlides(); else { heroTone(); showSlide(); }
     $("#hero-dots").innerHTML = SLIDES.map((_, i) => `<li><button type="button" class="${i === slide ? "on" : ""}" aria-label="${u().slide(i + 1, SLIDES.length)}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("")
       + pauseBtn();
     dotClicks();
@@ -64,9 +79,12 @@
       + SLIDES.map((c, i) => `<li><button type="button" class="hb-dot${i === slide ? " on" : ""}" style="--c:${c.dot}" aria-label="${ar ? c.ar : c.en}"${i === slide ? ' aria-current="true"' : ""}></button></li>`).join("") + pauseBtn();
     dotClicks();
   }
+  /* the first photo stays longer: it holds the page's title, and the second one is fetched after the rest of the page is done */
+  let turned = false;
   function startTimer() {
     clearInterval(slideTimer);
-    if (!reduceMotion.matches && !paused && !hovering) slideTimer = setInterval(() => { if (!bloom || !document.hidden && scrollY < innerHeight * .7) goSlide(slide + 1); }, bloom ? 11000 : 6000);
+    $("#hero-dots").style.setProperty("--turn", turned ? "6s" : "9s"); /* the line that fills under the photo */
+    if (!reduceMotion.matches && !paused && !hovering) slideTimer = setInterval(() => { if (!document.hidden && scrollY < innerHeight * .7 && (bloom || $("#hero-slides").children[slide]?.classList.contains("on"))) goSlide(slide + 1); }, bloom ? 11000 : turned ? 6000 : 9000);
   }
   function toggleMotion() {
     paused = !paused;
@@ -76,33 +94,18 @@
   }
   function goSlide(i) {
     slide = (i + SLIDES.length) % SLIDES.length;
+    turned ||= !!slide;
     if (bloom) FL.bloom.go(slide);
     else {
       if (!heroMore && slide) addMoreSlides();
-      heroTone();
-      $$("#hero-slides picture").forEach((p, j) => p.classList.toggle("on", j === slide));
+      fetchSlide(slide); if (heroMore) fetchSlide(slide + 1);
+      showSlide();
     }
     $$("#hero-dots button:not(.hero-pause)").forEach((b, j) => {
       b.classList.remove("on"); b.removeAttribute("aria-current");
       if (j === slide) { void b.offsetWidth; b.classList.add("on"); b.setAttribute("aria-current", "true"); }
     });
     startTimer();
-  }
-  function splitTitle() {
-    const h = $("#hero-title"); let i = 0;
-    const walk = node => [...node.childNodes].forEach(n => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(w => {
-          if (!w) return;
-          if (/^\s+$/.test(w)) frag.append(w);
-          else { const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--i", i++); s.textContent = w; frag.append(s); }
-        });
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
-    });
-    walk(h);
-    const hero = $(".hero"); hero.classList.remove("ready"); requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("ready")));
   }
 
   /* ---------- most loved rail ---------- */
@@ -359,7 +362,7 @@
     /* cross-page anchors (#custom, #shop, ?cat=..#shop): the browser scrolled before the async content rendered, so scroll again now */
     const hashEl = state.filter !== "all" && location.hash === "#shop" ? $(".grid-head") : location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (hashEl) requestAnimationFrame(() => requestAnimationFrame(() => hashEl.scrollIntoView({ block: "start", behavior: "instant" })));
-    if (document.readyState === "complete") addMoreSlides(); else addEventListener("load", () => setTimeout(addMoreSlides, 300), { once: true });
+    setTimeout(addMoreSlides, 6000); /* three seconds before the first turn; a tap on a dot brings them at once */
   }
 
   Promise.all([FL.loadCatalog(), FL.domReady()]).then(start, FL.showLoadError);

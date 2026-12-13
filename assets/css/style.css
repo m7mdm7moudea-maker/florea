@@ -145,7 +145,7 @@ html[lang="en"] .hero-title em{font-style:italic}
 .hero-dots button::before{background:rgba(247,239,231,.34)}
 .hero-dots button::after{background:var(--ivory);transform:scaleX(0);transform-origin:var(--o,right)}
 html[dir="ltr"] .hero-dots button::after{--o:left}
-.hero-dots button.on::after{animation:fill 6s linear forwards}
+.hero-dots button.on::after{animation:fill var(--turn,6s) linear forwards}
 @keyframes fill{to{transform:scaleX(1)}}
 .hero-dots button.hero-pause{width:44px;height:44px;border-radius:50%;background:transparent;color:var(--ivory);cursor:pointer;display:inline-grid;place-items:center;padding:0;margin-inline-start:-2px}
 .hero-dots button.hero-pause::before{content:"";position:absolute;inset:9px;height:auto;margin:0;border-radius:50%;border:1px solid rgba(247,239,231,.55);background:none}
