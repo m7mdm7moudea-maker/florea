@@ -47,11 +47,13 @@ class FamilyController extends Controller
     {
         $q = $request->query('q');
         $ids = $request->query('ids');
+        $category = $request->query('category');
 
         return response()->json($feed->toArray(
             is_string($q) ? mb_substr(trim($q), 0, 100) : '',
             is_string($ids) && trim($ids) !== '' ? array_slice(array_filter(array_map('trim', explode(',', $ids))), 0, 50) : null,
             (int) (is_numeric($request->query('limit')) ? $request->query('limit') : 50),
+            is_string($category) && trim($category) !== '' ? mb_substr(trim($category), 0, 120) : null,
         ), 200, [], self::JSON)->header('Cache-Control', 'public, max-age=300');
     }
 }

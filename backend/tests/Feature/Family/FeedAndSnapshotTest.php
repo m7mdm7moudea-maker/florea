@@ -12,7 +12,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FeedAndSnapshotTest extends TestCase
@@ -38,9 +40,58 @@ class FeedAndSnapshotTest extends TestCase
             'image' => 'https://florea.rafeeqbooks.com/assets/img/products/bouquet-rose-400.webp',
             'price' => $p->price, 'old_price' => $p->old_price, 'currency' => 'EGP', 'available' => true,
             'category' => ['id' => 'bouquets', 'title' => ['ar' => $p->category->name_ar, 'en' => $p->category->name_en]],
+            'kind' => 'handmade', 'images' => $res->json('products.0.images'), 'facts' => $res->json('products.0.facts'),
         ]], $res->json('products'));
-        // what it says is what the sister shops accept
-        $this->assertNotNull(FamilyShape::product($res->json('products.0'), 'florea'));
+        // what it says is what the sister shops accept, to the last field
+        $this->assertSame($res->json('products.0'), FamilyShape::product($res->json('products.0'), 'florea'));
+    }
+
+    public function test_the_feed_gives_the_photos_with_their_real_sizes_and_what_the_store_says(): void
+    {
+        $up = rtrim(config('app.url'), '/').'/storage/products/bouquet-rose/abc';
+        Storage::fake('public');
+        foreach ([400 => 500, 800 => 1000, 1200 => 1500] as $w => $h) {
+            Storage::disk('public')->put("products/bouquet-rose/abc-{$w}.webp", UploadedFile::fake()->image('x.jpg', $w, $h)->getContent());
+        }
+        $p = Product::find('bouquet-rose');
+        $p->update(['sub' => 'medium', 'lead_days' => 4, 'images' => ['assets/img/products/bouquet-rose-800.webp', "{$up}-800.webp", 'assets/img/products/not-here-800.webp', 'https://elsewhere.example/a.webp', 'assets/img/products/bouquet-rose-square.webp', 'assets/img/products/bouquet-tulip-800.webp']]);
+        $x = $this->getJson('/family/v1/products.json?ids=bouquet-rose')->assertOk()->json('products.0');
+        $site = 'https://florea.rafeeqbooks.com/assets/img/products';
+        $this->assertCount(5, $x['images']);
+        $this->assertSame($x['image'], $x['images'][0]['src']);
+        $this->assertSame(['src' => "{$site}/bouquet-rose-400.webp", 'w' => 400, 'h' => 500, 'full' => ['src' => "{$site}/bouquet-rose-800.webp", 'w' => 800, 'h' => 1000]], $x['images'][0]);
+        $this->assertSame(['src' => "{$up}-800.webp", 'w' => 800, 'h' => 1000, 'full' => ['src' => "{$up}-1200.webp", 'w' => 1200, 'h' => 1500]], $x['images'][1]);
+        // a photo that is not on this host's disk has no size, and nobody is asked for it
+        $this->assertSame([null, null, "{$site}/not-here-800.webp", null], [$x['images'][2]['w'], $x['images'][2]['h'], $x['images'][2]['full']['src'], $x['images'][2]['full']['w']]);
+        $this->assertSame(['src' => 'https://elsewhere.example/a.webp', 'w' => null, 'h' => null, 'full' => ['src' => 'https://elsewhere.example/a.webp', 'w' => null, 'h' => null]], $x['images'][3]);
+        $this->assertSame([['ar' => 'المقاس: وسط', 'en' => 'Size: medium'], ['ar' => 'شغل يدوي بالطلب، بيجهز في حوالي ٤ أيام', 'en' => 'Handmade to order, ready in about 4 days']], $x['facts']);
+        Http::assertNothingSent();
+    }
+
+    public function test_the_feed_of_one_category(): void
+    {
+        $pots = $this->getJson('/family/v1/products.json?category=pots')->assertOk()->json('products');
+        $this->assertCount(Product::where('category_id', 'pots')->where('visible', true)->count(), $pots);
+        $this->assertSame(['pots'], array_values(array_unique(array_column(array_column($pots, 'category'), 'id'))));
+        $this->getJson('/family/v1/products.json?category=pot')->assertOk()->assertJsonPath('products', []);
+        $this->assertCount(2, $this->getJson('/family/v1/products.json?category=pots&limit=2')->json('products'));
+        $this->assertCount(50, $this->getJson('/family/v1/products.json?category=&category[]=x')->assertOk()->json('products'));
+    }
+
+    public function test_the_later_fields_of_a_product_are_read_with_care(): void
+    {
+        $old = self::product('sumu', 'a', 100);
+        $this->assertSame($old, FamilyShape::product($old, 'sumu'), 'a feed without them is as it was');
+        $pic = fn (string $n, mixed $w = 400, mixed $h = 500) => ['src' => "https://sumuhijab.com/img/{$n}.webp", 'w' => $w, 'h' => $h];
+        $x = FamilyShape::product($old + ['kind' => 'wear', 'facts' => ['5 ألوان', ['ar' => ''], ['en' => 'One size'], 7, ['ar' => str_repeat('ط', 200)], ['ar' => 'رابعة']],
+            'images' => [$pic('a') + ['full' => $pic('a-big', 1000, 1250)], $pic('b', null, null), ['src' => 'https://evil.example/x.webp'], 'x', $pic('c', '400', -5) + ['full' => ['src' => 'javascript:alert(1)']], ...array_fill(0, 5, $pic('d'))]], 'sumu');
+        $this->assertSame('wear', $x['kind']);
+        $this->assertCount(5, $x['images']);
+        $this->assertSame($pic('a') + ['full' => $pic('a-big', 1000, 1250)], $x['images'][0]);
+        $this->assertSame($pic('b', null, null) + ['full' => $pic('b', null, null)], $x['images'][1]);
+        $this->assertSame($pic('c', null, null) + ['full' => $pic('c', null, null)], $x['images'][2]);
+        $this->assertSame([['ar' => '5 ألوان', 'en' => '5 ألوان'], ['ar' => 'One size', 'en' => 'One size'], str_repeat('ط', 80)], [$x['facts'][0], $x['facts'][1], $x['facts'][2]['ar']]);
+        $this->assertSame($old, FamilyShape::product($old + ['kind' => 'car', 'images' => 'x', 'facts' => [[]]], 'sumu'));
     }
 
     public function test_the_feed_never_shows_hidden_products_and_obeys_its_filters(): void

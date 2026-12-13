@@ -177,6 +177,32 @@ class LooksTest extends TestCase
         $this->assertSame(['scarf', 'book'], $this->shown(self::look()));
     }
 
+    public function test_pieces_like_one_come_from_the_copy_and_are_never_wrong_ones(): void
+    {
+        $like = fn (string $id, array $over = []) => self::product('sumu', $id, 200, $over);
+        $similar = fn (array $list) => collect($this->looksWith(['scarf' => ['similar' => $list]]))->firstWhere('key', 'scarf')['similar'] ?? null;
+        $ids = fn (array $list) => array_column($similar($list) ?? [], 'id');
+        $this->assertSame(['s1', 's2'], $ids([$like('s1'), $like('scarf-mauve'), $like('s2'), $like('s1'), $like('gone', ['available' => false]), self::product('rafeeq', 'other-shop', 5), 'x']));
+        $this->assertCount(6, $ids(array_map(fn ($i) => $like("s{$i}"), range(1, 9))));
+        $this->assertNull($similar([$like('s1'), $like('scarf-mauve')]), 'one is not a row');
+        // a hub that does not send them
+        $this->assertNull($similar([]));
+        $this->familyOn(['looks' => self::look()]);
+        foreach ($this->getJson('/api/family')->json('looks.0.layers') as $l) {
+            $this->assertArrayNotHasKey('similar', $l);
+        }
+        // this store's own are worked out on the page
+        $this->assertSame(['key', 'shop', 'id', 'cat'], array_keys($this->looksWith(['bouquet' => ['similar' => [self::product('florea', 'bouquet-peony', 1), self::product('florea', 'pot-tulip', 1)]]])[1]));
+        Http::assertNothingSent();
+    }
+
+    private function looksWith(array $layers): array
+    {
+        $this->familyOn(['looks' => self::look([], $layers)]);
+
+        return $this->getJson('/api/family')->assertOk()->json('looks.0.layers');
+    }
+
     public function test_a_store_without_the_files_ignores_the_look(): void
     {
         $this->assertNull($this->shown(self::look(['slug' => 'not-here'])));

@@ -13,7 +13,8 @@
       bad: "الكود غير صالح أو العرض غير متاح حاليًا", badEnd: "الكود غير صالح أو العرض غير متاح حاليًا. شلناه من الشنطة، والإجمالي دلوقتي من غيره. راجعه وابعت الطلب تاني.",
       changed: "السعر اتغيّر وإنت بتطلب. راجع الإجمالي الجديد وابعت الطلب تاني.", net: "مش قادرين نراجع الكود دلوقتي. جرّب كمان شوية، أو كمّل من غيره.",
       netEnd: "ماقدرناش نسجّل الطلب بالكود دلوقتي، وماتبعتش حاجة. دوس «ابعت» تاني، أو شيل الكود واطلب بالسعر العادي.", wait: "ثانية واحدة، بنحسب الكود", kept: "كود هديتك اتحفظ، وهيتحسب في الشنطة 🤍", again: "راجع الكود",
-      hint: "دوس على أي قطعة في الصورة", moments: "لحظات المشهد", play: "شغّل حركة المشهد", pause: "وقّف حركة المشهد", add: "ضيف للشنطة", look: "تسوّق المشهد", lookNote: "صورة تخيّلية للتنسيق. شكل كل قطعة الحقيقي في صفحتها.", here: "اللي بتتفرجي عليه", ours: "من فلوريا", details: "شوف التفاصيل", gone: "إقفال",
+      hint: "دوس على أي قطعة في الصورة", back: "ارجع", like: "قطع شبهها", allOf: (c, n) => `كل ${c || "المنتجات"} في ${n}`, shots: "صور القطعة", shot: (a, b) => `صورة ${a} من ${b}`, zoom: n => `كبّر صورة ${n}`, zoomIn: "قرّب", zoomOut: "بعّد", next: "الصورة اللي بعدها", prev: "الصورة اللي قبلها", shut: "ارجع للقطعة",
+      ready: n => `شغل يدوي بالطلب، بيجهز في حوالي ${n === 1 ? "يوم" : n === 2 ? "يومين" : `${n.toLocaleString("ar-EG")} ${n <= 10 ? "أيام" : "يوم"}`}`, sizes: { small: "المقاس: صغير", medium: "المقاس: وسط", large: "المقاس: كبير" }, moments: "لحظات المشهد", play: "شغّل حركة المشهد", pause: "وقّف حركة المشهد", add: "ضيف للشنطة", look: "تسوّق المشهد", lookNote: "صورة تخيّلية للتنسيق. شكل كل قطعة الحقيقي في صفحتها.", here: "اللي بتتفرجي عليه", ours: "من فلوريا", details: "شوف التفاصيل", gone: "إقفال",
       got: "هدية ليك من عائلتنا", until: d => `ساري لحد ${d}`, copy: "انسخ الكود", copied: "الكود اتنسخ", use: n => `استخدمه في ${n}`, once: "الكود بيتستخدم مرة واحدة."
     },
     en: {
@@ -23,7 +24,8 @@
       bad: "This code isn't valid, or the offer isn't available right now", badEnd: "This code isn't valid, or the offer isn't available right now. We took it off, and the total is now without it. Please check it and send the order again.",
       changed: "The price changed while you were ordering. Please check the new total and send the order again.", net: "We can't check the code right now. Try again in a little while, or continue without it.",
       netEnd: "We couldn't register the order with the code, and nothing was sent. Press send again, or remove the code and order at the usual price.", wait: "One moment, we're working out the code", kept: "Your gift code is saved and will be applied in the bag 🤍", again: "Check the code",
-      hint: "Tap any piece in the picture", moments: "Moments of the scene", play: "Play the scene", pause: "Pause the scene", add: "Add to bag", look: "Shop the scene", lookNote: "An imagined picture, to show the pieces together. Each piece is shown as it really is on its own page.", here: "You're looking at it", ours: "From Floréa", details: "See details", gone: "Close",
+      hint: "Tap any piece in the picture", back: "Back", like: "Pieces like it", allOf: (c, n) => c ? `All ${c} at ${n}` : `Everything at ${n}`, shots: "Photos of the piece", shot: (a, b) => `Photo ${a} of ${b}`, zoom: n => `Enlarge the photo of ${n}`, zoomIn: "Zoom in", zoomOut: "Zoom out", next: "Next photo", prev: "Previous photo", shut: "Back to the piece",
+      ready: n => `Handmade to order, ready in about ${n === 1 ? "1 day" : `${n} days`}`, sizes: { small: "Size: small", medium: "Size: medium", large: "Size: large" }, moments: "Moments of the scene", play: "Play the scene", pause: "Pause the scene", add: "Add to bag", look: "Shop the scene", lookNote: "An imagined picture, to show the pieces together. Each piece is shown as it really is on its own page.", here: "You're looking at it", ours: "From Floréa", details: "See details", gone: "Close",
       got: "A gift for you from our family", until: d => `Valid until ${d}`, copy: "Copy the code", copied: "Code copied", use: n => `Use it at ${n}`, once: "The code can be used once."
     }
   };
@@ -63,10 +65,12 @@
   const lookSet = (l, name) => `${lookSrc(l, name, 800)} 800w, ${lookSrc(l, name, 1120)} 1120w`;
   const LOOK_SIZES = "(min-width:900px) 560px, 92vw";
   /* a piece as it is shown: this store's own from its catalog, a sister's from the snapshot */
+  const ownPiece = (p, key) => ({ key, shop: ME, id: p.id, title: { ar: p.ar, en: p.en || p.ar }, image: FL.small(FL.imgsOf(p)[0]), price: p.price, old_price: p.old, kind: "handmade", facts: factsOf(p), cat: p.cat,
+    images: FL.imgsOf(p).slice(0, 5).map(src => ({ src: FL.small(src), full: { src: /\/storage\//.test(src) ? src.replace(/-800\.webp$/, "-1200.webp") : src } })) });
   const pieceOf = x => {
-    if (x.shop !== ME) return Object.assign({ key: x.key, shop: x.shop }, x.product);
+    if (x.shop !== ME) return Object.assign({ key: x.key, shop: x.shop, similar: x.similar }, x.product);
     const p = FL.prodOf(x.id);
-    return p ? { key: x.key, shop: ME, id: p.id, title: { ar: p.ar, en: p.en }, image: FL.imgsOf(p)[0].replace(/-800\.webp$/, "-400.webp"), price: p.price, old_price: p.old } : null;
+    return p ? ownPiece(p, x.key) : null;
   };
   const piecesOf = l => l.layers.map(pieceOf).filter(Boolean);
   /* the look for a product's page: one it is in, or else one with a piece of its category from this store. Same rule as FamilyLooks::forProduct() */
@@ -91,6 +95,129 @@
       <div class="fam-acts">${actsHTML(p, now)}</div></li>`).join("")}</ul>`;
   const geometry = async l => { try { const r = await fetch(`family-looks/${encodeURIComponent(l.slug)}/look.json?v=${encodeURIComponent(l.v)}`), j = r.ok ? await r.json() : null; return j && Array.isArray(j.layers) ? j : null; } catch { return null; } };
   const buttons = root => $$("[data-part]", root).forEach(b => b.onclick = () => FL.addToCart(b.dataset.part, 1));
+
+  /* ---------- a piece's card: its photos whole, a few facts, pieces like it, and a full-screen look at a photo.
+     A sister's photos, facts and likes are in the snapshot when her shop gives them; without them the card has the one photo, as it always had ---------- */
+  const factsOf = p => [t().sizes[p.sub], p.leadDays > 0 && t().ready(p.leadDays)].filter(Boolean).map(x => ({ ar: x, en: x }));
+  const picsOf = p => (p.images && p.images.length ? p.images : [{ src: p.image }]).map(i => ({ src: i.src, full: i.full || { src: i.src, w: i.w, h: i.h } }));
+  /* this store's own pieces like one: the same category, the nearest in price first; not itself and not what is in the scene already. Fewer than two: none */
+  function alike(products, p, scene) {
+    const out = products.filter(x => x.cat === p.cat && x.id !== p.id && !scene.includes(x.id)).map((x, i) => [Math.abs(x.price - p.price), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 6).map(x => x[2]);
+    return out.length < 2 ? [] : out;
+  }
+  const zoomName = (p, n, of) => t().zoom(tr(p.title)) + (of > 1 ? ` (${t().shot(n + 1, of)})` : "");
+  const photo = (src, w, h) => `<img src="${esc(src)}" alt="" width="${w}" height="${h}" draggable="false" referrerpolicy="no-referrer">`;
+  const cardBody = (p, pics, now) => `<div class="fam-view${p.kind ? ` k-${p.kind}` : ""}"><button class="fam-zoom" type="button" aria-haspopup="dialog" aria-label="${esc(zoomName(p, 0, pics.length))}">${photo(pics[0].src, 400, p.kind === "book" ? 600 : 500)}<i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M10.5 8v5M8 10.5h5"/></svg></i></button></div>
+    ${pics.length > 1 ? `<div class="fam-shots" role="group" aria-label="${esc(t().shots)}">${pics.map((x, i) => `<button class="fam-shot" type="button" aria-pressed="${!i}" aria-label="${esc(t().shot(i + 1, pics.length))}">${photo(x.src, 44, 55)}</button>`).join("")}</div>` : ""}
+    <div class="fam-pop-in"><b>${esc(tr(p.title))}</b>${p.facts && p.facts.length ? `<p class="fam-facts">${p.facts.map(f => `<span>${esc(tr(f))}</span>`).join("")}</p>` : ""}<small>${whoHTML(p)}</small><div>${priceHTML(p)}${p.id === now && p.shop === ME ? `<em class="fam-here">${esc(t().here)}</em>` : ""}</div></div><div class="fam-acts">${actsHTML(p, now)}</div>`;
+  /* the rest of its category: here it has a page; a sister's is not known, so it is her shop */
+  const catLink = p => {
+    if (p.shop !== ME) { const s = shopOf(p.shop); return s ? { href: out(s.url, "look"), name: tr((p.category || {}).title), away: true } : null; }
+    const c = FL.catOf(p.cat); return c ? { href: FL.catUrl(c.id), name: tr(c) } : null;
+  };
+  const likeHTML = (list, shop, all) => list.length < 2 ? "" : `<div class="fam-like"><h4>${esc(t().like)}</h4><ul>${list.map(x => `<li><button type="button" data-like>${imgHTML(x, 'width="104" height="130"')}<b>${esc(tr(x.title))}</b>${priceHTML(x)}</button></li>`).join("")}${all ? `<li><a class="fam-all" href="${esc(all.href)}"${all.away ? ` target="_blank" rel="noopener" aria-label="${esc(`${t().allOf(all.name, shop)} (${t().newTab})`)}"` : ""}>${esc(t().allOf(all.name, shop))}</a></li>` : ""}</ul></div>`;
+
+  /* a finger that goes across el (touch-action lets the page have the other way). Gives back: whether the click that comes now is the end of one */
+  function across(el, go) {
+    let from = null, slid = false;
+    el.addEventListener("pointerdown", e => { slid = false; from = e.pointerType !== "mouse" && e.isPrimary ? [e.clientX, e.clientY] : null; });
+    el.addEventListener("pointercancel", () => { from = null; });
+    el.addEventListener("pointerup", e => {
+      if (!from || !e.isPrimary) return;
+      const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      slid = true; go((dx > 0) === (L() === "ar") ? 1 : -1);
+    });
+    return () => { const was = slid; slid = false; return was; };
+  }
+
+  /* the sums of the full-screen photo. fit: how a photo of nw x nh stands whole in a W x H window, and how far it may be enlarged (one and a half times its real
+     size: more would only be blurred). view: {s: enlarged by, x, y: moved by}, from the middle */
+  const fitIn = (nw, nh, W, H) => { const k = Math.min(W / nw, H / nh, 1.5); return { w: nw * k, h: nh * k, W, H, max: 1.5 / k }; };
+  const held = (v, f) => { const lim = (a, b) => Math.max(0, (a * v.s - b) / 2), in1 = (a, m) => Math.min(m, Math.max(-m, a)) || 0; return { s: v.s, x: in1(v.x, lim(f.w, f.W)), y: in1(v.y, lim(f.h, f.H)) }; };
+  const zoomTo = (v, s, px, py, f) => { s = Math.min(f.max, Math.max(1, s)); const k = s / v.s; return held({ s, x: px - (px - v.x) * k, y: py - (py - v.y) * k }, f); };
+
+  /* one full-screen window for every card. The small photo shows at once, and the big one is only asked for here */
+  let full = null;
+  const zooming = () => !!full && full.open;
+  function viewer(p, pics, n, seen) {
+    if (!full) { full = make("dialog", "fam-full", ""); document.body.append(full); }
+    const from = document.activeElement, many = pics.length > 1, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, rtl = L() === "ar";
+    full.className = `fam-full${p.kind ? ` k-${p.kind}` : ""}`;
+    full.setAttribute("aria-label", tr(p.title));
+    full.innerHTML = `<div class="fam-full-stage"><img alt="" draggable="false" referrerpolicy="no-referrer"></div>
+      <button class="icon-btn fam-full-x" type="button" aria-label="${esc(t().shut)}">${svg("M6 6l12 12M18 6 6 18")}</button>
+      <div class="fam-full-bar">${p.facts && p.facts.length ? `<p>${p.facts.map(f => `<span>${esc(tr(f))}</span>`).join("")}</p>` : ""}<div>${many ? `<button class="icon-btn" type="button" data-by="-1" aria-label="${esc(t().prev)}">${svg(rtl ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7")}</button><output></output><button class="icon-btn" type="button" data-by="1" aria-label="${esc(t().next)}">${svg(rtl ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7")}</button>` : ""}
+      <button class="icon-btn" type="button" data-zoom="0.6667" aria-label="${esc(t().zoomOut)}">${svg("M6 12h12")}</button><button class="icon-btn" type="button" data-zoom="1.5" aria-label="${esc(t().zoomIn)}">${svg("M6 12h12M12 6v12")}</button></div></div>`;
+    const stage = $(".fam-full-stage", full), img = $("img", stage), [less, more] = $$("[data-zoom]", full);
+    let f = null, v = { s: 1, x: 0, y: 0 }, size = null, turn = 0;
+    const draw = (soft = true) => {
+      img.classList.toggle("soft", soft);
+      img.style.transform = `translate(-50%,-50%) translate(${v.x}px,${v.y}px) scale(${v.s})`;
+      stage.classList.toggle("zoomed", v.s > 1.01);
+      less.disabled = v.s <= 1.001; more.disabled = !f || v.s >= f.max - .001;
+    };
+    const measure = () => {
+      if (!size || !stage.clientWidth) return;
+      f = fitIn(size[0], size[1], stage.clientWidth, stage.clientHeight);
+      img.style.width = f.w + "px"; img.style.height = f.h + "px"; v = zoomTo(v, v.s, 0, 0, f); draw(false);
+    };
+    const zoom = (s, px = 0, py = 0, soft = true) => { if (f) { v = zoomTo(v, s, px, py, f); draw(soft); } };
+    async function show(i) {
+      const me = ++turn, x = pics[n = (i + pics.length) % pics.length], big = new Image();
+      size = x.full.w && x.full.h ? [x.full.w, x.full.h] : null; f = null; v = { s: 1, x: 0, y: 0 };
+      img.alt = tr(p.title) + (many ? ` (${t().shot(n + 1, pics.length)})` : "");
+      img.onload = () => { if (me === turn && !size) { size = [img.naturalWidth, img.naturalHeight]; measure(); } };
+      img.src = x.src; measure(); draw(false);
+      if (many) $("output", full).textContent = t().shot(n + 1, pics.length);
+      if (x.full.src === x.src) return;
+      big.referrerPolicy = "no-referrer"; big.src = x.full.src;
+      try { await big.decode(); } catch { return; } /* the small one stays */
+      if (me !== turn) return;
+      size = [big.naturalWidth, big.naturalHeight]; img.src = big.src; measure();
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+    const toggle = ([x, y]) => zoom(v.s > 1.01 ? 1 : Math.min(f ? f.max : 1, 2.5), x, y);
+    /* one finger moves an enlarged photo and goes from photo to photo otherwise, two enlarge it, two quick taps too. A mouse: press, drag and wheel */
+    const on = new Map(); let start = null, last = 0, moved = false;
+    const mid = () => { const [a, b] = [...on.values()]; return b ? { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 } : { x: a[0], y: a[1], d: 0 }; };
+    stage.onpointerdown = e => { if (e.button) return; stage.setPointerCapture(e.pointerId); on.set(e.pointerId, at(e)); if (on.size === 1) { moved = false; start = at(e); } else { moved = true; start = null; } };
+    stage.onpointermove = e => {
+      if (!on.has(e.pointerId)) return;
+      const was = mid(); on.set(e.pointerId, at(e)); const is = mid();
+      if (start && Math.hypot(is.x - start[0], is.y - start[1]) > 6) moved = true;
+      if (!f) return;
+      if (on.size > 1) { const z = zoomTo(v, v.s * is.d / was.d, is.x, is.y, f); v = held({ s: z.s, x: z.x + is.x - was.x, y: z.y + is.y - was.y }, f); draw(false); }
+      else if (v.s > 1.01 && moved) { v = held({ s: v.s, x: v.x + is.x - was.x, y: v.y + is.y - was.y }, f); draw(false); }
+    };
+    const up = e => {
+      if (!on.delete(e.pointerId) || on.size || e.type === "pointercancel") return;
+      const p1 = at(e);
+      if (moved) {
+        const dx = start ? p1[0] - start[0] : 0, dy = start ? p1[1] - start[1] : 0;
+        if (many && v.s <= 1.01 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(n + ((dx > 0) === rtl ? 1 : -1));
+        return;
+      }
+      if (e.pointerType === "mouse") { toggle(p1); return; }
+      if (e.timeStamp - last < 320) { last = 0; toggle(p1); } else last = e.timeStamp;
+    };
+    stage.onpointerup = stage.onpointercancel = up;
+    stage.addEventListener("wheel", e => { e.preventDefault(); zoom(v.s * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .002)), ...at(e), false); }, { passive: false });
+    $$("[data-zoom]", full).forEach(b => b.onclick = () => zoom(v.s * +b.dataset.zoom));
+    $$("[data-by]", full).forEach(b => b.onclick = () => show(n + +b.dataset.by));
+    $(".fam-full-x", full).onclick = () => full.close();
+    full.onkeydown = e => {
+      const k = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (k && v.s > 1.01) { v = held({ s: v.s, x: v.x + k[0] * 80, y: v.y + k[1] * 80 }, f); draw(); }
+      else if (k && k[0] && many) show(n + (k[0] > 0 === rtl ? 1 : -1));
+      else if (e.key === "+" || e.key === "=") zoom(v.s * 1.5); else if (e.key === "-") zoom(v.s / 1.5); else if (e.key === "0") zoom(1); else return;
+      e.preventDefault();
+    };
+    const again = new ResizeObserver(measure);
+    full.onclose = () => { turn++; again.disconnect(); seen(n); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+    full.showModal(); again.observe(stage);
+    show(n);
+  }
 
   /* ---------- what moves in a look: its pieces light up one after another, and then comes its next moment. Nothing here knows about the page.
      size: how many moments. count(n): how many pieces moment n has. seen(): enough of the picture is on the screen. free(): nobody is busy
@@ -198,24 +325,56 @@
     [shine, tag].forEach(e => e.setAttribute("aria-hidden", "true"));
     let back = null, lit = null;
     const hot = item => { scene.classList.toggle("is-hot", !!item); $$(".fam-layer.hot", scene).forEach(i => i.classList.remove("hot")); if (item) item.layer.classList.add("hot"); };
-    const away = e => { if (!pop.contains(e.target) && !e.target.closest(".fam-hits polygon, .fam-dot")) pop.close(); };
-    const esckey = e => { if (e.key === "Escape") { e.preventDefault(); pop.close(); } };
+    const away = e => { if (!zooming() && !pop.contains(e.target) && !e.target.closest(".fam-hits polygon, .fam-dot")) pop.close(); };
+    const esckey = e => { if (e.key === "Escape" && !zooming()) { e.preventDefault(); pop.close(); } };
     /* from: what was pressed, for the focus to go back to */
+    let spot = null, trail = [];
     function open(item, from = item.dot) {
-      const { g, p } = item;
       turns.stop(); opened(true);
+      back = from; spot = item.g; trail = []; hot(item);
+      card(item.p);
+      if (matchMedia(PHONE).matches) { pop.style.cssText = ""; pop.showModal(); return; }
+      if (pop.open) $(".fam-pop-x", pop).focus({ preventScroll: true }); else { pop.style.top = 80 - scene.getBoundingClientRect().top + "px"; pop.show(); } /* straight from one piece to another; a new one opens where it can be seen, or the browser would scroll to it */
+      beside();
+      document.addEventListener("pointerdown", away, true); document.addEventListener("keydown", esckey);
+    }
+    /* what the card says about a piece, and about one like it that was chosen inside the card (trail: the way back) */
+    function card(p) {
+      const pics = picsOf(p), like = p.shop === ME ? alike(FL.catalog.products, p, pieces.filter(x => x.shop === ME).map(x => x.id)).map(x => ownPiece(x)) : (p.similar || []).map(x => Object.assign({ shop: p.shop, similar: [p, ...p.similar.filter(y => y.id !== x.id)].slice(0, 6) }, x)); /* from one of them she can go on to the others */
+      let n = 0;
       pop.setAttribute("aria-label", tr(p.title));
-      pop.innerHTML = `<button class="icon-btn fam-pop-x" type="button" aria-label="${esc(t().gone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="fam-pop-in">${imgHTML(p)}<div><b>${esc(tr(p.title))}</b><small>${whoHTML(p)}</small>${priceHTML(p)}${p.id === now && p.shop === ME ? `<em class="fam-here">${esc(t().here)}</em>` : ""}</div></div><div class="fam-acts">${actsHTML(p, now)}</div>`;
+      pop.innerHTML = `${trail.length ? `<button class="icon-btn fam-pop-back" type="button" aria-label="${esc(`${t().back}: ${tr(trail[trail.length - 1].p.title)}`)}"><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>` : ""}<button class="icon-btn fam-pop-x" type="button" aria-label="${esc(t().gone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="fam-pop-body">${cardBody(p, pics, now)}${likeHTML(like, p.shop === ME ? FL.brandName() : nameOf(p.shop), catLink(p))}</div>`;
       buttons(pop);
       $(".fam-pop-x", pop).onclick = () => pop.close();
-      back = from; hot(item);
-      if (matchMedia(PHONE).matches) { pop.style.left = pop.style.top = ""; pop.showModal(); return; }
-      if (pop.open) $(".fam-pop-x", pop).focus({ preventScroll: true }); else pop.show(); /* straight from one piece to another */
-      /* beside the piece, on the side that has more room, and always inside the picture's height */
-      const W = scene.clientWidth, H = scene.clientHeight, w = pop.offsetWidth, hh = pop.offsetHeight, [x, y, bw] = g.box, right = W * (x + bw) + 12, left = W * x - w - 12;
-      pop.style.left = Math.round(1 - x - bw > x ? Math.min(right, W - w - 8) : Math.max(left, 8)) + "px";
-      pop.style.top = Math.round(Math.min(Math.max(H * g.spot[1] - hh / 2, 8), Math.max(H - hh - 8, 8))) + "px";
-      document.addEventListener("pointerdown", away, true); document.addEventListener("keydown", esckey);
+      const img = $(".fam-zoom img", pop), zoom = $(".fam-zoom", pop), shots = $$(".fam-shot", pop);
+      const pick = i => {
+        n = (i + pics.length) % pics.length; img.src = pics[n].src;
+        shots.forEach((b, k) => b.setAttribute("aria-pressed", String(k === n)));
+        zoom.setAttribute("aria-label", zoomName(p, n, pics.length));
+      };
+      /* a photo that does not come: the piece cut out of the scene stands in for it, whole, and there is nothing to enlarge */
+      img.onerror = () => {
+        if (n) { const b = shots[n]; pick(0); if (b) b.hidden = true; return; }
+        zoom.disabled = true; img.onerror = () => FL.imgFallback(img);
+        if (p.key) img.src = lookSrc(l, p.key, 800); else FL.imgFallback(img);
+      };
+      shots.forEach((b, i) => { b.onclick = () => pick(i); $("img", b).onerror = () => { b.hidden = true; }; });
+      const slid = across(zoom, by => pics.length > 1 && pick(n + by));
+      zoom.onclick = () => { if (!slid()) viewer(p, pics, n, pick); };
+      const bk = $(".fam-pop-back", pop);
+      if (bk) bk.onclick = () => { const { p: was, i, top } = trail.pop(); card(was); beside(); $(".fam-pop-body", pop).scrollTop = top; const b = $$("[data-like]", pop)[i]; if (b) b.focus({ preventScroll: true }); };
+      $$("[data-like]", pop).forEach((b, i) => b.onclick = () => { trail.push({ p, i, top: $(".fam-pop-body", pop).scrollTop }); card(like[i]); beside(); $(".fam-pop-back", pop).focus({ preventScroll: true }); });
+    }
+    /* on a wide screen: beside the piece, on the side that has room, and always inside the window, under the store's header */
+    function beside() {
+      if (matchMedia(PHONE).matches) return;
+      const r = scene.getBoundingClientRect(), [x, , bw] = spot.box, lo = 80, hi = innerHeight - 8;
+      pop.style.maxHeight = hi - lo + "px";
+      const w = pop.offsetWidth, h = pop.offsetHeight, right = r.left + r.width * (x + bw) + 12, left = r.left + r.width * x - w - 12;
+      const fits = v => v >= 8 && v + w <= innerWidth - 8, sides = 1 - x - bw > x ? [right, left] : [left, right], at = sides.find(fits);
+      pop.style.left = Math.round((at === undefined ? Math.min(Math.max(sides[0], 8), innerWidth - w - 8) : at) - r.left) + "px";
+      pop.style.top = Math.round(Math.min(Math.max(r.top + r.height * spot.spot[1] - h / 2, lo), hi - h) - r.top) + "px";
     }
     pop.addEventListener("close", () => {
       document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", esckey);
@@ -517,5 +676,5 @@
     }
   }
 
-  FL.family = { start, cart, benefit, ready, refused, told, used, codes, lookFor, thumbHTML, player, tagAt };
+  FL.family = { start, cart, benefit, ready, refused, told, used, codes, lookFor, thumbHTML, player, tagAt, alike, picsOf, fitIn, zoomTo };
 })();

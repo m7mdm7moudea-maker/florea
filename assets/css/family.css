@@ -143,21 +143,66 @@
 }
 
 /* the card a piece opens: beside it, or a sheet from below on a phone */
-.fam-pop{position:absolute;right:auto;bottom:auto;z-index:3;margin:0;width:264px;max-width:calc(100% - 16px);padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--white);color:var(--ink);box-shadow:0 14px 40px rgb(45 32 44 / .3)}
-.fam-pop-in{display:grid;gap:10px}
-.fam-pop-in img{width:100%;height:auto;max-height:240px;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--blush)}
+.fam-pop{position:absolute;right:auto;bottom:auto;z-index:3;margin:0;width:380px;max-width:calc(100vw - 16px);padding:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--white);color:var(--ink);box-shadow:0 14px 40px rgb(45 32 44 / .3)}
+.fam-pop[open]{display:flex}
+.fam-scene:has(.fam-pop[open]){z-index:5} /* a wide card goes over the list beside the picture */
+.fam-pop-body{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;padding:14px;overflow:hidden auto;overscroll-behavior:contain}
+/* the photo is always whole: its place keeps its shape (4:5, a book 2:3) and its height, whatever comes into it */
+.fam-view{display:grid;grid-template:100%/100%;place-items:center;height:clamp(200px,38vh,320px);border-radius:12px;background:var(--blush)}
+.fam-view.k-book{background:#E9E6E2}
+.fam-zoom{position:relative;height:100%;max-width:100%;aspect-ratio:4/5;padding:0;border:0;background:none;cursor:zoom-in;touch-action:pan-y}
+.k-book .fam-zoom{aspect-ratio:2/3;padding:10px 0}
+.fam-zoom:disabled{cursor:default}
+.fam-zoom:disabled i{display:none}
+.fam-zoom img{display:block;width:100%;height:100%;object-fit:contain}
+.fam-zoom i{position:absolute;bottom:8px;inset-inline-end:8px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFFDF8;color:#2D202C;box-shadow:0 1px 6px rgb(45 32 44 / .35)}
+.fam-zoom i svg{width:20px;height:20px}
+.fam-shots{display:flex;justify-content:center;gap:8px}
+.fam-shot{width:46px;height:56px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--white);overflow:hidden;cursor:pointer}
+.fam-shot[aria-pressed="true"]{border-color:var(--plum);box-shadow:0 0 0 1px var(--plum)}
+.fam-shot[hidden]{display:none}
+.fam-shot img{display:block;width:100%;height:100%;object-fit:contain;border-radius:5px}
+.fam-pop-in{display:grid;gap:4px}
 .fam-pop-in b{font-family:var(--display);font-size:18px;line-height:1.4;display:block}
-.fam-pop .fam-acts{margin-top:12px}
-.fam-pop-x{position:absolute;top:8px;inset-inline-end:8px;z-index:1;background:var(--white)}
+.fam-facts{margin:0;color:var(--ink);font-size:13.5px;line-height:1.55}
+.fam-facts span + span::before,.fam-full-bar p span + span::before{content:" · "}
+.fam-pop-x,.fam-pop-back{position:absolute;top:8px;z-index:1;background:var(--white)}
+.fam-pop-x{inset-inline-end:8px}
+.fam-pop-back{inset-inline-start:8px}
+.fam-like{display:grid;gap:8px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+.fam-like h4{margin:0;font-size:15px}
+.fam-like ul{display:flex;gap:10px;margin:0 -14px;padding:2px 14px 6px;list-style:none;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:14px}
+.fam-like li{flex:0 0 104px;scroll-snap-align:start}
+.fam-like button{display:grid;gap:4px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:1.45;text-align:start;cursor:pointer}
+.fam-like img{display:block;width:104px;height:130px;object-fit:contain;border-radius:10px;background:var(--blush)}
+.fam-like button b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:600}
+.fam-like .price{font-size:13px}
+.fam-all{display:grid;place-content:center;height:130px;padding:8px;border:1px solid var(--ctl);border-radius:10px;font-size:13px;font-weight:600;line-height:1.5;text-align:center}
 @media (max-width:699px){
-  .fam-pop{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:85vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-width:0;border-radius:var(--r) var(--r) 0 0}
+  .fam-pop{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-width:0;border-radius:var(--r) var(--r) 0 0}
   .fam-pop::backdrop{background:rgb(45 32 44 / .5)}
-  .fam-pop-in{grid-template-columns:120px minmax(0,1fr);align-items:center;padding-inline-end:44px}
-  .fam-pop-in img{aspect-ratio:4/5}
-  .fam-pop .btn{min-height:48px;font-size:15px}
+  .fam-pop-body{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .fam-pop .fam-acts .btn{min-height:48px;font-size:15px}
 }
+/* one photo over the whole screen */
+.fam-full{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#1F151D;color:#FFFDF8}
+.fam-full.k-book{background:#33302E}
+.fam-full[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.fam-full-stage{position:relative;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none}
+.fam-full-stage.zoomed{cursor:grab}
+.fam-full-stage img{position:absolute;top:50%;left:50%;max-width:none;pointer-events:none;transform:translate(-50%,-50%)}
+.fam-full-stage img.soft{transition:transform .25s ease-out}
+.fam-full .icon-btn{background:#FFFDF8;color:#2D202C}
+.fam-full .icon-btn:disabled{opacity:.4;cursor:default}
+.fam-full .icon-btn:focus-visible{outline:3px solid #C4A4D3;outline-offset:2px}
+.fam-full-x{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;z-index:1}
+.fam-full-bar{display:grid;justify-items:center;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.fam-full-bar p{margin:0;font-size:14px;line-height:1.6;text-align:center}
+.fam-full-bar div{display:flex;align-items:center;gap:10px}
+.fam-full-bar output{min-width:104px;font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){
   .fam-dot::after{transition:none}
   .fam-base,.fam-layer,.fam-moment,.fam-moment.on{transition:none}
   .fam-scene.is-hot .fam-layer.hot{transform:none}
+  .fam-full-stage img.soft{transition:none}
 }

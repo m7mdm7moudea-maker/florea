@@ -13,6 +13,25 @@ class FamilyView
 {
     public function __construct(private FamilySnapshot $snapshot, private CatalogExporter $catalog) {}
 
+    /**
+     * Pieces like this one, from its own shop, as the hub chose them: never the piece itself, another piece of the same scene or one that
+     * is sold out. This store's own are worked out on the page, from the catalog that is there.
+     *
+     * @return array{similar?: list<array>}
+     */
+    private static function similar(array $layer, array $scene): array
+    {
+        $not = array_map(fn ($x) => $x['product']['id'], array_filter($scene, fn ($x) => $x['shop'] === $layer['shop']));
+        $out = [];
+        foreach ($layer['similar'] ?? [] as $p) {
+            if ($p['available'] && ! in_array($p['id'], $not, true)) {
+                $out[$p['id']] ??= $p;
+            }
+        }
+
+        return count($out) < 2 ? [] : ['similar' => array_slice(array_values($out), 0, FamilyShape::SIMILAR)];
+    }
+
     /** @return array<string, mixed> {on: false} when there is nothing to show */
     public function forStore(): array
     {
@@ -77,7 +96,7 @@ class FamilyView
                         $layers[] = ['key' => $x['key'], 'shop' => $me, 'id' => $o['id'], 'cat' => $o['cat']];
                     }
                 } elseif ($sibling($x)) {
-                    $layers[] = ['key' => $x['key'], 'shop' => $x['shop'], 'product' => $x['product']];
+                    $layers[] = ['key' => $x['key'], 'shop' => $x['shop'], 'product' => $x['product']] + self::similar($x, $l['layers']);
                 }
             }
             if (count($layers) > 1) {

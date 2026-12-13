@@ -11,6 +11,10 @@ use Carbon\CarbonImmutable;
  */
 class FamilyShape
 {
+    public const KINDS = ['book', 'wear', 'handmade', 'wood'];
+
+    public const SIMILAR = 6;
+
     public const SECTIONS = ['strip', 'matches', 'campaign', 'bundles', 'offers'];
 
     public static function snapshot(array $raw): ?array
@@ -85,7 +89,22 @@ class FamilyShape
             'currency' => 'EGP',
             'available' => ($p['available'] ?? null) === true,
             'category' => ['id' => self::id($p['category']['id'] ?? null) ? (string) $p['category']['id'] : '', 'title' => self::text($p['category']['title'] ?? null) ?? ['ar' => '', 'en' => '']],
-        ];
+        ] + self::more($p, $shop);
+    }
+
+    /** What came to the feeds later: the kind of product, its photos with their sizes, and a few facts. Each is there only when it says something usable. */
+    private static function more(array $p, string $shop): array
+    {
+        $side = fn (mixed $v) => is_int($v) && $v > 0 && $v <= 20000 ? $v : null;
+        $one = fn (mixed $i) => is_array($i) && FamilyShops::owns($shop, $i['src'] ?? null) ? ['src' => $i['src'], 'w' => $side($i['w'] ?? null), 'h' => $side($i['h'] ?? null)] : null;
+        $images = self::each(is_array($p['images'] ?? null) ? $p['images'] : [], fn (array $i) => ($small = $one($i)) ? $small + ['full' => $one($i['full'] ?? null) ?? $small] : null);
+        $facts = array_values(array_filter(array_map(self::text(...), array_values(is_array($p['facts'] ?? null) ? $p['facts'] : []))));
+
+        return array_filter([
+            'kind' => in_array($p['kind'] ?? null, self::KINDS, true) ? $p['kind'] : null,
+            'images' => array_slice($images, 0, 5),
+            'facts' => array_map(fn ($f) => ['ar' => mb_substr($f['ar'], 0, 80), 'en' => mb_substr($f['en'], 0, 80)], array_slice($facts, 0, 3)),
+        ]);
     }
 
     private static function shop(array $s): ?array
@@ -169,7 +188,8 @@ class FamilyShape
                 $shop = collect(FamilyShops::known($said) ? [$said] : FamilyShops::ids())->first(fn ($id) => self::product($x['product'] ?? null, $id) !== null);
 
                 return $shop === null || self::slug($x['key'] ?? null) === null ? null : ['key' => $x['key'], 'enabled' => ($x['enabled'] ?? null) === true, 'shop' => $shop,
-                    'product' => self::product($x['product'], $shop), 'product_refreshed_at' => self::date($x['product_refreshed_at'] ?? null)];
+                    'product' => self::product($x['product'], $shop), 'product_refreshed_at' => self::date($x['product_refreshed_at'] ?? null)]
+                    + (is_array($x['similar'] ?? null) ? ['similar' => self::each($x['similar'], fn (array $p) => self::product($p, $shop))] : []);
             })];
     }
 

@@ -20,7 +20,7 @@ async function wait(ms) {
   now = end;
 }
 vm.runInContext(src, vm.createContext({ window: win, document: {}, console, encodeURIComponent, ...clock }), { filename: 'family.js' });
-const { lookFor, thumbHTML, player, tagAt } = win.FL.family;
+const { lookFor, thumbHTML, player, tagAt, alike, picsOf, fitIn, zoomTo } = win.FL.family;
 
 const own = (id, cat) => ({ key: id, shop: 'florea', id, cat });
 const looks = [
@@ -133,4 +133,27 @@ test("a piece's tag is inside the picture and not over the piece, in every look 
     }
   }
   assert.ok(n > 0);
+});
+
+/* ---------- the card: pieces like it, its photos, and the full-screen look ---------- */
+test('pieces like one: its category, the nearest in price first, without itself or what is in the scene; fewer than two is none', () => {
+  const p = (id, price, cat = 'pots') => ({ id, price, cat }), shop = [p('a', 100), p('me', 500), p('b', 480), p('c', 900), p('d', 530), p('scene', 500), p('x', 500, 'bags'), p('e', 505), p('f', 700), p('g', 650), p('h', 3000)];
+  assert.deepEqual(Array.from(alike(shop, shop[1], ['me', 'scene']), x => x.id), ['e', 'b', 'd', 'g', 'f', 'a']);
+  assert.equal(alike(shop.slice(0, 2), shop[1], []).length, 0);
+  assert.equal(alike(shop.slice(0, 3), shop[1], []).length, 2);
+});
+test('a product from a shop that gives no photos list has its one photo, and no size is made up', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(picsOf({ image: 'one.webp' }))), [{ src: 'one.webp', full: { src: 'one.webp' } }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(picsOf({ image: 'one.webp', images: [{ src: 's.webp', w: 400, h: 500, full: { src: 'b.webp', w: 800, h: 1000 } }, { src: 't.webp', w: 40, h: 50 }] }))),
+    [{ src: 's.webp', full: { src: 'b.webp', w: 800, h: 1000 } }, { src: 't.webp', full: { src: 't.webp', w: 40, h: 50 } }]);
+});
+test('the full-screen photo: whole at first, never past one and a half times its real size, and never dragged off the window', () => {
+  const f = fitIn(800, 1000, 375, 700), home = { s: 1, x: 0, y: 0 };
+  assert.equal(f.w, 375); assert.equal(Math.round(f.h), 469); assert.equal(f.w * f.max, 1200);
+  assert.equal(zoomTo(home, 99, 0, 0, f).s, f.max); assert.equal(zoomTo(home, .2, 0, 0, f).s, 1);
+  const tiny = fitIn(100, 100, 1000, 1000); assert.deepEqual([tiny.w, tiny.max], [150, 1]);
+  /* what is under the finger stays under it */
+  const z = zoomTo(home, 3, 60, 40, f); assert.ok(Math.abs((60 - z.x) / z.s - 60) < 1e-9 && Math.abs((40 - z.y) / z.s - 40) < 1e-9);
+  const edge = zoomTo({ s: 3, x: 9999, y: -9999 }, 3, 0, 0, f); assert.equal(edge.x, (f.w * 3 - 375) / 2); assert.equal(edge.y, -(f.h * 3 - 700) / 2);
+  const back = zoomTo(z, 1, 60, 40, f); assert.deepEqual([back.x, back.y], [0, 0]);
 });
