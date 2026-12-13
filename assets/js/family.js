@@ -78,10 +78,12 @@
     ? `<button class="btn btn-dark" type="button" data-part="${esc(p.id)}" data-qty="1">${esc(t().add)}</button>${p.id === now ? "" : `<a class="btn btn-outline" href="${esc(FL.productUrl(p.id))}">${esc(t().details)}</a>`}`
     : goHTML(p.shop, p, "look");
   const whoHTML = p => esc(p.shop === ME ? t().ours : t().sister(nameOf(p.shop)));
+  /* a piece in the list has its product's own photo: its cut-out from the scene has holes where other pieces cover it, and only stands in when the photo does not come */
+  const thumbHTML = (l, p) => `<span class="fam-cut"><img src="${esc(p.image)}" data-cut="${esc(lookSrc(l, p.key, 800))}" alt="" loading="lazy" width="64" height="80" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add('cut');this.src=this.dataset.cut"></span>`;
   const lookHTML = (l, now, h) => `<div class="fam-look-head"><p class="eyebrow dark">${esc(t().look)}</p><${h}>${esc(tr(l.title))}</${h}></div>
     <div class="fam-scene" style="aspect-ratio:${+l.width}/${+l.height}"><img class="fam-base" src="${esc(lookSrc(l, "base", 800))}" srcset="${esc(lookSet(l, "base"))}" sizes="${LOOK_SIZES}" alt="${esc(tr(l.alt))}" width="${+l.width}" height="${+l.height}" loading="lazy"></div>
     <small class="fam-look-note muted">${esc(t().lookNote)}</small>
-    <ul class="fam-pieces" tabindex="-1">${piecesOf(l).map(p => `<li data-key="${esc(p.key)}"><span class="fam-cut"><img src="${esc(lookSrc(l, p.key, 800))}" alt="" loading="lazy"></span><div class="fam-piece"><b>${esc(tr(p.title))}</b><small>${whoHTML(p)}</small>${priceHTML(p)}${p.id === now && p.shop === ME ? `<em class="fam-here">${esc(t().here)}</em>` : ""}</div>
+    <ul class="fam-pieces" tabindex="-1">${piecesOf(l).map(p => `<li data-key="${esc(p.key)}">${thumbHTML(l, p)}<div class="fam-piece"><b>${esc(tr(p.title))}</b><small>${whoHTML(p)}</small>${priceHTML(p)}${p.id === now && p.shop === ME ? `<em class="fam-here">${esc(t().here)}</em>` : ""}</div>
       <div class="fam-acts">${actsHTML(p, now)}</div></li>`).join("")}</ul>`;
   const geometry = async l => { try { const r = await fetch(`family-looks/${encodeURIComponent(l.slug)}/look.json?v=${encodeURIComponent(l.v)}`), j = r.ok ? await r.json() : null; return j && Array.isArray(j.layers) ? j.layers : null; } catch { return null; } };
   const buttons = root => $$("[data-part]", root).forEach(b => b.onclick = () => FL.addToCart(b.dataset.part, 1));
@@ -92,9 +94,9 @@
     const scene = $(".fam-scene", box), pieces = piecesOf(l), pc = v => (v * 100).toFixed(2) + "%";
     const list = geo.map(g => ({ g, p: pieces.find(p => p.key === g.key) })).filter(x => x.p).sort((a, b) => a.g.z - b.g.z);
     if (list.length < 2) { gone(); return; }
-    /* a picture that does not come: the whole section goes, not half of it */
-    box.addEventListener("error", e => { if (e.target.closest(".fam-scene > img, .fam-cut")) gone(); }, true);
-    if ($$(".fam-scene > img, .fam-cut img", box).some(i => i.complete && i.currentSrc && !i.naturalWidth)) { gone(); return; }
+    /* a picture of the scene that does not come: the whole section goes, not half of it */
+    box.addEventListener("error", e => { if (e.target.matches(".fam-scene > img")) gone(); }, true);
+    if ($$(".fam-scene > img", box).some(i => i.complete && i.currentSrc && !i.naturalWidth)) { gone(); return; }
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 1 1"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "fam-hits");
     const pop = make("dialog", "fam-pop", ""), by = {};
@@ -314,5 +316,5 @@
     }
   }
 
-  FL.family = { start, cart, benefit, ready, refused, told, used, codes, lookFor };
+  FL.family = { start, cart, benefit, ready, refused, told, used, codes, lookFor, thumbHTML };
 })();

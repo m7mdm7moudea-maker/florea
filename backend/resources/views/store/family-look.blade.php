@@ -13,8 +13,10 @@
     $mine = $x['shop'] === \App\Services\Family\FamilyShops::me();
     $p = $mine ? ['id' => $x['id'], 'title' => ['ar' => $own[$x['id']]['ar'], 'en' => $own[$x['id']]['en']], 'price' => $own[$x['id']]['price'], 'old_price' => $own[$x['id']]['old']] : $x['product'];
     $name = $names[$x['shop']][$lang];
+    // the product's own photo; the piece cut out of the scene only stands in for it
+    $photo = $mine ? preg_replace('/-800\.webp$/', '-400.webp', $own[$x['id']]['images'][0]) : $p['image'];
 @endphp
-<li data-key="{{ $x['key'] }}"><span class="fam-cut"><img src="{{ $src($x['key'], 800) }}" alt="" loading="lazy"></span><div class="fam-piece"><b>{{ $p['title'][$lang] }}</b><small>{{ $mine ? $t['ours'] : str_replace(':shop', $name, $t['sister']) }}</small>@include('store.family-price')</div>
+<li data-key="{{ $x['key'] }}"><span class="fam-cut"><img src="{{ $photo }}" data-cut="{{ $src($x['key'], 800) }}" alt="" loading="lazy" width="64" height="80" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add('cut');this.src=this.dataset.cut"></span><div class="fam-piece"><b>{{ $p['title'][$lang] }}</b><small>{{ $mine ? $t['ours'] : str_replace(':shop', $name, $t['sister']) }}</small>@include('store.family-price')</div>
 <div class="fam-acts">@if ($mine)<button class="btn btn-dark" type="button" data-part="{{ $x['id'] }}" data-qty="1">{{ $t['add'] }}</button><a class="btn btn-outline" href="{{ $home.\App\Services\StorePages::FOLDER.'/'.$x['id'].'.html' }}">{{ $t['details'] }}</a>@else @php($go = str_replace(':shop', $name, $t['see']))<a class="btn btn-outline fam-go" href="{{ $p['url'][$lang].(str_contains($p['url'][$lang], '?') ? '&' : '?').'utm_source=family&utm_medium=look&utm_campaign='.\App\Services\Family\FamilyShops::me() }}" target="_blank" rel="noopener" aria-label="{{ $go }}: {{ $p['title'][$lang] }} ({{ $t['new_tab'] }})">{{ $go }}</a>@endif</div></li>
 @endforeach
 </ul>

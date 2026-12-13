@@ -125,11 +125,13 @@ class LooksTest extends TestCase
         $this->assertStringContainsString('صورة تخيّلية للتنسيق. شكل كل قطعة الحقيقي في صفحتها.', $look);
         $this->assertStringContainsString('data-part="bouquet-rose"', $look);
         $this->assertStringContainsString('https://sumuhijab.com/p/scarf-mauve?utm_source=family&amp;utm_medium=look&amp;utm_campaign=florea', $look);
-        // every picture of the section is this store's own
-        preg_match_all('/<img [^>]*src="([^"]+)"/', substr($look, 0, strpos($look, '</section>')), $m);
-        $this->assertCount(4, $m[1]);
-        foreach ($m[1] as $src) {
-            $this->assertStringStartsWith('family-looks/corner/', $src);
+        // the scene is this store's own picture; a piece in the list has its product's photo, and the cut-out only if that does not come
+        preg_match_all('/<img [^>]*>/', substr($look, 0, strpos($look, '</section>')), $m);
+        $this->assertCount(4, $m[0]);
+        $this->assertStringContainsString('src="family-looks/corner/base-800.webp?v=', $m[0][0]);
+        foreach ([['https://sumuhijab.com/img/scarf-mauve.webp', 'scarf'], ['assets/img/products/bouquet-rose-400.webp', 'bouquet'], ['https://rafeeqbooks.com/img/book-7.webp', 'book']] as $i => [$photo, $key]) {
+            $this->assertStringContainsString("<img src=\"{$photo}\" data-cut=\"family-looks/corner/{$key}-800.webp?v=", $m[0][$i + 1]);
+            $this->assertStringContainsString('loading="lazy" width="64" height="80" referrerpolicy="no-referrer" onerror="', $m[0][$i + 1]);
         }
         $this->assertStringContainsString('See it at Sumu', file_get_contents($this->dir.'/en/family/index.html'));
         // the card «يكمّل اختيارك» has no place kept on a page with a look; a product with no part in it keeps its card

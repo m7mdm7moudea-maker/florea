@@ -15,19 +15,20 @@ const products = () => [
   { id: 'rose', ar: 'بوكيه ورد', en: 'Rose bouquet', price: 500, old: 650 },
 ];
 
-/* runs offer.js and its delayed show(); returns the dialog it opened, or null */
-function run(popup, { lang = 'ar', list = products() } = {}) {
+/* runs offer.js and its delayed show(); returns the dialog it opened, or null. page: the body's class. open(): is another dialog open now?
+   tries: how many of its waits run out */
+function run(popup, { lang = 'ar', list = products(), page = '', open = () => false, tries = 1 } = {}) {
   const store = {}, timers = [], shown = [];
   const dialog = () => ({ className: '', innerHTML: '', setAttribute() {}, addEventListener() {}, close() {}, remove() {},
     querySelector: () => ({}), showModal() { shown.push(this); } });
-  const document = { hidden: false, body: { dataset: {}, classList: { contains: () => false }, append() {} }, activeElement: null,
-    querySelector: () => null, createElement: dialog };
+  const document = { hidden: false, body: { dataset: {}, classList: { contains: c => c === page }, append() {} }, activeElement: null,
+    querySelector: s => (s === 'dialog[open]' && open() ? {} : null), createElement: dialog };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const FL = { catalog: { settings: { popup }, products: list }, L: () => lang, esc, num: n => String(n), pName: p => p[lang], u: () => ({ close: 'x' }),
     productUrl: id => `products/${id}.html`, home: l => l, BRAND: { ar: 'فلوريا', en: 'Floréa' }, imgsOf: () => ['a.webp'], altOf: () => '' };
   const window = { FL, HTMLDialogElement: function () {}, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } } };
   new Function('window', 'document', 'location', 'setTimeout', 'URLSearchParams', SRC)(window, document, { search: '' }, fn => timers.push(fn), URLSearchParams);
-  timers.shift()();
+  while (tries-- && timers.length) timers.shift()();
   return shown[0] || null;
 }
 const listPopup = over => Object.assign({ on: true, style: 'list', product: 'set', title: { ar: 'وايت فرايداي', en: 'White Friday' }, items: ['set', 'rose'], cta: { ar: '', en: '' }, link: '', start: null, end: null, version: 'v1' }, over);
@@ -70,4 +71,16 @@ test('switched off in the dashboard, or outside its days: nothing is shown, in e
 test('the photo style shows the product only while it has an old price', () => {
   assert.match(run({ on: true, style: 'photo', product: 'rose', version: 'v' }).innerHTML, /بـ500 جنيه بدل 650/);
   assert.equal(run({ on: true, style: 'photo', product: 'tulip', version: 'v' }), null);
+});
+
+test('never on the family-of-shops pages, in either style', () => {
+  assert.ok(run(listPopup(), { page: 'pdp-page' }), 'other pages keep it');
+  assert.equal(run(listPopup(), { page: 'fam-page', tries: 5 }), null);
+  assert.equal(run({ on: true, style: 'photo', product: 'rose', version: 'v' }, { page: 'fam-page', tries: 5 }), null);
+});
+
+test('while another dialog is open it waits, and comes after that one is closed', () => {
+  assert.equal(run(listPopup(), { open: () => true, tries: 5 }), null);
+  let looks = 0;
+  assert.ok(run(listPopup(), { open: () => ++looks < 3, tries: 3 }));
 });

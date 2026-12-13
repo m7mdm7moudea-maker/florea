@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(resolve(ROOT, 'assets/js/family.js'), 'utf8');
-const win = { FL: { lsGet: () => null, lsSet() {}, L: () => 'ar' } };
-vm.runInContext(src, vm.createContext({ window: win, document: {}, console }), { filename: 'family.js' });
-const { lookFor } = win.FL.family;
+const win = { FL: { lsGet: () => null, lsSet() {}, L: () => 'ar', esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;') } };
+vm.runInContext(src, vm.createContext({ window: win, document: {}, console, encodeURIComponent }), { filename: 'family.js' });
+const { lookFor, thumbHTML } = win.FL.family;
 
 const own = (id, cat) => ({ key: id, shop: 'florea', id, cat });
 const looks = [
@@ -30,4 +30,17 @@ test('otherwise the first look with a piece of its category, or none', () => {
   assert.equal(lookFor(looks, 'bouquet-rose', 'bouquets').slug, 'outing');
   assert.equal(lookFor(looks, 'frame-classic', 'frames'), null);
   assert.equal(lookFor([], 'bouquet-rose', 'bouquets'), null);
+});
+
+test("a piece in the list has its product's photo, and its cut-out from the scene only when that photo fails", () => {
+  const html = thumbHTML({ slug: 'corner', v: 'abc' }, { key: 'dress', image: 'https://sumuhijab.com/img/dress.webp?a=1&b=2' });
+  assert.match(html, /<img src="https:\/\/sumuhijab\.com\/img\/dress\.webp\?a=1&amp;b=2" data-cut="family-looks\/corner\/dress-800\.webp\?v=abc"/);
+  assert.match(html, /loading="lazy" width="64" height="80" referrerpolicy="no-referrer"/);
+  /* what happens when the photo does not come, and that a cut-out that fails too does not start again */
+  const classes = [], img = { dataset: { cut: 'cut.webp' }, src: 'photo', parentNode: { classList: { add: c => classes.push(c) } } };
+  img.onerror = new Function(/onerror="([^"]+)"/.exec(html)[1]);
+  img.onerror();
+  assert.equal(img.src, 'cut.webp');
+  assert.deepEqual(classes, ['cut']);
+  assert.equal(img.onerror, null);
 });

@@ -7,7 +7,8 @@
      what the list says. A product without an old price (the offer ended) or hidden drops out; an empty list is not shown.
      Shown once per version.
    on:false, or a day outside start/end, shows nothing. The static catalog (no popup setting) behaves like the default.
-   Not loaded on the tracking page. */
+   Not loaded on the tracking page, never shown on the family-of-shops pages (body.fam-page: the visitor is busy with a picture that
+   opens cards of its own), and it waits while any other dialog is open. */
 (() => {
   const FL = window.FL, KEY = "fl-offer", SEEN = "fl-offer-seen", WEEK = 7 * 864e5, WAIT = 9000;
   const DEFAULTS = { on: true, style: "photo", product: "set-rose-letter", title: { ar: "", en: "" }, items: [], cta: { ar: "", en: "" }, link: "", start: null, end: null, version: "" };
@@ -63,6 +64,7 @@
   }
 
   function show() {
+    if (document.body.classList.contains("fam-page")) return;
     const p = popup();
     if (!p.on || !inWindow(p) || seen(p)) return;
     if (busy()) { setTimeout(show, 4000); return; }
