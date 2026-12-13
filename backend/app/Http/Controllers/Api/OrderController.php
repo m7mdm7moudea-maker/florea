@@ -7,12 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PlaceOrderRequest;
 use App\Models\Order;
 use App\Services\CustomerTokens;
+use App\Services\Family\FamilyOffers;
 use App\Services\OrderPlacer;
 use Illuminate\Http\JsonResponse;
 
 class OrderController extends Controller
 {
-    public function store(PlaceOrderRequest $request, OrderPlacer $placer, CustomerTokens $tokens): JsonResponse
+    public function store(PlaceOrderRequest $request, OrderPlacer $placer, CustomerTokens $tokens, FamilyOffers $family): JsonResponse
     {
         $data = $request->validated();
         $hasCustom = collect($data['items'])->contains(fn ($i) => $i['kind'] === 'custom');
@@ -21,6 +22,9 @@ class OrderController extends Controller
 
         $order = $placer->place($data, $hasCustom ? OrderSource::SiteCustom : OrderSource::Site, null, $customer);
         $created = $order->wasRecentlyCreated;
+        if ($created) {
+            rescue(fn () => $family->issue($order->id, 'placed'));
+        }
         $order = Order::withMoney()->findOrFail($order->id);
 
         return response()->json([
@@ -30,6 +34,6 @@ class OrderController extends Controller
             'price_pending' => (bool) $order->price_pending,
             'due_date' => $order->due_date->toDateString(),
             'rush' => (bool) $order->rush,
-        ], $created ? 201 : 200);
+        ] + $family->orderSummary($order), $created ? 201 : 200);
     }
 }

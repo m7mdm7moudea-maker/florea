@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\Setting;
 use App\Services\Family\FamilyFeed;
+use App\Services\Family\FamilyOffers;
 use App\Services\Family\FamilyView;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,6 +20,26 @@ class FamilyController extends Controller
     public function show(FamilyView $view): JsonResponse
     {
         return response()->json($view->forStore(), 200, [], self::JSON)->header('Cache-Control', 'public, max-age=60');
+    }
+
+    /** POST /api/family/quote: what a code takes off this bag. Prices come from here, never from the page; nothing is used up. */
+    public function quote(Request $request, FamilyOffers $offers): JsonResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1', 'max:20'],
+            'items.*.product_id' => ['required', 'string', 'max:80'],
+            'items.*.qty' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+        $prices = Product::query()->whereIn('id', array_column($data['items'], 'product_id'))->pluck('price', 'id');
+        $total = (int) collect($data['items'])->sum(fn ($i) => (int) ($prices[$i['product_id']] ?? 0) * (int) $i['qty']);
+        $b = $offers->quote($data['token'], $total) ?? throw FamilyOffers::refused();
+
+        return response()->json([
+            'items_total' => $total, 'discount' => $b['amount'], 'total' => $total - $b['amount'],
+            'deposit_due' => Money::deposit($total - $b['amount'], (int) Setting::current()->deposit_percent),
+            'title' => $b['title'], 'gift' => $b['gift'],
+        ], 200, [], self::JSON);
     }
 
     /** GET /family/v1/products.json: this store's products for its sister shops. Public: only what the store already shows. */

@@ -37,6 +37,11 @@ class PlaceOrderRequest extends FormRequest
             // never a reason to refuse an order: what is not a Google Maps link is dropped (MapLink)
             'customer.map_url' => ['nullable'],
             'customer.notes' => ['nullable', 'string', 'max:500'],
+            // a sister shop's code, with the two numbers the customer saw: an order is never saved at another total (FamilyOffers::confirm)
+            'family' => ['sometimes', 'array'],
+            'family.token' => ['required_with:family', 'string', 'max:400'],
+            'family.items_total' => ['required_with:family', 'integer', 'min:0'],
+            'family.discount' => ['required_with:family', 'integer', 'min:0'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*' => ['array'],
             'items.*.kind' => ['required', Rule::in(['product', 'custom'])],

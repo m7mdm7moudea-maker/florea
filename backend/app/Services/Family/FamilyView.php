@@ -96,7 +96,7 @@ class FamilyView
             && CarbonImmutable::parse($item['product_refreshed_at'])->gte(CarbonImmutable::now()->subHours((int) config('family.max_age_hours')));
     }
 
-    /** `ok` false: the part is named but has no price, and the set has no sum. This store's own part takes today's price from its own catalog. */
+    /** `ok` false: the part is named but has no price, and the set has no sum (nor has a set with a price on request: ok, price null). This store's own part takes today's price from its own catalog. */
     private function part(array $p, array $own): array
     {
         if ($p['shop'] === FamilyShops::me()) {

@@ -4,10 +4,13 @@ namespace App\Services;
 
 use App\Models\Customer;
 use App\Models\Order;
+use App\Services\Family\FamilyOffers;
 use App\Support\Phone;
 
 class OrderTracker
 {
+    public function __construct(private FamilyOffers $family) {}
+
     /** Public order summary for code + phone. Never includes phone, address, full name, notes or unit prices. */
     public function find(string $code, string $phone): ?array
     {
@@ -27,7 +30,10 @@ class OrderTracker
 
         $parts = preg_split('/\s+/u', trim($order->customer_name)) ?: [];
 
-        return $this->summary($order) + [
+        // codes for the sister shops are shown here only: this answer needs the order's code and its mobile
+        $codes = $this->family->codesOf($order);
+
+        return $this->summary($order) + ($codes ? ['family' => $codes] : []) + [
             'first_name' => $parts[0] ?? '',
             'events' => $order->events->map(fn ($e) => [
                 'status' => $e->status->value,

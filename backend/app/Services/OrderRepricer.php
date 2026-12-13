@@ -23,19 +23,21 @@ class OrderRepricer
             $pending = $fresh->items()->whereNull('unit_price')->exists();
             $itemsTotal = (int) $fresh->items_total;
 
-            if (! $pending && (int) $fresh->discount > $itemsTotal + (int) $fresh->shipping_fee) {
+            if (! $pending && (int) $fresh->discount + (int) $fresh->family_discount > $itemsTotal + (int) $fresh->shipping_fee) {
                 throw ValidationException::withMessages(['discount' => 'الخصم أكبر من إجمالي الطلب.']);
             }
 
             $update = ['price_pending' => $pending];
             // Only the "unknown price" -> "known price" flip fills the deposit; an edited deposit is never overwritten.
+            // The deposit is worked out after the family-of-shops discount, as it was when the order was placed.
             $percent = (int) Setting::current()->deposit_percent;
+            $family = (int) $fresh->family_discount;
             if ($fresh->price_pending && ! $pending && (int) $fresh->deposit_due === 0) {
-                $update['deposit_due'] = Money::deposit($itemsTotal, $percent);
+                $update['deposit_due'] = Money::deposit($itemsTotal - $family, $percent);
             } elseif ($oldItemsTotal !== null && $oldItemsTotal !== $itemsTotal
-                && (int) $fresh->deposit_due === Money::deposit($oldItemsTotal, $percent)) {
+                && (int) $fresh->deposit_due === Money::deposit($oldItemsTotal - $family, $percent)) {
                 // Deposit was never hand-edited (it equals the rule for the old prices): follow the new prices.
-                $update['deposit_due'] = Money::deposit($itemsTotal, $percent);
+                $update['deposit_due'] = Money::deposit($itemsTotal - $family, $percent);
             }
             $before = (int) $fresh->deposit_due;
             $fresh->update($update);

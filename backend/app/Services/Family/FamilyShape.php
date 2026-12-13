@@ -65,7 +65,9 @@ class FamilyShape
         if (! FamilyShops::owns($shop, $url['ar'] ?? null) || ! FamilyShops::owns($shop, $en) || ! FamilyShops::owns($shop, $p['image'] ?? null)) {
             return null;
         }
-        if (! self::money($p['price'] ?? null)) {
+        // null is a price too: "on request" (some of Sumu's pieces)
+        $price = $p['price'] ?? null;
+        if (! array_key_exists('price', $p) || ($price !== null && ! self::money($price))) {
             return null;
         }
         $old = $p['old_price'] ?? null;
@@ -75,8 +77,8 @@ class FamilyShape
             'title' => $title,
             'url' => ['ar' => $url['ar'], 'en' => $en],
             'image' => $p['image'],
-            'price' => $p['price'],
-            'old_price' => self::money($old) && $old > $p['price'] ? $old : null,
+            'price' => $price,
+            'old_price' => $price !== null && self::money($old) && $old > $price ? $old : null,
             'currency' => 'EGP',
             'available' => ($p['available'] ?? null) === true,
             'category' => ['id' => self::id($p['category']['id'] ?? null) ? (string) $p['category']['id'] : '', 'title' => self::text($p['category']['title'] ?? null) ?? ['ar' => '', 'en' => '']],
@@ -152,7 +154,7 @@ class FamilyShape
     {
         $terms = self::terms($o);
         if (! self::datesOk($o) || ! is_int($o['id'] ?? null) || $terms === null || ! FamilyShops::known($o['redeem_shop'] ?? null) || ! in_array($o['issue_on'] ?? null, ['placed', 'delivered'], true)
-            || ! is_int($o['source_min_spend'] ?? null) || ! is_int($o['token_ttl_days'] ?? null) || $o['token_ttl_days'] < 1) {
+            || ! self::money($o['source_min_spend'] ?? null) || ! is_int($o['token_ttl_days'] ?? null) || $o['token_ttl_days'] < 1) {
             return null;
         }
 

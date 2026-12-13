@@ -6,10 +6,13 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\User;
+use App\Services\Family\FamilyOffers;
 use Illuminate\Support\Facades\DB;
 
 class OrderStatusChanger
 {
+    public function __construct(private FamilyOffers $family) {}
+
     /** Any status may be set (including going back); every real change is logged. */
     public function change(Order $order, OrderStatus $to, ?User $by, ?string $note = null): void
     {
@@ -26,5 +29,7 @@ class OrderStatusChanger
             $order->status = $to;
             $order->syncOriginalAttribute('status');
         });
+        // a confirmed order may earn its customer a code for a sister shop; a failure there never undoes the status
+        rescue(fn () => $this->family->issue($order->id, 'delivered'));
     }
 }

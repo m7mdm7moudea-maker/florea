@@ -40,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay((int) config('florea.uploads.global_per_day'))->by('uploads-global'),
         ]);
         RateLimiter::for('track', fn (Request $r) => Limit::perMinute(10)->by('track:'.$r->ip()));
+        // codes are 256-bit signatures, so this is not about guessing: it keeps the check from being used as a free load
+        RateLimiter::for('family-code', fn (Request $r) => [Limit::perMinute(20)->by('family-code-m:'.$r->ip()), Limit::perDay(300)->by('family-code-d:'.$r->ip())]);
         // the hub reads every shop's feed from one address, for the dashboards' product search
         RateLimiter::for('family-feed', fn (Request $r) => Limit::perMinute(120)->by('family-feed:'.$r->ip()));
         // store accounts: password guessing is slowed per address and per mobile (whatever address it comes from)

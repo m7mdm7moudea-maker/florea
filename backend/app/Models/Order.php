@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -42,6 +43,12 @@ class Order extends Model
         return $this->hasMany(OrderEvent::class);
     }
 
+    /** The code of a sister shop used on this order (docs/FAMILY.md), if any. */
+    public function familyRedemption(): HasOne
+    {
+        return $this->hasOne(FamilyRedemption::class);
+    }
+
     /** Adds items_total and paid as subqueries (money is never stored). */
     public function scopeWithMoney(Builder $query): void
     {
@@ -59,7 +66,7 @@ class Order extends Model
 
     public function total(): int
     {
-        return (int) ($this->items_total ?? 0) + (int) $this->shipping_fee - (int) $this->discount;
+        return (int) ($this->items_total ?? 0) + (int) $this->shipping_fee - (int) $this->discount - (int) $this->family_discount;
     }
 
     public function balance(): int

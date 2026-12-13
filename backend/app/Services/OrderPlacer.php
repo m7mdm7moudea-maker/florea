@@ -12,6 +12,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Family\FamilyOffers;
 use App\Support\DueDate;
 use App\Support\MapLink;
 use App\Support\Money;
@@ -25,13 +26,15 @@ use Illuminate\Validation\ValidationException;
 
 class OrderPlacer
 {
+    public function __construct(private FamilyOffers $family) {}
+
     public const PHOTO_PATTERN = '#^pending/[A-Za-z0-9]{40}\.(jpg|jpeg|png|webp)$#';
 
     /**
      * One data shape for the public API and the admin form (admin passes $by and may add
      * customer.address, shipping_fee, discount and item unit_price).
      *
-     * @param array{client_ref?:?string, customer:array, items:array, shipping_fee?:int, discount?:int} $data
+     * @param array{client_ref?:?string, customer:array, items:array, shipping_fee?:int, discount?:int, family?:array{token:string, items_total:int, discount:int}} $data
      */
     public function place(array $data, OrderSource $source, ?User $by = null, ?Customer $customer = null): Order
     {
@@ -46,6 +49,10 @@ class OrderPlacer
             // A concurrent retry with the same client_ref won the race: hand back its order.
             if ($ref !== null && ($existing = Order::where('client_ref', $ref)->first())) {
                 return $existing;
+            }
+            // the code's unique pair: another order used it a moment ago. Nothing was saved
+            if (isset($data['family'])) {
+                throw FamilyOffers::refused();
             }
             throw $e;
         }
@@ -103,6 +110,10 @@ class OrderPlacer
             throw ValidationException::withMessages(['discount' => 'الخصم أكبر من إجمالي الطلب.']);
         }
 
+        // checked again here, inside the transaction that saves the order: what was shown in the bag may be gone by now
+        $benefit = ! $isAdmin && isset($data['family']) ? $this->family->confirm($data['family'], $itemsTotal) : null;
+        $familyDiscount = $benefit['amount'] ?? 0;
+
         $wanted = ! empty($customer['wanted_date']) ? CarbonImmutable::parse($customer['wanted_date']) : null;
         $due = DueDate::compute($wanted, $maxLead, Today::date());
 
@@ -121,7 +132,8 @@ class OrderPlacer
             'rush' => $due['rush'],
             'shipping_fee' => $shipping,
             'discount' => $discount,
-            'deposit_due' => Money::deposit($itemsTotal, (int) $settings->deposit_percent),
+            'family_discount' => $familyDiscount,
+            'deposit_due' => Money::deposit($itemsTotal - $familyDiscount, (int) $settings->deposit_percent),
             'price_pending' => $pending,
             'notes' => $customer['notes'] ?? null,
         ]);
@@ -129,6 +141,10 @@ class OrderPlacer
 
         foreach ($rows as $row) {
             $order->items()->create($row);
+        }
+
+        if ($benefit !== null) {
+            $this->family->redeem($benefit, $order);
         }
 
         $this->event($order, $isAdmin ? 'اتسجّل من اللوحة' : 'طلب من الموقع', $by);

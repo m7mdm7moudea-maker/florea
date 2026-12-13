@@ -15,6 +15,7 @@ Route::middleware('throttle:120,1')->group(function () {
     // RefreshFamily pulls the family-of-shops copy behind the response, when it is due (the host has no scheduler)
     Route::get('/catalog', [CatalogController::class, 'show'])->middleware(RefreshFamily::class);
     Route::get('/family', [FamilyController::class, 'show'])->middleware(RefreshFamily::class);
+    Route::post('/family/quote', [FamilyController::class, 'quote'])->middleware('throttle:family-code');
 });
 
 Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:orders');
