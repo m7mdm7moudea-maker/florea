@@ -51,7 +51,13 @@ AddDefaultCharset UTF-8
     Header set Cache-Control "no-cache"
     Header set Cache-Control "public, max-age=31536000, immutable" env=VERSIONED
   </FilesMatch>
-  <FilesMatch "\.(html|json|xml|txt)$">
+  # pages, and products/theme.js that the home page waits for: one minute without asking the server, then the copy at hand
+  # opens at once while a fresh one is fetched behind it. A deploy or a dashboard change shows within a visit;
+  # the prices a visitor sees come from the API either way
+  <FilesMatch "\.html$|^theme\.js$">
+    Header set Cache-Control "public, max-age=60, stale-while-revalidate=600" env=!VERSIONED
+  </FilesMatch>
+  <FilesMatch "\.(json|xml|txt)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
