@@ -1,0 +1,73 @@
+// node --test tests/offer.test.mjs
+// The first-visit popup (assets/js/offer.js). The rule it keeps: an offer shown in the popup is a price the bag charges,
+// so every line of the "list" style comes from a product that carries a real discount, never from free text.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = readFileSync(resolve(ROOT, 'assets/js/offer.js'), 'utf8');
+const products = () => [
+  { id: 'set', ar: 'بوكيه ومعاه حرفها', en: 'Bouquet with her letter', price: 580, old: 630 },
+  { id: 'tulip', ar: 'بوكيه توليب', en: 'Tulip bouquet', price: 590, old: null },
+  { id: 'rose', ar: 'بوكيه ورد', en: 'Rose bouquet', price: 500, old: 650 },
+];
+
+/* runs offer.js and its delayed show(); returns the dialog it opened, or null */
+function run(popup, { lang = 'ar', list = products() } = {}) {
+  const store = {}, timers = [], shown = [];
+  const dialog = () => ({ className: '', innerHTML: '', setAttribute() {}, addEventListener() {}, close() {}, remove() {},
+    querySelector: () => ({}), showModal() { shown.push(this); } });
+  const document = { hidden: false, body: { dataset: {}, classList: { contains: () => false }, append() {} }, activeElement: null,
+    querySelector: () => null, createElement: dialog };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const FL = { catalog: { settings: { popup }, products: list }, L: () => lang, esc, num: n => String(n), pName: p => p[lang], u: () => ({ close: 'x' }),
+    productUrl: id => `products/${id}.html`, home: l => l, BRAND: { ar: 'فلوريا', en: 'Floréa' }, imgsOf: () => ['a.webp'], altOf: () => '' };
+  const window = { FL, HTMLDialogElement: function () {}, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } } };
+  new Function('window', 'document', 'location', 'setTimeout', 'URLSearchParams', SRC)(window, document, { search: '' }, fn => timers.push(fn), URLSearchParams);
+  timers.shift()();
+  return shown[0] || null;
+}
+const listPopup = over => Object.assign({ on: true, style: 'list', product: 'set', title: { ar: 'وايت فرايداي', en: 'White Friday' }, items: ['set', 'rose'], cta: { ar: '', en: '' }, link: '', start: null, end: null, version: 'v1' }, over);
+
+test('each list line is a discounted product with its own two prices and a link to it', () => {
+  const d = run(listPopup());
+  assert.ok(d);
+  assert.equal((d.innerHTML.match(/<li>/g) || []).length, 2);
+  assert.match(d.innerHTML, /href="products\/set\.html"><b>بوكيه ومعاه حرفها<\/b><span>580 ج بدل 630<\/span>/);
+  assert.match(d.innerHTML, /href="products\/rose\.html"><b>بوكيه ورد<\/b><span>500 ج بدل 650<\/span>/);
+  assert.match(run(listPopup(), { lang: 'en' }).innerHTML, /<b>Rose bouquet<\/b><span>EGP 500 instead of 650<\/span>/);
+});
+
+test('a product whose offer ended, or that is no longer in the catalog, drops out of the list', () => {
+  const d = run(listPopup({ items: ['set', 'tulip', 'gone'] }));
+  assert.equal((d.innerHTML.match(/<li>/g) || []).length, 1);
+  assert.doesNotMatch(d.innerHTML, /توليب/);
+});
+
+test('no real offer left, no popup', () => {
+  assert.equal(run(listPopup({ items: ['tulip'] })), null);
+  assert.equal(run(listPopup({ items: [] })), null);
+  const ended = products().map(p => ({ ...p, old: null }));
+  assert.equal(run(listPopup(), { list: ended }), null);
+});
+
+test('free text written into the setting is never shown', () => {
+  const d = run(listPopup({ lines: { ar: ['كل حاجة بنص التمن'], en: [] } }));
+  assert.doesNotMatch(d.innerHTML, /بنص التمن/);
+  assert.equal(run(listPopup({ items: [], lines: { ar: ['خصم ٥٠٪'], en: [] } })), null);
+});
+
+test('switched off in the dashboard, or outside its days: nothing is shown, in either style', () => {
+  assert.equal(run(listPopup({ on: false })), null);
+  assert.equal(run({ on: false, style: 'photo', product: 'set', version: 'v' }), null);
+  assert.equal(run(listPopup({ end: '2020-01-01' })), null);
+  assert.equal(run(listPopup({ start: '2999-01-01' })), null);
+});
+
+test('the photo style shows the product only while it has an old price', () => {
+  assert.match(run({ on: true, style: 'photo', product: 'rose', version: 'v' }).innerHTML, /بـ500 جنيه بدل 650/);
+  assert.equal(run({ on: true, style: 'photo', product: 'tulip', version: 'v' }), null);
+});

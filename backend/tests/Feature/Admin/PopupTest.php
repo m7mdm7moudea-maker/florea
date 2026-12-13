@@ -26,8 +26,7 @@ class PopupTest extends TestCase
         return array_merge([
             'on' => '1', 'style' => 'list', 'product' => 'set-rose-letter',
             'title_ar' => 'وايت فرايداي 🤍', 'title_en' => 'White Friday 🤍',
-            'lines_ar' => "بوكيه وميدالية حرف بـ٥٨٠ بدل ٦٣٠\n\n  شحن على حسب المحافظة  \n",
-            'lines_en' => "Bouquet and letter keyring, EGP 580 instead of 630\n",
+            'items' => ['set-rose-letter'],
             'cta_ar' => 'شوف العروض', 'cta_en' => 'See the offers', 'link' => '#shop',
             'start' => '2026-12-01', 'end' => '2026-12-31',
         ], $over);
@@ -76,7 +75,9 @@ class PopupTest extends TestCase
     public function test_admin_saves_a_list_popup_and_the_store_reads_it(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->get('/admin/popup')->assertOk()->assertSee('نافذة العروض')->assertSee('كل سطر لازم يطابق سعر أو عرض حقيقي');
+        $this->get('/admin/popup')->assertOk()->assertSee('نافذة العروض')->assertSee('كل سطر في القائمة منتج عليه خصم فعلًا')
+            ->assertSee('name="items[]" value="set-rose-letter"', false)->assertDontSee('name="items[]" value="bouquet-tulip"', false)
+            ->assertDontSee('lines_ar');
         $before = $this->popup()['version'];
 
         $this->put('/admin/popup', $this->form())->assertRedirect('/admin/popup');
@@ -84,13 +85,50 @@ class PopupTest extends TestCase
         $p = $this->popup();
         $this->assertSame('list', $p['style']);
         $this->assertSame('وايت فرايداي 🤍', $p['title']['ar']);
-        $this->assertSame(['بوكيه وميدالية حرف بـ٥٨٠ بدل ٦٣٠', 'شحن على حسب المحافظة'], $p['lines']['ar']);
+        $this->assertSame(['set-rose-letter'], $p['items']);
+        $this->assertArrayNotHasKey('lines', $p); // no free text: the store writes each line from the product
         $this->assertSame(['#shop', '2026-12-01', '2026-12-31'], [$p['link'], $p['start'], $p['end']]);
         $this->assertNotSame($before, $p['version']);
-        $this->assertSame(580, Product::find('set-rose-letter')->price); // the lines are words: no price changed
 
         $this->put('/admin/popup', $this->form())->assertRedirect();
         $this->assertSame($p['version'], $this->popup()['version']); // same content, same version: not shown again
+    }
+
+    /** The rule: an offer written in the popup is one the bag applies. A list line is a product with a real discount, or it is refused. */
+    public function test_a_list_line_is_always_a_price_the_order_charges(): void
+    {
+        $this->actingAs(User::factory()->create());
+        // no discount on the product: it cannot be offered
+        $this->put('/admin/popup', $this->form(['items' => ['bouquet-tulip']]))->assertSessionHasErrors('items');
+        $this->put('/admin/popup', $this->form(['items' => ['set-rose-letter', 'bouquet-tulip']]))->assertSessionHasErrors('items');
+        $this->put('/admin/popup', $this->form(['items' => ['nope']]))->assertSessionHasErrors('items');
+        $this->assertSame('photo', $this->popup()['style']);
+
+        // a real discount made in «المنتجات» can be offered, and the order charges the price the line shows
+        Product::find('bouquet-tulip')->update(['price' => 500, 'old_price' => 590]);
+        $this->put('/admin/popup', $this->form(['items' => ['set-rose-letter', 'bouquet-tulip']]))->assertSessionHasNoErrors();
+        $catalog = $this->getJson('/api/catalog')->json();
+        $this->assertSame(['set-rose-letter', 'bouquet-tulip'], $catalog['settings']['popup']['items']);
+        foreach ($catalog['settings']['popup']['items'] as $id) {
+            $line = collect($catalog['products'])->firstWhere('id', $id);
+            $this->assertGreaterThan($line['price'], $line['old']);
+        }
+        $this->assertSame(580, $this->order()->items()->first()->unit_price);
+
+        // the offer ends on the product: the catalog has no old price for it any more, so offer.js drops the line
+        Product::find('bouquet-tulip')->update(['price' => 590, 'old_price' => null]);
+        $this->assertNull(collect($this->getJson('/api/catalog')->json('products'))->firstWhere('id', 'bouquet-tulip')['old']);
+        // a hidden product is not offered either
+        Product::find('set-rose-letter')->update(['visible' => false]);
+        $this->put('/admin/popup', $this->form())->assertSessionHasErrors('items');
+    }
+
+    public function test_free_text_lines_from_an_older_setting_are_dropped(): void
+    {
+        Setting::current()->update(['popup' => ['on' => true, 'style' => 'list', 'title' => ['ar' => 'عروض', 'en' => ''], 'lines' => ['ar' => ['كل حاجة بنص التمن'], 'en' => []]]]);
+        $p = $this->popup();
+        $this->assertArrayNotHasKey('lines', $p);
+        $this->assertSame([], $p['items']); // nothing to list: offer.js shows no popup
     }
 
     public function test_the_popup_can_be_switched_off(): void
@@ -106,9 +144,8 @@ class PopupTest extends TestCase
         $this->actingAs(User::factory()->create());
         $bad = [
             ['title_ar' => ''],
-            ['lines_ar' => ''],
-            ['lines_ar' => implode("\n", range(1, 7))],
-            ['lines_ar' => str_repeat('ا', 121)],
+            ['items' => []],
+            ['items' => ['set-rose-letter', 'a', 'b', 'c', 'd', 'e', 'f']],
             ['link' => 'javascript:alert(1)'],
             ['link' => '//evil.example'],
             ['link' => 'http://example.com'],

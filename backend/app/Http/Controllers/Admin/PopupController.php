@@ -27,15 +27,15 @@ class PopupController extends Controller
 
     public function update(Request $request)
     {
-        $split = fn ($v) => array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $v)), fn ($l) => $l !== ''));
-        $linesAr = $split($request->input('lines_ar'));
-        $linesEn = $split($request->input('lines_en'));
+        $items = array_values(array_unique(array_filter((array) $request->input('items', []), 'is_string')));
         $on = $request->boolean('on');
         $style = $request->input('style');
 
         $validator = Validator::make($request->all(), [
             'style' => ['required', Rule::in(Popup::STYLES)],
             'product' => ['nullable', 'string', Rule::exists('products', 'id')],
+            'items' => ['nullable', 'array'],
+            'items.*' => ['string'],
             'title_ar' => ['nullable', 'string', 'max:80'],
             'title_en' => ['nullable', 'string', 'max:80'],
             'cta_ar' => ['nullable', 'string', 'max:40'],
@@ -50,24 +50,23 @@ class PopupController extends Controller
             'date_format' => 'اكتب التاريخ صح.',
             'max' => 'الكلام أطول من المسموح.',
         ]);
-        $validator->after(function ($v) use ($request, $on, $style, $linesAr, $linesEn) {
+        $validator->after(function ($v) use ($request, $on, $style, $items) {
             if ($style === 'list') {
                 if ($on && trim((string) $request->input('title_ar')) === '') {
                     $v->errors()->add('title_ar', 'اكتب عنوان النافذة بالعربي.');
                 }
-                if ($on && $linesAr === []) {
-                    $v->errors()->add('lines_ar', 'اكتب سطر واحد على الأقل.');
+                // every line is a product with a real discount: the bag and the order charge exactly what the list says
+                $real = Product::query()->whereIn('id', $items)->where('visible', true)->whereNotNull('old_price')->whereColumn('old_price', '>', 'price')->count();
+                if (count($items) > Popup::MAX_ITEMS) {
+                    $v->errors()->add('items', 'اختار لحد '.Popup::MAX_ITEMS.' عروض بس.');
+                } elseif ($real !== count($items)) {
+                    $v->errors()->add('items', 'فيه منتج من اللي اخترتهم مش ظاهر أو مفيش عليه خصم. اعمل الخصم من «المنتجات» الأول.');
+                } elseif ($on && $items === []) {
+                    $v->errors()->add('items', 'اختار عرض واحد على الأقل. العرض هو منتج ظاهر وليه «سعر قديم» أكبر من سعره.');
                 }
             }
             if ($style === 'photo' && $on && ! $request->filled('product')) {
                 $v->errors()->add('product', 'اختار المنتج اللي هيظهر في النافذة.');
-            }
-            foreach (['lines_ar' => $linesAr, 'lines_en' => $linesEn] as $key => $lines) {
-                if (count($lines) > Popup::MAX_LINES) {
-                    $v->errors()->add($key, 'من سطر لـ '.Popup::MAX_LINES.' سطور بس.');
-                } elseif ($lines && max(array_map('mb_strlen', $lines)) > 120) {
-                    $v->errors()->add($key, 'فيه سطر أطول من 120 حرف.');
-                }
             }
             if (! Popup::linkOk(trim((string) $request->input('link')))) {
                 $v->errors()->add('link', 'اللينك لازم يبدأ بـ https:// أو يكون صفحة من المتجر تبدأ بـ / أو #.');
@@ -84,7 +83,7 @@ class PopupController extends Controller
             'style' => $data['style'],
             'product' => $data['product'] ?? $current['product'],
             'title' => ['ar' => trim((string) ($data['title_ar'] ?? '')), 'en' => trim((string) ($data['title_en'] ?? ''))],
-            'lines' => ['ar' => $linesAr, 'en' => $linesEn],
+            'items' => $data['style'] === 'list' ? $items : $current['items'],
             'cta' => ['ar' => trim((string) ($data['cta_ar'] ?? '')), 'en' => trim((string) ($data['cta_en'] ?? ''))],
             'link' => trim((string) ($data['link'] ?? '')),
             'start' => $data['start'] ?? null,

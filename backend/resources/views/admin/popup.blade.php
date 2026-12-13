@@ -17,7 +17,7 @@
       <h2 id="g-style" style="margin-bottom:12px">شكل النافذة</h2>
       <div class="opts" role="radiogroup" aria-labelledby="g-style">
         <label class="opt"><input type="radio" name="style" value="photo" @checked($style === 'photo')><span>صورة منتج<small>صورة المنتج وسعره قبل وبعد الخصم، من صفحة المنتج نفسه</small></span></label>
-        <label class="opt"><input type="radio" name="style" value="list" @checked($style === 'list')><span>قائمة عروض<small>عنوان، ومن سطر لـ ٦ سطور بتكتبهم إنت</small></span></label>
+        <label class="opt"><input type="radio" name="style" value="list" @checked($style === 'list')><span>قائمة عروض<small>عنوان، ومن عرض لـ ٦ عروض تختارهم من المنتجات اللي عليها خصم</small></span></label>
       </div>
       {!! $err('style') !!}
     </div>
@@ -41,16 +41,21 @@
 
   <div class="card stack">
     <h2>لو اخترت «قائمة عروض»</h2>
-    <p class="flash flash--err" role="note" style="margin:0">كل سطر لازم يطابق سعر أو عرض حقيقي في المتجر. السطور دي كلام بس، ومش بتغيّر أي سعر. الخصم الحقيقي بيتعمل من «المنتجات ← المنتج ← السعر والسعر القديم»، والباكدج (زي البوكيه مع الميدالية) بيتعمل منتج لوحده بسعره.</p>
+    <p class="hint" role="note" style="margin:0">كل سطر في القائمة منتج عليه خصم فعلًا، والمتجر بيكتب السطر لوحده من المنتج: اسمه وسعره والسعر القديم. يعني اللي مكتوب في النافذة هو نفس اللي الشنطة والطلب بيحسبوه. لو وقّفت الخصم من «المنتجات» السطر بيختفي لوحده. الباكدج (زي البوكيه مع الميدالية) بيتعمل منتج لوحده بسعره وسعره القديم.</p>
     <div class="row row--2">
       <div class="field"><label for="title_ar">العنوان بالعربي</label><input type="text" id="title_ar" name="title_ar" value="{{ $v('title_ar', $p['title']['ar']) }}" maxlength="80" placeholder="وايت فرايداي 🤍">{!! $err('title_ar') !!}</div>
       <div class="field"><label for="title_en">العنوان بالإنجليزي</label><input type="text" id="title_en" name="title_en" value="{{ $v('title_en', $p['title']['en']) }}" maxlength="80" dir="ltr" placeholder="White Friday 🤍">{!! $err('title_en') !!}</div>
     </div>
-    <div class="row row--2">
-      <div class="field"><label for="lines_ar">السطور بالعربي</label><textarea id="lines_ar" name="lines_ar" rows="6">{{ old('lines_ar', implode("\n", $p['lines']['ar'])) }}</textarea><p class="hint">سطر لكل عرض، من ١ لـ ٦، وكل سطر لحد ١٢٠ حرف.</p>{!! $err('lines_ar') !!}</div>
-      <div class="field"><label for="lines_en">السطور بالإنجليزي</label><textarea id="lines_en" name="lines_en" rows="6" dir="ltr">{{ old('lines_en', implode("\n", $p['lines']['en'])) }}</textarea><p class="hint">لو سبتها فاضية، الصفحة الإنجليزي هتعرض السطور العربي.</p>{!! $err('lines_en') !!}</div>
+    <div class="field"><span class="label" id="g-items">العروض اللي تظهر (لحد {{ \App\Support\Popup::MAX_ITEMS }})</span>
+      @php $picked = (array) old('items', $p['items']); @endphp
+      @forelse ($offers as $x)
+        <label class="check"><input type="checkbox" name="items[]" value="{{ $x->id }}" @checked(in_array($x->id, $picked, true))><span>{{ $x->name_ar }} — {{ $x->price }} ج بدل {{ $x->old_price }}</span></label>
+      @empty
+        <p class="flash flash--err" role="note" style="margin:0">مفيش منتج عليه خصم دلوقتي، فمفيش عروض تتحط في القائمة. افتح «المنتجات»، واكتب للمنتج «سعر قديم» أكبر من سعره، وارجع هنا.</p>
+      @endforelse
+      {!! $err('items') !!}
     </div>
-    <p class="hint">في «صورة منتج» العنوان والسطور والزرار دول مش بيظهروا: النافذة بتاخد اسم المنتج وصورته وسعره من صفحته. ومتتمسحش، فتقدر ترجع لها بعدين.</p>
+    <p class="hint">في «صورة منتج» العنوان والعروض والزرار دول مش بيظهروا: النافذة بتاخد اسم المنتج وصورته وسعره من صفحته. ومتتمسحش، فتقدر ترجع لها بعدين.</p>
   </div>
 
   <div class="card stack">
@@ -73,6 +78,6 @@
   </div>
 
   <button type="submit" class="btn btn--primary btn--block">احفظ النافذة</button>
-  <p class="hint muted">التغيير بيوصل المتجر خلال دقيقة. أي تعديل في الكلام بيخلّي النافذة تظهر تاني للي قفلها قبل كده.</p>
+  <p class="hint muted">التغيير بيوصل المتجر خلال دقيقة. أي تعديل في النافذة بيخلّي النافذة تظهر تاني للي قفلها قبل كده.</p>
 </form>
 @endsection

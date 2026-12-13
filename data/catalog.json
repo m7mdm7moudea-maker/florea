@@ -50,10 +50,7 @@
         "ar": "",
         "en": ""
       },
-      "lines": {
-        "ar": [],
-        "en": []
-      },
+      "items": [],
       "cta": {
         "ar": "",
         "en": ""
@@ -61,7 +58,7 @@
       "link": "",
       "start": null,
       "end": null,
-      "version": "4f4b165fcc"
+      "version": "f5daa71174"
     }
   },
   "categories": [
