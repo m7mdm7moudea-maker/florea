@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderPhotoController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('theme', [ThemeController::class, 'edit'])->name('theme');
     Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
+    Route::get('popup', [PopupController::class, 'edit'])->name('popup');
+    Route::put('popup', [PopupController::class, 'update'])->name('popup.update');
     Route::get('catalog-backup', BackupController::class)->name('backup');
     Route::post('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
     Route::post('products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');

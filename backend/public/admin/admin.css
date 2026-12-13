@@ -98,7 +98,7 @@ img{max-width:100%;display:block}
 .field{display:grid;gap:6px;margin-bottom:16px}
 .field>label,.field>.label{font-weight:600;color:var(--plum)}
 .field .hint{font-size:14px;color:var(--muted);margin:0}
-.field input[type=text],.field input[type=number],.field input[type=email],.field input[type=password],.field input[type=tel],.field input[type=url],.field input[type=search],.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--ctl);border-radius:var(--r-sm);background:var(--paper);transition:border-color .2s,box-shadow .2s}
+.field input[type=text],.field input[type=number],.field input[type=email],.field input[type=password],.field input[type=tel],.field input[type=url],.field input[type=search],.field input[type=date],.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--ctl);border-radius:var(--r-sm);background:var(--paper);transition:border-color .2s,box-shadow .2s}
 .field textarea{min-height:110px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(112,77,134,.22)}
 .field [aria-invalid="true"]{border-color:var(--error)}

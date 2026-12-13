@@ -1,33 +1,78 @@
-/* The first popup: one set with its price, shown once a week. The set is an ordinary product, so its price, its old price and
-   whether it shows at all come from the dashboard: hide the product and the popup goes with it. Not loaded on the tracking page. */
+/* The first-visit popup, set from the dashboard («المزيد ← نافذة العروض», catalog settings.popup, backend App\Support\Popup):
+   - "photo" (the default, and the popup the store had before the setting existed): one product with its photo, its price and its
+     old price, read from the product itself, so the bag charges exactly what the popup says. Hide the product, or take its old
+     price away, and the popup goes with it. Shown at most once a week, and again when the dashboard changes it.
+   - "list": the logo, a title and 1 to 6 lines the admin writes, with an optional button. Shown once per version.
+   on:false, or a day outside start/end, shows nothing. The static catalog (no popup setting) behaves like the default.
+   Not loaded on the tracking page. */
 (() => {
-  const FL = window.FL, ID = "set-rose-letter", KEY = "fl-offer", WEEK = 7 * 864e5, WAIT = 9000;
+  const FL = window.FL, KEY = "fl-offer", SEEN = "fl-offer-seen", WEEK = 7 * 864e5, WAIT = 9000;
+  const DEFAULTS = { on: true, style: "photo", product: "set-rose-letter", title: { ar: "", en: "" }, lines: { ar: [], en: [] }, cta: { ar: "", en: "" }, link: "", start: null, end: null, version: "" };
   const T = {
-    ar: { title: "بوكيه ومعاه حرفها", text: (p, o) => `بوكيه وسط وميدالية بأول حرف من اسمها بـ${p} جنيه بدل ${o}.`, cta: "شوف الباكدج" },
-    en: { title: "A bouquet with her letter", text: (p, o) => `A medium bouquet and a keyring with the first letter of her name, EGP ${p} instead of EGP ${o}.`, cta: "See the set" }
+    ar: { title: "بوكيه ومعاه حرفها", text: (p, o) => `بوكيه وسط وميدالية بأول حرف من اسمها بـ${p} جنيه بدل ${o}.`, cta: "شوف الباكدج", text2: (p, o) => `بـ${p} جنيه بدل ${o}.`, see: "شوفه" },
+    en: { title: "A bouquet with her letter", text: (p, o) => `A medium bouquet and a keyring with the first letter of her name, EGP ${p} instead of EGP ${o}.`, cta: "See the set", text2: (p, o) => `EGP ${p} instead of EGP ${o}.`, see: "See it" }
   };
+  const get = k => { try { return window.localStorage.getItem(k); } catch { return null; } };
+  const put = (k, v) => { try { window.localStorage.setItem(k, v); } catch { /* seen() already said no */ } };
+  const popup = () => Object.assign({}, DEFAULTS, (FL.catalog && FL.catalog.settings && FL.catalog.settings.popup) || {});
   /* private mode or blocked storage: no memory of the last time, so stay quiet instead of showing it on every page */
-  const seen = () => { try { return Date.now() - (+window.localStorage.getItem(KEY) || 0) < WEEK; } catch { return true; } };
+  const seen = p => {
+    try { window.localStorage.getItem(KEY); } catch { return true; }
+    const last = get(SEEN);
+    if (p.style === "list") return last === p.version;
+    /* the photo popup keeps its weekly rhythm; a visitor from before versions existed (no SEEN yet) is not shown it again early */
+    return (last === null || last === p.version) && Date.now() - (+get(KEY) || 0) < WEEK;
+  };
+  /* "YYYY-MM-DD" of today in Cairo, compared with the dashboard's days (both inclusive) */
+  const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const inWindow = p => { const d = today(); return (!p.start || d >= p.start) && (!p.end || d <= p.end); };
   const busy = () => document.hidden || document.querySelector("dialog[open]") || document.body.classList.contains("cart-open")
     || document.querySelector("#drawer-nav.open") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+  const tr = pair => (pair && (pair[FL.L()] || pair.ar)) || "";
+  /* a page of the store (#…, ?… go through FL.home so they work from any page), or a full https address */
+  const href = link => /^[#?]/.test(link) ? FL.home(link) : link;
+  const closeBtn = () => `<button class="icon-btn offer-close" type="button" aria-label="${FL.esc(FL.u().close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+
+  function photoDialog(p, d) {
+    const prod = FL.catalog.products.find(x => x.id === p.product);
+    if (!prod || !prod.old) return false;
+    /* everything here comes from the product: its name, photo, price and old price */
+    const t = T[FL.L()], img = FL.imgsOf(prod)[0], isSet = p.product === DEFAULTS.product;
+    const title = isSet ? t.title : FL.pName(prod);
+    const text = (isSet ? t.text : t.text2)(FL.num(prod.price), FL.num(prod.old));
+    d.className = "offer";
+    d.innerHTML = `<div class="offer-ph"><img src="${img}" alt="${FL.esc(FL.altOf(prod))}" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)"></div>
+      <div class="offer-body"><h2 id="offer-title">${FL.esc(title)}</h2><p>${FL.esc(text)}</p><a class="btn btn-dark" href="${FL.productUrl(prod.id)}">${FL.esc(isSet ? t.cta : t.see)}</a></div>${closeBtn()}`;
+    return true;
+  }
+
+  function listDialog(p, d) {
+    const L = FL.L(), lines = (p.lines[L] && p.lines[L].length ? p.lines[L] : p.lines.ar) || [], title = tr(p.title), cta = tr(p.cta);
+    if (!title || !lines.length) return false;
+    d.className = "offer offer-list";
+    d.innerHTML = `<div class="ol-head"><img class="ol-logo logo-ar" src="assets/img/logo/ar.svg" width="1255" height="802" alt="${FL.esc(FL.BRAND.ar)}"><img class="ol-logo logo-en" src="assets/img/logo/en.svg" width="685" height="191" alt="${FL.esc(FL.BRAND.en)}">
+        <h2 id="offer-title">${FL.esc(title)}</h2></div>
+      <ul class="ol-lines">${lines.slice(0, 6).map(l => `<li>${FL.esc(l)}</li>`).join("")}</ul>
+      ${p.link && cta ? `<div class="ol-cta"><a class="btn btn-dark" href="${FL.esc(href(p.link))}">${FL.esc(cta)}</a></div>` : ""}${closeBtn()}`;
+    return true;
+  }
 
   function show() {
-    if (seen()) return;
+    const p = popup();
+    if (!p.on || !inWindow(p) || seen(p)) return;
     if (busy()) { setTimeout(show, 4000); return; }
-    const p = FL.catalog?.products.find(x => x.id === ID);
-    if (!p || !p.old) return;
-    const t = T[FL.L()], d = document.createElement("dialog"), img = FL.imgsOf(p)[0];
-    d.className = "offer"; d.setAttribute("aria-labelledby", "offer-title");
-    d.innerHTML = `<div class="offer-ph"><img src="${img}" alt="${FL.esc(FL.altOf(p))}" width="800" height="1000" onerror="window.FL&&FL.imgFallback(this)"></div>
-      <div class="offer-body"><h2 id="offer-title">${t.title}</h2><p>${t.text(FL.num(p.price), FL.num(p.old))}</p><a class="btn btn-dark" href="${FL.productUrl(p.id)}">${t.cta}</a></div>
-      <button class="icon-btn offer-close" type="button" aria-label="${FL.u().close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+    const here = document.body.dataset.product || new URLSearchParams(location.search).get("id");
+    if (p.style === "photo" && here === p.product) return;
+    const d = document.createElement("dialog");
+    d.setAttribute("aria-labelledby", "offer-title");
+    if (!(p.style === "list" ? listDialog(p, d) : photoDialog(p, d))) return;
     d.querySelector(".offer-close").onclick = () => d.close();
-    d.addEventListener("click", e => { if (e.target === d) d.close(); });
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ol-cta a, .offer-body a")) d.close(); });
     d.addEventListener("close", () => d.remove());
     document.body.append(d);
     d.showModal();
-    try { window.localStorage.setItem(KEY, Date.now()); } catch { /* seen() already said no */ }
+    put(KEY, String(Date.now()));
+    put(SEEN, p.version);
   }
-  const here = document.body.dataset.product || new URLSearchParams(location.search).get("id");
-  if (here !== ID && "HTMLDialogElement" in window) setTimeout(show, WAIT);
+  if ("HTMLDialogElement" in window) setTimeout(show, WAIT);
 })();

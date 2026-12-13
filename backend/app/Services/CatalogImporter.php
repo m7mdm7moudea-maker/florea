@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Popup;
 use Illuminate\Support\Facades\DB;
 
 class CatalogImporter
@@ -24,6 +25,8 @@ class CatalogImporter
                 'promo_ar' => $s['promo']['ar'] ?? '',
                 'promo_en' => $s['promo']['en'] ?? '',
                 'theme' => $theme,
+                // a catalog.json without a popup (the older backups) keeps the default one
+                'popup' => isset($s['popup']) ? Popup::normalize($s['popup']) : null,
             ];
             $setting = Setting::query()->first();
             $setting ? $setting->update($fields) : Setting::create($fields);

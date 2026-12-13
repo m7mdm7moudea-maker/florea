@@ -148,7 +148,7 @@ check('catalog-size', () => {
     const n = c.products.filter(p => p.cat === cat.id).length;
     if (n < 3) errors.push(`category ${cat.id} has ${n} products (min 3)`);
   }
-  if (c.categories.length !== 14) errors.push(`expected 14 categories, got ${c.categories.length}`);
+  if (c.categories.length !== 15) errors.push(`expected 15 categories, got ${c.categories.length}`);
   return errors;
 });
 
@@ -171,7 +171,7 @@ check('menu-shelves', () => {
 
 /* the first popup: not while tracking an order, remembers its last time, and reads its prices from the catalog */
 check('offer', () => {
-  const s = read('assets/js/offer.js'), errors = [], id = s.match(/ID = "([\w-]+)"/)[1], p = catalog().products.find(x => x.id === id);
+  const s = read('assets/js/offer.js'), errors = [], id = s.match(/product: "([\w-]+)"/)[1], p = catalog().products.find(x => x.id === id);
   if (!p || !(p.old > p.price)) errors.push(`${id} must be in the catalog with an old price`);
   if (read('track.html').includes('offer.js')) errors.push('track.html must not load offer.js');
   for (const f of ['index.html', 'product.html']) if (!read(f).includes('offer.js')) errors.push(`${f} must load offer.js`);

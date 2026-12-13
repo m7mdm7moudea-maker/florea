@@ -41,6 +41,27 @@
       "season": "none",
       "scheme": "auto",
       "hero": "calm"
+    },
+    "popup": {
+      "on": true,
+      "style": "photo",
+      "product": "set-rose-letter",
+      "title": {
+        "ar": "",
+        "en": ""
+      },
+      "lines": {
+        "ar": [],
+        "en": []
+      },
+      "cta": {
+        "ar": "",
+        "en": ""
+      },
+      "link": "",
+      "start": null,
+      "end": null,
+      "version": "4f4b165fcc"
     }
   },
   "categories": [

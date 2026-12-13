@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Popup;
 
 class CatalogExporter
 {
@@ -28,6 +29,8 @@ class CatalogExporter
                     'scheme' => $s->theme['scheme'] ?? config('florea.theme.default.scheme'),
                     'hero' => $s->theme['hero'] ?? config('florea.theme.default.hero'),
                 ],
+                // the first-visit popup (assets/js/offer.js); App\Support\Popup explains the two styles
+                'popup' => Popup::forStore($s->popup),
             ],
             'categories' => $categories->map(fn ($c) => [
                 'id' => $c->id,
