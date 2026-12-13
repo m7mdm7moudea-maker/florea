@@ -29,7 +29,8 @@
   });
   const startFamily = () => {
     if (!FL.catalog.settings.family) return;
-    const go = () => (window.requestIdleCallback || setTimeout)(() => loadFamily().then(f => f.start()).catch(() => { /* the store is whole without it */ }));
+    /* a phone that is busy with the page's motion may never be idle: no longer than a second and a half */
+    const go = () => (window.requestIdleCallback || setTimeout)(() => loadFamily().then(f => f.start()).catch(() => { /* the store is whole without it */ }), window.requestIdleCallback ? { timeout: 1500 } : 1);
     if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
   };
 

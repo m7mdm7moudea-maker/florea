@@ -599,6 +599,9 @@ check('family-looks', () => {
   return errors;
 });
 
+/* a phone busy with motion may never be idle: what waits for idle needs a limit, or the picture of /family/ stays dead */
+check('idle-has-a-limit', () => readdirSync(join(ROOT, 'assets/js')).filter(f => f.endsWith('.js')).flatMap(f => read(`assets/js/${f}`).split('\n').map((l, i) => [l, i + 1]).filter(([l]) => /requestIdleCallback/.test(l) && !/timeout: \d+/.test(l)).map(([, n]) => `${f}:${n} requestIdleCallback without a timeout`)));
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;
