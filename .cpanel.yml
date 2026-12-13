@@ -11,4 +11,5 @@ deployment:
     - cd $APP && $PHP artisan config:cache
     - cd $APP && $PHP artisan route:cache
     - cd $APP && $PHP artisan view:cache
+    - cd $APP && $PHP artisan family:sync
     - cd $APP && $PHP artisan florea:build-pages

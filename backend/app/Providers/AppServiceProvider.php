@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\Family\FamilySnapshot;
 use App\Services\StorePages;
 use App\Support\IndexNow;
 use App\Support\Phone;
@@ -20,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // one copy per request: the settings are read once, however many parts of the page ask
+        $this->app->scoped(FamilySnapshot::class);
     }
 
     /**
@@ -38,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay((int) config('florea.uploads.global_per_day'))->by('uploads-global'),
         ]);
         RateLimiter::for('track', fn (Request $r) => Limit::perMinute(10)->by('track:'.$r->ip()));
+        // the hub reads every shop's feed from one address, for the dashboards' product search
+        RateLimiter::for('family-feed', fn (Request $r) => Limit::perMinute(120)->by('family-feed:'.$r->ip()));
         // store accounts: password guessing is slowed per address and per mobile (whatever address it comes from)
         RateLimiter::for('account-login', function (Request $r) {
             $phone = is_string($r->input('phone')) ? Phone::normalize($r->input('phone')) : null;

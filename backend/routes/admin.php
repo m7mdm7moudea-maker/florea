@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\SetupController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\TodayController;
 use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\RefreshFamily;
 use Illuminate\Support\Facades\Route;
 
 // Loaded under prefix "admin" and name "admin." (bootstrap/app.php).
@@ -30,7 +31,7 @@ Route::middleware(NoIndex::class)->group(function () {
     Route::post('login', [AuthController::class, 'login'])->name('login.store');
 });
 
-Route::middleware(['auth', NoIndex::class])->group(function () {
+Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(function () {
     Route::get('more', MoreController::class)->name('more');
 
     Route::resource('products', ProductController::class)->except(['show']);
