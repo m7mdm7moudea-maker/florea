@@ -44,7 +44,8 @@
 
 ## لوحة التحكم والـ API (اتنشروا ١٢ ديسمبر ٢٠٢٦)
 
-- **العنوان:** `https://florea-admin.rafeeqbooks.com`. الصب دومين مجلده `~/florea/backend/public`، ونسخة PHP `ea-php83`، وشهادة AutoSSL.
+- **العنوان اللي بيتحفظ:** `https://florea.rafeeqbooks.com/admin` (نفس قاعدة رفيق وسمو). قاعدة في `.htaccess` الجذر بتحوّله 302 على اللوحة. لما يتشترى دومين، القاعدة بتفضل شغالة عليه.
+- **العنوان الفعلي:** `https://florea-admin.rafeeqbooks.com`. الصب دومين مجلده `~/florea/backend/public`، ونسخة PHP `ea-php83`، وشهادة AutoSSL.
 - **القاعدة:** `rafeeq63_florea`، والمستخدم بنفس الاسم، على نفس نظام `rafeeq63_rafeeq` و`rafeeq63_sumu`. الباسوورد اتولّد عشوائي جوه صفحة cPanel، واتكتب في `~/florea/backend/.env` بس. ومحدش شافه.
 - **`.env`:** على السيرفر بس، ومش في git. `florea:init-env` ولّد `APP_KEY` و`SETUP_TOKEN` في أول deploy.
 - **النشر من هنا ورايح:**

@@ -6,6 +6,9 @@ RewriteEngine On
 # https only, single host
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# the dashboard lives on its own host: /admin on the store leads there, the same address in all three stores.
+# mod_rewrite on purpose: a mod_alias Redirect would also reach backend/public and loop
+RewriteRule ^admin(?:/(.*))?$ https://florea-admin.rafeeqbooks.com/admin/$1 [R=302,L]
 # never serve repo internals if they ever get uploaded
 RewriteRule ^(\.git|docs|scripts|tests|backend|\.claude|\.superpowers)(/|$) - [R=404,L]
 RewriteRule (^|/)\.(?!well-known) - [R=404,L]

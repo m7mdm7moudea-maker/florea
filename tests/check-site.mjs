@@ -489,6 +489,8 @@ check('htaccess-blocks-backend', () => {
   return m && m[1].split('|').includes('backend') ? [] : ['root .htaccess: the 404 RewriteRule must include backend'];
 });
 
+check('admin-address', () => /^RewriteRule \^admin\(\?:\/\(\.\*\)\)\?\$ https:\/\/florea-admin\.rafeeqbooks\.com\/admin\/\$1 \[R=302,L\]/m.test(read('.htaccess')) ? [] : ['root .htaccess: /admin must lead to the dashboard host']);
+
 check('no-secrets-tracked', () => {
   const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   const errors = [];
