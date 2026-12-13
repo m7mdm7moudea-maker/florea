@@ -21,6 +21,9 @@ class DecemberProductsTest extends TestCase
     /** The six easy lamps shown again on 2026-12-13, after LATEST had hidden the category. */
     private const LAMPS_BACK = '2026_12_13_000003_show_flower_lamps_again';
 
+    /** Eight shawl bouquets, 2026-12-13: inserted on their own, nothing else is touched. */
+    private const SHAWL_BOUQUETS = '2026_12_13_000005_add_shawl_bouquets';
+
     private const MIGRATIONS = ['2026_12_12_000006_add_december_products', '2026_12_12_000007_add_world_favourites', '2026_12_12_000008_add_everyday_crochet', self::LATEST];
 
     private function runMigration(string $name): void
@@ -108,9 +111,39 @@ class DecemberProductsTest extends TestCase
         $this->assertFalse(Product::find('frame-classic')->visible);
     }
 
+    public function test_the_shawl_bouquets_join_a_running_shop_and_nothing_else_moves(): void
+    {
+        $repo = json_decode(file_get_contents(base_path('../data/catalog.json')), true);
+        Artisan::call('florea:import-catalog');
+        Product::where('id', 'like', 'shawlbq-%')->forceDelete();
+        Product::find('bouquet-tulip')->update(['price' => 999]);
+        Product::find('lamp-bud')->update(['visible' => false]);
+        Product::find('shawl-plum')->update(['sort' => Product::find('shawl-ivory')->sort - 1]); // the owner's own order
+        $new = Product::where('is_new', true)->pluck('id')->sort()->values()->all();
+
+        $this->runMigration(self::SHAWL_BOUQUETS);
+        $this->runMigration(self::SHAWL_BOUQUETS); // harmless when repeated
+
+        $this->assertSame(count($repo['products']), Product::count());
+        $this->assertSame(8, Product::where('id', 'like', 'shawlbq-%')->where('visible', true)->where('is_new', true)->count());
+        $this->assertSame(1090, (int) Product::find('shawlbq-ruby')->price);
+        $this->assertSame(999, (int) Product::find('bouquet-tulip')->price);
+        $this->assertFalse(Product::find('lamp-bud')->visible);
+        $this->assertSame($new, Product::where('is_new', true)->where('id', 'not like', 'shawlbq-%')->pluck('id')->sort()->values()->all());
+        $shawls = Product::where('category_id', 'shawls')->orderBy('sort')->orderBy('id')->pluck('id')->all();
+        $this->assertSame(collect($repo['products'])->pluck('id')->filter(fn ($id) => str_starts_with($id, 'shawlbq-'))->values()->all(), array_slice($shawls, 0, 8));
+        $this->assertSame(['shawl-plum', 'shawl-ivory'], array_slice($shawls, 8, 2));
+        $this->assertSame(Product::count(), Product::distinct()->count('sort'));
+
+        Product::find('bouquet-tulip')->update(['price' => collect($repo['products'])->firstWhere('id', 'bouquet-tulip')['price']]);
+        Product::find('lamp-bud')->update(['visible' => true]);
+        Product::find('shawl-plum')->delete();
+        $this->assertSame(collect($repo['products'])->where('id', '!=', 'shawl-plum')->values()->all(), json_decode(app(CatalogExporter::class)->toJson(), true)['products']);
+    }
+
     public function test_empty_shop_is_left_to_the_importer(): void
     {
-        foreach (self::MIGRATIONS as $name) {
+        foreach ([...self::MIGRATIONS, self::SHAWL_BOUQUETS] as $name) {
             $this->runMigration($name);
         }
         $this->assertSame(0, Product::count());
