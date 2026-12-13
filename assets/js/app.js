@@ -166,7 +166,7 @@
       + FL.catalog.categories.map(c => { const own = freshFirst(P().filter(p => p.cat === c.id)); return own.length ? tile(c.id, esc(tx(c)), own.length, ph(own[0])) : ""; }).join("");
     const n = $$("#cat-rail .cat").length;
     $("#cat-rail").style.setProperty("--cols", n > 11 ? Math.ceil(n / 2) : n);
-    $$("#cat-rail .cat").forEach(b => b.onclick = () => openShelf(b.dataset.cat));
+    $$("#cat-rail .cat").forEach(b => b.onclick = () => { openShelf(b.dataset.cat); $(".grid-head").scrollIntoView({ behavior: "smooth" }); });
   }
 
   /* ---------- shop grid ---------- */
