@@ -20,7 +20,7 @@ trait FamilyFixtures
     {
         parent::setUp();
         Http::preventStrayRequests();
-        config(['family.hub_url' => 'https://rafeeqbooks.com', 'family.key' => 'florea-api-key', 'family.sign_key' => self::SIGN_KEY, 'florea.store_url' => 'https://florea.rafeeqbooks.com']);
+        config(['family.hub_url' => 'https://rafeeqbooks.com', 'family.key' => 'florea-api-key', 'family.sign_key' => self::SIGN_KEY, 'florea.store_url' => 'https://floreahandmade.com']);
         Artisan::call('florea:import-catalog');
         $this->at(self::NOW);
     }
@@ -40,7 +40,7 @@ trait FamilyFixtures
 
     protected static function product(string $shop, string $id, int|float $price, array $over = []): array
     {
-        $base = ['rafeeq' => 'https://rafeeqbooks.com', 'sumu' => 'https://sumuhijab.com', 'florea' => 'https://florea.rafeeqbooks.com'][$shop];
+        $base = ['rafeeq' => 'https://rafeeqbooks.com', 'sumu' => 'https://sumuhijab.com', 'florea' => 'https://floreahandmade.com'][$shop];
 
         return array_replace([
             'id' => $id, 'title' => ['ar' => "منتج {$id}", 'en' => "Product {$id}"],
@@ -70,7 +70,7 @@ trait FamilyFixtures
 
         return array_replace([
             'version' => 12, 'published_at' => $fresh,
-            'shops' => [$shop('rafeeq', 'رفيق', 'Rafeeq', 'https://rafeeqbooks.com'), $shop('sumu', 'سُمو', 'Sumu', 'https://sumuhijab.com'), $shop('florea', 'فلوريا', 'Floréa', 'https://florea.rafeeqbooks.com')],
+            'shops' => [$shop('rafeeq', 'رفيق', 'Rafeeq', 'https://rafeeqbooks.com'), $shop('sumu', 'سُمو', 'Sumu', 'https://sumuhijab.com'), $shop('florea', 'فلوريا', 'Floréa', 'https://floreahandmade.com')],
             'strip' => ['enabled' => true, 'shops_shown_on' => ['rafeeq', 'sumu', 'florea'], 'title' => ['ar' => 'عائلة متاجرنا', 'en' => 'Our family of shops']],
             'matches' => ['enabled' => true, 'items' => [
                 ['id' => 7, 'on_shop' => 'florea', 'on_type' => 'category', 'on_ref' => 'bouquets', 'label' => ['ar' => 'يكمّل اختيارك', 'en' => 'Goes well with it'], 'note' => ['ar' => 'كتاب مع البوكيه', 'en' => 'A book with it'],

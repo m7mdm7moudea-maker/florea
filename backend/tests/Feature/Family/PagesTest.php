@@ -58,7 +58,7 @@ class PagesTest extends TestCase
         $changed = $this->build()['changed'];
         $this->assertSame($plain, $hash());
         $this->assertDirectoryDoesNotExist($this->dir.'/family');
-        $this->assertContains('https://florea.rafeeqbooks.com/family/', $changed);
+        $this->assertContains('https://floreahandmade.com/family/', $changed);
         DB::table('family_snapshots')->update(['data' => '{broken']);
         Setting::current()->update(['family_enabled' => true]);
         $this->app->forgetScopedInstances(); // the next request reads it afresh
@@ -70,12 +70,12 @@ class PagesTest extends TestCase
     {
         $this->familyOn();
         $changed = $this->build()['changed'];
-        $this->assertContains('https://florea.rafeeqbooks.com/en/family/', $changed);
+        $this->assertContains('https://floreahandmade.com/en/family/', $changed);
         $ar = $this->page('family/');
         $this->assertStringContainsString('<h1>هدايا عيد الأم من عائلتنا</h1>', $ar);
         $this->assertStringContainsString('<base href="../">', $ar);
         $this->assertStringContainsString('content="index, follow', $ar);
-        $this->assertStringContainsString('<link rel="canonical" href="https://florea.rafeeqbooks.com/family/">', $ar);
+        $this->assertStringContainsString('<link rel="canonical" href="https://floreahandmade.com/family/">', $ar);
         $this->assertMatchesRegularExpression('/assets\/css\/style\.css\?v=(\d+)">\n<link rel="stylesheet" href="assets\/css\/family\.css\?v=\1">/', $ar);
         // own picks first and as this store's own cards, then the sisters' with their shop and link
         $this->assertLessThan(strpos($ar, 'scarf-mauve'), strpos($ar, 'data-ids="bouquet-rose"'));

@@ -36,8 +36,8 @@ class FeedAndSnapshotTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+0[23]:00$/', $res->json('generated_at'));
         $this->assertSame([[
             'id' => 'bouquet-rose', 'title' => ['ar' => $p->name_ar, 'en' => $p->name_en],
-            'url' => ['ar' => 'https://florea.rafeeqbooks.com/products/bouquet-rose.html', 'en' => 'https://florea.rafeeqbooks.com/en/products/bouquet-rose.html'],
-            'image' => 'https://florea.rafeeqbooks.com/assets/img/products/bouquet-rose-400.webp',
+            'url' => ['ar' => 'https://floreahandmade.com/products/bouquet-rose.html', 'en' => 'https://floreahandmade.com/en/products/bouquet-rose.html'],
+            'image' => 'https://floreahandmade.com/assets/img/products/bouquet-rose-400.webp',
             'price' => $p->price, 'old_price' => $p->old_price, 'currency' => 'EGP', 'available' => true,
             'category' => ['id' => 'bouquets', 'title' => ['ar' => $p->category->name_ar, 'en' => $p->category->name_en]],
             'kind' => 'handmade', 'images' => $res->json('products.0.images'), 'facts' => $res->json('products.0.facts'),
@@ -56,7 +56,7 @@ class FeedAndSnapshotTest extends TestCase
         $p = Product::find('bouquet-rose');
         $p->update(['sub' => 'medium', 'lead_days' => 4, 'images' => ['assets/img/products/bouquet-rose-800.webp', "{$up}-800.webp", 'assets/img/products/not-here-800.webp', 'https://elsewhere.example/a.webp', 'assets/img/products/bouquet-rose-square.webp', 'assets/img/products/bouquet-tulip-800.webp']]);
         $x = $this->getJson('/family/v1/products.json?ids=bouquet-rose')->assertOk()->json('products.0');
-        $site = 'https://florea.rafeeqbooks.com/assets/img/products';
+        $site = 'https://floreahandmade.com/assets/img/products';
         $this->assertCount(5, $x['images']);
         $this->assertSame($x['image'], $x['images'][0]['src']);
         $this->assertSame(['src' => "{$site}/bouquet-rose-400.webp", 'w' => 400, 'h' => 500, 'full' => ['src' => "{$site}/bouquet-rose-800.webp", 'w' => 800, 'h' => 1000]], $x['images'][0]);

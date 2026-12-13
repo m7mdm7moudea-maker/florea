@@ -278,7 +278,7 @@ check('search-favs', () => {
   return errors;
 });
 
-const SITE = 'https://florea.rafeeqbooks.com';
+const SITE = 'https://floreahandmade.com';
 
 check('share-pages', () => {
   const errors = [];

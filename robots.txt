@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-# Store summary for AI assistants: https://florea.rafeeqbooks.com/llms.txt (the whole catalog: /llms-full.txt)
+# Store summary for AI assistants: https://floreahandmade.com/llms.txt (the whole catalog: /llms-full.txt)
 
-Sitemap: https://florea.rafeeqbooks.com/sitemap.xml
+Sitemap: https://floreahandmade.com/sitemap.xml
