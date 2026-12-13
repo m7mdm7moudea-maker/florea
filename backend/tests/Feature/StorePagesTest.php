@@ -211,7 +211,9 @@ class StorePagesTest extends TestCase
             $this->assertStringContainsString("{$store}/en/{$path}", $index);
         }
         $this->assertStringContainsString("{$store}/llms-full.txt", $index);
-        $this->assertStringContainsString("{$store}/?cat={$p->category_id}", $index);
+        $this->assertStringContainsString("]({$store}/collections/{$p->category_id}/)", $index);
+        $this->assertStringContainsString("]({$store}/occasions/graduation/)", $index);
+        $this->assertStringNotContainsString('?cat=', $index);
         $this->assertLessThan(strlen($full) / 3, strlen($index));
 
         $this->assertStringContainsString("[{$p->name_ar}]({$store}/products/bouquet-tulip.html): {$p->price} EGP", $full);
@@ -226,6 +228,117 @@ class StorePagesTest extends TestCase
         Setting::current()->update(['whatsapp' => '201112223334']);
         $this->build();
         $this->assertStringContainsString('https://wa.me/201112223334', File::get($this->dir.'/products/llms.txt'));
+    }
+
+    public function test_every_category_with_products_has_a_page_of_its_own(): void
+    {
+        $result = $this->build();
+        $store = config('florea.store_url');
+        $categories = Category::whereIn('id', Product::where('visible', true)->pluck('category_id'))->pluck('id');
+        $this->assertGreaterThan(10, $categories->count());
+        foreach ($categories as $id) {
+            $this->assertFileExists("{$this->dir}/collections/{$id}/index.html");
+            $this->assertFileExists("{$this->dir}/en/collections/{$id}/index.html");
+        }
+        $this->assertContains("{$store}/collections/bouquets/", $result['changed']);
+        $this->assertSame(count(glob($this->dir.'/collections/*/index.html')) + count(glob($this->dir.'/occasions/*/index.html')), $result['collections']);
+
+        $html = File::get($this->dir.'/collections/bouquets/index.html');
+        $own = Product::where('category_id', 'bouquets')->where('visible', true)->orderBy('sort')->get();
+        $this->assertSame(1, substr_count($html, '<h1>'));
+        $this->assertStringContainsString('<h1>بوكيهات ورد شنيل</h1>', $html);
+        $this->assertStringContainsString('<title>بوكيهات ورد شنيل هاند ميد في مصر | فلوريا</title>', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="'.$store.'/collections/bouquets/">', $html);
+        $this->assertStringContainsString('<link rel="alternate" hreflang="en" href="'.$store.'/en/collections/bouquets/">', $html);
+        $this->assertStringContainsString('<link rel="alternate" hreflang="x-default" href="'.$store.'/collections/bouquets/">', $html);
+        $this->assertStringContainsString('<meta name="robots" content="index, follow, max-image-preview:large">', $html);
+        $this->assertStringContainsString('<meta property="og:url" content="'.$store.'/collections/bouquets/">', $html);
+        $this->assertStringContainsString('<meta property="og:type" content="website">', $html);
+        $this->assertStringContainsString('<base href="../../">', $html);
+        $this->assertStringContainsString('data-path="collections/bouquets/"', $html);
+        $this->assertStringContainsString('href="en/collections/bouquets/"', $html);
+        $this->assertStringContainsString('assets/js/collection.js', $html);
+        $this->assertStringNotContainsString('assets/js/product.js', $html);
+        // every product is there with its link, photo and price, and nothing of the template's own product part is left
+        foreach ($own as $p) {
+            $this->assertStringContainsString('<h3><a href="./products/'.$p->id.'.html">'.e($p->name_ar).'</a></h3>', $html);
+        }
+        $this->assertSame($own->count(), substr_count($html, '<article class="card">'));
+        $this->assertSame($own->count(), substr_count($html, ' width="800" height="1000">'));
+        $this->assertStringNotContainsString('id="pdp"', $html);
+        $this->assertStringContainsString('id="small"', $html); // the category's own groups, which the menu links to
+        $this->assertStringContainsString('href="collections/bouquets/#small"', $html);
+
+        $ld = $this->ld($html);
+        $this->assertSame(['فلوريا', 'بوكيهات ورد شنيل'], array_column($ld['BreadcrumbList']['itemListElement'], 'name'));
+        $this->assertSame("{$store}/collections/bouquets/", $ld['BreadcrumbList']['itemListElement'][1]['item']);
+        $this->assertSame($own->count(), $ld['ItemList']['numberOfItems']);
+        $this->assertSame($own->map(fn ($p) => "{$store}/products/{$p->id}.html")->all(), array_column($ld['ItemList']['itemListElement'], 'url'));
+        $this->assertSame("{$store}/collections/bouquets/", $ld['CollectionPage']['url']);
+        $this->assertArrayHasKey('OnlineStore', $ld); // what CollectionPage.about points to
+
+        $en = File::get($this->dir.'/en/collections/bouquets/index.html');
+        $this->assertStringContainsString('<html lang="en" dir="ltr"', $en);
+        $this->assertStringContainsString('<h1>Chenille flower bouquets</h1>', $en);
+        $this->assertStringContainsString('<base href="../../../">', $en);
+        $this->assertStringContainsString('<link rel="canonical" href="'.$store.'/en/collections/bouquets/">', $en);
+        $this->assertStringContainsString('<h3><a href="en/products/bouquet-tulip.html">', $en);
+
+        // a category on one of the menu's joined shelves sits under it, and the shelf lists its categories
+        $shawls = $this->ld(File::get($this->dir.'/collections/shawls/index.html'));
+        $this->assertSame(["{$store}/", "{$store}/collections/handmade-crochet/", "{$store}/collections/shawls/"], array_column($shawls['BreadcrumbList']['itemListElement'], 'item'));
+        $this->assertStringContainsString('<h3 class="col-group" id="shawls"><a href="./collections/shawls/">', File::get($this->dir.'/collections/handmade-crochet/index.html'));
+
+        // every page has its own title and description
+        $heads = collect(glob($this->dir.'/{collections,occasions}/*/index.html', GLOB_BRACE))->map(function ($file) {
+            preg_match('/<title>(.*?)<\/title>.*?<meta name="description" content="(.*?)">/s', File::get($file), $m);
+
+            return $m[1].'|'.$m[2];
+        });
+        $this->assertSame($heads->count(), $heads->unique()->count());
+    }
+
+    public function test_an_occasion_page_lists_the_products_that_name_the_occasion(): void
+    {
+        $this->build();
+        $store = config('florea.store_url');
+        $html = File::get($this->dir.'/occasions/graduation/index.html');
+        $this->assertStringContainsString('<h1>بوكيهات وهدايا تخرج</h1>', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="'.$store.'/occasions/graduation/">', $html);
+        foreach (['bouquet-cap', 'rose-sheaf', 'photo-grad', 'medal-cap'] as $id) {
+            $this->assertStringContainsString('href="./products/'.$id.'.html"', $html);
+        }
+        $this->assertStringNotContainsString('products/bouquet-tulip.html', $html);
+        $this->assertFileDoesNotExist($this->dir.'/occasions/just-because/index.html'); // no product names it
+
+        // the owner writes the occasion in a product's description: it joins the page
+        Product::find('bouquet-tulip')->update(['desc_ar' => 'توليب شنيل، هدية تخرّج حلوة.']);
+        $this->build();
+        $this->assertStringContainsString('products/bouquet-tulip.html', File::get($this->dir.'/occasions/graduation/index.html'));
+
+        // too few products left: the page goes, in both languages
+        Product::whereNotIn('id', ['bouquet-cap', 'bouquet-tulip'])->update(['desc_ar' => 'x', 'name_ar' => 'x']);
+        $changed = $this->build()['changed'];
+        $this->assertFileDoesNotExist($this->dir.'/occasions/graduation/index.html');
+        $this->assertDirectoryDoesNotExist($this->dir.'/en/occasions/graduation');
+        $this->assertContains("{$store}/occasions/graduation/", $changed);
+    }
+
+    public function test_a_hidden_category_loses_its_page_and_a_new_one_gets_a_plain_text(): void
+    {
+        $this->build();
+        Category::find('frames')->update(['visible' => false]);
+        Category::create(['id' => 'candles', 'name_ar' => 'شموع', 'name_en' => 'Candles', 'sort' => 99, 'visible' => true]);
+        Product::find('bouquet-tulip')->update(['category_id' => 'candles']);
+        $this->build();
+
+        $this->assertDirectoryDoesNotExist($this->dir.'/collections/frames');
+        $this->assertDirectoryDoesNotExist($this->dir.'/en/collections/frames');
+        $html = File::get($this->dir.'/collections/candles/index.html');
+        $this->assertStringContainsString('<h1>شموع</h1>', $html);
+        $this->assertStringContainsString('<title>شموع هاند ميد | فلوريا</title>', $html);
+        $this->assertStringContainsString('products/bouquet-tulip.html', $html);
+        $this->assertStringNotContainsString('href="./collections/frames/">', $html); // the menu still names it: .htaccess sends that link home
     }
 
     /** product.js replaces the static text when it starts: the two must read the same. */

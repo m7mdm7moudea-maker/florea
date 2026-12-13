@@ -81,10 +81,14 @@ class ShareAndSitemapTest extends TestCase
             ->assertDontSee('/products/bouquet-rose.html', false);
         $this->assertStringNotContainsString('track.html', $res->getContent());
 
-        // text pages and products, each in both languages, each entry naming the set
+        // text pages, category and occasion pages and products, each in both languages, each entry naming the set
         $xml = simplexml_load_string($res->getContent());
         $visible = Product::where('visible', true)->count();
-        $this->assertCount(2 * ($visible + count(StorePages::PATHS)), $xml->url);
+        $listings = count(app(\App\Services\StoreCollections::class)->all(app(\App\Services\CatalogExporter::class)->toArray()));
+        $this->assertGreaterThan(15, $listings);
+        $this->assertCount(2 * ($visible + $listings + count(StorePages::PATHS)), $xml->url);
+        $res->assertSee('<loc>'.$store.'/collections/bouquets/</loc>', false)
+            ->assertSee('<loc>'.$store.'/en/occasions/graduation/</loc>', false);
         $res->assertSee('<loc>'.$store.'/en/products/bouquet-tulip.html</loc>', false)
             ->assertSee('<loc>'.$store.'/how-to-order/</loc>', false)
             ->assertSee('<loc>'.$store.'/en/faq/</loc>', false);

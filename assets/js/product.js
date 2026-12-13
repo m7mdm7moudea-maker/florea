@@ -118,7 +118,7 @@
     $("#pdp").innerHTML = `
       <nav class="crumbs" aria-label="${L() === "ar" ? "مسار الصفحة" : "Breadcrumb"}"><ol>
         <li><a href="${home("#shop")}">${tt.home}</a></li>
-        <li><a href="${home(`?cat=${esc(p.cat)}#shop`)}">${esc(tx(catOf(p.cat)))}</a></li>
+        <li><a href="${FL.catUrl(p.cat)}">${esc(tx(catOf(p.cat)))}</a></li>
         <li aria-current="page">${esc(name)}</li></ol></nav>
       <div class="pdp">
         <div class="pdp-gallery" role="group" aria-roledescription="carousel" aria-label="${tt.gallery}" tabindex="0" id="g">

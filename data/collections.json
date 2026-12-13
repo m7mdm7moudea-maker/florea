@@ -1,0 +1,386 @@
+{
+ "note": "Texts of the category and occasion pages (/collections/<slug>/, /occasions/<id>/) that backend StorePages writes from the dashboard's catalog. A category's slug is its id. A category without an entry here still gets a page, with a plain text made from its name. An occasion page lists the products whose own Arabic name or description says one of its 'match' phrases, and is written only when at least 'minOccasionProducts' do.",
+ "minOccasionProducts": 3,
+ "families": {
+  "handmade-crochet": { "shelf": "crochet-all", "cats": ["winter", "bags", "books", "shawls", "plush", "crochet"] },
+  "handmade-gifts": { "shelf": "gifts-all", "cats": ["gift-boxes", "frames", "pots", "lamps"] }
+ },
+ "collections": {
+  "bouquets": {
+   "ar": {
+    "title": "بوكيهات ورد شنيل هاند ميد في مصر | فلوريا",
+    "description": "بوكيهات ورد شنيل معمولة بالإيد: توليب وجوري وليليوم وعباد شمس، من الوردة الواحدة للبوكيه الكبير. اختار ألوانك واكتب كلام الكارت.",
+    "h1": "بوكيهات ورد شنيل",
+    "h2": "اختار بوكيه الشنيل اللي يناسب هديتك",
+    "intro": "ورد الشنيل سلك ملفوف بوبر ناعم، بنتني بتلاته واحدة واحدة بالإيد، فالبوكيه بيفضل زي ما هو ومابيدبلش. عندنا توليب وجوري وليليوم وعباد شمس وأوركيد، من وردة واحدة في لفة صغيرة لحد بوكيه كبير يملا الحضن. كل بوكيه بيتعمل لما تطلبه، بالألوان اللي تختارها وكارت بكلامك."
+   },
+   "en": {
+    "title": "Handmade chenille flower bouquets in Egypt | Floréa",
+    "description": "Chenille flower bouquets made by hand: tulips, roses, lilies and sunflowers, from a single stem to a grand bouquet. Choose your colours and write the card.",
+    "h1": "Chenille flower bouquets",
+    "h2": "Choose the chenille bouquet for your gift",
+    "intro": "Chenille is wire wrapped in a soft pile. We bend every petal by hand, so the bouquet keeps its shape and never wilts. There are tulips, roses, lilies, sunflowers and orchids, from one flower in a small wrap to a bouquet that fills your arms. Each one is made when you order it, in the colours you choose and with a card in your words."
+   }
+  },
+  "photo-bouquets": {
+   "ar": {
+    "title": "بوكيهات ورد بالصور هاند ميد | فلوريا",
+    "description": "بوكيه ورد شنيل ومعاه صوركم مطبوعة: للتخرج، لماما، للبيبي أو للحبايب. ابعتلنا الصور بعد الطلب وإحنا نطبعها ونرتبها وسط الورد.",
+    "h1": "بوكيهات ورد بالصور",
+    "h2": "اختار بوكيه الصور",
+    "intro": "بوكيه الصور بيجمع ورد الشنيل مع صور بتختارها إنت، من صورة واحدة لحد ست صور حسب التصميم. بترفع أول صورة مع الطلب وتبعت الباقي على واتساب، وإحنا بنطبعها. فيه تصميمات للتخرج ولماما وللمولود الجديد وللصحاب، وكل واحد بألوانه."
+   },
+   "en": {
+    "title": "Handmade photo bouquets with chenille flowers | Floréa",
+    "description": "A chenille flower bouquet with your printed photos: for a graduation, for mum, for a new baby or for the one you love. Send the photos after you order and we print them.",
+    "h1": "Photo bouquets",
+    "h2": "Choose your photo bouquet",
+    "intro": "A photo bouquet puts chenille flowers together with pictures you choose, from one photo to six depending on the design. You upload the first photo with the order and send the rest on WhatsApp, and we print them. There are designs for graduations, for mum, for a new baby and for friends, each in its own colours."
+   }
+  },
+  "accessories": {
+   "ar": {
+    "title": "إكسسوارات هاند ميد: توك وميداليات مفاتيح وبروشات | فلوريا",
+    "description": "إكسسوارات معمولة بالإيد من الشنيل والجوخ والكروشيه: أطواق وكليبات شعر، ميداليات مفاتيح بالحرف، بروشات، فواصل كتب وتوزيعات.",
+    "h1": "إكسسوارات هاند ميد",
+    "h2": "اختار الإكسسوار",
+    "intro": "قطع صغيرة تتلبس أو تتعلق كل يوم: طوق وكليبات للشعر، ميدالية بأول حرف من الاسم، بروش وردة للجاكت أو الطرحة، وتوزيعات للسبوع. معمولة من الشنيل والجوخ والستان والكروشيه، وتقدر تختار ألوانها. بعض القطع فيها أجزاء صغيرة، فمش لعبة للأطفال الصغيرين."
+   },
+   "en": {
+    "title": "Handmade accessories: hair pieces, keyrings, brooches | Floréa",
+    "description": "Accessories made by hand in chenille, felt and crochet: headbands and hair clips, letter keyrings, brooches, bookmarks and party favours.",
+    "h1": "Handmade accessories",
+    "h2": "Choose your accessory",
+    "intro": "Small pieces to wear or hang every day: a headband and clips for your hair, a keyring with the first letter of a name, a rose brooch for a jacket or a scarf, and favours for a baby's first week. They are made in chenille, felt, satin and crochet, and you can choose the colours. Some pieces have small parts, so they are not toys for young children."
+   }
+  },
+  "medals": {
+   "ar": {
+    "title": "ميداليات تكريم هاند ميد بالاسم والتاريخ | فلوريا",
+    "description": "ميداليات تكريم كروشيه وشريط معمولة بالإيد للتخرج وختمة القرآن والبطولات الرياضية، والاسم والتاريخ عليها. ومنها ميداليات بالعدد للحفلات.",
+    "h1": "ميداليات تكريم بالاسم والتاريخ",
+    "h2": "اختار ميدالية التكريم",
+    "intro": "ميداليات بتتعمل مخصوص للي بتكرّمه: للتخرج، لحفظ القرآن وختمته، وللبطولات والفرق. الاسم والتاريخ بيتكتبوا على الشريط أو على بطاقة قماش حسب التصميم. ولو عندك حفلة بعدد كبير، فيه ميداليات سعرها بالقطعة وليها أقل عدد مكتوب في صفحتها."
+   },
+   "en": {
+    "title": "Handmade award medals with a name and date | Floréa",
+    "description": "Crochet and ribbon award medals made by hand for graduations, Quran completion and sports days, with the name and date on them. Some are priced per piece for parties.",
+    "h1": "Award medals with a name and date",
+    "h2": "Choose the medal",
+    "intro": "Medals made for the person you are honouring: for a graduation, for memorising or completing the Quran, and for tournaments and teams. The name and date go on the ribbon or on a fabric tag, depending on the design. For a party with many guests, some medals are priced per piece, with a minimum quantity written on their page."
+   }
+  },
+  "pots": {
+   "ar": {
+    "title": "ورد شنيل وكروشيه في أصيص | فلوريا",
+    "description": "ورد ونباتات شنيل وكروشيه في أصيص: أوركيد، لافندر، عباد شمس، بونساي وصبار. ديكور للمكتب أو البيت مابيحتاجش سقي.",
+    "h1": "ورد في أصيص",
+    "h2": "اختار الوردة والأصيص",
+    "intro": "ورد ونباتات معمولة بالإيد وواقفة في أصيصها: أوركيد وتوليب ولافندر وهيدرانجيا من الشنيل، وصبار وعصاريات من الكروشيه. بتتحط على المكتب أو الرف زي ما هي، ومابتحتاجش سقي. خليها بس بعيد عن المية والشمس المباشرة."
+   },
+   "en": {
+    "title": "Potted chenille and crochet flowers | Floréa",
+    "description": "Chenille and crochet flowers and plants in a pot: orchid, lavender, sunflower, bonsai and cactus. Decor for a desk or a home that never needs watering.",
+    "h1": "Potted flowers",
+    "h2": "Choose the flower and its pot",
+    "intro": "Flowers and plants made by hand, standing in their own pot: chenille orchids, tulips, lavender and hydrangea, and crochet cacti and succulents. They sit on a desk or a shelf as they are and never need watering. Just keep them away from water and direct sun."
+   }
+  },
+  "lamps": {
+   "ar": {
+    "title": "أباجورات ورد ونايت لايت هاند ميد | فلوريا",
+    "description": "أباجورات كروشيه ونايت لايت براعم توليب شنيل بنور دافي: ورد على الكومودينو بالنهار ونور هادي بالليل. معمولة بالإيد حسب الطلب.",
+    "h1": "أباجورات ورد ونايت لايت",
+    "h2": "اختار الأباجورة",
+    "intro": "أباجورات بغطا كروشيه معمول غرزة غرزة، ونايت لايت من براعم توليب شنيل بتنوّر نور دافي. بالنهار شكلها ورد على الكومودينو، وبالليل نور هادي. تفاصيل كل واحدة وألوانها مكتوبة في صفحتها."
+   },
+   "en": {
+    "title": "Handmade flower lamps and night lights | Floréa",
+    "description": "Crochet lamps and chenille tulip bud night lights with a warm glow: flowers on the bedside table by day, a soft light by night. Handmade to order.",
+    "h1": "Flower lamps and night lights",
+    "h2": "Choose your lamp",
+    "intro": "Lamps with a crochet shade made stitch by stitch, and night lights of chenille tulip buds that give a warm glow. By day they look like flowers on the bedside table, and at night they are a soft light. Each page gives the details and colours of its lamp."
+   }
+  },
+  "frames": {
+   "ar": {
+    "title": "براويز هدايا بورد شنيل وكروشيه | فلوريا",
+    "description": "براويز هاند ميد عليها ورد شنيل أو كروشيه، بمكان لصورتك أو لاسم وتاريخ: برواز قلب ورد، إكليل كروشيه، وبرواز ذكرى المولود.",
+    "h1": "براويز بتفاصيلك",
+    "h2": "اختار البرواز",
+    "intro": "برواز بيشيل صورة أو اسم وتاريخ، ومتزيّن بورد شنيل أو كروشيه معمول بالإيد. تقدر ترفع الصورة مع الطلب أو تسيب مكانها فاضي. فيه تصميمات للمولود الجديد وللذكريات ولهدايا البيت."
+   },
+   "en": {
+    "title": "Gift frames with chenille and crochet flowers | Floréa",
+    "description": "Handmade frames with chenille or crochet flowers and room for your photo or a name and date: a flower heart frame, a crochet wreath and a newborn keepsake.",
+    "h1": "Personalized frames",
+    "h2": "Choose your frame",
+    "intro": "A frame that holds a photo or a name and date, decorated with chenille or crochet flowers made by hand. You can upload the photo with your order or leave its place empty. There are designs for a new baby, for memories and for home gifts."
+   }
+  },
+  "shawls": {
+   "ar": {
+    "title": "شالات كروشيه هاند ميد وبوكيه شال | فلوريا",
+    "description": "شالات كروشيه معمولة بالإيد بغرز مخرمة ودانتيل، ومعاها بوكيه الشال: شال ملفوف على شكل وردة كبيرة ومتغلف زي البوكيه.",
+    "h1": "شالات كروشيه",
+    "h2": "اختار الشال",
+    "intro": "شالات مثلثة ومربعات جراني معمولة بالكروشيه غرزة غرزة، بألوان هادية وحواف دانتيل. وفيه «بوكيه شال»: الشال نفسه ملفوف وردة كبيرة ومتغلف بورق وفيونكة، يتقدم بوكيه وبعدها يتفك ويتلبس. هدية للعروسة ولماما ولأي حد بيحب الدفا."
+   },
+   "en": {
+    "title": "Handmade crochet shawls and shawl bouquets | Floréa",
+    "description": "Crochet shawls made by hand in lace and openwork stitches, and the shawl bouquet: a shawl rolled into one big rose and wrapped like a bouquet.",
+    "h1": "Crochet shawls",
+    "h2": "Choose your shawl",
+    "intro": "Triangle and granny-square shawls crocheted stitch by stitch, in soft colours with lace edges. There is also the shawl bouquet: the shawl itself rolled into one big rose and wrapped in paper with a bow, given as a bouquet and then unrolled and worn. A gift for a bride, for mum, or for anyone who loves to feel warm."
+   }
+  },
+  "winter": {
+   "ar": {
+    "title": "سكارفات وجوانتيات كروشيه هاند ميد | فلوريا",
+    "description": "سكارفات وجوانتيات من غير صوابع وأطقم شتوي كروشيه معمولة بالإيد، ومعاهم أساور وياقات دانتيل وآيس كاب. بالألوان اللي تختارها.",
+    "h1": "سكارفات وجوانتيات كروشيه",
+    "h2": "اختار قطعتك للشتا",
+    "intro": "قطع شتوي بتتلبس كل يوم: سكارفات تقيلة ورفيعة، جوانتيات من غير صوابع، وأطقم سكارف وجوانتي. ومعاهم أساور وياقة دانتيل بتتلبس فوق البلوزة أو الفستان، وبندانة وآيس كاب. كل قطعة كروشيه معمولة بالإيد، وتقدر تطلبها بلون تاني."
+   },
+   "en": {
+    "title": "Handmade crochet scarves and mitts | Floréa",
+    "description": "Crochet scarves, fingerless mitts and winter sets made by hand, with lace cuffs and collars and a beanie. In the colours you choose.",
+    "h1": "Crochet scarves and mitts",
+    "h2": "Choose your winter piece",
+    "intro": "Winter pieces to wear every day: chunky and skinny scarves, fingerless mitts, and scarf and mitts sets. With them come lace cuffs and a collar to wear over a blouse or a dress, a kerchief and a beanie. Every piece is crocheted by hand, and you can ask for another colour."
+   }
+  },
+  "bags": {
+   "ar": {
+    "title": "شنط وجرابات كروشيه هاند ميد | فلوريا",
+    "description": "شنط كتف وكروس كروشيه، جراب موبايل ونضارة، مقلمة وحامل زجاجة: قطع عملية معمولة بالإيد وبألوان تختارها.",
+    "h1": "شنط وجرابات كروشيه",
+    "h2": "اختار الشنطة أو الجراب",
+    "intro": "شنط كروشيه بأشكال مختلفة: كروس، كتف، قلب، وشبك للبحر أو السوق. ومعاها جرابات صغيرة للموبايل والنضارة والأقلام، وحامل زجاجة ولبيسة كوباية. كلها معمولة بالإيد غرزة غرزة."
+   },
+   "en": {
+    "title": "Handmade crochet bags and pouches | Floréa",
+    "description": "Crochet shoulder and crossbody bags, a phone pouch and a glasses case, a pencil pouch and a bottle holder: useful pieces made by hand in colours you choose.",
+    "h1": "Crochet bags and pouches",
+    "h2": "Choose your bag or pouch",
+    "intro": "Crochet bags in different shapes: crossbody, shoulder, heart, and a net bag for the beach or the market. With them come small pouches for a phone, glasses and pens, a bottle holder and cup sleeves. All of them are made by hand, stitch by stitch."
+   }
+  },
+  "books": {
+   "ar": {
+    "title": "أغلفة كتب ومصحف وفواصل كروشيه | فلوريا",
+    "description": "أغلفة كتب كروشيه بجيب وشريطة، غلاف مصحف بالمقاس، وفواصل كتب بورد وفيونكات. هدية هاند ميد للي بيحب القراية.",
+    "h1": "أغلفة وفواصل كتب كروشيه",
+    "h2": "اختار الغلاف أو الفاصل",
+    "intro": "للي بيحبوا القراية: غلاف كروشيه بيحمي الكتاب وبيتشال بيه، وفواصل بوردة أو فيونكة أو مربعات جراني. غلاف المصحف بنعمله على المقاس اللي تبعته. كل قطعة معمولة بالإيد ومتاحة بألوان."
+   },
+   "en": {
+    "title": "Crochet book covers, Mushaf cover and bookmarks | Floréa",
+    "description": "Crochet book covers with a pocket or a ribbon, a Mushaf cover made to size, and bookmarks with flowers and bows. A handmade gift for someone who loves to read.",
+    "h1": "Crochet book covers and bookmarks",
+    "h2": "Choose a cover or a bookmark",
+    "intro": "For people who love to read: a crochet cover that protects the book and travels with it, and bookmarks with a flower, a bow or granny squares. We make the Mushaf cover to the size you send. Every piece is handmade and comes in other colours."
+   }
+  },
+  "crochet": {
+   "ar": {
+    "title": "ورد كروشيه هاند ميد: توليب وديزي وعباد شمس | فلوريا",
+    "description": "ورد كروشيه معمول بالإيد: بوكيه توليب، ديزي في فازة، عباد شمس في أصيص وميداليات ورد. خيط ناعم وألوان تختارها.",
+    "h1": "ورد كروشيه",
+    "h2": "اختار ورد الكروشيه",
+    "intro": "ورد معمول بالكروشيه غرزة غرزة: توليب متربوط بوكيه، ديزي في فازة صغيرة، وعباد شمس في أصيص. ملمسه خيط ناعم وشكله مختلف عن ورد الشنيل. يتحط ديكور أو يتقدم هدية، وبيتعمل بالألوان اللي تطلبها."
+   },
+   "en": {
+    "title": "Handmade crochet flowers: tulips, daisies, sunflowers | Floréa",
+    "description": "Crochet flowers made by hand: a tulip bouquet, daisies in a vase, a potted sunflower and flower charms. Soft yarn, in colours you choose.",
+    "h1": "Crochet flowers",
+    "h2": "Choose your crochet flowers",
+    "intro": "Flowers crocheted stitch by stitch: tulips tied into a bouquet, daisies in a small vase, and a sunflower in a pot. They feel like soft yarn and look different from chenille flowers. Keep them as decor or give them as a gift, in the colours you ask for."
+   }
+  },
+  "plush": {
+   "ar": {
+    "title": "دباديب وعرايس كروشيه هاند ميد | فلوريا",
+    "description": "دباديب كروشيه معمولة بالإيد: أرنوبة، دبدوب، أخطبوط، بطة وعجل هايلاند، ومعاهم طقم كوسترات وطقم بيبي في علبة هدية.",
+    "h1": "دباديب وقطع كروشيه",
+    "h2": "اختار الدبدوب",
+    "intro": "عرايس كروشيه معمولة بالإيد: أرنوبة بطوق ورد، دبدوب ماسك توليبة، أخطبوط وبطة وعجل هايلاند. ومعاهم قطع للبيت وللبيبي زي طقم الكوسترات وطقم البيبي. كل واحدة بتتعمل لما تطلبها."
+   },
+   "en": {
+    "title": "Handmade crochet plushies and soft toys | Floréa",
+    "description": "Crochet plushies made by hand: a bunny, a teddy, an octopus, a duckling and a Highland calf, with a coaster set and a baby set in a gift box.",
+    "h1": "Plushies and crochet pieces",
+    "h2": "Choose your plushie",
+    "intro": "Crochet soft toys made by hand: a bunny with a flower crown, a teddy holding a tulip, an octopus, a duckling and a Highland calf. With them come pieces for the home and for a baby, such as the coaster set and the baby set. Each one is made when you order it."
+   }
+  },
+  "gift-boxes": {
+   "ar": {
+    "title": "علب وبوكسات هدايا بالورد | فلوريا",
+    "description": "بوكسات هدايا جاهزة للتقديم: علبة قلب مليانة ورد شنيل، بوكس بتوليب، وبوكس هدية كروشيه، ومعاها كارت تكتب عليه كلمتك.",
+    "h1": "علب وبوكسات هدايا بالورد",
+    "h2": "اختار البوكس",
+    "intro": "الهدية جاهزة في علبتها: بوكس مفتوح فيه توليب على ورق ناعم، علبة قلب مليانة ورد شنيل، أو علبة ميني بتوليبة واحدة وكارت. بتتقدم زي ما هي من غير تغليف تاني. اختار اللون واكتب كلام الكارت."
+   },
+   "en": {
+    "title": "Flower gift boxes | Floréa",
+    "description": "Gift boxes ready to give: a heart box full of chenille roses, a box of tulips and a crochet gift box, with a card for your words.",
+    "h1": "Flower gift boxes",
+    "h2": "Choose your box",
+    "intro": "The gift comes ready in its box: an open box of tulips on soft paper, a heart box full of chenille roses, or a mini box with one tulip and a card. You give it as it is, with no other wrapping. Choose the colour and write the card."
+   }
+  },
+  "custom": {
+   "ar": {
+    "title": "هدايا بتفاصيلك: بوكيه بألوانك واسمك | فلوريا",
+    "description": "هدايا هاند ميد بتتعمل على ذوقك: بوكيه بألوانك، هدية تخرج بألوان الكلية، فازة باسمك وبوكيهين متطابقين. قولنا التفاصيل وإحنا ننفذ.",
+    "h1": "هدايا بتفاصيلك",
+    "h2": "اختار الهدية وقولنا تفاصيلها",
+    "intro": "هنا إنت اللي بتحدد: الألوان، الاسم، والمناسبة. بوكيه بألوانك، هدية تخرج بألوان الكلية، فازة ورد عليها الاسم، أو بوكيهين متطابقين للاتنين. ولو في دماغك فكرة تانية خالص، ابدأ من «صمّم هديتك» في الرئيسية وهنبعتلك السعر على واتساب."
+   },
+   "en": {
+    "title": "Custom gifts: a bouquet in your colours | Floréa",
+    "description": "Handmade gifts made your way: a bouquet in your colours, a graduation gift in your faculty colours, a vase with a name and a matching pair of bouquets.",
+    "h1": "Custom gifts",
+    "h2": "Choose the gift and tell us the details",
+    "intro": "Here you decide: the colours, the name and the occasion. A bouquet in your colours, a graduation gift in your faculty colours, a vase of flowers with a name on it, or a matching pair of bouquets. If you have a different idea altogether, start from “Design yours” on the home page and we send you the price on WhatsApp."
+   }
+  },
+  "handmade-crochet": {
+   "ar": {
+    "title": "كروشيه هاند ميد: شالات وشنط وسكارفات ودباديب | فلوريا",
+    "description": "كل شغل الكروشيه في فلوريا: شالات وسكارفات وجوانتيات، شنط وجرابات، أغلفة كتب، دباديب وورد كروشيه. معمول بالإيد حسب الطلب.",
+    "h1": "كروشيه هاند ميد",
+    "h2": "كل قطع الكروشيه",
+    "intro": "كل اللي بنعمله بالكروشيه في مكان واحد: حاجات تتلبس زي الشالات والسكارفات والجوانتيات، وحاجات تتشال زي الشنط والجرابات وأغلفة الكتب، ودباديب وورد للديكور. كل قطعة بتتعمل غرزة غرزة لما تطلبها، وتقدر تغيّر ألوانها."
+   },
+   "en": {
+    "title": "Handmade crochet: shawls, bags, scarves and plushies | Floréa",
+    "description": "All of Floréa's crochet: shawls, scarves and mitts, bags and pouches, book covers, plushies and crochet flowers. Handmade to order.",
+    "h1": "Handmade crochet",
+    "h2": "All the crochet pieces",
+    "intro": "Everything we crochet, in one place: pieces to wear such as shawls, scarves and mitts, pieces to carry such as bags, pouches and book covers, and plushies and flowers for decor. Each piece is made stitch by stitch when you order it, and you can change its colours."
+   }
+  },
+  "handmade-gifts": {
+   "ar": {
+    "title": "هدايا هاند ميد: بوكسات وبراويز وأباجورات | فلوريا",
+    "description": "هدايا هاند ميد جاهزة للتقديم: بوكسات وعلب ورد، براويز بتفاصيلك، ورد في أصيص وأباجورات ورد. كل هدية بتتعمل بالإيد حسب الطلب.",
+    "h1": "هدايا هاند ميد",
+    "h2": "أفكار هدايا هاند ميد",
+    "intro": "هدايا بتتقدم زي ما هي: علب وبوكسات فيها ورد، براويز بصورة أو اسم، ورد واقف في أصيصه، وأباجورات بتنوّر بالليل. كلها معمولة بالإيد حسب الطلب، وبنوريك تصميم هديتك قبل ما نبدأ."
+   },
+   "en": {
+    "title": "Handmade gifts: boxes, frames and flower lamps | Floréa",
+    "description": "Handmade gifts ready to give: flower gift boxes, personalized frames, potted flowers and flower lamps. Every gift is made by hand to order.",
+    "h1": "Handmade gifts",
+    "h2": "Handmade gift ideas",
+    "intro": "Gifts you give as they are: boxes of flowers, frames with a photo or a name, flowers standing in their pot, and lamps that glow at night. All of them are handmade to order, and we show you the design of your gift before we start."
+   }
+  }
+ },
+ "occasions": {
+  "graduation": {
+   "match": ["تخرج", "الخريج"],
+   "ar": {
+    "title": "هدايا تخرج هاند ميد: بوكيهات وميداليات | فلوريا",
+    "description": "احتفل بالتخرج ببوكيه ورد شنيل بألوان الكلية، بوكيه بصور الدراسة، أو ميدالية بالاسم والتاريخ. هدايا هاند ميد معمولة بالطلب.",
+    "h1": "بوكيهات وهدايا تخرج",
+    "h2": "اختار هدية التخرج",
+    "intro": "هدايا التخرج عندنا بتتعمل بلون الكلية: بوكيه بكاب تخرج صغير، شيلة ورد طويلة بتتشال على الدراع في الصور، وبوكيه بصور من أيام الدراسة. ولحفلات التكريم فيه ميداليات بالاسم والتاريخ، ومنها ميدالية لتخرج الحضانة بتتطلب بالعدد. قولنا اللون والاسم وإحنا نجهزها."
+   },
+   "en": {
+    "title": "Handmade graduation gifts: bouquets and medals | Floréa",
+    "description": "Celebrate a graduation with a chenille bouquet in the faculty colours, a bouquet of study-day photos, or a medal with the name and date. Handmade to order.",
+    "h1": "Graduation bouquets and gifts",
+    "h2": "Choose the graduation gift",
+    "intro": "Our graduation gifts are made in the faculty colours: a bouquet with a tiny graduation cap, a long sheaf of roses carried on the arm for the photos, and a bouquet with pictures from the study years. For award ceremonies there are medals with the name and date, including a nursery graduation medal ordered by quantity. Tell us the colour and the name and we get it ready."
+   }
+  },
+  "engagement": {
+   "match": ["خطوبة", "كتب الكتاب", "عروسة", "ليلة الحنة", "للحنة"],
+   "ar": {
+    "title": "هدايا خطوبة وكتب كتاب وبوكيه عروسة | فلوريا",
+    "description": "بوكيه عروسة كالا شنيل، بوكيه لليلة الحنة، أساور للوصيفات وبوكيه شال للعروسة: هدايا هاند ميد للخطوبة وكتب الكتاب والفرح.",
+    "h1": "هدايا خطوبة وبوكيهات عروسة",
+    "h2": "اختار هدية العروسة",
+    "intro": "للعروسة ويومها: بوكيه كالا عاجي لكتب الكتاب والفرح، وبوكيه مدوّر خفيف لليلة الحنة، وأساور ورد لوصيفاتها. ولو بتدوّر على هدية خطوبة، فيه ميدالية وردة بالاسم والتاريخ وبوكيه شال بيتلبس بعد كده. الورد شنيل، فالبوكيه بيفضل ذكرى من اليوم."
+   },
+   "en": {
+    "title": "Engagement gifts and bridal bouquets | Floréa",
+    "description": "A chenille calla bridal bouquet, a posy for henna night, wrist roses for the bridesmaids and a shawl bouquet for the bride: handmade gifts for an engagement or a wedding.",
+    "h1": "Engagement gifts and bridal bouquets",
+    "h2": "Choose the bride's gift",
+    "intro": "For the bride and her day: an ivory calla bouquet for the wedding, a light round posy for henna night, and wrist roses for her bridesmaids. If you are looking for an engagement gift, there is a rose medal with the name and date and a shawl bouquet she wears afterwards. The flowers are chenille, so the bouquet stays as a keepsake of the day."
+   }
+  },
+  "newborn": {
+   "match": ["مولود", "بيبي", "السبوع", "للسبوع", "توزيعة سبوع"],
+   "ar": {
+    "title": "هدايا مولود جديد وسبوع هاند ميد | فلوريا",
+    "description": "هدايا هاند ميد للمولود الجديد: بوكيه بكارت لاسم المولود، بوكيه صور البيبي، برواز ذكرى، طقم بيبي كروشيه وتوزيعات سبوع بالعدد.",
+    "h1": "هدايا مولود جديد وسبوع",
+    "h2": "اختار هدية المولود",
+    "intro": "لما البيت ينوّر بمولود جديد: بوكيه شنيل بألوان هادية وكارت لاسم المولود، بوكيه بصور البيبي، وبرواز ذكرى بجزمة كروشيه صغيرة. وللسبوع فيه توزيعات قلب شنيل على كارت بالاسم والتاريخ، بتتطلب بالعدد. وطقم البيبي الكروشيه بييجي في علبة هدية."
+   },
+   "en": {
+    "title": "Handmade new baby and baby shower gifts | Floréa",
+    "description": "Handmade gifts for a new baby: a bouquet with a card for the baby's name, a baby photo bouquet, a keepsake frame, a crochet baby set and favours by quantity.",
+    "h1": "New baby gifts and favours",
+    "h2": "Choose the baby gift",
+    "intro": "When a new baby lights up the house: a chenille bouquet in soft colours with a card for the baby's name, a bouquet of baby photos, and a keepsake frame with a tiny crochet bootie. For the baby's first-week party there are chenille heart favours on a card with the name and date, ordered by quantity. The crochet baby set comes in a gift box."
+   }
+  },
+  "birthday": {
+   "match": ["عيد ميلاد", "شهر ميلاد", "شهر الميلاد"],
+   "ar": {
+    "title": "هدايا عيد ميلاد هاند ميد وبوكيهات ورد | فلوريا",
+    "description": "هدايا عيد ميلاد هاند ميد: وردة شهر الميلاد من الشنيل، بوكيه توليب قوس قزح، بوكيه معاه حرفها، ودبدوب كروشيه. اكتب كلام الكارت وإحنا نجهزها.",
+    "h1": "هدايا عيد ميلاد هاند ميد",
+    "h2": "أفكار هدايا عيد ميلاد بالورد",
+    "intro": "هدية عيد ميلاد بتفضل بعد اليوم: وردة شهر الميلاد من الشنيل بتتعمل حسب الشهر اللي تختاره، وبوكيهات بألوان مفرحة زي توليب قوس قزح والجربيرا. وفيه ميدالية وردة بالاسم والتاريخ، وبوكيه معاه ميدالية بأول حرف من الاسم. اكتب كلام الكارت وإحنا نحطه مع الهدية."
+   },
+   "en": {
+    "title": "Handmade birthday gifts and flower bouquets | Floréa",
+    "description": "Handmade birthday gifts: a chenille birth month flower, a rainbow tulip bouquet, a bouquet with her letter and a crochet teddy. Write the card and we get it ready.",
+    "h1": "Handmade birthday gifts",
+    "h2": "Birthday gift ideas with flowers",
+    "intro": "A birthday gift that stays after the day: a chenille birth month flower made for the month you choose, and bouquets in cheerful colours such as the rainbow tulips and the gerberas. There is also a rose medal with the name and date, and a bouquet with a keyring of the first letter of the name. Write the card and we put it with the gift."
+   }
+  },
+  "valentine": {
+   "match": ["عيد الحب", "فالنتاين"],
+   "ar": {
+    "title": "هدايا عيد الحب (الفالنتاين) هاند ميد وورد أحمر | فلوريا",
+    "description": "هدايا عيد الحب هاند ميد: دستة ورد شنيل أحمر، بوكيه كبير، وردة في قبة إزاز، علبة قلب ورد وبوكيه بصوركم. ورد أحمر مابيدبلش.",
+    "h1": "هدايا عيد الحب والفالنتاين",
+    "h2": "اختار هدية عيد الحب",
+    "intro": "ورد أحمر مابيدبلش: دستة ورد شنيل بسيقان طويلة، بوكيه كبير من حوالي تلاتين وردة، ووردة واقفة جوه قبة إزاز بنور دافي. ولو عايز الهدية فيها صوركم، فيه بوكيه صور الحبايب وقلب ورد حوالين صورة. كل هدية بتتعمل بالطلب، فاطلب بدري قبل عيد الحب."
+   },
+   "en": {
+    "title": "Handmade Valentine's gifts and red roses | Floréa",
+    "description": "Handmade Valentine's gifts: a dozen red chenille roses, a grand bouquet, a rose under glass, a heart box of roses and a bouquet with your photos. Red roses that never wilt.",
+    "h1": "Valentine's Day gifts",
+    "h2": "Choose the Valentine's gift",
+    "intro": "Red roses that never wilt: a dozen long-stemmed chenille roses, a grand bouquet of about thirty, and a rose standing under a glass dome with a warm light. If you want your photos in the gift, there is the love story photo bouquet and a heart of flowers around one picture. Every gift is made to order, so order early before Valentine's Day."
+   }
+  },
+  "mothers-day": {
+   "match": ["عيد الأم", "لماما"],
+   "ar": {
+    "title": "هدايا عيد الأم هاند ميد: ورد وشالات | فلوريا",
+    "description": "هدايا عيد الأم هاند ميد: بوكيه بصور العيلة، بوكيه قرنفل شنيل، وبوكيه شالين كروشيه لماما وبنتها. بألوانها وبكلامك على الكارت.",
+    "h1": "هدايا عيد الأم",
+    "h2": "اختار هدية ماما",
+    "intro": "هدية لماما تفضل معاها: بوكيه بصور العيلة مع قرنفل وليليوم، بوكيه قرنفل شنيل بألوان وردي وفوشيا، أو بوكيه فيه شالين كروشيه، واحد ليها وواحد لبنتها. بنعملها بالألوان اللي بتحبها وبكارت بكلامك. كل هدية بتتعمل بالطلب، فاطلب بدري قبل عيد الأم."
+   },
+   "en": {
+    "title": "Handmade Mother's Day gifts: flowers and shawls | Floréa",
+    "description": "Handmade Mother's Day gifts: a bouquet of family photos, a chenille carnation bouquet and two crochet shawls for mother and daughter. In her colours, with your words.",
+    "h1": "Mother's Day gifts",
+    "h2": "Choose mum's gift",
+    "intro": "A gift mum keeps: a bouquet of family photos with carnations and lilies, a chenille carnation bouquet in pink and fuchsia, or a bouquet of two crochet shawls, one for her and one for her daughter. We make it in the colours she loves, with a card in your words. Every gift is made to order, so order early before Mother's Day."
+   }
+  }
+ }
+}

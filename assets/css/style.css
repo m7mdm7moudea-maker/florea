@@ -309,6 +309,10 @@ html[lang="en"] .card-custom b{font-weight:500;font-size:clamp(22px,2.2vw,28px);
 .occasions{--sc:var(--plum);background:var(--plum);color:var(--ivory)}
 .occasions .eyebrow{color:var(--rose)}
 .occasions .sec-head{margin-bottom:16px}
+/* the occasions that have a page of their own */
+.occ-links{margin:22px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}
+.occ-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(247,239,231,.45);color:inherit;text-decoration:none;transition:border-color .25s}
+.occ-links a:hover{border-color:var(--ivory)}
 .rail-ctrl{display:none;gap:8px}
 html[dir="ltr"] .rail-ctrl svg{transform:scaleX(-1)}
 .occ{width:min(46vw,280px);position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;color:var(--ivory);border:0;padding:0;cursor:pointer;background:var(--plum-2);text-align:start}
@@ -590,6 +594,19 @@ body.cart-open .toast{bottom:auto;top:20px}
 
 /* ---------- product page ---------- */
 .pdp-wrap{padding-block:10px clamp(40px,6vw,80px)}
+/* category and occasion pages (written by the server: backend StorePages) */
+.col{padding-block:10px clamp(50px,7vw,100px)}
+.col-head{max-width:46em}
+.col h1{font-size:clamp(30px,5vw,46px);margin-bottom:10px}
+.col h2{font-size:clamp(23px,3vw,30px);margin-block:clamp(30px,5vw,48px) 14px}
+.col-intro{margin-block:12px;font-size:17px;line-height:1.9}
+.col-facts{font-size:14.5px;line-height:1.8}
+.col-jump ul,.col-more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.col-jump a,.col-more a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--ctl);background:var(--paper);font-size:14.5px;text-decoration:none;transition:border-color .25s}
+.col-jump a:hover,.col-more a:hover{border-color:var(--plum)}
+.col-group{font-size:clamp(19px,2.2vw,24px);margin-block:36px 16px}
+.col-group a{text-decoration:none}
+.col-group a:hover{color:var(--mulberry)}
 .crumbs ol{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--muted)}
 .crumbs li+li::before{content:"";display:inline-block;width:6px;height:6px;border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin-inline-end:10px;opacity:.6;vertical-align:middle}
 html[dir="rtl"] .crumbs li+li::before{transform:rotate(45deg)}

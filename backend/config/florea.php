@@ -5,6 +5,10 @@ $catalogPath = base_path('../data/catalog.json');
 $catalog = is_file($catalogPath) ? json_decode((string) file_get_contents($catalogPath), true) : null;
 $catalogTheme = is_array($catalog) && is_array($catalog['settings']['theme'] ?? null) ? $catalog['settings']['theme'] : [];
 
+// Texts and rules of the category and occasion pages (App\Services\StoreCollections), shared with scripts/build-pages.mjs
+$collectionsPath = base_path('../data/collections.json');
+$collections = is_file($collectionsPath) ? json_decode((string) file_get_contents($collectionsPath), true) : null;
+
 $options = [
     'mood' => ['romantic', 'night', 'spring'],
     'season' => ['none', 'ramadan', 'valentine', 'mothers-day', 'graduation', 'winter'],
@@ -54,6 +58,7 @@ return [
         'accessories' => ['hair' => 'إكسسوارات شعر', 'keys' => 'ميداليات مفاتيح', 'brooches' => 'بروشات وأساور', 'favors' => 'فواصل وتوزيعات'],
         'medals' => ['graduation' => 'تخرج', 'quran' => 'حفظ القرآن', 'sports' => 'بطولات رياضية', 'named' => 'بالاسم والتاريخ'],
     ],
+    'collections' => is_array($collections) ? $collections : [],
     'theme' => [
         'options' => $options,
         'default' => $defaults,

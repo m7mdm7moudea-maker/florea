@@ -19,7 +19,18 @@ new Function("window", "location", read("assets/js/config.js"))(win, { hostname:
 const { siteUrl, brand } = win.FLOREA;
 new Function("window", "document", "location", read("assets/js/common.js"))(Object.assign(win, { FL: {} }), {}, { hostname: "" });
 const { EN, UI } = win.FL;
-const { categories, products, settings } = JSON.parse(read("data/catalog.json"));
+const { categories, products, settings, occasions } = JSON.parse(read("data/catalog.json"));
+/* the category and occasion pages the server writes (backend StoreCollections): their texts, and which ones exist */
+const COLLECTIONS = JSON.parse(read("data/collections.json"));
+const shelfSlug = id => Object.keys(COLLECTIONS.families).find(slug => COLLECTIONS.families[slug].shelf === id) || id;
+export const collectionPath = id => `collections/${shelfSlug(id)}/`;
+/* Arabic without its marks, so «تخرّج» and «تخرج» are the same word. Same rule as StoreCollections::plain() */
+const plain = s => s.replace(/[\u064B-\u0652\u0640]/g, "");
+/** The occasions that get a page: enough products name them in their own Arabic text. Same rule as StoreCollections::all(). */
+export const occasionPages = () => occasions.filter(o => {
+  const rule = COLLECTIONS.occasions[o.id];
+  return rule && products.filter(p => rule.match.some(m => plain(`${p.ar} ${p.dAr}`).includes(plain(m)))).length >= COLLECTIONS.minOccasionProducts;
+}).map(o => ({ id: o.id, path: `occasions/${o.id}/`, ...COLLECTIONS.occasions[o.id] }));
 const PHONE = `+${settings.whatsapp}`; // the store's WhatsApp and phone; also in the dashboard settings
 
 /** The full name, the same everywhere: it tells this store from others called فلوريا. Also in the footer and StorePages::llms(). */
@@ -59,7 +70,8 @@ const AR_MENU = { m_bouquets: "بوكيهات ورد", m_accessories: "إكسس�
   g_graduation: "تخرج", g_quran: "حفظ القرآن", g_sports: "بطولات رياضية", g_named: "بالاسم والتاريخ",
   "c_photo-bouquets": "بوكيهات بالصور", c_winter: "سكارفات وجوانتيات", c_bags: "شنط وجرابات", c_books: "أغلفة وفواصل كتب", c_shawls: "شالات", c_plush: "دباديب", c_crochet: "ورد كروشيه", "c_gift-boxes": "علب هدايا", c_frames: "براويز بتفاصيلك", c_pots: "ورد في أصيص", c_lamps: "أباجورات" };
 const EXTRA = { bouquets: ["photo-bouquets"] }; // categories listed under another one
-const shelfLink = (key, cat, sub = "") => `<a href="./?cat=${cat}${sub && `&amp;sub=${sub}`}#shop" data-cat="${cat}"${sub && ` data-sub="${sub}"`} data-i18n="${key}">${AR_MENU[key]}</a>`;
+/* a shelf's own page; data-cat lets the home page open the shelf in place instead (bindLang() in common.js) */
+const shelfLink = (key, cat, sub = "") => `<a href="./${collectionPath(cat)}${sub && `#${sub}`}" data-cat="${cat}"${sub && ` data-sub="${sub}"`} data-i18n="${key}">${AR_MENU[key]}</a>`;
 const SHELVES = ["bouquets", "accessories", "medals", "crochet-all", "gifts-all"].map(id => [id, [...(GROUPS[id] || []).map(s => shelfLink(`g_${s}`, id, s)), ...(FAMILIES[id] || EXTRA[id] || []).map(c => shelfLink(`c_${c}`, c))]]);
 const menuTail = at => `<a href="${at}#occasions" data-i18n="nav_occasions">المناسبات</a>`, customLink = at => `<a href="${at}#custom" data-i18n="nav_custom">صمّم هديتك</a>`;
 const list = links => `<ul>${links.map(l => `<li>${l}</li>`).join("")}</ul>`;
@@ -75,10 +87,12 @@ const fill = (html, name, content) => {
 const faqList = faq => faq.map(([q, a], i) => `\n<details${i ? "" : " open"}><summary>${esc(q)}<i></i></summary><div class="faq-a">${esc(a)}</div></details>`).join("") + "\n";
 const staticGrid = lang => `<div class="static-list">${categories.map(c => {
   const own = products.filter(p => p.cat === c.id);
-  return own.length ? `\n<h4>${esc(c[lang])}</h4>\n<ul>${own.map(p => `\n<li><a href="products/${p.id}.html">${esc(p[lang])}</a>: ${esc(lang === "ar" ? p.dAr : p.dEn)}</li>`).join("")}\n</ul>` : "";
+  return own.length ? `\n<h4><a href="${collectionPath(c.id)}">${esc(c[lang])}</a></h4>\n<ul>${own.map(p => `\n<li><a href="products/${p.id}.html">${esc(p[lang])}</a>: ${esc(lang === "ar" ? p.dAr : p.dEn)}</li>`).join("")}\n</ul>` : "";
 }).join("")}\n</div>`;
 /* the home page shows the first three questions (renderFaq() in app.js); all of them, and the FAQPage data, are on /faq/ */
-const fillHome = (html, lang) => fill(fill(fill(fill(html, "store-data", ld(storeLd(lang), "ld-store")), "home-data", homeLd(lang)), "static-grid", staticGrid(lang)), "static-faq", faqList(UI[lang].faq.slice(0, 3)));
+/* the occasions that have a page of their own, under the occasions rail */
+const occasionLinks = lang => occasionPages().length ? `<p class="occ-links"><span>${lang === "ar" ? "هدايا حسب المناسبة:" : "Gifts by occasion:"}</span> ${occasionPages().map(o => `<a href="${o.path}">${esc(o[lang].h1)}</a>`).join(" ")}</p>` : "";
+const fillHome = (html, lang) => fill(fill(fill(fill(fill(html, "store-data", ld(storeLd(lang), "ld-store")), "home-data", homeLd(lang)), "static-grid", staticGrid(lang)), "occasion-links", occasionLinks(lang)), "static-faq", faqList(UI[lang].faq.slice(0, 3)));
 const fillTemplate = (html, lang) => fill(html, "store-data", ld(storeLd(lang), "ld-store"));
 
 /* ---------- head ---------- */
@@ -112,7 +126,7 @@ function toEnglish(html, path, m) {
   // with a <base>, "#shop" alone would point at the Arabic home page
   html = html.replace(/href="#([\w-]+)"/g, `href="en/${path}#$1"`)
     .replace(/href="\.\/([^"]*)"/g, 'href="en/$1"')
-    .replace(/href="((?:faq|about|how-to-order|products)\/[^"]*)"/g, 'href="en/$1"')
+    .replace(/href="((?:faq|about|how-to-order|products|collections|occasions)\/[^"]*)"/g, 'href="en/$1"')
     .replaceAll(`href="${RAFEEQ.ar}"`, `href="${RAFEEQ.en}"`);
   return swap(html, /<a class="lang-btn"[^>]*>[^<]*<\/a>/, `<a class="lang-btn" id="lang-btn" href="./${path}" hreflang="ar" lang="ar">عربي</a>`);
 }
@@ -181,7 +195,7 @@ ${steps}
     en: { h1: "About Floréa", title: "About Floréa: handmade chenille flowers and gifts in Egypt", desc: "Floréa Handmade Flowers & Gifts is an online store in Egypt for chenille flowers, accessories, award medals and crochet, every piece handmade to order." },
     body: (lang, home) => {
       const imgs = [...home.matchAll(/<img src="assets\/img\/scenes\/make-\d\.webp"[^>]*>/g)].map(m => m[0]).join("\n");
-      const kinds = categories.filter(c => products.some(p => p.cat === c.id)).map(c => `<li><a href="${dir(lang)}?cat=${c.id}#shop">${esc(c[lang])}</a></li>`).join("\n");
+      const kinds = categories.filter(c => products.some(p => p.cat === c.id)).map(c => `<li><a href="${lang === "en" ? "en/" : ""}${collectionPath(c.id)}">${esc(c[lang])}</a></li>`).join("\n");
       return lang === "ar" ? `<p>فلوريا بدأت بفكرة بسيطة: إن تفصيلة صغيرة تقدر تخلّي الهدية أقرب للقلب. بنبدأ بفكرتك، ونحوّلها بإيدينا لبوكيه أو ميدالية أو برواز أو هدية شبه الشخص اللي اخترته.</p>
 <p>كل قطعة بتتعمل مخصوص: بنسمعك الأول، نختار الألوان سوا، ونكون صريحين معاك في الخامات والمواعيد.</p>
 <h2>إزاي الوردة بتتعمل</h2>
@@ -253,7 +267,7 @@ export function buildPages() {
     "index.html": fillHome(home, "ar"),
     "product.html": fillTemplate(template, "ar"),
     "track.html": fillMenu(src("track.html"), "./"),
-    "en/index.html": fillHome(enHome, "en").replace(/(<li><a href=")products\//g, "$1en/products/"),
+    "en/index.html": fillHome(enHome, "en").replace(/(<a href=")(products|collections|occasions)\//g, "$1en/$2/"),
     "en/product.html": fillTemplate(toEnglish(template, "product.html", EN_HEAD.product), "en")
   };
   for (const path of PATHS.slice(1)) {

@@ -30,7 +30,7 @@ check('local-refs-exist', () => {
     ref = ref.trim();
     if (!ref || skip.test(ref) || ref.includes('${')) return;
     const p = ref.split(/[?#]/)[0];
-    if (ids.has(p.replace(/^en\//, ''))) return; // written on the server (backend StorePages)
+    if (ids.has(p.replace(/^en\//, '')) || /^(\.\/)?(en\/)?(collections|occasions)\/[a-z0-9-]+\/$/.test(p)) return; // written on the server (backend StorePages)
     const target = p.startsWith('/') ? join(ROOT, p) : join(ROOT, dirname(file), base, p);
     if (!existsSync(target)) errors.push(`${file}: ${ref}`);
   };
@@ -393,7 +393,33 @@ check('asset-stamps', () => {
 check('viewport-before-scripts', () => ['index.html', 'product.html'].filter(f => read(f).indexOf('name="viewport"') > read(f).indexOf('<script>')).map(f => `${f}: the viewport tag must come before the head script (it picks the hero image to preload)`));
 check('not-found-page', () => /ErrorDocument 404 \/404\.html/.test(read('.htaccess')) && /content="noindex"/.test(read('404.html')) ? [] : ['404.html must be the 404 page and carry noindex']);
 check('product-links', () => /(?:href="|= `)product\.html\?id=\$\{/.test(['common.js', 'search.js', 'scenes.js'].map(f => read(`assets/js/${f}`)).join('\n')) ? ['link to a product with FL.productUrl(id)'] : []);
-check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products', 'en/products'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ and en/products/ are generated on the server and must not be in git'] : []);
+check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products', 'en/products', 'collections', 'en/collections', 'occasions', 'en/occasions'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ and en/products/ are generated on the server and must not be in git'] : []);
+
+/* the menu, the home page and /about/ link to the category and occasion pages the server writes: every link must be one it will write */
+check('collection-links', () => {
+  const errors = [], c = catalog(), rules = JSON.parse(read('data/collections.json'));
+  const win = { FL: {} };
+  new Function('window', 'location', read('assets/js/config.js'))(win, { hostname: '' });
+  new Function('window', 'document', 'location', read('assets/js/common.js'))(win, {}, { hostname: '' });
+  const plain = t => t.replace(/[\u064B-\u0652\u0640]/g, '');
+  const shown = new Set(c.products.map(p => p.cat));
+  const pages = new Set([...c.categories.filter(x => shown.has(x.id)).map(x => `collections/${x.id}/`),
+    ...Object.entries(rules.families).filter(([, f]) => f.cats.some(id => shown.has(id))).map(([slug]) => `collections/${slug}/`),
+    ...c.occasions.filter(o => rules.occasions[o.id] && c.products.filter(p => rules.occasions[o.id].match.some(m => plain(`${p.ar} ${p.dAr}`).includes(plain(m)))).length >= rules.minOccasionProducts).map(o => `occasions/${o.id}/`)]);
+  for (const f of htmlPages()) for (const m of read(f).matchAll(/href="(?:\.\/)?(?:en\/)?((?:collections|occasions)\/[a-z0-9-]+\/)(?:#[\w-]*)?"/g)) if (!pages.has(m[1])) errors.push(`${f}: ${m[1]} is not a page the server writes`);
+  if (!/href="\.\/collections\/bouquets\/#small" data-cat="bouquets" data-sub="small"/.test(read('index.html'))) errors.push('index.html: the menu must link to the category pages and keep data-cat for the home filter');
+  if (!/<a href="occasions\/graduation\/">/.test(read('index.html'))) errors.push('index.html: the occasion pages must be linked under the occasions rail');
+  for (const [slug, f] of Object.entries(rules.families)) if (JSON.stringify(f.cats) !== JSON.stringify(win.FL.FAMILIES[f.shelf])) errors.push(`data/collections.json: ${slug} must list the same categories as FAMILIES["${f.shelf}"] in common.js`);
+  for (const [id, x] of [...Object.entries(rules.collections), ...Object.entries(rules.occasions)]) for (const lang of ['ar', 'en']) {
+    for (const k of ['title', 'description', 'h1', 'h2', 'intro']) if (!x[lang]?.[k]) errors.push(`data/collections.json: ${id}.${lang}.${k} is missing`);
+    if ((x[lang]?.title || '').length > 65) errors.push(`data/collections.json: ${id}.${lang}.title is longer than 65 characters`);
+    if ((x[lang]?.description || '').length > 175) errors.push(`data/collections.json: ${id}.${lang}.description is longer than 175 characters`);
+  }
+  const titles = Object.values({ ...rules.collections, ...rules.occasions }).flatMap(x => [x.ar.title, x.en.title]);
+  if (new Set(titles).size !== titles.length) errors.push('data/collections.json: two pages share a title');
+  if (!/RewriteRule \^\(en\/\)\?collections\//.test(read('.htaccess'))) errors.push('.htaccess: a category page that is not written must fall back to the home page');
+  return errors;
+});
 
 check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];

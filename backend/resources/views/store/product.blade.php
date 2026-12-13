@@ -8,7 +8,7 @@
 @endphp
 <nav class="crumbs" aria-label="{{ $t['breadcrumb'] }}"><ol>
 <li><a href="{{ $home }}#shop">{{ $t['shop'] }}</a></li>
-<li><a href="{{ $home }}?cat={{ $p['cat'] }}#shop">{{ $category }}</a></li>
+<li><a href="{{ $home.App\Services\StoreCollections::categoryPath($p['cat']) }}">{{ $category }}</a></li>
 <li aria-current="page">{{ $p[$lang] }}</li></ol></nav>
 <div class="pdp">
 <div class="pdp-gallery"><div class="g-main"><div class="g-track">

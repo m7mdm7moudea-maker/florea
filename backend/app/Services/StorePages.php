@@ -13,10 +13,12 @@ use RuntimeException;
  *
  * - `products/{id}.html`: the real product page (product.html with the product's text, price, photos and meta tags in it)
  * - `en/products/{id}.html`: the same page in English, from en/product.html
+ * - `collections/{slug}/index.html` and `occasions/{id}/index.html` (and their English twins): the category and occasion
+ *   pages, each with its own title and text and the products it lists (StoreCollections decides which pages exist)
  * - `products/sitemap.xml`, `llms.txt` (an index), `llms-full.txt` (the whole catalog) and the IndexNow key, served from the root by .htaccess
  * - `products/catalog.json`: the same JSON as /api/catalog, read by the store when the API does not answer
  *
- * Both folders are generated, so they are not in git. They are rebuilt on every deploy (`florea:build-pages`) and after
+ * All these folders are generated, so they are not in git. They are rebuilt on every deploy (`florea:build-pages`) and after
  * every catalog change in the dashboard (AppServiceProvider). A missing page falls back to product.html?id= (.htaccess).
  * The other pages (home, /faq/, /about/, /how-to-order/) and both templates are written by scripts/build-pages.mjs.
  */
@@ -30,16 +32,17 @@ class StorePages
     /** Set in the old demo catalog: not a real number, so it is never published as a contact. */
     private const PLACEHOLDER_WHATSAPP = '201000000000';
 
-    public function __construct(private CatalogExporter $catalog) {}
+    public function __construct(private CatalogExporter $catalog, private StoreCollections $collections) {}
 
     /**
      * @param  string  $dir  folder that holds product.html
-     * @return array{pages: int, removed: int, changed: list<string>} pages and removed count products; changed = public URLs that are new or different
+     * @return array{pages: int, removed: int, collections: int, changed: list<string>} pages and removed count products, collections counts category and occasion pages; changed = public URLs that are new or different
      */
     public function build(string $dir): array
     {
         $data = $this->catalog->toArray();
         $keep = array_map(fn ($p) => $p['id'].'.html', $data['products']);
+        $listings = $this->collections->all($data);
         $removed = 0;
         $changed = [];
         // English first: an Arabic page sends visitors who chose English to its twin, so the twin must exist by then
@@ -65,6 +68,27 @@ class StorePages
                     $changed[] = $this->url(basename($old, '.html'), $lang);
                 }
             }
+
+            foreach ($listings as $c) {
+                $folder = $dir.'/'.$this->prefix($lang).$c['path'];
+                if (! is_dir($folder) && ! mkdir($folder, 0755, true) && ! is_dir($folder)) {
+                    throw new RuntimeException("Cannot create {$folder}");
+                }
+                if ($this->write($folder.'index.html', $this->collectionPage($template, $c, $listings, $data, $lang))) {
+                    $changed[] = $this->pageUrl($c['path'], $lang);
+                }
+            }
+            // a category that was hidden or emptied, an occasion no product names any more
+            foreach ([StoreCollections::COLLECTIONS, StoreCollections::OCCASIONS] as $kind) {
+                foreach (glob($dir.'/'.$this->prefix($lang).$kind.'/*', GLOB_ONLYDIR) ?: [] as $old) {
+                    $path = $kind.'/'.basename($old).'/';
+                    if (! in_array($path, array_column($listings, 'path'), true)) {
+                        @unlink($old.'/index.html');
+                        @rmdir($old);
+                        $changed[] = $this->pageUrl($path, $lang);
+                    }
+                }
+            }
         }
 
         $out = $dir.'/'.self::FOLDER;
@@ -78,12 +102,18 @@ class StorePages
         // read in the <head> of the home page, so the first visit already opens with the chosen look
         $this->write($out.'/theme.js', 'window.flLive='.json_encode($data['settings']['theme']).";\n");
 
-        return ['pages' => count($keep), 'removed' => $removed, 'changed' => $changed];
+        return ['pages' => count($keep), 'removed' => $removed, 'collections' => count($listings), 'changed' => $changed];
     }
 
     public function url(string $id, string $lang = 'ar'): string
     {
         return $this->store().'/'.$this->prefix($lang).self::FOLDER.'/'.rawurlencode($id).'.html';
+    }
+
+    /** A page that is a folder: "collections/bouquets/" */
+    public function pageUrl(string $path, string $lang = 'ar'): string
+    {
+        return $this->store().'/'.$this->prefix($lang).$path;
     }
 
     private function prefix(string $lang): string
@@ -95,7 +125,8 @@ class StorePages
     public function sitemap(?string $dir = null): string
     {
         $dir ??= (string) config('florea.store_dir');
-        $ids = array_column($this->catalog->toArray()['products'], 'images', 'id');
+        $data = $this->catalog->toArray();
+        $ids = array_column($data['products'], 'images', 'id');
         $dates = Product::query()->whereIn('id', array_keys($ids))->get(['id', 'updated_at'])->keyBy('id');
         $e = fn (string $s) => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         // both languages are listed, and each entry names the whole set
@@ -115,6 +146,11 @@ class StorePages
         foreach (array_keys(self::PATHS) as $path) {
             $time = @filemtime($dir.'/'.$path.'index.html');
             $xml .= $entry($this->store().'/'.$path, $this->store().'/en/'.$path, $time ? date('Y-m-d', $time) : null);
+        }
+        // a listing page changes when one of its products does
+        foreach ($this->collections->all($data) as $c) {
+            $date = collect($c['products'])->map(fn ($p) => $dates[$p['id']]->updated_at ?? null)->filter()->max();
+            $xml .= $entry($this->pageUrl($c['path']), $this->pageUrl($c['path'], 'en'), $date?->toDateString(), $this->absolute($c['products'][0]['images'][0]));
         }
         foreach ($ids as $id => $images) {
             $date = $dates[$id]->updated_at ?? null;
@@ -146,8 +182,16 @@ class StorePages
                 continue;
             }
             $range = min($prices) === max($prices) ? min($prices) : 'من '.min($prices).' لـ '.max($prices);
-            $out[] = "- [{$this->line($category['ar'])}]({$this->store()}/?cat=".rawurlencode($category['id'])
-                ."): {$this->line($category['en'])}. عدد المنتجات ".count($prices)."، والسعر {$range} EGP.";
+            $out[] = "- [{$this->line($category['ar'])}]({$this->pageUrl(StoreCollections::categoryPath($category['id']))}): "
+                ."{$this->line($category['en'])}. عدد المنتجات ".count($prices)."، والسعر {$range} EGP.";
+        }
+
+        $occasions = array_filter($this->collections->all($data), fn ($c) => $c['kind'] === StoreCollections::OCCASIONS);
+        if ($occasions !== []) {
+            array_push($out, '', '## هدايا حسب المناسبة', '');
+            foreach ($occasions as $c) {
+                $out[] = "- [{$this->line($c['name']['ar'])}]({$this->pageUrl($c['path'])}): {$this->line($c['name']['en'])}. عدد المنتجات ".count($c['products']).'.';
+            }
         }
 
         $best = array_values(array_filter($data['products'], fn ($p) => $p['best']));
@@ -290,6 +334,148 @@ class StorePages
         return $this->swap($html, '/<section class="section related-sec scallop-up" id="related" hidden>.*?<\/section>/s', view('store.related', $view)->render());
     }
 
+    /**
+     * A category or occasion page, in product.html's header and footer.
+     *
+     * @param  array<string, mixed>  $c  an entry of StoreCollections::all()
+     * @param  list<array<string, mixed>>  $all  every listing page, for the links between them
+     * @param  array<string, mixed>  $data  catalog
+     */
+    private function collectionPage(string $html, array $c, array $all, array $data, string $lang): string
+    {
+        $x = $c[$lang];
+        $brand = (string) config("florea.brand_{$lang}");
+        $url = $this->pageUrl($c['path'], $lang);
+        $self = $this->prefix($lang).$c['path'];
+        $categories = array_column($data['categories'], null, 'id');
+        $image = $this->absolute($c['products'][0]['images'][0]);
+
+        $meta = [
+            'name="robots"' => 'index, follow, max-image-preview:large',
+            'name="description"' => $x['description'],
+            'property="og:type"' => 'website',
+            'property="og:title"' => $x['title'],
+            'property="og:description"' => $x['description'],
+            'property="og:url"' => $url,
+            'property="og:image"' => $image,
+            'name="twitter:title"' => $x['title'],
+            'name="twitter:description"' => $x['description'],
+            'name="twitter:image"' => $image,
+        ];
+        foreach ($meta as $attribute => $value) {
+            $html = $this->swap($html, '/<meta '.preg_quote($attribute, '/').' content="[^"]*">/', "<meta {$attribute} content=\"".e($value).'">');
+        }
+        // a product photo, not the 1200x630 share card
+        $html = $this->swap($html, '/<meta property="og:image:width" content="[^"]*">\s*<meta property="og:image:height" content="[^"]*">\s*/', '');
+        $html = $this->swap($html, '/<title>[^<]*<\/title>/', '<title>'.e($x['title']).'</title>');
+        $alternates = '';
+        foreach (['ar' => 'ar', 'en' => 'en', 'x-default' => 'ar'] as $code => $twin) {
+            $alternates .= "\n".'<link rel="alternate" hreflang="'.$code.'" href="'.e($this->pageUrl($c['path'], $twin)).'">';
+        }
+        $html = $this->swap($html, '/<link rel="canonical" href="[^"]*">/', '<link rel="canonical" href="'.e($url).'">'.$alternates);
+        // two folders deep (three in English): every relative link of the template keeps working
+        $html = $this->swap($html, '/<meta charset="utf-8">(?:\s*<base [^>]*>)?/', "<meta charset=\"utf-8\">\n<base href=\"".($lang === 'en' ? '../../../' : '../../').'">');
+        $html = $this->swap($html, '/ data-path="[^"]*"/', ' data-path="'.e($c['path']).'"');
+        $html = $this->swap($html, '/(<a class="lang-btn" id="lang-btn" href=")[^"]*"/', '$1'.($lang === 'en' ? './' : 'en/').$c['path'].'"', true);
+        $html = $this->swap($html, '/(<a class="skip" href=")[^"]*"/', '$1'.$self.'#main"', true);
+
+        $home = $this->pageUrl('', $lang);
+        $parent = $this->parentOf($c, $all);
+        $steps = array_values(array_filter([[$brand, $home], $parent ? [$parent['name'][$lang], $this->pageUrl($parent['path'], $lang)] : null, [$x['h1'], $url]]));
+        $ld = [
+            ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $x['h1'], 'description' => $x['description'], 'url' => $url, 'inLanguage' => $lang,
+                'isPartOf' => ['@type' => 'WebSite', 'name' => $brand, 'url' => $this->store().'/'], 'about' => ['@id' => $this->store().'/#store']],
+            ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_map(
+                fn ($step, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $step[0], 'item' => $step[1]], $steps, array_keys($steps),
+            )],
+            ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $x['h1'], 'numberOfItems' => count($c['products']), 'itemListElement' => array_map(
+                fn ($p, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $p[$lang], 'url' => $this->url($p['id'], $lang), 'image' => $this->absolute($p['images'][0])],
+                $c['products'], array_keys($c['products']),
+            )],
+        ];
+        $html = $this->swap($html, '/<\/head>/', implode("\n", array_map(fn ($block) => '<script type="application/ld+json">'.$this->json($block).'</script>', $ld))."\n</head>");
+        $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="col-page">');
+        $html = $this->swap($html, '/assets\/js\/product\.js/', 'assets/js/collection.js');
+
+        $view = [
+            'c' => $c, 'lang' => $lang, 't' => trans('collection', [], $lang), 'crumb' => trans('store.breadcrumb', [], $lang), 'home' => $lang === 'en' ? 'en/' : './', 'self' => $self,
+            'categories' => $categories, 'parent' => $parent, 'sections' => $this->sections($c, $categories, $lang), 'facts' => $this->facts($c['products'], $lang),
+            'others' => array_values(array_filter($all, fn ($o) => $o['path'] !== $c['path'])),
+        ];
+
+        return $this->swap($html, '/<main id="main">.*<\/main>/s', '<main id="main">'."\n".view('store.collection', $view)->render().'</main>');
+    }
+
+    /** A category that sits on one of the menu's joined shelves is shown under it. */
+    private function parentOf(array $c, array $all): ?array
+    {
+        if ($c['kind'] !== StoreCollections::COLLECTIONS || count($c['cats']) !== 1) {
+            return null;
+        }
+        foreach ($all as $o) {
+            if ($o['kind'] === StoreCollections::COLLECTIONS && count($o['cats']) > 1 && in_array($c['cats'][0], $o['cats'], true)) {
+                return $o;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The products in the page's own groups: a joined shelf by category, a category by its groups (config florea.product_groups).
+     *
+     * @return list<array{id: string, name: string, path: ?string, products: list<array<string, mixed>>}>
+     */
+    private function sections(array $c, array $categories, string $lang): array
+    {
+        $t = trans('collection', [], $lang);
+        $out = [];
+        if (count($c['cats']) > 1) {
+            foreach ($c['cats'] as $id) {
+                $out[] = ['id' => $id, 'name' => $categories[$id][$lang], 'path' => StoreCollections::categoryPath($id), 'products' => array_values(array_filter($c['products'], fn ($p) => $p['cat'] === $id))];
+            }
+
+            return $out;
+        }
+        $groups = count($c['cats']) === 1 ? array_keys(config('florea.product_groups.'.$c['cats'][0], [])) : [];
+        foreach ($groups as $sub) {
+            $own = array_values(array_filter($c['products'], fn ($p) => $p['sub'] === $sub));
+            if ($own !== []) {
+                $out[] = ['id' => $sub, 'name' => $t['groups'][$sub] ?? $sub, 'path' => null, 'products' => $own];
+            }
+        }
+        $rest = array_values(array_filter($c['products'], fn ($p) => ! in_array($p['sub'], $groups, true)));
+        if ($out === [] || $rest !== []) {
+            $out[] = ['id' => 'more', 'name' => $t['other'], 'path' => null, 'products' => $out === [] ? $c['products'] : $rest];
+        }
+
+        return $out;
+    }
+
+    /** How many pieces, what they cost and how long they take: numbers from the catalog, never written by hand. */
+    private function facts(array $products, string $lang): string
+    {
+        $t = trans('collection', [], $lang);
+        $n = count($products);
+        $prices = array_filter(array_column($products, 'price'));
+        $lead = array_column($products, 'leadDays');
+        $count = $lang === 'en' ? ($n === 1 ? '1 piece' : "{$n} pieces") : match (true) {
+            $n === 1 => 'قطعة واحدة',
+            $n === 2 => 'قطعتين',
+            default => Fmt::num($n).($n <= 10 ? ' قطع' : ' قطعة'),
+        };
+        $days = min($lead) === max($lead) ? self::days(min($lead), $lang)
+            : ($lang === 'en' ? min($lead).' to '.max($lead).' days' : 'من '.Fmt::num(min($lead)).' لـ '.Fmt::num(max($lead)).(max($lead) <= 10 ? ' أيام' : ' يوم'));
+        $parts = [e($count)];
+        if ($prices !== []) {
+            $parts[] = min($prices) === max($prices) ? str_replace(':min', self::money(min($prices), $lang), e($t['price']))
+                : str_replace([':min', ':max'], [self::money(min($prices), $lang), self::money(max($prices), $lang)], e($t['prices']));
+        }
+        $parts[] = e(str_replace(':days', $days, $t['made']));
+
+        return implode(' · ', $parts);
+    }
+
     /** Same pick as related() in assets/js/product.js: the category first, then the most loved. */
     private function related(array $p, array $products): array
     {
@@ -330,7 +516,7 @@ class StorePages
     private function breadcrumbLd(array $p, array $category, string $url, string $brand, string $lang): array
     {
         $home = $this->store().'/'.$this->prefix($lang);
-        $steps = [[$brand, $home], [$category[$lang], $home.'?cat='.rawurlencode($category['id'])], [$p[$lang], $url]];
+        $steps = [[$brand, $home], [$category[$lang], $home.StoreCollections::categoryPath($category['id'])], [$p[$lang], $url]];
 
         return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_map(
             fn ($step, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $step[0], 'item' => $step[1]], $steps, array_keys($steps),

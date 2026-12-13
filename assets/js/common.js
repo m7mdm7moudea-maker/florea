@@ -215,6 +215,8 @@
   const root = () => L() === "en" ? "en/" : "./"; /* English pages live under en/ with the same names */
   const productUrl = (id, query = "") => root() + (LIVE ? `products/${encodeURIComponent(id)}.html${query && "?" + query}` : `product.html?id=${encodeURIComponent(id)}${query && "&" + query}`);
   /* a place on the home page: home("#shop"), home("?cat=frames#shop"). Already there, "#shop" keeps the address, so nothing reloads */
+  /* a category's own page (written by the server, like the product pages); elsewhere the home page's shelf */
+  const catUrl = id => LIVE ? `${root()}collections/${encodeURIComponent(id)}/` : `${root()}?cat=${encodeURIComponent(id)}#shop`;
   const home = to => to[0] === "#" && $("#shop") ? location.pathname + location.search + to : root() + to;
   const imgsOf = p => (p.images && p.images.length ? p.images : [IMG(p.id)]);
   /* a second, different photo (the "-square" file is only a crop of the first one) */
@@ -230,6 +232,9 @@
   /* favourite toggle (state lives in search.js: FL.favs); same markup on cards and inside the search dialog */
   const heartHTML = (id, name) => `<button class="fav" type="button" data-fav="${esc(id)}" aria-pressed="${FL.isFav ? FL.isFav(id) : false}" aria-label="${esc(u().favItem + ": " + name)}"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 13C-1 7 6 2 12 8c6-6 13-1 7.3 5Z"/></svg></button>`;
 
+  /* the add-to-bag button of a card */
+  const quickHTML = p => `<button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}" title="${esc(u().quick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.6 13H3.4ZM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8M12 12v5m-2.5-2.5h5"/></svg></button>`;
+
   /* product card. variant: "" (grid, related), "big" (most-loved rail, arch photo), "feat" (wide desktop tile).
      The add button sits in the text row so it never covers the photo; the heart is on the photo's inline-end corner. */
   const CARD_SIZES = { new: "(max-width:999px) 62vw, 240px", lead: "(max-width:999px) 62vw, 480px", "": "(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px", big: "(max-width:999px) 72vw, 290px", feat: "(max-width:1099px) 46vw, 600px" };
@@ -244,7 +249,7 @@
           <span class="card-cat">${esc(tx(catOf(p.cat)))}</span>
           <h3><a href="${productUrl(p.id)}">${esc(pName(p))}</a></h3>
           <div class="card-buy"><span class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</span>
-            <button class="quick" type="button" data-add="${p.id}" aria-label="${esc(u().quick + ": " + pName(p))}" title="${esc(u().quick)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.6 13H3.4ZM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8M12 12v5m-2.5-2.5h5"/></svg></button></div>
+            ${quickHTML(p)}</div>
         </div>
       </article>`;
   const bindCards = root => {
@@ -539,5 +544,5 @@
   }
 
   Object.assign(window.FL, { sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, phoneOk, lsGet, lsSet, BEHIND, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
-    MONTHS, productUrl, home, altOf, imgsOf, heartHTML, cardHTML, bindCards, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, myOrders, rememberOrder, initCommon, imgFallback, showLoadError });
+    MONTHS, productUrl, home, altOf, imgsOf, heartHTML, quickHTML, cardHTML, bindCards, catUrl, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, myOrders, rememberOrder, initCommon, imgFallback, showLoadError });
 })();
