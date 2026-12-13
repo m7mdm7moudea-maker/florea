@@ -8,7 +8,7 @@
   const T = {
     ar: {
       sister: n => `من متجرنا الشقيق ${n} · طلب وشحن منفصل`, mark: "من عائلة متاجرنا", see: n => `شوفه في ${n}`, ask: "السعر عند الطلب", newTab: "بيفتح في صفحة جديدة",
-      visit: n => `زور ${n}`, close: "إخفاء", all: "شوف المجموعة كلها", eye: "عائلة متاجرنا", part: t => `القطعة دي جزء من «${t}»`,
+      visit: n => `زور ${n}`, close: "إخفاء", all: "شوف المجموعة كلها", scenes: "شوف كل المشاهد", eye: "عائلة متاجرنا", part: t => `القطعة دي جزء من «${t}»`,
       codeQ: "معاك كود من عائلة متاجرنا؟", codeL: "كود عائلة المتاجر", apply: "طبّق", off: "شيل الكود", line: "عائلة المتاجر", items: "قيمة المنتجات", gift: g => `هدية مع طلبك: ${g}`, giftLine: "هدية العائلة",
       bad: "الكود غير صالح أو العرض غير متاح حاليًا", badEnd: "الكود غير صالح أو العرض غير متاح حاليًا. شلناه من الشنطة، والإجمالي دلوقتي من غيره. راجعه وابعت الطلب تاني.",
       changed: "السعر اتغيّر وإنت بتطلب. راجع الإجمالي الجديد وابعت الطلب تاني.", net: "مش قادرين نراجع الكود دلوقتي. جرّب كمان شوية، أو كمّل من غيره.",
@@ -19,7 +19,7 @@
     },
     en: {
       sister: n => `From our sister shop ${n} · separate order and delivery`, mark: "Our family of shops", see: n => `See it at ${n}`, ask: "Price on request", newTab: "opens in a new page",
-      visit: n => `Visit ${n}`, close: "Hide", all: "See the whole collection", eye: "Our family of shops", part: t => `This piece is part of “${t}”`,
+      visit: n => `Visit ${n}`, close: "Hide", all: "See the whole collection", scenes: "See all the scenes", eye: "Our family of shops", part: t => `This piece is part of “${t}”`,
       codeQ: "Have a code from our family of shops?", codeL: "Family of shops code", apply: "Apply", off: "Remove the code", line: "Family of shops", items: "Products", gift: g => `A gift with your order: ${g}`, giftLine: "Family gift",
       bad: "This code isn't valid, or the offer isn't available right now", badEnd: "This code isn't valid, or the offer isn't available right now. We took it off, and the total is now without it. Please check it and send the order again.",
       changed: "The price changed while you were ordering. Please check the new total and send the order again.", net: "We can't check the code right now. Try again in a little while, or continue without it.",
@@ -535,6 +535,15 @@
     FL.bindCards(s);
     place(s, at);
   }
+  /* the look as its own section while no campaign runs (then it stands inside the campaign); the other looks are on /family/ */
+  function homeLook(look) {
+    const at = $("#shop");
+    if (!look || data.campaign || !at) return;
+    const s = make("section", "section fam-look-sec", `<div class="wrap"><div class="grid-foot"><a class="btn btn-outline" href="${page("family/")}">${esc(t().scenes)}</a></div></div>`);
+    s.id = "family";
+    $(".wrap", s).prepend(look);
+    place(s, at);
+  }
   function strip() {
     const at = $(".footer");
     if (!data.strip || !$("#shop") || !at || Date.now() - (+lsGet(STRIP) || 0) < MONTH) return;
@@ -667,9 +676,9 @@
     const r = await FL.api("/family", undefined, 6000);
     if (!r || r.status !== 200 || !r.json || !r.json.on) { const s = $("#fam-slot"); if (s) s.remove(); return; }
     data = r.json;
-    const p = here(), looks = data.looks || [], l = p ? lookFor(looks, p.id, p.cat) : data.campaign && $("#shop") ? looks[0] : null;
-    const look = l ? await makeLook(l, p && p.id, p ? "h2" : "h3") : null;
-    campaign(look); strip(); product(p, look); familyPage();
+    const p = here(), looks = data.looks || [], l = p ? lookFor(looks, p.id, p.cat) : $("#shop") ? looks[0] : null;
+    const look = l ? await makeLook(l, p && p.id, !p && data.campaign ? "h3" : "h2") : null;
+    campaign(look); if (!p) homeLook(look); strip(); product(p, look); familyPage();
     if (data.redeem) {
       if (FL.familyArrived && token) { toast(t().kept); FL.familyArrived = false; }
       FL.renderCart();
