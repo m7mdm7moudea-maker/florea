@@ -295,6 +295,7 @@ check('share-pages', () => {
     if (!/<meta property="og:site_name" content="فلوريا">/.test(s)) errors.push(`${f}: og:site_name must be فلوريا`);
     if (/Floréa/.test(s)) errors.push(`${f}: English brand name in Arabic share page`);
     if (!s.includes(`product.html?id=${p.id}`)) errors.push(`${f}: no redirect to product.html?id=${p.id}`);
+    for (const tag of [`<link rel="canonical" href="`, `<meta property="og:url" content="`]) if (!s.includes(`${tag}${SITE}/products/${p.id}.html">`)) errors.push(`${f}: ${tag}… must be the product's own page: run node scripts/build-share-pages.mjs`);
   }
   for (const f of ['index.html', 'product.html']) {
     const s = read(f), og = (s.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
@@ -325,7 +326,7 @@ check('track-page', () => {
 });
 
 /* what readers without JavaScript get on the home page, and the cache stamp: both written by scripts */
-const { buildPages, PATHS } = await import('../scripts/build-pages.mjs');
+const { buildPages, listingPages, PATHS } = await import('../scripts/build-pages.mjs');
 const { version, PAGES } = await import('../scripts/stamp-assets.mjs');
 check('written-pages', () => Object.entries(buildPages()).filter(([f, html]) => !existsSync(join(ROOT, f)) || read(f).replace(/\r\n/g, '\n') !== html).map(([f]) => `${f} is behind its sources: run node scripts/build-pages.mjs`));
 
@@ -425,10 +426,10 @@ check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
   const errors = [];
-  const xml = read('sitemap.xml'), expected = (catalog().products.length + PATHS.length) * 2;
-  if (locs.length !== expected) errors.push(`expected ${expected} URLs (text pages and products, in both languages), got ${locs.length}: run node scripts/build-sitemap.mjs`);
+  const xml = read('sitemap.xml'), listings = listingPages().map(c => c.path), expected = (catalog().products.length + listings.length + PATHS.length) * 2;
+  if (locs.length !== expected) errors.push(`expected ${expected} URLs (text pages, category and occasion pages and products, in both languages), got ${locs.length}: run node scripts/build-sitemap.mjs`);
   if (xml.split('hreflang="en"').length - 1 !== expected) errors.push('every entry needs its hreflang links');
-  for (const p of PATHS) for (const l of ['', 'en/']) if (!locs.includes(`${SITE}/${l}${p}`)) errors.push(`missing /${l}${p}`);
+  for (const p of [...PATHS, ...listings]) for (const l of ['', 'en/']) if (!locs.includes(`${SITE}/${l}${p}`)) errors.push(`missing /${l}${p}`);
   for (const l of locs) if (!l.startsWith(SITE)) errors.push(`not under siteUrl: ${l}`);
   return errors;
 });

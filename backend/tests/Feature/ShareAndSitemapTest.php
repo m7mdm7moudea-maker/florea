@@ -26,7 +26,8 @@ class ShareAndSitemapTest extends TestCase
             ->assertSee('<meta property="og:image" content="'.$store.'/assets/img/og/bouquet-tulip.jpg">', false)
             ->assertSee('<meta property="og:image:width" content="1200">', false)
             ->assertSee('<meta property="og:image:type" content="image/jpeg">', false)
-            ->assertSee('<link rel="canonical" href="'.$store.'/products/bouquet-tulip.html">', false);
+            ->assertSee('<link rel="canonical" href="'.$store.'/products/bouquet-tulip.html">', false)
+            ->assertSee('<meta property="og:url" content="'.$store.'/products/bouquet-tulip.html">', false);
     }
 
     public function test_share_page_for_new_product_uses_first_upload(): void

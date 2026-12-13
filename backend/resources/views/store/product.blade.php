@@ -13,7 +13,7 @@
 <div class="pdp">
 <div class="pdp-gallery"><div class="g-main"><div class="g-track">
 @foreach ($p['images'] as $i => $src)
-<div class="g-slide"><img src="{{ $src }}" alt="{{ StorePages::alt($p, $lang, $i) }}" {!! $i ? 'loading="lazy"' : 'fetchpriority="high"' !!} width="800" height="1000"></div>
+<div class="g-slide"><img src="{{ $src }}"{!! StorePages::sources($src) !!} alt="{{ StorePages::alt($p, $lang, $i) }}" {!! $i ? 'loading="lazy"' : 'fetchpriority="high"' !!} width="800" height="1000"></div>
 @endforeach
 </div>
 @if ($p['best'])<span class="badge">{{ $t['best'] }}</span>@endif
@@ -30,6 +30,7 @@
 <p class="eyebrow dark">{{ $category }}</p>
 <div class="pdp-title"><h1>{{ $p[$lang] }}</h1></div>
 <p class="price pdp-price">{!! StorePages::price($p['price'], $lang) !!}@if ($p['old'])<s>{!! StorePages::money($p['old'], $lang) !!}</s>@endif</p>
+<p class="pdp-made">{{ str_replace(':days', StorePages::days($p['leadDays'], $lang), $t['made']) }}</p>
 <p class="muted pdp-desc">{{ StorePages::description($p, $lang) }}</p>
 <div class="faq-list pdp-acc">
 <details open><summary>{{ $t['order'] }}<i></i></summary><div class="faq-a"><ul class="pdp-notes"><li>{{ $t['handmade'] }}</li><li>{{ str_replace(':percent', $percent, $t['deposit']) }}</li></ul></div></details>

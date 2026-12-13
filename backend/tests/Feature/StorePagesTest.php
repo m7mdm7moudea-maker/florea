@@ -72,7 +72,7 @@ class StorePagesTest extends TestCase
 
         $this->assertSame(1, substr_count($html, '<h1>'));
         $this->assertStringContainsString("<h1>{$p->name_ar}</h1>", $html);
-        $this->assertStringContainsString("<title>{$p->name_ar} | فلوريا</title>", $html);
+        $this->assertStringContainsString("<title>{$p->name_ar} هاند ميد | فلوريا</title>", $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.$url.'">', $html);
         $this->assertStringContainsString('<meta property="og:image" content="'.config('florea.store_url').'/assets/img/og/bouquet-tulip.jpg">', $html);
         $this->assertStringContainsString($p->desc_ar, $html);
@@ -88,6 +88,32 @@ class StorePagesTest extends TestCase
         $this->assertSame($p->price, $ld['offers']['price']);
         $this->assertSame('EGP', $ld['offers']['priceCurrency']);
         $this->assertSame($url, $ld['url']);
+        // an availability Google reads, and the making time said in the data and on the page
+        $this->assertSame('https://schema.org/InStock', $ld['offers']['availability']);
+        $this->assertSame($p->lead_days, $ld['offers']['deliveryLeadTime']['value']);
+        $this->assertStringContainsString('<p class="pdp-made">بيتنفذ بالطلب، وبيجهز في حوالي '.StorePages::days($p->lead_days, 'ar').'</p>', $html);
+        $this->assertStringContainsString("availability: \"{$ld['offers']['availability']}\"", File::get(base_path('../assets/js/product.js')));
+        // the preload asks for the same file the first photo will pick
+        $this->assertSame(1, substr_count($html, 'rel="preload" as="image"'));
+        preg_match('/imagesrcset="([^"]*)" imagesizes="([^"]*)"/', $html, $preload);
+        $this->assertStringContainsString("srcset=\"{$preload[1]}\" sizes=\"{$preload[2]}\" alt=", $html);
+    }
+
+    public function test_every_photo_of_the_catalog_says_what_it_shows(): void
+    {
+        $alts = json_decode(File::get(base_path('../data/alts.json')), true);
+        $used = [];
+        foreach (app(CatalogExporter::class)->toArray()['products'] as $p) {
+            foreach (['ar', 'en'] as $lang) {
+                $own = array_map(fn ($i) => StorePages::alt($p, $lang, $i), array_keys($p['images']));
+                $this->assertSame($own, array_unique($own), $p['id']);
+                foreach ($own as $alt) {
+                    $this->assertStringNotContainsString(' · ', $alt, "{$p['id']}: a photo without a text in data/alts.json");
+                }
+            }
+            array_push($used, ...$p['images']);
+        }
+        $this->assertSame([], array_diff(array_keys($alts), $used));
     }
 
     public function test_every_product_has_an_english_twin_and_each_names_the_other(): void
@@ -109,7 +135,7 @@ class StorePagesTest extends TestCase
 
         $this->assertStringContainsString('<html lang="en" dir="ltr"', $en);
         $this->assertStringContainsString("<h1>{$p->name_en}</h1>", $en);
-        $this->assertStringContainsString("<title>{$p->name_en} | Floréa</title>", $en);
+        $this->assertStringContainsString("<title>{$p->name_en}, handmade | Floréa</title>", $en);
         $this->assertStringContainsString('<link rel="canonical" href="'.$store.'/en/products/bouquet-tulip.html">', $en);
         $this->assertSame(1, substr_count($en, '<base '));
         $this->assertStringContainsString('<base href="../../">', $en);

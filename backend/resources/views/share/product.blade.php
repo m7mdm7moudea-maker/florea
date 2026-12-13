@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="{{ $brand }}">
 <meta property="og:title" content="{{ $product->name_ar }} | {{ $brand }}">
 <meta property="og:description" content="{{ $product->desc_ar }}">
-<meta property="og:url" content="{{ $page }}">
+<meta property="og:url" content="{{ $target }}">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:locale:alternate" content="en_US">
 @if ($image)

@@ -226,11 +226,10 @@
   /* a second, different photo (the "-square" file is only a crop of the first one) */
   const altImg = p => imgsOf(p).slice(1).find(s => !/-square\.webp$/.test(s)) || "";
 
-  /* what a product photo shows, from its own name and description (colours, flowers, occasion). Same rule as StorePages::alt() */
+  /* what a product photo shows: its name and the opening sentence of its description (materials, colours). Same rule as StorePages::alt() */
   const altOf = (p, i = 0) => {
-    if (i) return `${pName(p)} · ${num(i + 1)}`;
-    const d = (L() === "ar" ? p.dAr : p.dEn).trim(), short = d.length > 140 ? d.split(/[.\n]/)[0] : d;
-    return `${pName(p)}: ${short.replace(/\.$/, "")}`;
+    if (i) return /-square\.webp$/.test(imgsOf(p)[i]) ? `${pName(p)}: ${L() === "ar" ? "لقطة أقرب" : "a closer view"}` : `${pName(p)} · ${num(i + 1)}`;
+    return `${pName(p)}: ${(L() === "ar" ? p.dAr : p.dEn).trim().split(/[.\n](?:\s|$)/)[0].trimEnd()}`;
   };
 
   /* favourite toggle (state lives in search.js: FL.favs); same markup on cards and inside the search dialog */

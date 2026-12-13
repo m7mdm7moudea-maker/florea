@@ -23,7 +23,7 @@ for (const p of products) {
   if (jpg) withJpg++;
   const type = jpg ? "image/jpeg" : "image/webp";
   const title = `${p.ar} | ${brandAr}`;
-  const page = abs(`p/${id}.html`), target = abs(`product.html?id=${id}`);
+  const target = abs(`products/${id}.html`); // the product's own page: the one address search engines and share counters should keep
   const dims = jpg ? `<meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 ` : "";
@@ -42,7 +42,7 @@ for (const p of products) {
 <meta property="og:site_name" content="${esc(brandAr)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(p.dAr)}">
-<meta property="og:url" content="${esc(page)}">
+<meta property="og:url" content="${esc(target)}">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="${esc(abs(img))}">

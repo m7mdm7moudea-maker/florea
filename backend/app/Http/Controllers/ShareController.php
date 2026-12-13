@@ -26,7 +26,6 @@ class ShareController extends Controller
             'product' => $product,
             'brand' => config('florea.brand_ar'),
             'target' => app(StorePages::class)->url($product->id),
-            'page' => url('/p/'.rawurlencode($product->id)),
             'image' => $image,
             'hasJpeg' => $hasJpeg,
         ]);

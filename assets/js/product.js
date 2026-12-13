@@ -1,9 +1,11 @@
 /* Floréa product page: [en/]products/<id>.html (already has its text; this makes it live) or [en/]product.html?id=<id> */
 (() => {
   const FL = window.FL;
-  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, priceBoth, brandName, imgsOf, altOf, home, cardHTML, bindCards,
+  const { $, $$, toast, small, esc, state, L, u, tx, pName, catOf, money, priceBoth, brandName, imgsOf, altOf, srcset, home, cardHTML, bindCards,
     applyI18n, addToCart, renderCart, renderPromo, renderGov, initCommon } = FL;
 
+  /* as StorePages::days() */
+  const days = n => L() === "en" ? (n === 1 ? "1 day" : `${n} days`) : n === 1 ? "يوم" : n === 2 ? "يومين" : `${n.toLocaleString("ar-EG")} ${n <= 10 ? "أيام" : "يوم"}`;
   const T = {
     ar: { home: "المتجر", related: "قد يعجبك كمان", relEye: "كمّل التسوق", colors: "الألوان اللي تحبها (اختياري)", colorsPh: "مثلاً: بينك وأبيض", month: "شهر الميلاد", monthPh: "اختار الشهر",
       card: "كلام الكارت (اختياري)", photo: "صورة البرواز (اختياري)", photo1: "أول صورة للبوكيه (اختياري)", photoMore: "باقي الصور ابعتهالنا على واتساب بعد الطلب، وإحنا نطبعها.", add: "أضف للشنطة", wa: "اطلبها دلوقتي", share: "شارك المنتج", copied: "اتنسخ اللينك", prev: "الصورة السابقة", next: "الصورة التالية",
@@ -11,18 +13,20 @@
       notes: dep => ["معمولة بالإيد مخصوص ليك", `عربون ${Number(dep).toLocaleString("ar-EG")}٪ لتأكيد الطلب والباقي عند الاستلام`, "الشحن حسب المحافظة وبنأكده على واتساب"],
       accOrder: "الطلب والعربون", accShip: "الشحن ومدة التنفيذ", accCare: "العناية بالقطعة",
       ship: "الشحن غالبًا من ٧٠ لـ ١٢٠ جنيه حسب المحافظة وحجم القطعة. بنأكدلك المبلغ على واتساب قبل ما تدفع العربون.",
-      time: n => `تجهيز القطعة دي بياخد حوالي ${n === 1 ? "يوم" : n === 2 ? "يومين" : `${n.toLocaleString("ar-EG")} ${n <= 10 ? "أيام" : "يوم"}`} بعد العربون، وبعدها التوصيل من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول.`,
+      time: n => `تجهيز القطعة دي بياخد حوالي ${days(n)} بعد العربون، وبعدها التوصيل من ٣ لـ ١٠ أيام حسب المحافظة. لو عندك ميعاد قريب قولنا الأول.`,
       care: "للحفاظ على القطعة، خليها بعيد عن المية والشمس المباشرة.",
-      nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", pageTitle: n => `${n} | ${window.FLOREA.brand.ar}` },
+      nfTitle: "المنتج ده مش موجود", nfText: "يمكن اللينك اتغيّر أو المنتج اتشال. تعالى نشوف باقي هدايانا.", nfCta: "ارجع للمتجر", made: n => `بيتنفذ بالطلب، وبيجهز في حوالي ${days(n)}`,
+      pageTitle: n => `${n}${n.includes("هاند ميد") ? "" : " هاند ميد"} | ${window.FLOREA.brand.ar}` /* as StorePages::title() */ },
     en: { home: "Shop", related: "You may also like", relEye: "Keep browsing", colors: "Colours you'd like (optional)", colorsPh: "e.g. pink and white", month: "Birth month", monthPh: "Choose the month",
       card: "Card message (optional)", photo: "Frame photo (optional)", photo1: "First photo for the bouquet (optional)", photoMore: "Send us the other photos on WhatsApp after you order and we will print them.", add: "Add to bag", wa: "Order it now", share: "Share", copied: "Link copied", prev: "Previous image", next: "Next image",
       gallery: "Product photos", thumbs: "Choose image", of: (a, b) => `Image ${a} of ${b}`, qty: "Quantity",
       notes: dep => ["Handmade to order, just for you", `${dep}% deposit confirms your order, the rest on delivery`, "Shipping by governorate, confirmed on WhatsApp"],
       accOrder: "Ordering and deposit", accShip: "Shipping and making time", accCare: "Looking after it",
       ship: "Shipping is usually EGP 70 to 120, depending on the governorate and the size of the piece, and we confirm the amount on WhatsApp before you pay the deposit.",
-      time: n => `This piece takes about ${n === 1 ? "1 day" : `${n} days`} to make after the deposit. Delivery then takes 3 to 10 days, depending on the governorate. If your date is close, tell us first.`,
+      time: n => `This piece takes about ${days(n)} to make after the deposit. Delivery then takes 3 to 10 days, depending on the governorate. If your date is close, tell us first.`,
       care: "To look after your piece, keep it away from water and direct sun.",
-      nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", pageTitle: n => `${n} | ${window.FLOREA.brand.en}` }
+      nfTitle: "We couldn't find that gift", nfText: "The link may have changed or the piece is no longer listed. Have a look at the rest of our work.", nfCta: "Back to the shop", made: n => `Made to order, ready in about ${days(n)}`,
+      pageTitle: n => `${n}${/handmade/i.test(n) ? "" : ", handmade"} | ${window.FLOREA.brand.en}` }
   };
   const t = () => T[L()];
   const id = document.body.dataset.product || new URLSearchParams(location.search).get("id");
@@ -34,6 +38,9 @@
   let idx = 0, qty = 1;
   /* frame photo: null | {busy} | {path} | {failed}; survives a language switch re-render */
   let photo = null;
+  /* what each photo shows, as the server wrote it in this page (data/alts.json is never downloaded) */
+  let given = { lang: "", alts: {} };
+  const photoAlt = (p, src, i) => given.lang === L() && given.alts[src] || altOf(p, i);
   /* categories whose pieces hold the customer's own picture */
   const FRAME_CATS = ["frames", "photo-bouquets"];
   const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -74,7 +81,7 @@
       brand: { "@type": "Brand", name: window.FLOREA.brand[L()] }
     };
     if (typeof p.price === "number" && p.price > 0)
-      ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/MadeToOrder", itemCondition: "https://schema.org/NewCondition", seller: { "@id": absUrl("#store") } };
+      ld.offers = { "@type": "Offer", url, price: p.price, priceCurrency: "EGP", availability: "https://schema.org/InStock", deliveryLeadTime: { "@type": "QuantitativeValue", value: p.leadDays, unitCode: "DAY" }, itemCondition: "https://schema.org/NewCondition", seller: { "@id": absUrl("#store") } };
     let s = document.getElementById("ld-product");
     if (!s) { s = document.createElement("script"); s.type = "application/ld+json"; s.id = "ld-product"; document.head.appendChild(s); }
     s.textContent = JSON.stringify(ld).replace(/</g, "\\u003c");
@@ -124,7 +131,7 @@
         <div class="pdp-gallery" role="group" aria-roledescription="carousel" aria-label="${tt.gallery}" tabindex="0" id="g">
           <div class="g-main">
             <div class="g-track" id="g-track">${imgs.map((src, i) => `<div class="g-slide" role="group" aria-roledescription="slide" aria-label="${tt.of(i + 1, imgs.length)}" data-i="${i}">
-              <img src="${src}" alt="${esc(altOf(p, i))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="window.FL&&FL.imgFallback(this)"></div>`).join("")}</div>
+              <img src="${src}" ${srcset(src) ? `srcset="${srcset(src)}" sizes="(max-width:767px) 100vw, 560px"` : ""} alt="${esc(photoAlt(p, src, i))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="800" height="1000" draggable="false" onerror="window.FL&&FL.imgFallback(this)"></div>`).join("")}</div>
             ${many ? `<button class="g-btn g-prev" type="button" aria-label="${tt.prev}">${chev}</button><button class="g-btn g-next" type="button" aria-label="${tt.next}">${chev}</button>
             <span class="g-count" aria-hidden="true" id="g-count"></span>
             <span class="g-dots" aria-hidden="true" id="g-dots">${imgs.map(() => "<i></i>").join("")}</span>` : ""}
@@ -136,6 +143,7 @@
           <p class="eyebrow dark">${esc(tx(catOf(p.cat)))}</p>
           <div class="pdp-title"><h1>${esc(name)}</h1>${FL.heartHTML(p.id, name)}</div>
           <p class="price pdp-price">${priceBoth(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</p>
+          <p class="pdp-made">${tt.made(p.leadDays)}</p>
           <p class="muted pdp-desc">${esc(desc)}</p>
           <div class="pdp-form">
             ${p.id === MONTH_PID ? `<label class="field"><span>${tt.month}</span><select id="p-month"><option value="0">${tt.monthPh}</option>${FL.MONTHS.map((_, i) => `<option value="${i + 1}"${month === i + 1 ? " selected" : ""}>${esc(monthText(i + 1))}</option>`).join("")}</select></label>` : ""}
@@ -247,6 +255,7 @@
 
   function start() {
     product = FL.prodOf(id);
+    if (document.body.dataset.product) given = { lang: document.documentElement.lang, alts: Object.fromEntries($$("#pdp .g-slide img").map(x => [x.getAttribute("src"), x.alt])) };
     initCommon(render);
     FL.initSearch(); FL.initAccount();
     render();

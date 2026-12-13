@@ -9,6 +9,10 @@ $catalogTheme = is_array($catalog) && is_array($catalog['settings']['theme'] ?? 
 $collectionsPath = base_path('../data/collections.json');
 $collections = is_file($collectionsPath) ? json_decode((string) file_get_contents($collectionsPath), true) : null;
 
+// What each extra product photo shows (App\Services\StorePages::alt)
+$altsPath = base_path('../data/alts.json');
+$alts = is_file($altsPath) ? json_decode((string) file_get_contents($altsPath), true) : null;
+
 $options = [
     'mood' => ['romantic', 'night', 'spring'],
     'season' => ['none', 'ramadan', 'valentine', 'mothers-day', 'graduation', 'winter'],
@@ -59,6 +63,7 @@ return [
         'medals' => ['graduation' => 'تخرج', 'quran' => 'حفظ القرآن', 'sports' => 'بطولات رياضية', 'named' => 'بالاسم والتاريخ'],
     ],
     'collections' => is_array($collections) ? $collections : [],
+    'photo_alts' => is_array($alts) ? $alts : [],
     'theme' => [
         'options' => $options,
         'default' => $defaults,

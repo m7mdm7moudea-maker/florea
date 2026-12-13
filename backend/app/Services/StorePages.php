@@ -284,7 +284,7 @@ class StorePages
     {
         $categories = array_column($data['categories'], null, 'id');
         $brand = (string) config("florea.brand_{$lang}");
-        $title = "{$p[$lang]} | {$brand}";
+        $title = self::title($p[$lang], $lang);
         $description = self::description($p, $lang);
         $url = $this->url($p['id'], $lang);
         $path = self::FOLDER.'/'.$p['id'].'.html';
@@ -323,7 +323,7 @@ class StorePages
         $html = $this->swap($html, '/(<a class="lang-btn" id="lang-btn" href=")[^"]*"/', '$1'.($lang === 'en' ? './' : 'en/').$path.'"', true);
         // with a <base>, "#main" alone would point at the home page
         $html = $this->swap($html, '/(<a class="skip" href=")[^"]*"/', '$1'.$this->prefix($lang).$path.'#main"', true);
-        $html = $this->swap($html, '/<\/head>/', '<link rel="preload" as="image" href="'.e($first).'" fetchpriority="high">'."\n"
+        $html = $this->swap($html, '/<\/head>/', '<link rel="preload" as="image" href="'.e($first).'"'.self::sources($first, 'image').' fetchpriority="high">'."\n"
             .'<script type="application/ld+json" id="ld-product">'.$this->json($this->productLd($p, $url, $brand, $lang))."</script>\n"
             .'<script type="application/ld+json">'.$this->json($this->breadcrumbLd($p, $categories[$p['cat']], $url, $brand, $lang))."</script>\n</head>");
         $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="pdp-page" data-product="'.e($p['id']).'">');
@@ -505,7 +505,9 @@ class StorePages
                 'url' => $url,
                 'price' => $p['price'],
                 'priceCurrency' => 'EGP',
-                'availability' => 'https://schema.org/MadeToOrder',
+                // Google does not read MadeToOrder. InStock is its word for "can be ordered now"; the making time is said here and on the page
+                'availability' => 'https://schema.org/InStock',
+                'deliveryLeadTime' => ['@type' => 'QuantitativeValue', 'value' => $p['leadDays'], 'unitCode' => 'DAY'],
                 'itemCondition' => 'https://schema.org/NewCondition',
                 'seller' => ['@id' => $this->store().'/#store'], // the OnlineStore block both templates carry (ld-store)
             ] : null,
@@ -585,18 +587,40 @@ class StorePages
         return $p[$lang === 'en' ? 'dEn' : 'dAr'];
     }
 
-    /** What a product photo shows, from the product's own words. Same rule as altOf() in assets/js/common.js. */
+    /** A product page's title: its name, that it is handmade, and the store. Same rule as pageTitle in assets/js/product.js. */
+    public static function title(string $name, string $lang): string
+    {
+        $made = $lang === 'ar' ? (str_contains($name, 'هاند ميد') ? '' : ' هاند ميد') : (stripos($name, 'handmade') !== false ? '' : ', handmade');
+
+        return $name.$made.' | '.config("florea.brand_{$lang}");
+    }
+
+    /**
+     * What a product photo shows. The first one: the opening sentence of the product's description (materials and colours).
+     * The others: data/alts.json, written from the photos themselves; a photo uploaded later is only numbered.
+     * Same rule as altOf() in assets/js/common.js, which leaves the texts of data/alts.json to the page (see product.js).
+     */
     public static function alt(array $p, string $lang, int $i = 0): string
     {
         if ($i > 0) {
-            return $p[$lang].' · '.($lang === 'ar' ? Fmt::num($i + 1) : $i + 1);
-        }
-        $text = trim(self::description($p, $lang));
-        if (mb_strlen($text) > 140) {
-            $text = preg_split('/[.\n]/u', $text)[0];
+            $src = $p['images'][$i] ?? '';
+            $known = config('florea.photo_alts')[$src][$lang] ?? null;
+
+            return $p[$lang].match (true) {
+                $known !== null => ': '.$known,
+                str_ends_with($src, '-square.webp') => $lang === 'ar' ? ': لقطة أقرب' : ': a closer view',
+                default => ' · '.($lang === 'ar' ? Fmt::num($i + 1) : $i + 1),
+            };
         }
 
-        return $p[$lang].': '.preg_replace('/\.$/u', '', $text);
+        return $p[$lang].': '.rtrim(preg_split('/[.\n](?:\s|$)/u', trim(self::description($p, $lang)))[0]);
+    }
+
+    /** Both sizes of one of the store's own photos, as srcset="" of an <img> or imagesrcset="" of its preload. Same as the gallery in product.js. */
+    public static function sources(string $src, string $prefix = ''): string
+    {
+        return str_ends_with($src, '-800.webp')
+            ? ' '.$prefix.'srcset="'.e(substr($src, 0, -9).'-400.webp').' 400w, '.e($src).' 800w" '.$prefix.'sizes="(max-width:767px) 100vw, 560px"' : '';
     }
 
     /** Same characters as Intl currency in common.js, so the price does not move when the script takes over. */

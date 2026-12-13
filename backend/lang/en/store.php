@@ -5,6 +5,7 @@ return [
     'breadcrumb' => 'Breadcrumb',
     'shop' => 'Shop',
     'best' => 'Most loved',
+    'made' => 'Made to order, ready in about :days',
     'order' => 'Ordering and deposit',
     'handmade' => 'Handmade to order, just for you',
     'deposit' => ':percent% deposit confirms your order, the rest on delivery',
