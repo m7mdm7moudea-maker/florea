@@ -2,10 +2,16 @@
 @php
     $src = fn ($name, $size) => \App\Services\Family\FamilyLooks::DIR."/{$l['slug']}/{$name}-{$size}.webp?v={$l['v']}";
     $set = fn ($name) => $src($name, 800).' 800w, '.$src($name, 1120).' 1120w';
+    $moments = empty($l['frames']) ? [] : [$l['label'], ...array_column($l['frames'], 'label')];
 @endphp
 <section class="fam-look" data-look="{{ $l['slug'] }}">
 <div class="fam-look-head"><p class="eyebrow dark">{{ $t['look'] }}</p><h2>{{ $l['title'][$lang] }}</h2></div>
+<div class="fam-stage"><p class="fam-hint">{{ $t['look_hint'] }}</p>
 <div class="fam-scene" style="aspect-ratio:{{ $l['width'] }}/{{ $l['height'] }}"><img class="fam-base" src="{{ $src('base', 800) }}" srcset="{{ $set('base') }}" sizes="(min-width:900px) 560px, 92vw" alt="{{ $l['alt'][$lang] }}" width="{{ $l['width'] }}" height="{{ $l['height'] }}" @if ($first) fetchpriority="high" @else loading="lazy" @endif></div>
+{{-- the buttons keep their room here; family.js shows them when they can be pressed --}}
+@if ($moments)<div class="fam-moments wait" role="group" aria-label="{{ $t['moments'] }}">@foreach ($moments as $m)<button class="fam-moment-btn" type="button" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $m[$lang] }}</button>@endforeach<button class="icon-btn fam-play" type="button"></button></div>
+@endif
+</div>
 <small class="fam-look-note muted">{{ $t['look_note'] }}</small>
 <ul class="fam-pieces" tabindex="-1">
 @foreach ($l['layers'] as $x)

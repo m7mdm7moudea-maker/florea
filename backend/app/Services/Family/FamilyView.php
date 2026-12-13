@@ -81,7 +81,9 @@ class FamilyView
                 }
             }
             if (count($layers) > 1) {
-                $looks[] = ['slug' => $l['slug'], 'title' => $l['title'], 'alt' => $files['alt'], 'width' => $files['width'], 'height' => $files['height'], 'v' => $files['v'], 'layers' => $layers];
+                $looks[] = ['slug' => $l['slug'], 'title' => $l['title'], 'alt' => $files['alt'], 'width' => $files['width'], 'height' => $files['height'], 'v' => $files['v'], 'layers' => $layers]
+                    // a look of one moment is given as it always was
+                    + ($files['frames'] === [] ? [] : ['label' => $files['label'], 'frames' => $files['frames']]);
             }
         }
 

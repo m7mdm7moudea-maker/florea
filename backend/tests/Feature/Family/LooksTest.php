@@ -34,16 +34,89 @@ class LooksTest extends TestCase
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->dir));
     }
 
-    private function files(string $slug, array $layers): void
+    private function files(string $slug, array $layers, array $over = []): void
     {
         File::ensureDirectoryExists($dir = "{$this->dir}/family-looks/{$slug}");
-        File::put($dir.'/look.json', json_encode(['slug' => $slug, 'width' => 1120, 'height' => 1400, 'title' => ['ar' => 'x', 'en' => 'x'], 'alt' => ['ar' => 'ركن هادي', 'en' => 'A quiet corner'],
+        File::put($dir.'/look.json', json_encode($over + ['slug' => $slug, 'width' => 1120, 'height' => 1400, 'title' => ['ar' => 'x', 'en' => 'x'], 'alt' => ['ar' => 'ركن هادي', 'en' => 'A quiet corner'],
             'layers' => array_map(fn ($key, $shop) => ['key' => $key, 'shop' => $shop, 'product' => 'from-the-files', 'box' => [0.1, 0.1, 0.2, 0.2], 'spot' => [0.2, 0.2], 'hit' => [[0.1, 0.1], [0.3, 0.1], [0.2, 0.3]], 'z' => 1, 'label' => ['ar' => "قطعة {$key}", 'en' => $key]], array_keys($layers), $layers)]));
         foreach (['base', ...array_keys($layers)] as $name) {
             foreach (FamilyLooks::SIZES as $size) {
                 File::put("{$dir}/{$name}-{$size}.webp", 'x');
             }
         }
+    }
+
+    /** A moment of the look «corner», and its pictures. */
+    private function frame(string $key, array $layers, array $over = []): array
+    {
+        File::ensureDirectoryExists($dir = "{$this->dir}/family-looks/corner/{$key}");
+        foreach (['base', ...$layers] as $name) {
+            foreach (FamilyLooks::SIZES as $size) {
+                File::put("{$dir}/{$name}-{$size}.webp", 'x');
+            }
+        }
+
+        return $over + ['key' => $key, 'label' => ['ar' => "لحظة {$key}", 'en' => "Moment {$key}"], 'alt' => ['ar' => 'قاعدة بتقرا', 'en' => 'Sitting and reading'],
+            'layers' => array_map(fn ($k) => ['key' => $k, 'box' => [0.1, 0.1, 0.2, 0.2], 'spot' => [0.2, 0.2], 'hit' => [[0.1, 0.1], [0.3, 0.1], [0.2, 0.3]], 'z' => 1], $layers)];
+    }
+
+    /** @return list<string> the keys of the moments that are left, with these in look.json */
+    private function moments(array $frames): array
+    {
+        $this->files('corner', ['bouquet' => 'florea', 'scarf' => 'sumu', 'book' => 'rafeeq'], ['label' => ['ar' => 'اختارت كتابها', 'en' => 'Choosing a book'], 'frames' => $frames]);
+
+        return array_column(FamilyLooks::files('corner')['frames'], 'key');
+    }
+
+    public function test_a_look_of_one_moment_is_given_as_it_always_was(): void
+    {
+        $this->familyOn(['looks' => self::look()]);
+        $this->assertSame(['slug', 'title', 'alt', 'width', 'height', 'v', 'layers'], array_keys($this->getJson('/api/family')->json('looks.0')));
+        app(StorePages::class)->build($this->dir);
+        $this->assertStringNotContainsString('fam-moment', file_get_contents($this->dir.'/family/index.html'));
+    }
+
+    public function test_the_moments_of_a_look(): void
+    {
+        $before = FamilyLooks::files('corner')['v'];
+        $this->assertSame(['sits', 'reads'], $this->moments([$this->frame('sits', ['scarf', 'bouquet', 'book']), $this->frame('reads', ['scarf'], ['alt' => null])]));
+        $this->familyOn(['looks' => self::look()]);
+        $l = $this->getJson('/api/family')->assertOk()->json('looks.0');
+        $this->assertSame(['اختارت كتابها', 'Choosing a book'], [$l['label']['ar'], $l['label']['en']]);
+        $this->assertSame(['key' => 'sits', 'label' => ['ar' => 'لحظة sits', 'en' => 'Moment sits'], 'alt' => ['ar' => 'قاعدة بتقرا', 'en' => 'Sitting and reading']], $l['frames'][0]);
+        $this->assertSame('ركن هادي', $l['frames'][1]['alt']['ar'], "a moment with no description has the look's");
+        $this->assertNotSame($before, $l['v']);
+        $this->assertCount(3, $l['layers']);
+        // a new picture in a moment is a new address for all of them
+        File::put("{$this->dir}/family-looks/corner/reads/base-800.webp", 'another');
+        $this->assertNotSame($l['v'], FamilyLooks::files('corner')['v']);
+
+        app(StorePages::class)->build($this->dir);
+        foreach (['' => 'اختارت كتابها', 'en/' => 'Choosing a book'] as $at => $first) {
+            $html = file_get_contents("{$this->dir}/{$at}family/index.html");
+            $this->assertSame(3, substr_count($html, 'class="fam-moment-btn"'));
+            $this->assertStringContainsString('aria-pressed="true">'.$first.'</button>', $html);
+            // the other moments' pictures are not asked for before the scene is on the screen
+            $this->assertStringNotContainsString('corner/sits/', $html);
+        }
+    }
+
+    public function test_a_moment_that_is_not_right_is_left_out_alone(): void
+    {
+        $good = $this->frame('good', ['scarf', 'book']);
+        $bad = $this->frame('bad', ['scarf', 'book']);
+        $layer = $bad['layers'][0];
+        $this->assertSame(['good'], $this->moments([['layers' => [$layer, ['key' => 'hat'] + $layer]] + $bad, $good]), 'a piece the look does not have');
+        $this->assertSame(['good'], $this->moments([['layers' => [$layer, $layer]] + $bad, $good]), 'a piece twice');
+        $this->assertSame(['good'], $this->moments([['layers' => [['box' => [0.1, 0.1, 0.2]] + $layer]] + $bad, $good]));
+        $this->assertSame(['good'], $this->moments([['layers' => [['hit' => [[0.1, 0.1], ['x', 1], [0.2, 0.2]]] + $layer]] + $bad, $good]));
+        $this->assertSame(['good'], $this->moments([['layers' => []] + $bad, ['label' => null] + $bad, ['key' => '../bad'] + $bad, ['key' => 'not-here'] + $bad, 'x', $good, $good]));
+        File::delete("{$this->dir}/family-looks/corner/bad/book-1120.webp");
+        $this->assertSame(['good'], $this->moments([$bad, $good]), 'a picture that is not here');
+        $this->assertSame([], $this->moments([$bad]));
+        $this->familyOn(['looks' => self::look()]);
+        $this->assertArrayNotHasKey('frames', $this->getJson('/api/family')->json('looks.0'));
+        $this->assertNotNull(FamilyLooks::files('corner'));
     }
 
     private static function look(array $over = [], array $layers = []): array
@@ -164,6 +237,7 @@ class LooksTest extends TestCase
             $this->assertNotNull($files, $slug);
             $look = json_decode(file_get_contents(base_path("../family-looks/{$slug}/look.json")), true);
             $this->assertCount(count($look['layers']), $files['layers']);
+            $this->assertSame(array_column($look['frames'] ?? [], 'key'), array_column($files['frames'], 'key'), "every moment of {$slug}");
             foreach ($look['layers'] as $l) {
                 if ($l['shop'] === 'florea') {
                     $this->assertTrue(Product::query()->whereKey($l['product'])->where('visible', true)->exists(), $l['product']);

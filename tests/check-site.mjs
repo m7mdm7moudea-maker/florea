@@ -583,6 +583,22 @@ check('config-api', () => {
   return errors;
 });
 
+/* «تسوّق المشهد»: every look's pictures, and those of its later moments (family-looks/<slug>/<frame>/), are all here and say the same pieces */
+check('family-looks', () => {
+  const errors = [], at = 'family-looks', dirs = existsSync(join(ROOT, at)) ? readdirSync(join(ROOT, at)).filter(d => statSync(join(ROOT, at, d)).isDirectory()) : [];
+  for (const slug of dirs) {
+    const j = JSON.parse(read(`${at}/${slug}/look.json`)), keys = j.layers.map(l => l.key), frames = j.frames || [];
+    if (j.slug !== slug) errors.push(`${slug}: look.json says "${j.slug}"`);
+    if (new Set(frames.map(f => f.key)).size !== frames.length) errors.push(`${slug}: two moments with one key`);
+    for (const [dir, layers] of [['', keys], ...frames.map(f => [`${f.key}/`, f.layers.map(l => l.key)])]) {
+      layers.filter(k => !keys.includes(k)).forEach(k => errors.push(`${slug}/${dir}: "${k}" is not a piece of the look`));
+      for (const name of ['base', ...layers]) for (const size of [800, 1120]) if (!existsSync(join(ROOT, at, slug, dir, `${name}-${size}.webp`))) errors.push(`${slug}/${dir}${name}-${size}.webp is missing`);
+    }
+    frames.forEach(f => { if (!/^[a-z0-9-]{1,40}$/.test(f.key) || !(f.label && f.label.ar)) errors.push(`${slug}: moment "${f.key}" needs a plain key and an Arabic label`); });
+  }
+  return errors;
+});
+
 let failed = 0;
 for (const { name, fn } of checks) {
   let errs;

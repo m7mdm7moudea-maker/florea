@@ -13,7 +13,7 @@
       bad: "الكود غير صالح أو العرض غير متاح حاليًا", badEnd: "الكود غير صالح أو العرض غير متاح حاليًا. شلناه من الشنطة، والإجمالي دلوقتي من غيره. راجعه وابعت الطلب تاني.",
       changed: "السعر اتغيّر وإنت بتطلب. راجع الإجمالي الجديد وابعت الطلب تاني.", net: "مش قادرين نراجع الكود دلوقتي. جرّب كمان شوية، أو كمّل من غيره.",
       netEnd: "ماقدرناش نسجّل الطلب بالكود دلوقتي، وماتبعتش حاجة. دوس «ابعت» تاني، أو شيل الكود واطلب بالسعر العادي.", wait: "ثانية واحدة، بنحسب الكود", kept: "كود هديتك اتحفظ، وهيتحسب في الشنطة 🤍", again: "راجع الكود",
-      add: "ضيف للشنطة", look: "تسوّق المشهد", lookNote: "صورة تخيّلية للتنسيق. شكل كل قطعة الحقيقي في صفحتها.", here: "اللي بتتفرجي عليه", ours: "من فلوريا", details: "شوف التفاصيل", gone: "إقفال",
+      hint: "دوس على أي قطعة في الصورة", moments: "لحظات المشهد", play: "شغّل حركة المشهد", pause: "وقّف حركة المشهد", add: "ضيف للشنطة", look: "تسوّق المشهد", lookNote: "صورة تخيّلية للتنسيق. شكل كل قطعة الحقيقي في صفحتها.", here: "اللي بتتفرجي عليه", ours: "من فلوريا", details: "شوف التفاصيل", gone: "إقفال",
       got: "هدية ليك من عائلتنا", until: d => `ساري لحد ${d}`, copy: "انسخ الكود", copied: "الكود اتنسخ", use: n => `استخدمه في ${n}`, once: "الكود بيتستخدم مرة واحدة."
     },
     en: {
@@ -23,7 +23,7 @@
       bad: "This code isn't valid, or the offer isn't available right now", badEnd: "This code isn't valid, or the offer isn't available right now. We took it off, and the total is now without it. Please check it and send the order again.",
       changed: "The price changed while you were ordering. Please check the new total and send the order again.", net: "We can't check the code right now. Try again in a little while, or continue without it.",
       netEnd: "We couldn't register the order with the code, and nothing was sent. Press send again, or remove the code and order at the usual price.", wait: "One moment, we're working out the code", kept: "Your gift code is saved and will be applied in the bag 🤍", again: "Check the code",
-      add: "Add to bag", look: "Shop the scene", lookNote: "An imagined picture, to show the pieces together. Each piece is shown as it really is on its own page.", here: "You're looking at it", ours: "From Floréa", details: "See details", gone: "Close",
+      hint: "Tap any piece in the picture", moments: "Moments of the scene", play: "Play the scene", pause: "Pause the scene", add: "Add to bag", look: "Shop the scene", lookNote: "An imagined picture, to show the pieces together. Each piece is shown as it really is on its own page.", here: "You're looking at it", ours: "From Floréa", details: "See details", gone: "Close",
       got: "A gift for you from our family", until: d => `Valid until ${d}`, copy: "Copy the code", copied: "Code copied", use: n => `Use it at ${n}`, once: "The code can be used once."
     }
   };
@@ -80,36 +80,135 @@
   const whoHTML = p => esc(p.shop === ME ? t().ours : t().sister(nameOf(p.shop)));
   /* a piece in the list has its product's own photo: its cut-out from the scene has holes where other pieces cover it, and only stands in when the photo does not come */
   const thumbHTML = (l, p) => `<span class="fam-cut"><img src="${esc(p.image)}" data-cut="${esc(lookSrc(l, p.key, 800))}" alt="" loading="lazy" width="64" height="80" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add('cut');this.src=this.dataset.cut"></span>`;
+  /* a look of more than one moment: a button for each, and one that stops the change and starts it. Their room is kept from the start (.wait) until they can be pressed */
+  const ICON = { pause: "M9 6v12M15 6v12", play: "M8 5.5v13l10.5-6.5Z" };
+  const momentsHTML = names => `${names.map((n, i) => `<button class="fam-moment-btn" type="button" aria-pressed="${!i}">${esc(tr(n))}</button>`).join("")}<button class="icon-btn fam-play" type="button"></button>`;
+  const namesOf = l => [l.label, ...l.frames.map(f => f.label)];
   const lookHTML = (l, now, h) => `<div class="fam-look-head"><p class="eyebrow dark">${esc(t().look)}</p><${h}>${esc(tr(l.title))}</${h}></div>
-    <div class="fam-scene" style="aspect-ratio:${+l.width}/${+l.height}"><img class="fam-base" src="${esc(lookSrc(l, "base", 800))}" srcset="${esc(lookSet(l, "base"))}" sizes="${LOOK_SIZES}" alt="${esc(tr(l.alt))}" width="${+l.width}" height="${+l.height}" loading="lazy"></div>
+    <div class="fam-stage"><p class="fam-hint">${esc(t().hint)}</p><div class="fam-scene" style="aspect-ratio:${+l.width}/${+l.height}"><img class="fam-base" src="${esc(lookSrc(l, "base", 800))}" srcset="${esc(lookSet(l, "base"))}" sizes="${LOOK_SIZES}" alt="${esc(tr(l.alt))}" width="${+l.width}" height="${+l.height}" loading="lazy"></div>${l.frames ? `<div class="fam-moments wait" role="group" aria-label="${esc(t().moments)}">${momentsHTML(namesOf(l))}</div>` : ""}</div>
     <small class="fam-look-note muted">${esc(t().lookNote)}</small>
     <ul class="fam-pieces" tabindex="-1">${piecesOf(l).map(p => `<li data-key="${esc(p.key)}">${thumbHTML(l, p)}<div class="fam-piece"><b>${esc(tr(p.title))}</b><small>${whoHTML(p)}</small>${priceHTML(p)}${p.id === now && p.shop === ME ? `<em class="fam-here">${esc(t().here)}</em>` : ""}</div>
       <div class="fam-acts">${actsHTML(p, now)}</div></li>`).join("")}</ul>`;
-  const geometry = async l => { try { const r = await fetch(`family-looks/${encodeURIComponent(l.slug)}/look.json?v=${encodeURIComponent(l.v)}`), j = r.ok ? await r.json() : null; return j && Array.isArray(j.layers) ? j.layers : null; } catch { return null; } };
+  const geometry = async l => { try { const r = await fetch(`family-looks/${encodeURIComponent(l.slug)}/look.json?v=${encodeURIComponent(l.v)}`), j = r.ok ? await r.json() : null; return j && Array.isArray(j.layers) ? j : null; } catch { return null; } };
   const buttons = root => $$("[data-part]", root).forEach(b => b.onclick = () => FL.addToCart(b.dataset.part, 1));
 
+  /* ---------- what moves in a look: its pieces light up one after another, and then comes its next moment. Nothing here knows about the page.
+     size: how many moments. count(n): how many pieces moment n has. seen(): enough of the picture is on the screen. free(): nobody is busy
+     with it. calm(): less motion is wanted. load(n): its pictures are ready (a promise; false: it is out). swap(n): shows it, and says how
+     long that takes. light(i): lights one piece, or none (null). hold(): its tag is under the mouse, so it stays. draw(): the buttons. quiet: a visitor who has opened a card already ---------- */
+  const LIT = 1000, DARK = 300, REST = 1500, FADE = 900, SOON = 600;
+  function player({ size, count, seen, free, calm, load, swap, light, draw, hold = () => false, quiet = false }) {
+    const out = new Set();
+    /* playing: the moments change by themselves. lap: this moment's pieces still have their turns to take */
+    let at = 0, want = 0, playing = !quiet && size > 1, lap = !quiet, piece = 0, lit = false, timer = 0, turn = 0, until = 0;
+    const next = (by = 1) => { let n = at; do n = (n + by + size) % size; while (out.has(n) && n !== at); return n; };
+    const dark = () => { if (lit) { lit = false; light(null); } };
+    /* from the start, or after an interruption: the piece that was cut off has its turn again */
+    const arm = () => {
+      clearTimeout(timer);
+      if (lit) piece--;
+      dark();
+      if ((lap || playing) && !calm() && seen()) timer = setTimeout(step, Math.max(lap ? SOON : REST, until - Date.now()));
+    };
+    function step() {
+      if (calm() || !seen()) return;
+      if (!free()) { timer = setTimeout(step, SOON); return; }
+      if (lap && piece < count(at)) {
+        lit = true; light(piece++);
+        const end = () => { if (hold()) timer = setTimeout(end, DARK); else { dark(); timer = setTimeout(step, DARK); } };
+        timer = setTimeout(end, LIT);
+        return;
+      }
+      const more = playing && next() !== at;
+      if (lap) { lap = false; if (more) timer = setTimeout(step, REST); else { playing = false; draw(); } return; }
+      if (more) to(next(), true);
+    }
+    /* auto: the change is its own, so it gives way to a visitor who came while the pictures were on their way */
+    async function to(n, auto) {
+      const me = ++turn;
+      clearTimeout(timer);
+      if (lit) piece--;
+      dark();
+      if (!auto) { want = n; draw(); }
+      const ok = await load(n);
+      if (!ok) out.add(n);
+      if (me !== turn) return false;
+      /* one change at a time: a press in the middle of a fade waits for its end */
+      const left = until - Date.now();
+      if (ok && left > 0) { await new Promise(done => setTimeout(done, left)); if (me !== turn) return false; }
+      const go = ok && (!auto || (playing && seen() && free()));
+      if (go && n !== at) { at = n; piece = 0; lap = !quiet; until = Date.now() + swap(n); }
+      want = at; draw();
+      arm();
+      if (go) ahead();
+      return go;
+    }
+    /* the one after this is brought early, and only to a visitor who has the picture on the screen */
+    const ahead = async () => { const n = next(); if (n !== at && !(await load(n))) { out.add(n); draw(); } };
+    /* a card was opened, or the pause was pressed: nothing starts again by itself */
+    const stop = () => { quiet = true; playing = lap = false; clearTimeout(timer); dark(); draw(); };
+    return {
+      arm, ahead, stop, next, out, draw,
+      /* the picture has come back on the screen: one more round, if nobody has stopped it */
+      again: () => { if (!quiet && !playing && !lap) { lap = true; piece = 0; draw(); } arm(); },
+      /* a moment the visitor chose: they stay in it, and its pieces take their turns once */
+      go: n => { playing = false; draw(); return n === at && want === at ? Promise.resolve(true) : to(n); },
+      toggle: () => { if (playing || lap) return stop(); quiet = false; playing = size > 1; lap = true; piece = 0; draw(); arm(); },
+      get at() { return at; }, get want() { return want; }, get moving() { return playing || lap; }
+    };
+  }
+
+  /* where a piece's tag goes, in pixels: inside the picture (W x H), off the piece itself (poly), as near its dot (at) as it can, and better not over another dot.
+     size: the tag's. When the piece leaves no room at all, the place that covers the least of it */
+  function tagAt({ W, H, w, h, poly, at, dots = [] }) {
+    const PAD = 6, GAP = 8, inside = (x, y) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [c, d] = poly[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) r = !r; } return r; };
+    const range = (from, to) => { const r = []; for (let v = from; v < to; v += 8) r.push(v); r.push(Math.max(from, to)); return r; };
+    let best = null;
+    for (const y of range(PAD, H - h - PAD)) for (const x of range(PAD, W - w - PAD)) {
+      let over = poly.filter(([a, b]) => a > x - GAP && a < x + w + GAP && b > y - GAP && b < y + h + GAP).length;
+      for (let i = 0; i <= 6; i++) for (let j = 0; j <= 4; j++) if (inside(x - GAP + (w + 2 * GAP) * i / 6, y - GAP + (h + 2 * GAP) * j / 4)) over++;
+      const near = Math.hypot(Math.max(x - at[0], 0, at[0] - x - w), Math.max(y - at[1], 0, at[1] - y - h));
+      const hides = dots.filter(([a, b]) => a > x - 16 && a < x + w + 16 && b > y - 16 && b < y + h + 16).length;
+      const cost = over * 1000 + hides * 60 + near;
+      if (!best || cost < best.cost) best = { x, y, over, cost };
+    }
+    return best;
+  }
+
   /* makes a look's picture answer: the cut-out pieces, the places to press, the dots, and the card one opens */
+  const OPENED = "fl-family-look";
+  const opened = v => { try { return v ? sessionStorage.setItem(OPENED, "1") : sessionStorage.getItem(OPENED); } catch { return null; } };
   function wire(box, l, geo, now) {
     const gone = () => (box.closest(".fam-look-sec") || box).remove();
-    const scene = $(".fam-scene", box), pieces = piecesOf(l), pc = v => (v * 100).toFixed(2) + "%";
-    const list = geo.map(g => ({ g, p: pieces.find(p => p.key === g.key) })).filter(x => x.p).sort((a, b) => a.g.z - b.g.z);
-    if (list.length < 2) { gone(); return; }
+    const scene = $(".fam-scene", box), nav = $(".fam-moments", box), pieces = piecesOf(l), pc = v => (v * 100).toFixed(2) + "%";
+    const itemsOf = layers => layers.map(g => ({ g, p: pieces.find(p => p.key === g.key) })).filter(x => x.p).sort((a, b) => a.g.z - b.g.z);
+    /* the moments. The first is the look itself; each has a sheet of its own (host) over the others, and only the one shown can be pressed, reached or read */
+    const first = { dir: "", label: l.label, items: itemsOf(geo.layers) }, moments = [first];
+    if (first.items.length < 2) { gone(); return; }
+    if (nav && l.frames) l.frames.forEach(f => { const g = (geo.frames || []).find(x => x.key === f.key); if (g) moments.push({ dir: f.key + "/", label: f.label, alt: f.alt, items: itemsOf(g.layers) }); });
+    /* the order the pieces light up in: as one reads, from the top, and along a line from the side the language starts at */
+    const line = x => Math.round(x.g.spot[1] / .08), side = L() === "ar" ? -1 : 1;
+    moments.forEach(m => { m.turns = m.items.slice().sort((a, b) => line(a) - line(b) || side * (a.g.spot[0] - b.g.spot[0])); });
+    const base = $(".fam-base", scene);
     /* a picture of the scene that does not come: the whole section goes, not half of it */
-    box.addEventListener("error", e => { if (e.target.matches(".fam-scene > img")) gone(); }, true);
-    if ($$(".fam-scene > img", box).some(i => i.complete && i.currentSrc && !i.naturalWidth)) { gone(); return; }
-    const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("viewBox", "0 0 1 1"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "fam-hits");
-    const pop = make("dialog", "fam-pop", ""), by = {};
-    let shown = null;
-    const hot = key => { scene.classList.toggle("is-hot", !!key); list.forEach(({ g }) => by[g.key].layer.classList.toggle("hot", g.key === key)); };
+    box.addEventListener("error", e => { if (first.host.contains(e.target) && e.target.matches(".fam-base, .fam-layer")) gone(); }, true);
+    if (base.complete && base.currentSrc && !base.naturalWidth) { gone(); return; }
+
+    const pop = make("dialog", "fam-pop", ""), shine = make("i", "fam-shine", ""), tag = make("div", "fam-tag", "");
+    [shine, tag].forEach(e => e.setAttribute("aria-hidden", "true"));
+    let back = null, lit = null;
+    const hot = item => { scene.classList.toggle("is-hot", !!item); $$(".fam-layer.hot", scene).forEach(i => i.classList.remove("hot")); if (item) item.layer.classList.add("hot"); };
     const away = e => { if (!pop.contains(e.target) && !e.target.closest(".fam-hits polygon, .fam-dot")) pop.close(); };
     const esckey = e => { if (e.key === "Escape") { e.preventDefault(); pop.close(); } };
-    function open({ g, p }) {
+    /* from: what was pressed, for the focus to go back to */
+    function open(item, from = item.dot) {
+      const { g, p } = item;
+      turns.stop(); opened(true);
       pop.setAttribute("aria-label", tr(p.title));
       pop.innerHTML = `<button class="icon-btn fam-pop-x" type="button" aria-label="${esc(t().gone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="fam-pop-in">${imgHTML(p)}<div><b>${esc(tr(p.title))}</b><small>${whoHTML(p)}</small>${priceHTML(p)}${p.id === now && p.shop === ME ? `<em class="fam-here">${esc(t().here)}</em>` : ""}</div></div><div class="fam-acts">${actsHTML(p, now)}</div>`;
       buttons(pop);
       $(".fam-pop-x", pop).onclick = () => pop.close();
-      shown = g.key; hot(g.key);
+      back = from; hot(item);
       if (matchMedia(PHONE).matches) { pop.style.left = pop.style.top = ""; pop.showModal(); return; }
       if (pop.open) $(".fam-pop-x", pop).focus({ preventScroll: true }); else pop.show(); /* straight from one piece to another */
       /* beside the piece, on the side that has more room, and always inside the picture's height */
@@ -120,32 +219,134 @@
     }
     pop.addEventListener("close", () => {
       document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", esckey);
-      const d = by[shown].dot; shown = null; hot(null); d.focus({ preventScroll: true });
+      const b = back; back = null; hot(null); if (b) b.focus({ preventScroll: true });
     });
     pop.addEventListener("click", e => { if (e.target === pop) pop.close(); }); /* the dimmed page behind the sheet */
-    const layers = [], dots = [];
-    list.forEach(item => {
-      const { g, p } = item, [x, y, w, h] = g.box;
-      const layer = document.createElement("img");
-      layer.className = "fam-layer"; layer.alt = ""; layer.loading = "lazy"; layer.sizes = LOOK_SIZES; layer.srcset = lookSet(l, g.key); layer.src = lookSrc(l, g.key, 800);
-      Object.assign(layer.style, { left: pc(x), top: pc(y), width: pc(w), height: pc(h) });
-      const area = document.createElementNS(SVG, "polygon"), here = p.shop === ME && p.id === now;
-      area.setAttribute("points", g.hit.map(q => q.join(",")).join(" "));
-      const dot = make("button", "fam-dot" + (here ? " here" : ""), here ? `<span>${esc(t().here)}</span>` : "");
-      dot.type = "button"; dot.setAttribute("aria-haspopup", "dialog");
-      dot.setAttribute("aria-label", [tr(p.title), p.price === null ? t().ask : moneyText(p.price), p.shop === ME ? t().ours : nameOf(p.shop), here ? t().here : ""].filter(Boolean).join("، ".replace("،", L() === "ar" ? "،" : ",")));
-      Object.assign(dot.style, { left: pc(g.spot[0]), top: pc(g.spot[1]) });
-      [area, dot].forEach(e => {
-        e.addEventListener("pointerenter", v => { if (v.pointerType === "mouse" && !pop.open) hot(g.key); });
-        e.addEventListener("pointerleave", () => { if (!pop.open) hot(null); });
-        e.addEventListener("click", () => open(item));
+
+    /* a moment's pieces over its picture: each one's image, the area that answers, and its dot */
+    function fill({ items, dir, host }) {
+      const layers = [], dots = [], svg = document.createElementNS(SVG, "svg");
+      svg.setAttribute("viewBox", "0 0 1 1"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "fam-hits");
+      items.forEach(item => {
+        const { g, p } = item, [x, y, w, h] = g.box;
+        const layer = document.createElement("img");
+        layer.className = "fam-layer"; layer.alt = ""; if (!dir) layer.loading = "lazy"; layer.sizes = LOOK_SIZES; layer.srcset = lookSet(l, dir + g.key); layer.src = lookSrc(l, dir + g.key, 800);
+        Object.assign(layer.style, { left: pc(x), top: pc(y), width: pc(w), height: pc(h) });
+        const area = document.createElementNS(SVG, "polygon"), here = p.shop === ME && p.id === now;
+        area.setAttribute("points", g.hit.map(q => q.join(",")).join(" "));
+        const dot = make("button", "fam-dot" + (here ? " here" : ""), here ? `<span>${esc(t().here)}</span>` : "");
+        dot.type = "button"; dot.setAttribute("aria-haspopup", "dialog");
+        dot.setAttribute("aria-label", [tr(p.title), p.price === null ? t().ask : moneyText(p.price), p.shop === ME ? t().ours : nameOf(p.shop), here ? t().here : ""].filter(Boolean).join(L() === "ar" ? "، " : ", "));
+        Object.assign(dot.style, { left: pc(g.spot[0]), top: pc(g.spot[1]) });
+        [area, dot].forEach(e => {
+          e.addEventListener("pointerenter", v => { if (v.pointerType === "mouse" && !pop.open) { turns.arm(); hot(item); } });
+          e.addEventListener("pointerleave", () => { if (!pop.open) hot(null); });
+          e.addEventListener("click", () => open(item));
+        });
+        dot.addEventListener("focus", () => { if (!pop.open && dot.matches(":focus-visible")) hot(item); });
+        dot.addEventListener("blur", () => { if (!pop.open) hot(null); });
+        item.layer = layer; item.dot = dot; layers.push(layer); svg.append(area); dots.push(dot);
       });
-      dot.addEventListener("focus", () => { if (!pop.open && dot.matches(":focus-visible")) hot(g.key); });
-      dot.addEventListener("blur", () => { if (!pop.open) hot(null); });
-      by[g.key] = { layer, dot }; layers.push(layer); svg.append(area); dots.push(dot);
+      host.append(...layers, svg, ...dots);
+      return layers;
+    }
+    first.host = make("div", "fam-moment on", ""); first.host.append(base); scene.prepend(first.host); fill(first);
+    first.ready = Promise.resolve(true);
+    const load = n => moments[n].ready || (moments[n].ready = (async () => {
+      const m = moments[n], img = new Image();
+      m.host = make("div", "fam-moment", ""); m.host.inert = true;
+      img.className = "fam-base"; img.alt = tr(m.alt); img.width = +l.width; img.height = +l.height; img.sizes = LOOK_SIZES; img.srcset = lookSet(l, m.dir + "base"); img.src = lookSrc(l, m.dir + "base", 800);
+      m.host.append(img);
+      try { await Promise.all([img, ...fill(m)].map(i => i.decode())); } catch { return false; }
+      tag.before(m.host);
+      void m.host.offsetWidth; /* so that its first change is a fade too */
+      return true;
+    })());
+
+    /* a piece's turn: brighter, with a light that passes over it once, a bigger dot, and a tag with its name and price */
+    function light(i) {
+      if (lit) { lit.layer.classList.remove("lit"); lit.dot.classList.remove("lit"); lit = null; tag.classList.remove("on"); shine.remove(); }
+      if (i === null) return;
+      const item = moments[turns.at].turns[i], { g, p } = item, W = scene.clientWidth, H = scene.clientHeight, px = ([x, y]) => [x * W, y * H];
+      lit = item;
+      item.layer.classList.add("lit"); item.dot.classList.add("lit");
+      shine.style.cssText = item.layer.style.cssText;
+      shine.style.webkitMaskImage = shine.style.maskImage = `url("${item.layer.currentSrc || item.layer.src}")`;
+      item.layer.after(shine);
+      tag.innerHTML = `<b>${esc(tr(p.title))}</b><span>${p.price === null ? esc(t().ask) : money(p.price)}</span>`;
+      tag.style.left = tag.style.top = "0";
+      const at = tagAt({ W, H, w: tag.offsetWidth, h: tag.offsetHeight, poly: g.hit.map(px), at: px(g.spot), dots: moments[turns.at].items.flatMap(x => { const [a, b] = px(x.g.spot); return x.dot.matches(".here") ? [[a, b], [a - 34, b + 27], [a, b + 27], [a + 34, b + 27]] : [[a, b]]; }) });
+      tag.style.left = at.x + "px"; tag.style.top = at.y + "px"; tag.classList.add("on");
+    }
+    tag.onclick = () => { if (lit) open(lit); };
+
+    const still = matchMedia("(prefers-reduced-motion:reduce)"), calm = () => still.matches, tabs = () => nav ? $$(".fam-moment-btn", nav) : [];
+    const busy = () => document.hidden || document.querySelector("dialog[open]") || document.body.classList.contains("cart-open") || document.querySelector("#drawer-nav.open");
+    let ratio = 0, over = false;
+    const turns = player({
+      size: moments.length, count: n => moments[n].turns.length, quiet: !!opened(), calm, load, light, hold: () => tag.matches(":hover"),
+      seen: () => ratio >= .6 && !document.hidden, free: () => !over && !busy() && !scene.querySelector(":focus-visible"),
+      swap(n) {
+        const had = scene.contains(document.activeElement) && !pop.contains(document.activeElement);
+        hot(null);
+        moments.forEach((m, i) => { if (m.host) { m.host.classList.toggle("on", i === n); m.host.inert = i !== n; } });
+        if (had && tabs()[n]) tabs()[n].focus({ preventScroll: true }); /* what had the focus has just gone */
+        return calm() ? 0 : FADE;
+      },
+      draw() {
+        if (!nav) return;
+        tabs().forEach((b, i) => { b.hidden = turns.out.has(i); b.setAttribute("aria-pressed", String(i === turns.want)); });
+        const b = $(".fam-play", nav), name = turns.moving ? t().pause : t().play;
+        b.hidden = calm(); b.setAttribute("aria-label", name); b.title = name;
+        b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${turns.moving ? ICON.pause : ICON.play}"/></svg>`;
+        /* only the first is left: nothing to choose, and its room stays so the page does not move */
+        nav.classList.toggle("wait", turns.out.size >= moments.length - 1);
+      }
     });
-    scene.append(...layers, svg, ...dots, pop);
+    scene.append(tag, pop);
     buttons(box);
+    still.addEventListener("change", () => { if (nav) turns.draw(); turns.arm(); });
+    new IntersectionObserver(es => {
+      const was = ratio; ratio = es[es.length - 1].intersectionRatio;
+      if (ratio > 0 && !was) turns.ahead();
+      if (ratio >= .6 && was < .6) turns.again(); else if (ratio < .6 && was >= .6) turns.arm();
+    }, { threshold: [0, .01, .6] }).observe(scene);
+    document.addEventListener("visibilitychange", () => turns.arm());
+    scene.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") over = true; }); /* the piece that is lit ends its turn, so that its tag can be pressed */
+    scene.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { over = false; turns.arm(); } });
+    scene.addEventListener("focusin", () => turns.arm());
+    scene.addEventListener("focusout", () => turns.arm());
+    if (!nav) return;
+    if (moments.length < 2) { nav.classList.add("wait"); return; }
+
+    nav.innerHTML = momentsHTML(moments.map(m => m.label));
+    tabs().forEach((b, i) => b.onclick = () => turns.go(i));
+    $(".fam-play", nav).onclick = () => turns.toggle();
+    turns.draw();
+    /* a finger that goes across changes the moment; one that goes down scrolls the page (touch-action in family.css); one that stays presses */
+    let from = null, slid = false;
+    scene.classList.add("has-moments");
+    scene.addEventListener("pointerdown", e => { slid = false; from = e.pointerType !== "mouse" && e.isPrimary && !pop.contains(e.target) ? [e.clientX, e.clientY] : null; });
+    scene.addEventListener("pointercancel", () => { from = null; });
+    scene.addEventListener("pointerup", e => {
+      if (!from || !e.isPrimary) return;
+      const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      slid = true; turns.go(turns.next((dx > 0) === (L() === "ar") ? 1 : -1));
+    });
+    scene.addEventListener("click", e => { if (slid) { slid = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    /* the list has every piece always: its name opens the piece's card, in this moment or in the first that has it */
+    $$(".fam-pieces li", box).forEach(li => {
+      const b = $(".fam-piece b", li), has = m => m.items.find(x => x.g.key === li.dataset.key);
+      if (!has(first)) return;
+      const pick = make("button", "fam-pick", esc(b.textContent)); pick.type = "button"; pick.setAttribute("aria-haspopup", "dialog");
+      b.replaceChildren(pick);
+      pick.onclick = async () => {
+        turns.stop();
+        if (!has(moments[turns.at]) && !(await turns.go(moments.findIndex((m, i) => has(m) && !turns.out.has(i))))) return;
+        open(has(moments[turns.at]), pick);
+      };
+    });
   }
   /* on /family/ the server wrote the looks: the pictures there only have to answer */
   function familyPage() {
@@ -316,5 +517,5 @@
     }
   }
 
-  FL.family = { start, cart, benefit, ready, refused, told, used, codes, lookFor, thumbHTML };
+  FL.family = { start, cart, benefit, ready, refused, told, used, codes, lookFor, thumbHTML, player, tagAt };
 })();
