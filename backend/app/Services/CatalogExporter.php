@@ -51,8 +51,10 @@ class CatalogExporter
                     'en' => $p->name_en,
                     'dAr' => $p->desc_ar,
                     'dEn' => $p->desc_en,
-                    'price' => (int) $p->price,
-                    'old' => $p->old_price === null ? null : (int) $p->old_price,
+                    // what the customer pays and the price crossed out; `sale` keeps what the owner typed, so a backup loses nothing
+                    'price' => $p->salePrice(),
+                    'old' => $p->struckPrice(),
+                    ...($p->discount_percent ? ['sale' => ['percent' => (int) $p->discount_percent, 'price' => (int) $p->price, 'old' => $p->old_price === null ? null : (int) $p->old_price]] : []),
                     'best' => (bool) $p->best,
                     'new' => (bool) $p->is_new,
                     'leadDays' => (int) $p->lead_days,

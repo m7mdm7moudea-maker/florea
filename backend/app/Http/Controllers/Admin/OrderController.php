@@ -74,7 +74,7 @@ class OrderController extends Controller
 
         return view('admin.orders.create', [
             'tab' => 'orders',
-            'products' => Product::query()->orderBy('sort')->orderBy('id')->get(['id', 'name_ar', 'price']),
+            'products' => Product::query()->orderBy('sort')->orderBy('id')->get(['id', 'name_ar', 'price', 'discount_percent']),
             'governorates' => $settings->governorates ?? [],
             'depositPercent' => (int) $settings->deposit_percent,
         ]);

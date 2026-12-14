@@ -35,6 +35,7 @@ Route::middleware(NoIndex::class)->group(function () {
 Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(function () {
     Route::get('more', MoreController::class)->name('more');
 
+    Route::post('products/discount', [ProductController::class, 'discount'])->name('products.discount');
     Route::resource('products', ProductController::class)->except(['show']);
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');

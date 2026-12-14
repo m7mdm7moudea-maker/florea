@@ -35,7 +35,7 @@
           <select id="k-__i__" name="items[__i__][kind]" data-kind><option value="product">منتج من المتجر</option><option value="custom">هدية مخصوصة</option></select></div>
         <div class="field" data-for="product"><label for="p-__i__">المنتج</label>
           <select id="p-__i__" name="items[__i__][product_id]" data-product><option value="">اختار المنتج</option>
-            @foreach ($products as $p)<option value="{{ $p->id }}" data-base="{{ $p->price }}">{{ $p->name_ar }} — {{ $p->price }} جنيه</option>@endforeach</select></div>
+            @foreach ($products as $p)<option value="{{ $p->id }}" data-base="{{ $p->salePrice() }}">{{ $p->name_ar }} — {{ $p->salePrice() }} جنيه@if ($p->discount_percent) (بعد خصم {{ $p->discount_percent }}%)@endif</option>@endforeach</select></div>
         <div class="field" data-for="custom" hidden><label for="t-__i__">الوصف</label><textarea id="t-__i__" name="items[__i__][spec][text]" maxlength="200" placeholder="مثلًا: بوكيه بألوان الفرح" disabled></textarea></div>
         <div class="row row--2">
           <div class="field"><label for="u-__i__">السعر (جنيه)</label><input type="number" id="u-__i__" name="items[__i__][unit_price]" min="0" max="1000000" step="1" inputmode="numeric" data-price placeholder="سعر المنتج"><p class="hint" data-price-hint>سيبه فاضي عشان السعر لسه هيتحدد أو يتاخد من المنتج.</p></div>

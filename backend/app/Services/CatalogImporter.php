@@ -48,8 +48,10 @@ class CatalogImporter
                     'name_en' => $p['en'],
                     'desc_ar' => $p['dAr'] ?? '',
                     'desc_en' => $p['dEn'] ?? '',
-                    'price' => $p['price'],
-                    'old_price' => $p['old'] ?? null,
+                    // a product with a percent off carries the typed prices in `sale` (CatalogExporter)
+                    'price' => $p['sale']['price'] ?? $p['price'],
+                    'old_price' => isset($p['sale']) ? $p['sale']['old'] : ($p['old'] ?? null),
+                    'discount_percent' => $p['sale']['percent'] ?? null,
                     'best' => (bool) ($p['best'] ?? false),
                     'is_new' => (bool) ($p['new'] ?? false),
                     'lead_days' => $p['leadDays'] ?? 3,

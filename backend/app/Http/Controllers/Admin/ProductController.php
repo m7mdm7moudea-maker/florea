@@ -6,7 +6,9 @@ use App\Http\Controllers\Admin\Concerns\Responds;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Fmt;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -16,19 +18,83 @@ class ProductController extends Controller
 
     private const NO_IMAGE_MSG = 'ضيف صورة الأول، المنتج مايظهرش في المتجر من غير صورة.';
 
+    private const PERCENT_MSG = ['discount_percent.*' => 'الخصم رقم صحيح من 1 لـ '.Product::MAX_DISCOUNT.'.', 'percent.*' => 'الخصم رقم صحيح من 1 لـ '.Product::MAX_DISCOUNT.'.'];
+
     public function index(Request $request)
     {
         $cat = (string) $request->query('cat', '');
-        $products = Product::query()->with('category')
-            ->when($cat !== '', fn ($q) => $q->where('category_id', $cat))
-            ->orderBy('sort')->orderBy('id')->get();
+        $discount = in_array($request->query('discount'), ['on', 'off'], true) ? $request->query('discount') : '';
+        $all = Product::query()->with('category')->orderBy('sort')->orderBy('id')->get();
+        $products = $all->when($cat !== '', fn ($list) => $list->where('category_id', $cat))
+            ->when($discount !== '', fn ($list) => $list->filter(fn (Product $p) => ($p->struckPrice() !== null) === ($discount === 'on')));
 
         return view('admin.products.index', [
             'tab' => 'products',
             'products' => $products,
             'categories' => Category::orderBy('sort')->orderBy('id')->get(),
             'cat' => $cat,
+            'discount' => $discount,
+            // «خصم على الكل» works on the whole shop, whatever is filtered: its window counts and previews from these
+            'prices' => $all->map(fn (Product $p) => ['id' => $p->id, 'name' => $p->name_ar, 'hidden' => ! $p->visible] + self::prices($p))->values(),
         ]);
+    }
+
+    /**
+     * One percent off for the ticked products, or for every product; null takes it off. The typed prices are never touched.
+     * Each product is saved through its model, so the store's pages are rebuilt, once for the whole request (AppServiceProvider).
+     */
+    public function discount(Request $request)
+    {
+        $data = $request->validate([
+            'all' => ['sometimes', 'boolean'],
+            'ids' => ['exclude_if:all,true', 'required', 'array', 'min:1', 'max:5000'],
+            'ids.*' => ['string', 'max:60'],
+            'percent' => ['present', 'nullable', 'integer', 'between:1,'.Product::MAX_DISCOUNT],
+        ], self::PERCENT_MSG + ['ids.*' => 'حدد منتج واحد على الأقل.']);
+        $percent = isset($data['percent']) ? (int) $data['percent'] : null;
+
+        $products = DB::transaction(function () use ($data, $percent) {
+            $products = Product::query()->when(! ($data['all'] ?? false), fn ($q) => $q->whereIn('id', $data['ids']))
+                ->when($percent === null, fn ($q) => $q->whereNotNull('discount_percent')) // only what there is to take off
+                ->lockForUpdate()->get();
+            $products->each(fn (Product $p) => $p->update(['discount_percent' => $percent]));
+
+            return $products;
+        });
+        if ($products->isEmpty()) {
+            throw ValidationException::withMessages(['ids' => $percent ? 'المنتجات دي مابقتش موجودة. حدّث الصفحة.' : 'مفيش خصم على المنتجات دي.']);
+        }
+
+        $count = self::count($products->count());
+        $message = $percent ? "خصم {$percent}% بقى شغّال على {$count}." : "اتشال الخصم من {$count}.";
+        $typed = $percent ? 0 : $products->filter(fn (Product $p) => $p->struckPrice() !== null)->count();
+        if ($typed) {
+            $message .= ' لسه فيه '.self::count($typed).' بسعر قديم متشطّب مكتوب في صفحة التعديل.';
+        }
+
+        return response()->json(['message' => $message, 'items' => $products->mapWithKeys(fn (Product $p) => [$p->id => self::prices($p)])]);
+    }
+
+    /** @return array{typed: int, old: ?int, percent: ?int, price: int, struck: ?int} */
+    private static function prices(Product $p): array
+    {
+        return ['typed' => (int) $p->price, 'old' => $p->old_price === null ? null : (int) $p->old_price, 'percent' => $p->discount_percent, 'price' => $p->salePrice(), 'struck' => $p->struckPrice()];
+    }
+
+    private static function count(int $n): string
+    {
+        return match (true) {
+            $n === 1 => 'منتج واحد',
+            $n === 2 => 'منتجين',
+            default => number_format($n).($n % 100 >= 3 && $n % 100 <= 10 ? ' منتجات' : ' منتج'),
+        };
+    }
+
+    /** What the save says: the price a customer sees, so a typed price with a discount on it never looks lost. */
+    private static function savedMessage(Product $p): string
+    {
+        return 'تم الحفظ. السعر على الموقع دلوقتي '.number_format($p->salePrice()).' ج.م'
+            .($p->discount_percent ? " (بعد خصم {$p->discount_percent}%)" : '').'.'.($p->visible ? '' : ' المنتج لسه مخفي.');
     }
 
     public function create(Request $request)
@@ -43,7 +109,7 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules(null), ['id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).']);
+        $data = $this->fields($request, null);
         $data['sub'] = $this->groupOf($data);
         $data['visible'] = false; // a product with no images is never public
         $data['best'] = $request->boolean('best');
@@ -67,8 +133,7 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
-        $data = $request->validate($this->rules($product));
-        unset($data['id']);
+        $data = $this->fields($request, $product);
         $data['sub'] = $this->groupOf($data);
         $data['visible'] = $request->boolean('visible');
         if ($data['visible'] && empty($product->images)) {
@@ -79,10 +144,10 @@ class ProductController extends Controller
         $product->update($data);
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'اتحفظ']);
+            return response()->json(['message' => self::savedMessage($product)]);
         }
 
-        return redirect('/admin/products/'.$product->id.'/edit')->with('status', 'اتحفظ');
+        return redirect('/admin/products/'.$product->id.'/edit')->with('status', self::savedMessage($product));
     }
 
     public function toggle(Request $request, Product $product)
@@ -111,6 +176,22 @@ class ProductController extends Controller
         return isset(config('florea.product_groups')[$data['category_id']][$sub ?? '']) ? $sub : null;
     }
 
+    /** The form, checked. «من غير خصم» clears the percent whatever its field still holds; a post without either leaves it alone. */
+    private function fields(Request $request, ?Product $product): array
+    {
+        $numbers = ['price', 'old_price', 'discount_percent'];
+        $request->merge(array_map(Fmt::latin(...), $request->only($numbers)));
+        if ($request->has('discount_on') && ! $request->boolean('discount_on')) {
+            $request->merge(['discount_percent' => null]);
+        }
+        $data = $request->validate($this->rules($product), self::PERCENT_MSG + [
+            'id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).',
+        ]);
+        unset($data['discount_on']);
+
+        return $data;
+    }
+
     /** @return array<string, mixed> */
     private function rules(?Product $product): array
     {
@@ -121,6 +202,8 @@ class ProductController extends Controller
             'desc_en' => ['required', 'string', 'max:2000'],
             'price' => ['required', 'integer', 'min:1', 'max:100000'],
             'old_price' => ['nullable', 'integer', 'gt:price', 'max:100000'],
+            'discount_on' => ['sometimes', 'boolean'],
+            'discount_percent' => ['nullable', 'required_if:discount_on,1', 'integer', 'between:1,'.Product::MAX_DISCOUNT],
             'lead_days' => ['required', 'integer', 'min:1', 'max:30'],
             'category_id' => ['required', 'string', Rule::exists('categories', 'id')],
             'sub' => ['nullable', 'string', 'max:30'],

@@ -5,7 +5,7 @@
     $v = fn ($k, $d = '') => old($k, $d);
     $err = fn ($k) => $errors->has($k) ? '<p class="field-error" role="alert">'.e($errors->first($k)).'</p>' : '';
     $style = old('style', $p['style']);
-    $offers = $products->filter(fn ($x) => $x->visible && $x->old_price);
+    $offers = $products->filter(fn ($x) => $x->visible && $x->struckPrice());
 @endphp
 <div class="page-head"><div><h1>نافذة العروض</h1><p class="lede">النافذة اللي بتظهر للزائر بعد ثواني من دخوله المتجر. الشرح كله في <bdi class="code">docs/POPUP.md</bdi>.</p></div><div class="actions"><a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
 
@@ -28,14 +28,14 @@
     <div class="field"><label for="product">المنتج</label>
       <select id="product" name="product">
         @foreach ($products as $x)
-          <option value="{{ $x->id }}" @selected(old('product', $p['product']) === $x->id)>{{ $x->name_ar }} — {{ $x->price }} ج@if ($x->old_price) بدل {{ $x->old_price }}@endif{{ $x->visible ? '' : ' (مخفي)' }}</option>
+          <option value="{{ $x->id }}" @selected(old('product', $p['product']) === $x->id)>{{ $x->name_ar }} — {{ $x->salePrice() }} ج@if ($x->struckPrice()) بدل {{ $x->struckPrice() }}@endif{{ $x->visible ? '' : ' (مخفي)' }}</option>
         @endforeach
       </select>
-      <p class="hint">النافذة بتظهر بس لو المنتج ظاهر وليه «سعر قديم». الطلب بيتحسب بسعر المنتج نفسه، فلو عايز تغيّر السعر أو توقّف العرض عدّله من «المنتجات».</p>
+      <p class="hint">النافذة بتظهر بس لو المنتج ظاهر وعليه خصم (نسبة، أو «سعر قديم»). الطلب بيتحسب بسعر المنتج نفسه، فلو عايز تغيّر السعر أو توقّف العرض عدّله من «المنتجات».</p>
       {!! $err('product') !!}
     </div>
     @if ($offers->isNotEmpty())
-      <p class="hint">المنتجات اللي عليها خصم دلوقتي: {{ $offers->map(fn ($x) => $x->name_ar.' ('.$x->price.' بدل '.$x->old_price.')')->implode('، ') }}.</p>
+      <p class="hint">المنتجات اللي عليها خصم دلوقتي: {{ $offers->map(fn ($x) => $x->name_ar.' ('.$x->salePrice().' بدل '.$x->struckPrice().')')->implode('، ') }}.</p>
     @endif
   </div>
 
@@ -49,9 +49,9 @@
     <div class="field"><span class="label" id="g-items">العروض اللي تظهر (لحد {{ \App\Support\Popup::MAX_ITEMS }})</span>
       @php $picked = (array) old('items', $p['items']); @endphp
       @forelse ($offers as $x)
-        <label class="check"><input type="checkbox" name="items[]" value="{{ $x->id }}" @checked(in_array($x->id, $picked, true))><span>{{ $x->name_ar }} — {{ $x->price }} ج بدل {{ $x->old_price }}</span></label>
+        <label class="check"><input type="checkbox" name="items[]" value="{{ $x->id }}" @checked(in_array($x->id, $picked, true))><span>{{ $x->name_ar }} — {{ $x->salePrice() }} ج بدل {{ $x->struckPrice() }}</span></label>
       @empty
-        <p class="flash flash--err" role="note" style="margin:0">مفيش منتج عليه خصم دلوقتي، فمفيش عروض تتحط في القائمة. افتح «المنتجات»، واكتب للمنتج «سعر قديم» أكبر من سعره، وارجع هنا.</p>
+        <p class="flash flash--err" role="note" style="margin:0">مفيش منتج عليه خصم دلوقتي، فمفيش عروض تتحط في القائمة. افتح «المنتجات»، حدد المنتج ودوس «خصم»، وارجع هنا.</p>
       @endforelse
       {!! $err('items') !!}
     </div>

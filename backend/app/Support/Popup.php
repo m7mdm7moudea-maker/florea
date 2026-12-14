@@ -4,11 +4,11 @@ namespace App\Support;
 
 /**
  * The store's first-visit popup (assets/js/offer.js), in two styles:
- * - "photo": one product with its photo, its price and its old price, all read from the product itself. The price the order
+ * - "photo": one product with its photo, its price and the price crossed out (Product::salePrice, struckPrice), all read from the product itself. The price the order
  *   charges is that product's price, so the popup never promises a price the bag does not apply.
  * - "list": a title and 1 to 6 products the admin ticks. The store writes each line itself from the product (its name, its price
  *   and its old price), so a line can never promise a price the bag does not charge; a product that is hidden or has lost
- *   its old price drops out of the list, and a list with nothing left is not shown. There is no free text for offers.
+ *   its discount drops out of the list, and a list with nothing left is not shown. There is no free text for offers.
  * Stored in settings.popup; null means the default below, which is the popup the store had before this setting existed.
  * `version` changes whenever the content changes, so a visitor who closed one popup sees the next one.
  */

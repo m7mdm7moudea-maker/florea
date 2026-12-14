@@ -86,7 +86,7 @@ class OrderPlacer
                 ];
             } else {
                 $product = Product::findOrFail($item['product_id']);
-                $price = $isAdmin && isset($item['unit_price']) ? (int) $item['unit_price'] : (int) $product->price;
+                $price = $isAdmin && isset($item['unit_price']) ? (int) $item['unit_price'] : $product->salePrice();
                 $maxLead = max($maxLead, (int) $product->lead_days);
                 $rows[] = [
                     'kind' => 'product', 'product_id' => $product->id,

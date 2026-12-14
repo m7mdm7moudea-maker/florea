@@ -49,7 +49,7 @@
 - **النشر من هنا ورايح:**
   1. `git push origin main`.
   2. cPanel، Git Version Control، florea: «Update from Remote»، وبعدها «Deploy HEAD Commit». أو بالـ API: `VersionControl/update` وبعده `VersionControlDeployment/create`.
-  3. «Deploy» بيشغّل `.cpanel.yml`: composer، وmigrate، وimport-catalog `--if-empty` (عمره ما يكتب فوق تعديلات اللوحة)، وstorage:link، وprune-uploads، والكاشات.
+  3. «Deploy» بيشغّل `.cpanel.yml`: composer، وmigrate (خصم النسبة بيزوّد عمود `products.discount_percent` فاضي، ومفيش سعر بيتغيّر)، وimport-catalog `--if-empty` (عمره ما يكتب فوق تعديلات اللوحة)، وstorage:link، وprune-uploads، والكاشات.
   - تعديلات المتجر بس محتاجة «Deploy HEAD Commit» كمان، علشان صفحات المنتجات تتولّد بنسخة الـ CSS/JS الجديدة.
 - **cPanel بيعدّل `backend/public/.htaccess` و`.user.ini`** لما نسخة PHP تتغير. النسخ اللي في الريبو مطابقة لكلامه، و`php.ini` و`cgi-bin` متجاهلين. لو اتغيّروا تاني والـ update رفض («could not contact the remote repository»)، رجّع الملفين لنسخة الريبو بـ `Fileman/save_file_content` كـ urlencoded، لأن FormData بيحوّل نهايات السطور لـ CRLF.
 - **الكاش:** ملفات CSS/JS والخطوط عليها `?v=` (بصمة المحتوى) وبتتكاش سنة، والـ HTML و`products/theme.js` بيتكاشوا دقيقة (`max-age=60, stale-while-revalidate=600`): بعد الدقيقة ولحد ١١ دقيقة الزائر ممكن يشوف النسخة اللي عنده مرة واحدة والجديدة بتتجاب وراها. الأسعار والشكل بييجوا من الـ API في كل الحالات. بعد أي تعديل في CSS أو JS أو `index.html` أو `product.html` أو `data/catalog.json` شغّل بالترتيب: `node scripts/stamp-assets.mjs`، وبعده `node scripts/build-pages.mjs`، وبعده `node scripts/build-sitemap.mjs`. و`node tests/check-site.mjs` بيفشل لو اتنست.

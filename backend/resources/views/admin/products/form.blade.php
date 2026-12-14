@@ -50,9 +50,29 @@
     @error('sub')<p class="field-error" role="alert">{{ $message }}</p>@enderror
   </div>
 
-  <div class="row row--3">
-    <div class="field"><label for="price">السعر (جنيه)</label><input type="number" id="price" name="price" value="{{ $v('price', '') }}" min="1" max="100000" step="1" inputmode="numeric" required>@error('price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
-    <div class="field"><label for="old_price">السعر القديم</label><input type="number" id="old_price" name="old_price" value="{{ $v('old_price') }}" min="1" max="100000" step="1" inputmode="numeric"><p class="hint">اختياري، لازم يكون أكبر من السعر.</p>@error('old_price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+  @php $on = (bool) old('discount_on', $product->discount_percent !== null); @endphp
+  <fieldset class="prices" data-prices-form>
+    <legend class="sr">السعر والخصم</legend>
+    <div class="row row--2">
+      <div class="field"><label for="price">السعر الأساسي (ج.م)</label><input type="text" id="price" name="price" value="{{ $v('price', '') ?: '' }}" maxlength="6" inputmode="numeric" autocomplete="off" data-number required>@error('price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+      <div class="field"><label for="old_price">السعر القديم المتشطّب</label><input type="text" id="old_price" name="old_price" value="{{ $v('old_price') }}" maxlength="6" inputmode="numeric" autocomplete="off" data-number><p class="hint">اختياري، لازم يكون أكبر من السعر.</p>@error('old_price')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+    </div>
+    <div class="field" role="radiogroup" aria-labelledby="l-discount"><span class="label" id="l-discount">الخصم</span>
+      <div class="opts opts--two">
+        <label class="opt"><input type="radio" name="discount_on" value="0" @checked(! $on)><span>من غير خصم</span></label>
+        <label class="opt"><input type="radio" name="discount_on" value="1" @checked($on)><span>عليه خصم</span></label>
+      </div>
+    </div>
+    <div class="field" data-percent><label for="discount_percent">نسبة الخصم %</label><input type="text" id="discount_percent" name="discount_percent" value="{{ $v('discount_percent') }}" data-max="{{ \App\Models\Product::MAX_DISCOUNT }}" maxlength="2" inputmode="numeric" autocomplete="off" data-number>@error('discount_percent')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+    {{-- written by admin/prices.js on every key --}}
+    <div class="site-price" data-site-price aria-live="polite" hidden>
+      <p class="label">سعر البيع على الموقع</p>
+      <p class="site-price__now"><strong data-now></strong><s data-was></s><span class="badge badge--rose" data-off></span></p>
+      <p data-note></p>
+      <button type="button" class="btn btn--sm" data-keep></button>
+    </div>
+  </fieldset>
+  <div class="row row--2">
     <div class="field"><label for="lead_days">أيام التجهيز</label><input type="number" id="lead_days" name="lead_days" value="{{ $v('lead_days', 3) }}" min="1" max="30" step="1" inputmode="numeric" required>@error('lead_days')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
   </div>
 
@@ -90,6 +110,9 @@
 </section>
 @endunless
 @endsection
+@push('scripts')
+<script src="{{ url('admin/prices.js') }}?v={{ filemtime(public_path('admin/prices.js')) }}" defer></script>
+@endpush
 @unless ($isNew)
 @push('scripts')
 <script src="{{ url('admin/images.js') }}?v={{ filemtime(public_path('admin/images.js')) }}" defer></script>

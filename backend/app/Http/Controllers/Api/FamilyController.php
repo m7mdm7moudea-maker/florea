@@ -31,7 +31,7 @@ class FamilyController extends Controller
             'items.*.product_id' => ['required', 'string', 'max:80'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
-        $prices = Product::query()->whereIn('id', array_column($data['items'], 'product_id'))->pluck('price', 'id');
+        $prices = Product::query()->whereIn('id', array_column($data['items'], 'product_id'))->get()->mapWithKeys(fn ($p) => [$p->id => $p->salePrice()]);
         $total = (int) collect($data['items'])->sum(fn ($i) => (int) ($prices[$i['product_id']] ?? 0) * (int) $i['qty']);
         $b = $offers->quote($data['token'], $total) ?? throw FamilyOffers::refused();
 
