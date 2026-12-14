@@ -33,4 +33,10 @@ class Phone
     {
         return '20'.ltrim($normalized, '0');
     }
+
+    /** The shop's own number as people write it: 201012345678 → 01012345678 */
+    public static function local(string $whatsapp): string
+    {
+        return preg_match('/^20(1\d{9})$/', $whatsapp, $m) ? '0'.$m[1] : '+'.$whatsapp;
+    }
 }

@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Mail;
+
+use App\Enums\OrderStatus;
+use App\Models\Setting;
+use App\Models\User;
+
+/**
+ * Every email the shop sends: what it is, who gets it and whether it goes out. The switches and the two addresses are typed in
+ * «المزيد ← الميلات» and kept in `settings.mail` ({on: {key: bool}, alerts_to, reply_to}); a key never touched follows its default.
+ */
+final class ShopMails
+{
+    public const MAILS = [
+        'order_received' => ['label' => 'طلبك وصلنا', 'when' => 'بيروح للعميل أول ما طلبه يتسجّل، وفيه المنتجات والإجمالي والعربون.', 'default' => true],
+        'order_confirmed' => ['label' => 'طلبك اتأكد', 'when' => 'بيروح للعميل لما الطلب يبقى «العربون اتدفع».', 'default' => true, 'status' => OrderStatus::DepositPaid],
+        'order_ready' => ['label' => 'طلبك جاهز', 'when' => 'بيروح للعميل لما الطلب يبقى «جاهز».', 'default' => false, 'status' => OrderStatus::Ready],
+        'order_shipped' => ['label' => 'طلبك اتشحن', 'when' => 'بيروح للعميل لما الطلب يبقى «اتشحن»، وفيه الباقي عند الاستلام.', 'default' => true, 'status' => OrderStatus::Shipped],
+        'order_delivered' => ['label' => 'طلبك اتسلّم', 'when' => 'بيروح للعميل لما الطلب يبقى «اتسلّم»: شكر صغير.', 'default' => false, 'status' => OrderStatus::Delivered],
+        'order_cancelled' => ['label' => 'طلبك اتلغى', 'when' => 'بيروح للعميل لما الطلب يبقى «اتلغى».', 'default' => true, 'status' => OrderStatus::Cancelled],
+        'admin_new_order' => ['label' => 'طلب جديد', 'when' => 'بيروح ليك إنت أول ما ييجي طلب من الموقع، وفيه بيانات العميل وزرار يفتح الطلب.', 'default' => true, 'admin' => true],
+    ];
+
+    public static function has(string $key): bool
+    {
+        return isset(self::MAILS[$key]);
+    }
+
+    public static function forAdmin(string $key): bool
+    {
+        return self::MAILS[$key]['admin'] ?? false;
+    }
+
+    public static function isOn(string $key): bool
+    {
+        return (bool) (self::saved()['on'][$key] ?? self::MAILS[$key]['default']);
+    }
+
+    public static function forStatus(OrderStatus $status): ?string
+    {
+        foreach (self::MAILS as $key => $mail) {
+            if (($mail['status'] ?? null) === $status) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    /** Where the owner's alerts go: the typed address, or the first dashboard account's. */
+    public static function alertsTo(): ?string
+    {
+        return (self::saved()['alerts_to'] ?? null) ?: self::ownerEmail();
+    }
+
+    public static function ownerEmail(): ?string
+    {
+        return User::query()->orderBy('id')->value('email');
+    }
+
+    public static function replyTo(): ?string
+    {
+        return (self::saved()['reply_to'] ?? null) ?: null;
+    }
+
+    /** @return array{on?: array<string, bool>, alerts_to?: ?string, reply_to?: ?string} */
+    public static function saved(): array
+    {
+        return Setting::current()->mail ?? [];
+    }
+
+    /** @param array<string, mixed> $change */
+    public static function save(array $change): void
+    {
+        Setting::current()->update(['mail' => array_replace_recursive(self::saved(), $change)]);
+    }
+
+    /** `log` and `array` only write the email down: nobody receives it. */
+    public static function isReal(): bool
+    {
+        return ! in_array(config('mail.default'), ['log', 'array', null], true);
+    }
+}

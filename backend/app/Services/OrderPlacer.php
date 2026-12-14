@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Family\FamilyOffers;
 use App\Support\DueDate;
+use App\Support\Email;
 use App\Support\MapLink;
 use App\Support\Money;
 use App\Support\Phone;
@@ -26,7 +27,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderPlacer
 {
-    public function __construct(private FamilyOffers $family) {}
+    public function __construct(private FamilyOffers $family, private OrderMailer $mailer) {}
 
     public const PHOTO_PATTERN = '#^pending/[A-Za-z0-9]{40}\.(jpg|jpeg|png|webp)$#';
 
@@ -44,7 +45,10 @@ class OrderPlacer
         }
 
         try {
-            return DB::transaction(fn () => $this->create($data, $source, $by, $customer));
+            $order = DB::transaction(fn () => $this->create($data, $source, $by, $customer));
+            $this->mailer->placed($order);
+
+            return $order;
         } catch (UniqueConstraintViolationException $e) {
             // A concurrent retry with the same client_ref won the race: hand back its order.
             if ($ref !== null && ($existing = Order::where('client_ref', $ref)->first())) {
@@ -124,6 +128,7 @@ class OrderPlacer
             'status' => OrderStatus::New,
             'customer_name' => trim($customer['name']),
             'phone' => Phone::normalize($customer['phone']) ?? $customer['phone'],
+            'email' => Email::clean($customer['email'] ?? null),
             'governorate' => $customer['governorate'],
             'address' => $isAdmin ? ($customer['address'] ?? null) : null,
             'map_url' => is_string($customer['map_url'] ?? null) ? MapLink::normalize($customer['map_url']) : null,

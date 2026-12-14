@@ -21,6 +21,12 @@ enum OrderSource: string
         };
     }
 
+    /** Placed by a customer on the store, not typed in the dashboard. */
+    public function fromStore(): bool
+    {
+        return $this === self::Site || $this === self::SiteCustom;
+    }
+
     /** @return array<int, self> */
     public static function adminChoices(): array
     {

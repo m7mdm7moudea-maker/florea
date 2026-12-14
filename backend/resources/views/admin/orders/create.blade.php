@@ -17,6 +17,7 @@
       <div class="field"><label for="c-name">الاسم</label><input type="text" id="c-name" name="customer[name]" maxlength="80" required autocomplete="off"></div>
       <div class="field"><label for="c-phone">التليفون</label><input type="tel" id="c-phone" name="customer[phone]" dir="ltr" inputmode="tel" maxlength="30" placeholder="01012345678" required autocomplete="off"></div>
     </div>
+    <div class="field"><label for="c-email">الإيميل (اختياري)</label><input type="email" id="c-email" name="customer[email]" dir="ltr" inputmode="email" maxlength="190" autocomplete="off"><p class="hint">لو كتبته هيوصله تأكيد الطلب وكل ما الحالة تتغيّر (حسب صفحة «الميلات»).</p></div>
     <div class="field"><label for="c-gov">المحافظة</label>
       <select id="c-gov" name="customer[governorate]" required><option value="">اختار المحافظة</option>@foreach ($governorates as $g)<option value="{{ $g }}">{{ $g }}</option>@endforeach</select></div>
     <div class="field"><label for="c-addr">العنوان</label><textarea id="c-addr" name="customer[address]" maxlength="500"></textarea></div>

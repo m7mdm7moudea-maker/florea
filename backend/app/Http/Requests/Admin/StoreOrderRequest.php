@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\OrderSource;
 use App\Models\Setting;
+use App\Support\Email;
 use App\Support\Phone;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,6 +31,7 @@ class StoreOrderRequest extends FormRequest
                     $fail('رقم الموبايل مش صحيح.');
                 }
             }],
+            'customer.email' => ['nullable', ...Email::RULES],
             'customer.governorate' => ['required', 'string', Rule::in(Setting::current()->governorates ?? [])],
             'customer.address' => ['nullable', 'string', 'max:500'],
             'customer.notes' => ['nullable', 'string', 'max:500'],
@@ -54,6 +56,7 @@ class StoreOrderRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'customer.email.*' => 'الإيميل مش مكتوب صح. صلّحه أو سيبه فاضي.',
             'source.in' => 'المصدر لازم يكون واتساب أو إنستجرام أو تانية.',
             'source.required' => 'اختار الطلب جه منين.',
             'items.required' => 'ضيف بند واحد على الأقل.',

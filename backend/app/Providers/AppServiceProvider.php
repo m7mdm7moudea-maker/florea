@@ -62,6 +62,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('account', fn (Request $r) => Limit::perMinute(120)->by('acct:'.$r->ip()));
         RateLimiter::for('account-claim', fn (Request $r) => Limit::perMinute(10)->by('acct-claim:'.$r->ip()));
 
+        RateLimiter::for('mail-test', fn (Request $r) => array_map(
+            fn (Limit $l) => $l->response(fn () => response()->json(['message' => 'بعت تجارب كتير ورا بعض. استنى شوية وجرّب تاني.'], 429)),
+            [Limit::perMinute(5)->by('mail-test-m:'.$r->user()?->id), Limit::perDay(40)->by('mail-test-d:'.$r->user()?->id)]
+        ));
+
         $this->rebuildStorePagesAfterCatalogChanges();
     }
 

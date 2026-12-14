@@ -32,6 +32,8 @@ class PlaceOrderRequest extends FormRequest
                     $fail('رقم الموبايل مش صحيح.');
                 }
             }],
+            // optional, and never a reason to refuse an order: what is not an address is dropped (App\Support\Email)
+            'customer.email' => ['nullable'],
             'customer.governorate' => ['required', 'string', Rule::in(Setting::current()->governorates ?? [])],
             'customer.wanted_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.Today::date()->addDays(365)->toDateString()],
             // never a reason to refuse an order: what is not a Google Maps link is dropped (MapLink)

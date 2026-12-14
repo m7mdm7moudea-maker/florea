@@ -11,15 +11,15 @@ use Illuminate\Support\Facades\DB;
 
 class OrderStatusChanger
 {
-    public function __construct(private FamilyOffers $family) {}
+    public function __construct(private FamilyOffers $family, private OrderMailer $mailer) {}
 
     /** Any status may be set (including going back); every real change is logged. */
     public function change(Order $order, OrderStatus $to, ?User $by, ?string $note = null): void
     {
-        DB::transaction(function () use ($order, $to, $by, $note) {
+        $changed = DB::transaction(function () use ($order, $to, $by, $note) {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
             if ($locked->status === $to) {
-                return;
+                return false;
             }
             $locked->update(['status' => $to]);
             OrderEvent::create([
@@ -28,7 +28,12 @@ class OrderStatusChanger
             ]);
             $order->status = $to;
             $order->syncOriginalAttribute('status');
+
+            return true;
         });
+        if ($changed) {
+            $this->mailer->statusChanged($order, $to);
+        }
         // a confirmed order may earn its customer a code for a sister shop; a failure there never undoes the status
         rescue(fn () => $this->family->issue($order->id, 'delivered'));
     }

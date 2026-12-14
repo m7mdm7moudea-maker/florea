@@ -6,6 +6,7 @@
       <div class="field"><label for="e-name">اسم العميل</label><input type="text" id="e-name" name="customer_name" value="{{ $order->customer_name }}" maxlength="80" required></div>
       <div class="field"><label for="e-phone">التليفون</label><input type="tel" id="e-phone" name="phone" value="{{ $order->phone }}" dir="ltr" inputmode="tel" maxlength="30" required></div>
     </div>
+    <div class="field"><label for="e-email">الإيميل (اختياري)</label><input type="email" id="e-email" name="email" value="{{ $order->email }}" dir="ltr" inputmode="email" maxlength="190"></div>
     <div class="row row--2">
       <div class="field"><label for="e-gov">المحافظة</label><input type="text" id="e-gov" name="governorate" value="{{ $order->governorate }}" maxlength="60" required></div>
       <div class="field"><label for="e-due">تاريخ التسليم</label><input type="date" id="e-due" name="due_date" value="{{ $order->due_date->toDateString() }}" required></div>

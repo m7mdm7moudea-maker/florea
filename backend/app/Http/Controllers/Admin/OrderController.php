@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Concerns\Responds;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreOrderRequest;
 use App\Http\Requests\Admin\UpdateOrderRequest;
+use App\Models\MailLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -64,6 +65,7 @@ class OrderController extends Controller
             'tab' => 'orders',
             'order' => $order,
             'wa' => $wa,
+            'mails' => MailLog::query()->where('order_id', $order->id)->where('key', '!=', 'admin_new_order')->orderBy('id')->get(),
             'events' => $order->events->sortByDesc(fn ($e) => $e->at->timestamp * 1000000 + $e->id)->values(),
         ]);
     }

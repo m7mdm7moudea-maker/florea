@@ -102,6 +102,7 @@
   <dl class="kv">
     <div><dt>الاسم</dt><dd>{{ $order->customer_name }}</dd></div>
     <div><dt>التليفون</dt><dd><bdi class="code">{{ $order->phone }}</bdi></dd></div>
+    @if ($order->email)<div><dt>الإيميل</dt><dd><bdi class="code">{{ $order->email }}</bdi>@if ($mails->isNotEmpty())<br><small class="muted">{{ $mails->map(fn ($m) => (\App\Mail\ShopMails::MAILS[$m->key]['label'] ?? $m->key).($m->status === 'sent' ? ' ✓' : ' (ماوصلش)'))->implode('، ') }}</small>@endif</dd></div>@endif
     <div><dt>المحافظة</dt><dd>{{ $order->governorate }}</dd></div>
     <div><dt>العنوان</dt><dd>{{ $order->address ?: 'مفيش عنوان متسجّل' }}</dd></div>
     @if ($order->map_url)<div><dt>المكان</dt><dd><a class="btn btn--sm" href="{{ $order->map_url }}" target="_blank" rel="noopener noreferrer">افتحه على خرائط جوجل</a></dd></div>@endif

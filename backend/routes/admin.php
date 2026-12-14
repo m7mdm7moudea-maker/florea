@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\FamilyController;
+use App\Http\Controllers\Admin\MailController;
 use App\Http\Controllers\Admin\MoreController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderPhotoController;
@@ -64,6 +65,14 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::post('orders/{order}/status', [OrderStatusController::class, 'store'])->whereNumber('order')->name('orders.status');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->whereNumber('order')->name('orders.payments.store');
     Route::get('orders/{order}/items/{item}/photo', [OrderPhotoController::class, 'show'])->whereNumber(['order', 'item'])->name('orders.items.photo');
+
+    // «الميلات»: the switches, the two addresses and the last sends (App\Mail\ShopMails)
+    Route::get('mails', [MailController::class, 'edit'])->name('mails');
+    Route::put('mails', [MailController::class, 'update'])->name('mails.update');
+    Route::put('mails/{key}', [MailController::class, 'toggle'])->name('mails.toggle');
+    Route::get('mails/{key}/preview', [MailController::class, 'preview'])->name('mails.preview');
+    Route::post('mails/{key}/test', [MailController::class, 'test'])->middleware('throttle:mail-test')->name('mails.test');
+
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
