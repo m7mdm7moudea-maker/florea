@@ -74,6 +74,7 @@
   </fieldset>
   <div class="row row--2">
     <div class="field"><label for="lead_days">أيام التجهيز</label><input type="number" id="lead_days" name="lead_days" value="{{ $v('lead_days', 3) }}" min="1" max="30" step="1" inputmode="numeric" required>@error('lead_days')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+    <div class="field"><label for="cost">التكلفة (ج.م)</label><input type="text" id="cost" name="cost" value="{{ $v('cost') }}" maxlength="6" inputmode="numeric" autocomplete="off" data-number><p class="hint">اختياري: القطعة بتتكلف عليك كام (خامات وتغليف وشغل). ليك إنت بس، بتتحسب منها «الأرباح» ومابتظهرش في المتجر.</p>@error('cost')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
   </div>
 
   <div class="field"><label for="desc_ar">الوصف بالعربي</label><textarea id="desc_ar" name="desc_ar" maxlength="2000">{{ $v('desc_ar') }}</textarea>@error('desc_ar')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>

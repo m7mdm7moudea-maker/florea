@@ -179,12 +179,13 @@ class ProductController extends Controller
     /** The form, checked. «من غير خصم» clears the percent whatever its field still holds; a post without either leaves it alone. */
     private function fields(Request $request, ?Product $product): array
     {
-        $numbers = ['price', 'old_price', 'discount_percent'];
+        $numbers = ['price', 'old_price', 'discount_percent', 'cost'];
         $request->merge(array_map(Fmt::latin(...), $request->only($numbers)));
         if ($request->has('discount_on') && ! $request->boolean('discount_on')) {
             $request->merge(['discount_percent' => null]);
         }
         $data = $request->validate($this->rules($product), self::PERCENT_MSG + [
+            'cost.*' => 'التكلفة رقم صحيح أكبر من صفر، أو سيبها فاضية.',
             'id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).',
         ]);
         unset($data['discount_on']);
@@ -204,6 +205,8 @@ class ProductController extends Controller
             'old_price' => ['nullable', 'integer', 'gt:price', 'max:100000'],
             'discount_on' => ['sometimes', 'boolean'],
             'discount_percent' => ['nullable', 'required_if:discount_on,1', 'integer', 'between:1,'.Product::MAX_DISCOUNT],
+            // optional, for the profit report only: the store never sees it
+            'cost' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'lead_days' => ['required', 'integer', 'min:1', 'max:30'],
             'category_id' => ['required', 'string', Rule::exists('categories', 'id')],
             'sub' => ['nullable', 'string', 'max:30'],

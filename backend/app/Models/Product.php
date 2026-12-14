@@ -21,9 +21,12 @@ class Product extends Model
     protected $keyType = 'string';
     protected $guarded = [];
 
+    /** What the shop pays is the owner's own business: it never leaves through a model turned into JSON (the catalog names its fields one by one). */
+    protected $hidden = ['cost'];
+
     protected function casts(): array
     {
-        return ['images' => 'array', 'best' => 'bool', 'is_new' => 'bool', 'visible' => 'bool', 'discount_percent' => 'int'];
+        return ['images' => 'array', 'best' => 'bool', 'is_new' => 'bool', 'visible' => 'bool', 'discount_percent' => 'int', 'cost' => 'int'];
     }
 
     public function category(): BelongsTo

@@ -4,7 +4,7 @@
 @php use App\Support\Fmt; @endphp
 <div class="page-head">
   <div><h1>الحسابات على الموقع</h1><p class="lede">{{ Fmt::num($accounts->total()) }} حساب{{ $q !== '' ? ' بالبحث ده' : '' }}. الرقم اللي في الحساب العميل كتبه بنفسه، ومحدش اتأكد منه.</p></div>
-  <div class="actions"><a class="btn btn--sm" href="{{ url('/admin/customers') }}">رجوع للعملاء</a></div>
+  <div class="actions">@include('admin.partials.report-panel', ['action' => '/admin/reports/customers', 'title' => 'تقرير حسابات الموقع', 'filters' => ['q' => $q, 'accounts' => '1'], 'lines' => $q !== '' ? [['بحث', '«'.$q.'»']] : []])<a class="btn btn--sm" href="{{ url('/admin/customers') }}">رجوع للعملاء</a></div>
 </div>
 
 <form class="card card--plain filters" method="get" action="{{ url('/admin/customers') }}" role="search">

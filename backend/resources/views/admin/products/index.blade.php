@@ -6,7 +6,9 @@
 @endphp
 <div class="page-head">
   <div><h1>المنتجات</h1><p class="lede">{{ $products->count() }} منتج{{ $cat !== '' ? ' في الفئة دي' : '' }}{{ ['on' => ' عليها خصم', 'off' => ' من غير خصم'][$discount] ?? '' }}</p></div>
-  <div class="actions">
+  <div class="actions actions--tight">
+    @if ($prices->isNotEmpty())@include('admin.partials.report-panel', ['action' => '/admin/reports/products', 'title' => 'تقرير المنتجات', 'filters' => ['cat' => $cat, 'discount' => $discount], 'live' => ['q' => 'p-search'],
+      'lines' => array_filter([$cat !== '' ? ['فئة', $categories->firstWhere('id', $cat)?->name_ar ?? $cat] : null, $discount !== '' ? ['منتجات', $discount === 'on' ? 'عليها خصم' : 'من غير خصم'] : null])])@endif
     @if ($prices->isNotEmpty())<button type="button" class="btn" data-discount-all><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>خصم على الكل</button>@endif
     <a class="btn btn--primary" href="{{ url('/admin/products/create'.($cat !== '' ? '?cat='.urlencode($cat) : '')) }}">+ زوّد منتج</a>
   </div>

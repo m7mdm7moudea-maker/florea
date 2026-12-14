@@ -9,10 +9,11 @@ class OrderItem extends Model
 {
     public $timestamps = false;
     protected $guarded = [];
+    protected $hidden = ['unit_cost'];
 
     protected function casts(): array
     {
-        return ['spec' => 'array', 'unit_price' => 'int', 'qty' => 'int'];
+        return ['spec' => 'array', 'unit_price' => 'int', 'unit_cost' => 'int', 'qty' => 'int'];
     }
 
     public function order(): BelongsTo

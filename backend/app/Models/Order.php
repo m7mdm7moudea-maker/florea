@@ -69,6 +69,12 @@ class Order extends Model
         return (int) ($this->items_total ?? 0) + (int) $this->shipping_fee - (int) $this->discount - (int) $this->family_discount;
     }
 
+    /** The same rule as OrderFilters::sales(), for an order already in hand. */
+    public function isSale(): bool
+    {
+        return $this->status !== OrderStatus::Cancelled && ! $this->price_pending;
+    }
+
     public function balance(): int
     {
         return $this->total() - (int) ($this->paid ?? 0);

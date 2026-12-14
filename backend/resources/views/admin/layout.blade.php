@@ -42,6 +42,7 @@
     @endforeach
   </nav>
 </div>
+@stack('dialogs')
 <div id="fa-toasts" role="status" aria-live="polite"></div>
 @stack('scripts')
 </body>

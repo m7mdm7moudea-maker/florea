@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\CustomerTokens;
+use App\Support\CustomerSearch;
 use App\Support\OrderFilters;
 use Illuminate\Http\Request;
 
@@ -57,10 +58,7 @@ class CustomerController extends Controller
 
     private function accounts(string $q)
     {
-        $digits = preg_replace('/\D/', '', strtr($q, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']));
-        $accounts = Customer::query()->withCount('orders')
-            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('name', 'like', '%'.$q.'%')
-                ->when(strlen($digits) >= 3, fn ($w) => $w->orWhere('phone', 'like', '%'.ltrim(preg_replace('/^(0020|20)(?=1)/', '', $digits), '0').'%'))))
+        $accounts = tap(Customer::query()->withCount('orders'), fn ($query) => CustomerSearch::accounts($query, $q))
             ->orderByDesc('id')->paginate(30)->withQueryString();
 
         return view('admin.customers.accounts', ['tab' => 'more', 'accounts' => $accounts, 'q' => $q]);
@@ -84,7 +82,7 @@ class CustomerController extends Controller
     }
 
     /**
-     * The shop sends no SMS or email, so a forgotten password is reset here: a new temporary password is shown once to the
+     * Accounts keep no email and the shop sends no SMS, so a forgotten password is reset here: a new temporary password is shown once to the
      * admin, who sends it to the customer on WhatsApp. Every device signed in to the account is signed out.
      */
     public function resetPassword(string $phone, CustomerTokens $tokens)

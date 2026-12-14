@@ -84,7 +84,7 @@ class OrderPlacer
                 $rows[] = [
                     'kind' => 'custom', 'product_id' => null,
                     'name_snapshot' => 'هدية مخصوصة: '.($spec['text'] !== '' ? $spec['text'] : $this->categoryName($spec['type'] ?? '')),
-                    'unit_price' => $price, 'qty' => $qty,
+                    'unit_price' => $price, 'unit_cost' => null, 'qty' => $qty,
                     'colors' => null, 'card_text' => $spec['card'] ?? null,
                     'photo_path' => $photo, 'spec' => $spec,
                 ];
@@ -95,7 +95,7 @@ class OrderPlacer
                 $rows[] = [
                     'kind' => 'product', 'product_id' => $product->id,
                     'name_snapshot' => $product->name_ar,
-                    'unit_price' => $price, 'qty' => $qty,
+                    'unit_price' => $price, 'unit_cost' => $product->cost, 'qty' => $qty,
                     'colors' => $item['colors'] ?? null, 'card_text' => $item['card_text'] ?? null,
                     'photo_path' => $photo, 'spec' => null,
                 ];

@@ -4,7 +4,7 @@
 @php use App\Support\Fmt; @endphp
 <div class="page-head">
   <div><h1>العملاء</h1><p class="lede">{{ Fmt::num($customers->total()) }} عميل{{ $q !== '' ? ' بالبحث ده' : '' }}، متجمّعين برقم التليفون.@if ($accountsCount) و{{ Fmt::num($accountsCount) }} عاملين حساب على الموقع.@endif</p></div>
-  <div class="actions">@if ($accountsCount)<a class="btn btn--sm" href="{{ url('/admin/customers?accounts=1') }}">الحسابات على الموقع</a>@endif<a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div>
+  <div class="actions">@if ($customers->total() || $q !== '')@include('admin.partials.report-panel', ['action' => '/admin/reports/customers', 'title' => 'تقرير العملاء', 'filters' => ['q' => $q], 'lines' => $q !== '' ? [['بحث', '«'.$q.'»']] : []])@endif @if ($accountsCount)<a class="btn btn--sm" href="{{ url('/admin/customers?accounts=1') }}">الحسابات على الموقع</a>@endif<a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div>
 </div>
 
 <form class="card card--plain filters" method="get" action="{{ url('/admin/customers') }}" role="search">

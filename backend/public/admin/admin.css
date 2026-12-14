@@ -391,6 +391,43 @@ section.card+section.card,section.card+details.card{margin-top:14px}
 .fam-beside .hint{margin:0}
 @media (min-width:1000px){.fam-beside{top:0}}
 
+/* ---------- التقارير والأرباح (admin/report.js) ---------- */
+.periods{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.periods .opt span{min-height:48px;padding:6px 4px;font-size:15px;line-height:1.35}
+.periods .opt input:checked+span::after{content:none}
+.row--dates{grid-template-columns:1fr 1fr}
+.row--dates input{min-width:0}
+.report-acts .btn--primary{grid-column:auto}
+.report-acts .btn:not(.btn--primary){grid-column:1/-1}
+.dlg .form-error{margin:0}
+.profit-form{display:grid;gap:12px;margin-bottom:16px}
+.profit-form .field,.profit-form .form-error{margin:0}
+.profit-form .actions{display:flex;gap:10px;flex-wrap:wrap}
+.profit-form .actions .btn{flex:1}
+@media (min-width:640px){.periods{grid-template-columns:repeat(6,1fr)}.dlg .periods{grid-template-columns:repeat(3,1fr)}.profit-form .actions .btn{flex:none;min-width:110px}}
+@media (min-width:1024px){.tiles--three{grid-template-columns:repeat(3,1fr)}}
+.tiles--three .tile{outline:none}
+.tiles--three .tile:hover{background:var(--white)}
+.tiles--three .tile__value{font-size:clamp(20px,5.6vw,28px)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:170px;margin:14px 0 30px;border-bottom:1.5px solid var(--line)}
+.bars>div{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.bars i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--mauve)}
+.bars i.neg{background:var(--error)}
+.bars span{position:absolute;top:calc(100% + 4px);inset-inline-start:50%;transform:translateX(50%);font-size:13px;color:var(--muted);white-space:nowrap}
+.plist{gap:0;margin-top:8px}
+.plist li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1.5px dashed var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist small{display:block;color:var(--muted);font-size:14px;line-height:1.6}
+.plist__end{flex:none;text-align:end}
+.plist__end strong{color:var(--plum)}
+.plist__end strong.late{color:var(--error)}
+.fold{display:inline-flex;align-items:center;min-height:44px}
+.fold::after{content:"▾";margin-inline-start:8px;font-size:16px;color:var(--mauve)}
+[open]>summary .fold::after{content:"▴"}
+.profit-notes{display:grid;gap:6px;margin-top:18px}
+
+@media (max-width:480px){.actions--tight{flex-wrap:nowrap !important;gap:8px !important}.actions--tight .btn{padding-inline:13px;gap:6px;white-space:nowrap;font-size:15px}}
+
 /* ---------- الميلات (admin/mails.js) ---------- */
 .mail-health{margin-bottom:16px;padding:14px 18px;border-radius:var(--r-sm);background:#DDEEE3;color:#24452F}
 .mail-health--off{background:#FBEFD6;color:#5A3D08}

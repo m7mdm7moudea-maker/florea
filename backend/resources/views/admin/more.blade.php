@@ -4,6 +4,7 @@
 @php
     $icons = [
         'customers' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/>',
+        'profit' => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
         'mails' => '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/>',
         'categories' => '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
         'settings' => '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
@@ -17,6 +18,7 @@
 <div class="page-head"><div><h1>المزيد</h1><p class="lede">الإعدادات والأدوات اللي مش بتحتاجها كل يوم.</p></div></div>
 <div class="menu">
   <a href="{{ url('/admin/customers') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['customers'] !!}</svg></span><span><strong>العملاء</strong><small>مين اشترى منك وكام مرة</small></span></a>
+  <a href="{{ url('/admin/profit') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['profit'] !!}</svg></span><span><strong>الأرباح</strong><small>المبيعات والتكلفة وصافي الربح، وملف PDF أو Excel</small></span></a>
   <a href="{{ url('/admin/categories') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['categories'] !!}</svg></span><span><strong>الفئات</strong><small>اسم الفئة وترتيبها وإظهارها</small></span></a>
   <a href="{{ url('/admin/settings') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['settings'] !!}</svg></span><span><strong>الإعدادات</strong><small>واتساب، العربون، المحافظات</small></span></a>
   <a href="{{ url('/admin/mails') }}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['mails'] !!}</svg></span><span><strong>الميلات</strong><small>ميلات الطلبات للعميل وليك: شغّل واقفل وشوف شكلها</small></span></a>

@@ -70,13 +70,18 @@ class OrderFilters
             ->where('orders.created_at', '<=', $day->endOfDay()->toDateTimeString());
     }
 
+    /** What counts as a sale everywhere (the Today card, every report): not cancelled, and its price is known. */
+    public static function sales(Builder $query): void
+    {
+        $query->where('orders.status', '!=', OrderStatus::Cancelled->value)->where('orders.price_pending', false);
+    }
+
     /** Created this Cairo month, not cancelled, price known: what counts as the month's sales. */
     public static function monthSales(Builder $query): void
     {
         $day = Today::date();
-        $query->where('orders.status', '!=', 'cancelled')
-            ->where('orders.price_pending', false)
-            ->where('orders.created_at', '>=', $day->startOfMonth()->toDateTimeString())
+        self::sales($query);
+        $query->where('orders.created_at', '>=', $day->startOfMonth()->toDateTimeString())
             ->where('orders.created_at', '<=', $day->endOfMonth()->toDateTimeString());
     }
 }

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SetupController;
 use App\Http\Controllers\Admin\ThemeController;
@@ -65,6 +66,17 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::post('orders/{order}/status', [OrderStatusController::class, 'store'])->whereNumber('order')->name('orders.status');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->whereNumber('order')->name('orders.payments.store');
     Route::get('orders/{order}/items/{item}/photo', [OrderPhotoController::class, 'show'])->whereNumber(['order', 'item'])->name('orders.items.photo');
+
+    // «الأرباح» and the files behind the «تقرير» buttons; making one takes a few seconds of work, so they are slowed down
+    Route::get('profit', [ReportController::class, 'profitPage'])->name('profit');
+    Route::post('profit/costs', [ReportController::class, 'fillCosts'])->name('profit.costs');
+    Route::middleware('throttle:reports')->group(function () {
+        Route::get('reports/orders', [ReportController::class, 'orders'])->name('reports.orders');
+        Route::get('reports/customers', [ReportController::class, 'customers'])->name('reports.customers');
+        Route::get('reports/products', [ReportController::class, 'products'])->name('reports.products');
+        Route::get('reports/profit', [ReportController::class, 'profit'])->name('reports.profit');
+        Route::get('orders/{order}/invoice', [ReportController::class, 'invoice'])->whereNumber('order')->name('orders.invoice');
+    });
 
     // «الميلات»: the switches, the two addresses and the last sends (App\Mail\ShopMails)
     Route::get('mails', [MailController::class, 'edit'])->name('mails');
