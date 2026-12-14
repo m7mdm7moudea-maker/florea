@@ -61,6 +61,14 @@
   - المتجر بيقرا من الـ API (`FL.catalogSource = "api"`).
 - **أول أدمن:** Mohamed بيفتح File Manager على `florea/backend/.env`، وينسخ `SETUP_TOKEN`، ويفتح `https://admin.floreahandmade.com/admin/setup?token=…`، ويكتب بياناته بنفسه. وبعدها الصفحة بتتقفل.
 
+## التقارير والميلات (ديسمبر ٢٠٢٦)
+الشرح كله في `docs/REPORTS-AND-MAIL.md`. اللي يخص السيرفر:
+- **أول Deploy بعدها:** `composer install` بينزّل مكتبة الـ PDF (`mpdf/mpdf`، محتاجة `gd` و`mbstring` في ea-php83)، و`migrate --force` بيزوّد أعمدة فاضية (`products.cost` و`order_items.unit_cost` و`orders.email` و`settings.mail`) وجدولين جداد (`order_mails` و`mail_logs`). مفيش تعديل على بيانات موجودة.
+- **`backend/storage/framework/cache/mpdf`** بيتعمل لوحده أول ما يطلع PDF، ومينفعش يبقى الفولدر ده مقفول للكتابة.
+- **الميل مقفول لحد ما `.env` يتظبط** (`MAIL_MAILER=log`): الخطوات في «تشغيل الميل على السيرفر». بعد أي تعديل في `.env` لازم Deploy عشان `config:cache`.
+- خانة «الإيميل (اختياري)» بتظهر في الشنطة أول ما المتجر يتنشر، فظبّط الميل في نفس اليوم: الخانة بتوعد بتأكيد.
+- **اتأكد بعد النشر:** «الطلبات ← تقرير ← PDF» بينزل، و«المزيد ← الميلات» بيقول «الميل شغّال»، و«ابعت تجربة» بتوصل.
+
 ## صفحات المنتجات ومحركات البحث (ديسمبر ٢٠٢٦)
 - **`products/` و`en/products/`** صفحة HTML كاملة لكل منتج بالعربي وتوأمها بالإنجليزي، ومعاهم `sitemap.xml` و`llms.txt` و`llms-full.txt` وملف مفتاح IndexNow. بيولّدهم `php artisan florea:build-pages` من قاعدة اللوحة: مع كل Deploy، وبعد أي تعديل في المنتجات أو الشكل من اللوحة. المجلدين متجاهلين في git، فماتعدّلش فيهم بإيدك.
 - **`guides/` و`en/guides/`** (الدليل): `/guides/` وصفحة لكل دليل، بيكتبهم نفس الأمر `florea:build-pages` والمجلدين متجاهلين في git. الكلام في `data/guides/<slug>.json` بالعربي والإنجليزي، والترتيب في `data/guides/index.json` وفيه شرح الملف. الأسعار ومدة التجهيز والعربون والقطع بييجوا من اللوحة، فماتكتبش سعر في الكلام. عشان تزوّد دليل: ملف جديد واسمه في `order`، وبعدها `stamp-assets` و`build-pages.mjs` و`build-sitemap.mjs`. لو عدّلت كلام دليل غيّر `updated` بتاعه.
