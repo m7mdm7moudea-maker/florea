@@ -65,7 +65,9 @@
 الشرح كله في `docs/REPORTS-AND-MAIL.md`. اللي يخص السيرفر:
 - **أول Deploy بعدها:** `composer install` بينزّل مكتبة الـ PDF (`mpdf/mpdf`، محتاجة `gd` و`mbstring` في ea-php83)، و`migrate --force` بيزوّد أعمدة فاضية (`products.cost` و`order_items.unit_cost` و`orders.email` و`settings.mail`) وجدولين جداد (`order_mails` و`mail_logs`). مفيش تعديل على بيانات موجودة.
 - **`backend/storage/framework/cache/mpdf`** بيتعمل لوحده أول ما يطلع PDF، ومينفعش يبقى الفولدر ده مقفول للكتابة.
-- **الميل مقفول لحد ما `.env` يتظبط** (`MAIL_MAILER=log`): الخطوات في «تشغيل الميل على السيرفر». بعد أي تعديل في `.env` لازم Deploy عشان `config:cache`.
+- **اتنشر والميل شغّال من 2026-12-14:** صندوق `no-reply@floreahandmade.com`، وSMTP على `server.host-in.net:465` (smtps)، وكلمة السر في `backend/.env` بس. SPF وDKIM سليمين. بعد أي تعديل في `.env` لازم `config:cache`.
+- **لو «Deploy HEAD Commit» من `uapi VersionControlDeployment create` رجّع نجاح ومفيش لوج جديد في `~/.cpanel/logs/`** (حصل يوم 2026-12-14)، الخطوات ما اشتغلتش: شغّل أوامر `.cpanel.yml` بالترتيب من SSH بنفسك على طول، لأن الكود الجديد بيبقى شغّال من غير جداوله.
+- نسخة القاعدة قبل النشر: `~/backups/db/florea-before-reports-20261214-1650.sql.gz`.
 - خانة «الإيميل (اختياري)» بتظهر في الشنطة أول ما المتجر يتنشر، فظبّط الميل في نفس اليوم: الخانة بتوعد بتأكيد.
 - **اتأكد بعد النشر:** «الطلبات ← تقرير ← PDF» بينزل، و«المزيد ← الميلات» بيقول «الميل شغّال»، و«ابعت تجربة» بتوصل.
 
