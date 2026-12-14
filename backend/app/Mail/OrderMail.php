@@ -123,7 +123,6 @@ final class OrderMail extends Mailable
 
         return [
             'heading' => $name === '' ? $heading : $heading.' يا '.$name,
-            'preheader' => $lines[0],
             'lines' => $lines,
             'items' => in_array($this->mailKey, ['order_received', 'order_confirmed', 'order_shipped'], true) ? $this->items(false) : [],
             'facts' => array_values(array_filter($facts)),
@@ -141,7 +140,6 @@ final class OrderMail extends Mailable
 
         return [
             'heading' => 'طلب جديد '.$o->code,
-            'preheader' => $o->customer_name.' من '.$o->governorate,
             'lines' => [],
             'items' => $this->items(true),
             'facts' => array_values(array_filter([

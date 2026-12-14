@@ -1,7 +1,7 @@
 {{--
   Every email of the shop: dark band with the logo, one card, one button, a quiet footer (config/brand.php).
   Tables and inline styles on purpose: Gmail and Outlook drop <style> rules, flex and web fonts.
-  Needs: $subject. Optional: $preheader (the grey line in the inbox), $heading, $button ['url', 'label'], $footnote, $rtl (default true),
+  Needs: $subject. Optional: $heading, $button ['url', 'label'], $footnote, $rtl (default true),
   $brandName / $slogan (the English shop name in English mail). The body goes in the slot «content».
   The logo travels inside the message (cid), so it shows even when the reader blocks remote pictures.
 --}}
@@ -25,7 +25,6 @@
 <title>{{ $subject }}</title>
 </head>
 <body dir="{{ $rtl ? 'rtl' : 'ltr' }}" style="margin:0;padding:0;background-color:{{ $c['paper'] }};font-family:{{ $font }};color:{{ $c['ink'] }};">
-@if ($preheader ?? null)<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:{{ $c['paper'] }};">{{ $preheader }}{!! str_repeat('&#847;&zwnj;&nbsp;', 40) !!}</div>@endif
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['paper'] }}" style="background-color:{{ $c['paper'] }};"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border:1px solid {{ $c['line'] }};">
 <tr><td align="center" bgcolor="{{ $c['dark'] }}" style="background-color:{{ $c['dark'] }};padding:24px;border-bottom:4px solid {{ $c['accent'] }};">
