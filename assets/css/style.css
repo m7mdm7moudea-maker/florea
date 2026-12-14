@@ -876,7 +876,8 @@ html[lang="en"] .s-txt b{font-size:20px;line-height:1.2}
 .s-nudge p{font-size:14.5px}
 .s-nudge-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .s-nudge .btn{min-height:46px;padding-inline:20px}
-.acct-field small{font-weight:400;font-size:12.5px;line-height:1.6}
+.acct-field small,#c-email-h{font-weight:400;font-size:12.5px;line-height:1.6}
+.cart-form input,.cart-form select{scroll-margin-top:120px} /* a field that gets the focus for a mistake clears the bag's heading and the message */
 .acct-note{font-size:13.5px;color:var(--muted);margin:0}
 html[data-scheme=dark] .a-tabs button[aria-selected=true]{background:var(--blush)}
 

@@ -272,3 +272,46 @@ test('an order the server had already saved without the code is told at its own 
   assert.doesNotMatch(text, /عائلة المتاجر/);
   assert.match(text, /الإجمالي: [^\n]*٥٩٠/);
 });
+
+/* ---------- the optional email: for the confirmation mail, never a reason to hold an order back ---------- */
+test('the email goes with the order, and only an unregistered message carries it', async () => {
+  const ok = setup({ fetchImpl: () => reply(201, { code: 'FL-0011' }) });
+  ok.els['#c-email'] = { ...ok.els['#c-notes'], value: ' salma@gmail.com ' };
+  await ok.FL.submitOrder('wa');
+  assert.equal(ok.calls[0].body.customer.email, 'salma@gmail.com');
+  assert.doesNotMatch(decoded(ok.popup.location.href), /salma@gmail\.com/);
+  assert.equal(JSON.parse(ok.win.localStorage.getItem('fl-me')).email, 'salma@gmail.com');
+
+  const lost = setup({ fetchImpl: () => reply(500, {}) });
+  lost.els['#c-email'] = { ...lost.els['#c-notes'], value: 'salma@gmail.com' };
+  await lost.FL.submitOrder('wa');
+  assert.match(decoded(lost.popup.location.href), /الإيميل: salma@gmail\.com/);
+});
+
+test('no email: the order is as it always was', async () => {
+  const { FL, calls, popup } = setup({ fetchImpl: () => reply(500, {}) });
+  await FL.submitOrder('wa');
+  assert.equal('email' in calls[0].body.customer, false);
+  assert.doesNotMatch(decoded(popup.location.href), /الإيميل/);
+});
+
+test('validCart: empty email is fine, a broken one is said before the order goes', () => {
+  const { FL, els } = setup({ fetchImpl: () => reply(201, {}) });
+  els['#c-email'] = { ...els['#c-notes'], focus() { this.focused = true; } };
+  for (const v of ['', '  ', 'salma@gmail.com', 'a.b+c@mail.co.uk', '  x@y.eg ']) { els['#c-email'].value = v; assert.equal(FL.validCart(), true, v); }
+  for (const v of ['salma', 'salma@', 'salma@gmail', 'a b@gmail.com', 'a@b.com,c@d.com', 'سلمى@', 'a@gmail..com', 'x'.repeat(190) + '@a.co']) { els['#c-email'].value = v; assert.equal(FL.validCart(), false, v); }
+});
+
+test('the remembered email fills the form, but not for an account with another mobile', () => {
+  const fill = phone => {
+    const { FL, win, els } = setup({ fetchImpl: () => reply(201, {}) });
+    win.localStorage.setItem('fl-me', JSON.stringify({ name: 'سلمى', phone: '01012345678', gov: 'القاهرة', email: 'salma@gmail.com' }));
+    if (phone) FL.accountMe = () => ({ name: 'منى', phone });
+    els['#c-email'] = { ...els['#c-notes'], value: '' };
+    FL.renderGov();
+    return els['#c-email'].value;
+  };
+  assert.equal(fill(), 'salma@gmail.com');
+  assert.equal(fill('+201012345678'), 'salma@gmail.com');
+  assert.equal(fill('01112345678'), '');
+});

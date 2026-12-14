@@ -117,6 +117,8 @@
       try { FL.setFavs([]); FL.state.cart = []; FL.save(); FL.renderCart(); } finally { applying = false; }
     }
     [["#c-name", me.name], ["#c-phone", me.phone]].forEach(([s, v]) => { const el = FL.$(s); if (el && FL.normPhone(el.value.trim()) === FL.normPhone(v)) el.value = ""; });
+    const mail = FL.$("#c-email");
+    if (mail) mail.value = ""; /* it came with her details */
     tab = "in";
     sync();
     if (dlg && dlg.open) FL.$("#a-in-phone", dlg).focus();

@@ -81,7 +81,7 @@
     m_colors: "Colours you'd like (optional)", m_colors_ph: "e.g. pink and white", m_card: "Card message (optional)",
     add: "Add to bag", order_now: "Order it now on WhatsApp",
     cart_title: "Gift bag", subtotal: "Total", ship_note: "Shipping depends on the governorate and is confirmed with you.",
-    f_name: "Name", f_phone: "Mobile number", f_gov: "Governorate", f_date: "Needed by (optional)", f_notes: "Notes",
+    f_name: "Name", f_phone: "Mobile number", f_email: "Email (optional)", f_email_h: "So we can send you the order confirmation.", f_gov: "Governorate", f_date: "Needed by (optional)", f_notes: "Notes",
     send_wa: "Send order on WhatsApp", copy_ig: "Copy order for Instagram",
     account: "My account", f_pass: "Save my details and create an account (optional)",
     f_pass_h: "Choose a password of 8 or more characters and we'll create an account to follow your orders and favourites on any device."
@@ -113,7 +113,7 @@
       searchPh: "اكتب اسم هدية أو وصفها", searchHint: "اكتب كلمة أو اتنين، زي «توليب» أو «ميدالية»، وهنوريك الهدايا المناسبة.",
       noResults: "مالقيناش حاجة بالاسم ده. جرّب كلمة تانية، أو اتفرّج على كل الهدايا.", favEmpty: "لسه مفيش هدية في مفضّلتك. دوس على القلب جنب أي هدية تعجبك وهتلاقيها هنا.",
       count: n => n === 1 ? "نتيجة واحدة" : n === 2 ? "نتيجتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} نتايج` : `${n.toLocaleString("ar-EG")} نتيجة`,
-      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", mapL: "مكانك على خرائط جوجل (اختياري)", mapGo: "حدد مكاني دلوقتي", mapGoing: "بنحدد مكانك…", mapPaste: "أو الصق لينك المكان هنا", mapOk: "مكانك اتحدد", mapOpen: "افتحه", mapChange: "غيّره", mapNo: "المتصفح مانع تحديد المكان. اسمح بيه، أو انسخ لينك المكان من خرائط جوجل.", mapFail: "ماقدرناش نحدد مكانك. جرّب تاني، أو انسخ لينك المكان من خرائط جوجل.", mapBad: "ده مش لينك من خرائط جوجل. انسخه من زرار «مشاركة» في الخرائط.", mapHint: "الهدية رايحة لحد تاني؟ انسخ لينك المكان من", mapName: "خرائط جوجل", mapLine: "المكان على الخريطة", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك من هنا في أي وقت.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
+      pick: "اختار نوع الهدية الأول", dec: "قلّل", inc: "زوّد", pauseMotion: "إيقاف الحركة", playMotion: "تشغيل الحركة", slide: (a, b) => `الصورة ${a.toLocaleString("ar-EG")} من ${b.toLocaleString("ar-EG")}`, phone: "اكتب رقم موبايل مصري صحيح", email: "الإيميل مش مكتوب صح. صلّحه أو سيبه فاضي.", custom: "هدية مخصوصة", occ: "المناسبة", pricePending: "السعر هيتحدد على واتساب", priceNote: "سعر التصميم المخصوص هنبعته لك على واتساب بعد ما نشوف التفاصيل.", sending: "بنبعت طلبك…", mapL: "مكانك على خرائط جوجل (اختياري)", mapGo: "حدد مكاني دلوقتي", mapGoing: "بنحدد مكانك…", mapPaste: "أو الصق لينك المكان هنا", mapOk: "مكانك اتحدد", mapOpen: "افتحه", mapChange: "غيّره", mapNo: "المتصفح مانع تحديد المكان. اسمح بيه، أو انسخ لينك المكان من خرائط جوجل.", mapFail: "ماقدرناش نحدد مكانك. جرّب تاني، أو انسخ لينك المكان من خرائط جوجل.", mapBad: "ده مش لينك من خرائط جوجل. انسخه من زرار «مشاركة» في الخرائط.", mapHint: "الهدية رايحة لحد تاني؟ انسخ لينك المكان من", mapName: "خرائط جوجل", mapLine: "المكان على الخريطة", doneTitle: n => `طلبك اتسجّل برقم ${n}`, doneText: "بعتنا لك الرسالة على واتساب. تقدر تتابع طلبك من هنا في أي وقت.", track: "تابع طلبك", orderNo: n => `طلب رقم ${n}`, trackLine: "تابع طلبك", unregistered: "اتبعت من غير تسجيل", photoLater: "ابعت الصورة على واتساب بعد الطلب", photoLabel: "صورة البرواز", photoWait: "بنرفع الصورة…", photoOk: "الصورة اتحفظت مع الطلب", photoLine: "صورة البرواز", fill: "كمّل الاسم والموبايل والمحافظة", gov: "اختار المحافظة", items: n => n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n <= 10 ? `${n.toLocaleString("ar-EG")} قطع` : `${n.toLocaleString("ar-EG")} قطعة`,
       /* store accounts (account.js) */
       aTitle: "حسابك", aIn: "دخول", aNew: "حساب جديد", aTabs: "دخول أو حساب جديد", aLead: "ادخل بحسابك علشان تلاقي مفضّلتك وشنطتك وطلباتك على أي جهاز.",
       aName: "الاسم", aPhone: "رقم الموبايل", aPass: "كلمة السر", aPassNew: "كلمة سر جديدة", aPassHint: "٨ حروف أو أرقام على الأقل.", aGo: "ادخل", aCreate: "اعمل حسابي", aWait: "ثانية واحدة…",
@@ -149,7 +149,7 @@
       searchPh: "Type a gift name or description", searchHint: "Type a word or two, like “tulip” or “medal”, and we'll show matching gifts.",
       noResults: "We couldn't find anything with that name. Try another word, or browse all the gifts.", favEmpty: "No favourites yet. Tap the heart on any gift you like and it will be waiting here.",
       count: n => n === 1 ? "1 result" : `${n} results`,
-      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", mapL: "Your place on Google Maps (optional)", mapGo: "Use my current location", mapGoing: "Finding your location…", mapPaste: "Or paste the place's link here", mapOk: "Location set", mapOpen: "Open", mapChange: "Change", mapNo: "Your browser blocks location. Allow it, or paste the place's link from Google Maps.", mapFail: "We couldn't find your location. Try again, or paste the place's link from Google Maps.", mapBad: "This isn't a Google Maps link. Copy it from the Share button in Maps.", mapHint: "Sending the gift to someone else? Copy the place's link from", mapName: "Google Maps", mapLine: "Place on the map", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order from here at any time.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
+      pick: "Pick a kind of gift first", dec: "Decrease quantity", inc: "Increase quantity", pauseMotion: "Pause motion", playMotion: "Play motion", slide: (a, b) => `Slide ${a} of ${b}`, phone: "Enter a valid Egyptian mobile number", email: "That email doesn't look right. Fix it or leave it empty.", custom: "Custom gift", occ: "Occasion", pricePending: "Price confirmed on WhatsApp", priceNote: "We send the price of the custom design on WhatsApp once we see the details.", sending: "Sending your order…", mapL: "Your place on Google Maps (optional)", mapGo: "Use my current location", mapGoing: "Finding your location…", mapPaste: "Or paste the place's link here", mapOk: "Location set", mapOpen: "Open", mapChange: "Change", mapNo: "Your browser blocks location. Allow it, or paste the place's link from Google Maps.", mapFail: "We couldn't find your location. Try again, or paste the place's link from Google Maps.", mapBad: "This isn't a Google Maps link. Copy it from the Share button in Maps.", mapHint: "Sending the gift to someone else? Copy the place's link from", mapName: "Google Maps", mapLine: "Place on the map", doneTitle: n => `Your order is registered: ${n}`, doneText: "We opened WhatsApp with your message. You can follow your order from here at any time.", track: "Track your order", orderNo: n => `Order ${n}`, trackLine: "Track your order", unregistered: "Sent without registration", photoLater: "Send the photo on WhatsApp after ordering", photoLabel: "Frame photo", photoWait: "Uploading the photo…", photoOk: "Photo saved with your order", photoLine: "Frame photo", fill: "Please add your name, mobile and governorate", gov: "Choose governorate", items: n => n === 1 ? "1 item" : `${n} items`,
       aTitle: "Your account", aIn: "Sign in", aNew: "New account", aTabs: "Sign in or create an account", aLead: "Sign in to find your favourites, your bag and your orders on any device.",
       aName: "Name", aPhone: "Mobile number", aPass: "Password", aPassNew: "New password", aPassHint: "At least 8 characters.", aGo: "Sign in", aCreate: "Create my account", aWait: "One moment…",
       aForgot: "Forgot your password? Message us on WhatsApp", aForgotWa: "Hello Floréa, I forgot the password of my account on the website.",
@@ -343,7 +343,7 @@
   function rememberOrder(code) {
     const phone = normPhone($("#c-phone").value);
     lsSet("fl-orders", JSON.stringify([{ code, phone }, ...myOrders().filter(o => o.code !== code)].slice(0, 5)));
-    lsSet("fl-me", JSON.stringify({ name: $("#c-name").value.trim(), phone, gov: $("#c-gov").value }));
+    lsSet("fl-me", JSON.stringify({ name: $("#c-name").value.trim(), phone, gov: $("#c-gov").value, email: emailOf() }));
   }
 
   /* ---------- cart ---------- */
@@ -437,6 +437,7 @@
     out.push(`${ar ? "الاسم" : "Name"}: ${$("#c-name").value.trim()}`);
     out.push(`${ar ? "الموبايل" : "Mobile"}: ${normPhone($("#c-phone").value)}`); /* Latin digits so WhatsApp turns it into a link */
     out.push(`${ar ? "المحافظة" : "Governorate"}: ${$("#c-gov").value}`);
+    if (opts.unregistered && emailOf()) out.push(`${ar ? "الإيميل" : "Email"}: ${emailOf()}`); /* registered: the shop has it already */
     if (FL.orderMap && FL.orderMap()) out.push(`${u().mapLine}: ${FL.orderMap()}`);
     if ($("#c-date").value) out.push(`${ar ? "محتاجها يوم" : "Needed by"}: ${dateText($("#c-date").value)}`);
     if ($("#c-notes").value.trim()) out.push(`${ar ? "ملاحظات" : "Notes"}: ${$("#c-notes").value.trim()}`);
@@ -446,6 +447,9 @@
   }
   /* Egyptian mobile: 01[0125]xxxxxxxx, optionally with +20 / 0020 / 20 prefix; Arabic-Indic digits allowed */
   const normPhone = v => v.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\s\-().]/g, "");
+  /* optional, for the confirmation email: "" when left empty. The server does the real check and never refuses an order over it */
+  const emailOf = () => { const el = $("#c-email"); return el ? el.value.trim() : ""; };
+  const emailOk = v => v.length <= 190 && /^[^\s@<>()[\],;:"\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(v);
   const phoneOk = v => /^(?:\+?20|0020|0)?1[0125]\d{8}$/.test(normPhone(v));
   function validCart() {
     let first = null, phoneBad = false;
@@ -457,6 +461,12 @@
       if (bad && !first) first = el;
     });
     if (first) { toast(first.id === "c-phone" && phoneBad ? u().phone : u().fill); first.focus(); return false; }
+    const mail = $("#c-email");
+    if (mail) {
+      const bad = !!emailOf() && !emailOk(emailOf());
+      mail.closest(".field").classList.toggle("invalid", bad); mail.setAttribute("aria-invalid", bad);
+      if (bad) { toast(u().email); mail.focus(); return false; }
+    }
     /* the optional "create an account" password: empty is fine, too short is said before the order goes */
     const pass = $("#c-pass");
     if (pass && !pass.closest("[hidden]") && pass.value && pass.value.length < 8) {
@@ -498,8 +508,11 @@
   }
   function renderGov() {
     /* a signed-in account fills its own name and mobile; otherwise the details of the last order from this device */
-    const sel = $("#c-gov"), me = Object.assign(lsJson("fl-me", {}), (FL.accountMe && FL.accountMe()) || {}), keep = sel.value || me.gov || "";
+    const last = lsJson("fl-me", {}), acct = (FL.accountMe && FL.accountMe()) || {}, sel = $("#c-gov"), me = Object.assign({}, last, acct), keep = sel.value || me.gov || "";
     [["#c-name", me.name], ["#c-phone", me.phone]].forEach(([s, v]) => { if (v && !$(s).value) $(s).value = v; });
+    /* the remembered email is the last order's: not for an account with another mobile */
+    const mail = $("#c-email"), end = v => normPhone(String(v || "")).slice(-10);
+    if (mail && !mail.value && typeof last.email === "string" && (!acct.phone || end(acct.phone) === end(last.phone))) mail.value = last.email;
     sel.innerHTML = `<option value="">${u().gov}</option>` + FL.catalog.settings.governorates.map(g => `<option>${esc(g)}</option>`).join("");
     if (FL.catalog.settings.governorates.includes(keep)) sel.value = keep;
     if (FL.renderMap) FL.renderMap();

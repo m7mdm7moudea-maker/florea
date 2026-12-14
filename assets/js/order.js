@@ -35,6 +35,7 @@
       ? { kind: "custom", qty: 1, spec: { type: l.spec.type, colors: l.spec.colors || [], occ: l.spec.occ || "", card: l.spec.card || "" } }
       : Object.assign({ kind: "product", product_id: l.id, qty: l.qty }, l.colors ? { colors: l.colors } : {}, l.card ? { card_text: l.card } : {}, l.photo ? { photo: l.photo } : {}));
     const customer = { name: val("c-name").trim(), phone: FL.normPhone(val("c-phone")), governorate: val("c-gov") };
+    if (val("c-email").trim()) customer.email = val("c-email").trim();
     if (FL.orderMap()) customer.map_url = FL.orderMap();
     if (val("c-date")) customer.wanted_date = val("c-date");
     if (val("c-notes").trim()) customer.notes = val("c-notes").trim();
