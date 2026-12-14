@@ -84,6 +84,15 @@ class KitTest extends TestCase
         unlink($pdf);
     }
 
+    public function test_a_name_copied_with_hidden_direction_marks_still_prints(): void
+    {
+        $rows = [['n' => "وجد وحيدًا \u{202C}"], ['n' => "\u{2067}مريم\u{2069}"], ['n' => "Sara \u{202C}"]];
+        $pdf = (new PdfFile)->report(new Report('marks', 'أسماء', '2026', [], [new Section('أسماء', [new Column('n', 'الاسم')], $rows)]));
+
+        $this->assertStringStartsWith('%PDF', (string) file_get_contents($pdf));
+        unlink($pdf);
+    }
+
     public function test_the_download_is_private_and_named_after_the_shop(): void
     {
         $response = Download::make($this->report(), 'pdf');

@@ -147,6 +147,8 @@ final class PdfFile
     /** mPDF runs its own regular expressions over the whole string; a long table needs a higher limit than PHP's default. */
     private function html(Mpdf $pdf, string $html): void
     {
+        // Invisible direction marks come along with names copied from other sites, and one at the end of a cell stops mPDF.
+        $html = preg_replace('/[\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $html) ?? $html;
         $old = ini_set('pcre.backtrack_limit', (string) max(1_000_000, strlen($html) * 2));
         try {
             $pdf->WriteHTML($html, HTMLParserMode::HTML_BODY);
