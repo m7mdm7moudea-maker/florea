@@ -39,7 +39,7 @@ return [
     'stores' => [
         'rafeeq' => ['name' => 'رفيق', 'initial' => 'ر', 'url' => env('STORES_RAFEEQ_URL', 'https://rafeeqbooks.com/admin')],
         'sumu' => ['name' => 'سُمو', 'initial' => 'س', 'url' => env('STORES_SUMU_URL', 'https://sumuhijab.com/admin')],
-        'florea' => ['name' => 'فلوريا', 'initial' => 'ف', 'url' => env('STORES_FLOREA_URL', 'https://florea-admin.rafeeqbooks.com'), 'current' => true],
+        'florea' => ['name' => 'فلوريا', 'initial' => 'ف', 'url' => env('STORES_FLOREA_URL', 'https://admin.floreahandmade.com'), 'current' => true],
     ],
     // store accounts: a sign-in lapses after this many days without use; each account keeps its newest devices only
     'account' => [

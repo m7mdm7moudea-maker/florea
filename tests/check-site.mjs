@@ -320,7 +320,7 @@ check('track-page', () => {
   if (order.some(i => i < 0) || order[0] > order[1] || order[1] > order[2]) errors.push('track.html: load config.js, data.js, track.js in that order');
   if (/track\.html/.test(read('sitemap.xml'))) errors.push('sitemap.xml must not list track.html');
   const cfg = read('assets/js/config.js');
-  if (!/apiUrl:[^\n]*localhost:8150\/api[^\n]*florea-admin\.rafeeqbooks\.com\/api/.test(cfg) || !/apiTimeoutMs:\s*3000/.test(cfg)) errors.push('config.js: apiUrl / apiTimeoutMs');
+  if (!/apiUrl:[^\n]*localhost:8150\/api[^\n]*admin\.floreahandmade\.com\/api/.test(cfg) || !/apiTimeoutMs:\s*3000/.test(cfg)) errors.push('config.js: apiUrl / apiTimeoutMs');
   if (!/FL\.api\s*=/.test(read('assets/js/data.js'))) errors.push('data.js: FL.api missing');
   return errors;
 });
@@ -489,7 +489,9 @@ check('htaccess-blocks-backend', () => {
   return m && m[1].split('|').includes('backend') ? [] : ['root .htaccess: the 404 RewriteRule must include backend'];
 });
 
-check('admin-address', () => /^RewriteRule \^admin\(\?:\/\(\.\*\)\)\?\$ https:\/\/florea-admin\.rafeeqbooks\.com\/admin\/\$1 \[R=302,L\]/m.test(read('.htaccess')) ? [] : ['root .htaccess: /admin must lead to the dashboard host']);
+check('admin-address', () => /^RewriteRule \^admin\(\?:\/\(\.\*\)\)\?\$ https:\/\/admin\.floreahandmade\.com\/admin\/\$1 \[R=302,L\]/m.test(read('.htaccess')) ? [] : ['root .htaccess: /admin must lead to the dashboard host']);
+
+check('old-admin-address', () => /RewriteCond %\{HTTP_HOST\} \^florea-admin\\\.rafeeqbooks\\\.com\$ \[NC\]\r?\n[^\n]*\(GET\|HEAD\)[^\n]*\n\s*RewriteRule \^\(admin\(\?:\/\.\*\)\?\)\?\$ https:\/\/admin\.floreahandmade\.com\/\$1 \[R=301,L\]/.test(read('backend/public/.htaccess')) ? [] : ['backend/public/.htaccess: the first dashboard address must move to the new one']);
 
 check('no-secrets-tracked', () => {
   const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
@@ -580,7 +582,7 @@ check('theme-budget', () => {
 check('config-api', () => {
   const s = read('assets/js/config.js'), errors = [];
   if (/secret|token|api[_-]?key|bearer|password/i.test(s)) errors.push('config.js: must not contain a key, token or secret');
-  if (!/apiUrl:[^\n]*https:\/\/florea-admin\.rafeeqbooks\.com\/api/.test(s)) errors.push('config.js: apiUrl must point at https://florea-admin.rafeeqbooks.com/api');
+  if (!/apiUrl:[^\n]*https:\/\/admin\.floreahandmade\.com\/api/.test(s)) errors.push('config.js: apiUrl must point at https://admin.floreahandmade.com/api');
   if (!/apiTimeoutMs:\s*3000\b/.test(s)) errors.push('config.js: apiTimeoutMs must be 3000');
   return errors;
 });

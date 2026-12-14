@@ -13,6 +13,12 @@ ErrorDocument 404 default
     RewriteCond %{REQUEST_URI} ^/backend/ [NC]
     RewriteRule ^ - [R=404,L]
 
+    # the dashboard's first address (until 2026-12-14) moves to the same page on the new one. Its /api and /storage still answer:
+    # a store page that was open or cached before the move keeps asking there
+    RewriteCond %{HTTP_HOST} ^florea-admin\.rafeeqbooks\.com$ [NC]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^(admin(?:/.*)?)?$ https://admin.floreahandmade.com/$1 [R=301,L]
+
     # https only
     RewriteCond %{HTTPS} !=on
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

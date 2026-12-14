@@ -35,11 +35,11 @@ class ShareAndSitemapTest extends TestCase
         $cat = Category::first();
         Product::factory()->create([
             'id' => 'rose-box', 'category_id' => $cat->id,
-            'images' => ['https://florea-admin.rafeeqbooks.com/storage/products/x-800.webp'],
+            'images' => ['https://admin.floreahandmade.com/storage/products/x-800.webp'],
         ]);
 
         $this->get('/p/rose-box')->assertOk()
-            ->assertSee('<meta property="og:image" content="https://florea-admin.rafeeqbooks.com/storage/products/x-800.webp">', false)
+            ->assertSee('<meta property="og:image" content="https://admin.floreahandmade.com/storage/products/x-800.webp">', false)
             ->assertSee('<meta property="og:image:type" content="image/webp">', false)
             ->assertDontSee('og:image:width');
     }

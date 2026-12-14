@@ -11,7 +11,7 @@ return [
     'shops' => [
         'rafeeq' => ['name' => 'رفيق', 'url' => 'https://rafeeqbooks.com'],
         'sumu' => ['name' => 'سُمو', 'url' => 'https://sumuhijab.com'],
-        'florea' => ['name' => 'فلوريا', 'url' => 'https://floreahandmade.com', 'api' => 'https://florea-admin.rafeeqbooks.com'],
+        'florea' => ['name' => 'فلوريا', 'url' => 'https://floreahandmade.com', 'api' => 'https://admin.floreahandmade.com'],
     ],
     'dev_urls' => array_filter([
         'rafeeq' => env('FAMILY_URL_RAFEEQ'),

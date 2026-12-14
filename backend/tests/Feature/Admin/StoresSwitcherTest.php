@@ -18,7 +18,7 @@ class StoresSwitcherTest extends TestCase
 
         $this->assertStringContainsString('href="https://rafeeqbooks.com/admin" target="_blank" rel="noopener"', $html);
         $this->assertStringContainsString('href="https://sumuhijab.com/admin" target="_blank" rel="noopener"', $html);
-        $this->assertStringContainsString('href="https://florea-admin.rafeeqbooks.com" aria-current="page"', $html);
+        $this->assertStringContainsString('href="https://admin.floreahandmade.com" aria-current="page"', $html);
     }
 
     public function test_the_links_come_from_config(): void

@@ -6,7 +6,7 @@
 | البند | القيمة |
 |---|---|
 | الاستضافة | نفس حساب سمو ورفيق: IT Plus، باقة Business، حساب cPanel `rafeeq63`، السيرفر `server.host-in.net` (95.216.111.103) |
-| الدومين | `floreahandmade.com` (Spaceship، لحد 2027-12-13، nameservers `ns1/ns2.host-in.net`)، addon domain على نفس المجلد `/home/rafeeq63/florea` (هو نفسه الريبو). العنوان الأول `florea.rafeeqbooks.com` و`www` بيتحولوا 301 من `.htaccess`، **فسيب الصب دومين القديم شغال**. اللوحة فضلت على `florea-admin.rafeeqbooks.com` |
+| الدومين | `floreahandmade.com` (Spaceship، لحد 2027-12-13، nameservers `ns1/ns2.host-in.net`)، addon domain على نفس المجلد `/home/rafeeq63/florea` (هو نفسه الريبو). العنوان الأول `florea.rafeeqbooks.com` و`www` بيتحولوا 301 من `.htaccess`، **فسيب الصب دومين القديم شغال**. اللوحة والـ API على `admin.floreahandmade.com` |
 | الكود | cPanel → Git Version Control، كلون من `https://github.com/m7mdm7moudea-maker/florea.git` (ببلك، فمش محتاج deploy key) على `main` |
 | SSL | Let's Encrypt من AutoSSL، بيتجدد لوحده (الصب دومين كان مستبعد من AutoSSL، واتشال من الاستبعاد) |
 | الحماية | `.htaccess` في الريبو: https بس، ومجلدات `docs` و`scripts` و`tests` و`.git` و`.claude` والملفات المخفية و`README.md` بترجّع 404/403 |
@@ -18,13 +18,11 @@
    أو من API الجلسة: `VersionControl/update?repository_root=/home/rafeeq63/florea&branch=main`.
 3. اتأكد: `curl -I https://floreahandmade.com/` (200)، و`curl -I https://floreahandmade.com/docs/HOSTING.md` (404).
 
-## لما يتشترى دومين
-اعمله addon domain على نفس المجلد، وغيّر `siteUrl` في `assets/js/config.js` والـ canonical/OG في `index.html`، وشغّل `node scripts/build-share-pages.mjs` و`node scripts/build-sitemap.mjs`، وارفع، وحوّل الصب دومين بـ 301.
-
-ملاحظة: SSH من جهاز Mohamed الحالي مش شغال على الحساب ده (مفتاح `id_ed25519_itplus` مش موجود عليه)، فالإعداد كله اتعمل من cPanel.
+## Google Search Console
+`https://floreahandmade.com/` متضاف من 2026-12-14 على حساب المتاجر (نفس ملف الإثبات `google2d6feb7a4576a663.html`، **ما يتمسحش**)، وخريطة الموقع متبعتة، و«Change of address» من `florea.rafeeqbooks.com` متسجّل. سيب تحويل 301 شغال سنة على الأقل.
 
 ## اللوحة والـ API (Laravel)
-- **الصب دومين:** `florea-admin.rafeeqbooks.com`، ومجلده `/home/rafeeq63/florea/backend/public` (جوه نفس ريبو المتجر). الاتنين على نفس الكلون، فأي pull بيحدّث المتجر واللوحة مع بعض.
+- **الصب دومين:** `admin.floreahandmade.com`، ومجلده `/home/rafeeq63/florea/backend/public` (جوه نفس ريبو المتجر). الاتنين على نفس الكلون، فأي pull بيحدّث المتجر واللوحة مع بعض.
 - **الـ API والصفحات العامة:** `/api/catalog` و`/api/orders` و`/api/uploads` و`/api/track` و`/api/account/*` و`/p/{id}` و`/sitemap.xml` و`/up`. أي حاجة تانية ورا دخول الأدمن (`/admin`).
 - **حسابات العملاء (`/api/account/*`):** دخول بالموبايل وكلمة سر، والمفضّلة والشنطة بتتحفظ في الحساب، و«طلباتي». توكن Bearer محفوظ في المتصفح (مفيش كوكيز لأن المتجر على صب دومين تاني)، والقاعدة فيها الـ SHA-256 بتاعه بس. الـ CORS لنفس `STORE_ORIGINS` وبقى يسمح بـ `PUT`.
   - الطلب بيدخل «طلباتي» لو اتبعت والعميل داخل حسابه، أو لو العميل كتب كوده والطلب متسجّل بنفس رقم الحساب. مش بنعرض كل الطلبات اللي عليها نفس الرقم، لأن الرقم مش متأكد منه (مفيش SMS) وأي حد ممكن يعمل حساب برقم حد تاني.
@@ -38,14 +36,14 @@
 - **أي تعديل في `.env` محتاج Deploy HEAD Commit تاني**، لأن الـ config بيتعمله cache وبيفضل بالقيم القديمة لحد ما يتعمل من جديد.
 - **لوج الـ deploy:** `~/.cpanel/logs/` (أحدث ملف `build.log`)، ولوج اللوحة في `backend/storage/logs/`.
 - **أول أدمن:** من `/admin/setup?token=` بـ `SETUP_TOKEN` اللي اتولّد في `.env`، وMohamed بيكتب الباسوورد بنفسه.
-- **اتأكد بعد الرفع:** `curl -I https://florea-admin.rafeeqbooks.com/up` (200)، و`curl https://florea-admin.rafeeqbooks.com/api/catalog` بيرجّع JSON، و`curl -I https://florea-admin.rafeeqbooks.com/sitemap.xml` (200).
+- **اتأكد بعد الرفع:** `curl -I https://admin.floreahandmade.com/up` (200)، و`curl https://admin.floreahandmade.com/api/catalog` بيرجّع JSON، و`curl -I https://admin.floreahandmade.com/sitemap.xml` (200).
 - **بعد أول استيراد اللوحة هي المصدر الوحيد للكتالوج:** أي تعديل في `data/catalog.json` (بما فيه الثيم) مابيوصلش للمتجر الشغّال.
 - عدّل من شاشة «شكل الموقع» في اللوحة، واستخدم زرار النسخة الاحتياطية عشان تحدّث النسخة الثابتة اللي المتجر بيرجع لها لو الـ API وقع.
 
 ## لوحة التحكم والـ API (اتنشروا ١٢ ديسمبر ٢٠٢٦)
 
 - **العنوان اللي بيتحفظ:** `https://floreahandmade.com/admin` (نفس قاعدة رفيق وسمو). قاعدة في `.htaccess` الجذر بتحوّله 302 على اللوحة.
-- **العنوان الفعلي:** `https://florea-admin.rafeeqbooks.com`. الصب دومين مجلده `~/florea/backend/public`، ونسخة PHP `ea-php83`، وشهادة AutoSSL.
+- **العنوان الفعلي:** `https://admin.floreahandmade.com`. (من 2026-12-14، بـ `uapi SubDomain addsubdomain` وبعدها `LangPHP php_set_vhost_versions` لأن cPanel بيدّي الصب دومين الجديد PHP 8.2 وبيكتبها في `backend/public/.htaccess` المشترك). القديم `florea-admin.rafeeqbooks.com` بيحوّل `/admin` بـ 301، و`/api` و`/storage` لسه بيردّوا عليه للصفحات المتكاشة، **فما يتمسحش**. الصب دومين مجلده `~/florea/backend/public`، ونسخة PHP `ea-php83`، وشهادة AutoSSL.
 - **القاعدة:** `rafeeq63_florea`، والمستخدم بنفس الاسم، على نفس نظام `rafeeq63_rafeeq` و`rafeeq63_sumu`. الباسوورد اتولّد عشوائي جوه صفحة cPanel، واتكتب في `~/florea/backend/.env` بس. ومحدش شافه.
 - **`.env`:** على السيرفر بس، ومش في git. `florea:init-env` ولّد `APP_KEY` و`SETUP_TOKEN` في أول deploy.
 - **النشر من هنا ورايح:**
@@ -61,7 +59,7 @@
   - `/.env` و`/php.ini` و`/.user.ini` و`/storage/logs/laravel.log` بيرجّعوا 404.
   - الـ CORS بيرد على المتجر بس.
   - المتجر بيقرا من الـ API (`FL.catalogSource = "api"`).
-- **أول أدمن:** Mohamed بيفتح File Manager على `florea/backend/.env`، وينسخ `SETUP_TOKEN`، ويفتح `https://florea-admin.rafeeqbooks.com/admin/setup?token=…`، ويكتب بياناته بنفسه. وبعدها الصفحة بتتقفل.
+- **أول أدمن:** Mohamed بيفتح File Manager على `florea/backend/.env`، وينسخ `SETUP_TOKEN`، ويفتح `https://admin.floreahandmade.com/admin/setup?token=…`، ويكتب بياناته بنفسه. وبعدها الصفحة بتتقفل.
 
 ## صفحات المنتجات ومحركات البحث (ديسمبر ٢٠٢٦)
 - **`products/` و`en/products/`** صفحة HTML كاملة لكل منتج بالعربي وتوأمها بالإنجليزي، ومعاهم `sitemap.xml` و`llms.txt` و`llms-full.txt` وملف مفتاح IndexNow. بيولّدهم `php artisan florea:build-pages` من قاعدة اللوحة: مع كل Deploy، وبعد أي تعديل في المنتجات أو الشكل من اللوحة. المجلدين متجاهلين في git، فماتعدّلش فيهم بإيدك.

@@ -191,7 +191,7 @@ class StorePagesTest extends TestCase
 
     public function test_an_uploaded_photo_is_the_share_image_without_wrong_dimensions(): void
     {
-        $photo = 'https://florea-admin.rafeeqbooks.com/storage/products/x-800.webp';
+        $photo = 'https://admin.floreahandmade.com/storage/products/x-800.webp';
         Product::factory()->create(['id' => 'rose-box', 'category_id' => Category::first()->id, 'images' => [$photo]]);
         $this->build();
 

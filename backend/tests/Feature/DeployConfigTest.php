@@ -72,7 +72,7 @@ class DeployConfigTest extends TestCase
         }
         $this->assertSame('production', $e['APP_ENV']);
         $this->assertSame('false', $e['APP_DEBUG']);
-        $this->assertSame('https://florea-admin.rafeeqbooks.com', $e['APP_URL']);
+        $this->assertSame('https://admin.floreahandmade.com', $e['APP_URL']);
         $this->assertSame('https://floreahandmade.com', $e['STORE_URL']);
         $this->assertSame('https://floreahandmade.com,https://florea.rafeeqbooks.com,https://m7mdm7moudea-maker.github.io', $e['STORE_ORIGINS']);
         $this->assertSame('mariadb', $e['DB_CONNECTION']);

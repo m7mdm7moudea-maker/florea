@@ -299,7 +299,7 @@ class FeedAndSnapshotTest extends TestCase
             $this->assertNull(FamilyShape::product(['url' => ['ar' => $url]] + $ok, 'rafeeq'), $url);
             $this->assertNull(FamilyShape::product(['image' => $url] + $ok, 'rafeeq'), $url);
         }
-        $this->assertTrue(FamilyShops::owns('florea', 'https://florea-admin.rafeeqbooks.com/storage/a.webp'));
+        $this->assertTrue(FamilyShops::owns('florea', 'https://admin.floreahandmade.com/storage/a.webp'));
     }
 
     public function test_local_addresses_are_ignored_in_production(): void
