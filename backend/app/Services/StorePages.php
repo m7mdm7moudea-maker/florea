@@ -552,7 +552,7 @@ class StorePages
             $html = $this->swap($html, '/<\/head>/', implode("\n", array_map(fn ($block) => '<script type="application/ld+json">'.$this->json($block).'</script>', $ld))."\n</head>");
             $html = $this->swap($html, '/(<link rel="stylesheet" href="assets\/css\/)style(\.css[^"]*">)/', '$0'."\n".'$1guides$2', true);
             $html = $this->swap($html, '/(<script defer src="assets\/js\/)product(\.js[^"]*"><\/script>)/', '$1collection$2'.($script ? "\n".'$1guide$2' : ''), true);
-            $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="col-page">');
+            $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="col-page guide-page">');
             $html = $this->swap($html, '/<main id="main">.*<\/main>/s', '<main id="main">'."\n".view($view, $more + $common)->render().'</main>');
             if (! is_dir($base.$path) && ! mkdir($base.$path, 0755, true) && ! is_dir($base.$path)) {
                 throw new RuntimeException("Cannot create {$base}{$path}");

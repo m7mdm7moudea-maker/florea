@@ -79,6 +79,11 @@ test('never on the family-of-shops pages, in either style', () => {
   assert.equal(run({ on: true, style: 'photo', product: 'rose', version: 'v' }, { page: 'fam-page', tries: 5 }), null);
 });
 
+test('never on a guide: people land there from a search', () => {
+  assert.equal(run(listPopup(), { page: 'guide-page', tries: 5 }), null);
+  assert.equal(run({ on: true, style: 'photo', product: 'rose', version: 'v' }, { page: 'guide-page', tries: 5 }), null);
+});
+
 test('while another dialog is open it waits, and comes after that one is closed', () => {
   assert.equal(run(listPopup(), { open: () => true, tries: 5 }), null);
   let looks = 0;
