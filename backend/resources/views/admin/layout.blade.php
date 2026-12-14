@@ -14,6 +14,7 @@
 </head>
 @php
     $tab = $tab ?? '';
+    $badges = ['today' => 'urgent', 'orders' => 'new']; // what each one counts, as /admin/badge names it
     $nav = [
         'today' => ['النهارده', url('/admin'), '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v4M16 3v4M4 11h16"/><path d="M9 16l2 2 4-4"/>'],
         'orders' => ['الطلبات', url('/admin/orders'), '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
@@ -28,7 +29,7 @@
   <nav class="sidebar" aria-label="القائمة الرئيسية">
     <a class="brand" href="{{ url('/admin') }}"><img src="{{ url('admin/logo-ar.svg') }}" alt="فلوريا" width="100" height="64"></a>
     @foreach ($nav as $key => [$label, $href, $icon])
-      <a href="{{ $href }}" @if ($tab === $key) aria-current="page" @endif><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $label }}</span>@if ($key === 'orders')<span class="tab-badge" data-badge hidden></span>@endif</a>
+      <a href="{{ $href }}" @if ($tab === $key) aria-current="page" @endif><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $label }}</span>@if (isset($badges[$key]))<span class="tab-badge" data-badge="{{ $badges[$key] }}" hidden></span>@endif</a>
     @endforeach
     @include('admin.partials.stores')
   </nav>
@@ -38,7 +39,7 @@
   </main>
   <nav class="tabs" aria-label="التبويبات">
     @foreach ($nav as $key => [$label, $href, $icon])
-      <a href="{{ $href }}" @if ($tab === $key) aria-current="page" @endif><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $label }}</span>@if ($key === 'orders')<span class="tab-badge" data-badge hidden></span>@endif</a>
+      <a href="{{ $href }}" @if ($tab === $key) aria-current="page" @endif><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $label }}</span>@if (isset($badges[$key]))<span class="tab-badge" data-badge="{{ $badges[$key] }}" hidden></span>@endif</a>
     @endforeach
   </nav>
 </div>

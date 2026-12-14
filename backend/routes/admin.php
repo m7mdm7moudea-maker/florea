@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CostController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DataController;
 use App\Http\Controllers\Admin\FamilyController;
@@ -67,6 +69,14 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::post('orders/{order}/status', [OrderStatusController::class, 'store'])->whereNumber('order')->name('orders.status');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->whereNumber('order')->name('orders.payments.store');
     Route::get('orders/{order}/items/{item}/photo', [OrderPhotoController::class, 'show'])->whereNumber(['order', 'item'])->name('orders.items.photo');
+
+    // «اكتب التكلفة»: the products that have none
+    Route::get('costs', [CostController::class, 'index'])->name('costs');
+    Route::put('costs', [CostController::class, 'update'])->name('costs.update');
+
+    // «محتاج منك» on «النهارده» (App\Services\Attention)
+    Route::post('alerts/show-all', [AlertController::class, 'showAll'])->name('alerts.all');
+    Route::post('alerts/{key}/snooze', [AlertController::class, 'snooze'])->name('alerts.snooze');
 
     // «الأرباح», «البيانات والتقارير» and the files behind the «تقرير» buttons; making one takes a few seconds of work, so they are slowed down
     Route::get('profit', [ReportController::class, 'profitPage'])->name('profit');

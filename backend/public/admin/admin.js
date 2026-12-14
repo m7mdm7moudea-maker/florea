@@ -331,12 +331,17 @@
       var b = e.target.closest && e.target.closest("[data-confirm]");
       if (b && !window.confirm(b.getAttribute("data-confirm"))) { e.preventDefault(); e.stopPropagation(); }
     }, true);
+    var more = document.querySelector("[data-needs-more]"); // «محتاج منك» on a phone: the rest of the list
+    if (more) more.addEventListener("click", function () { document.querySelector("[data-needs]").classList.add("is-open"); more.remove(); });
     FA.restoreDraft();
     var badge = document.querySelectorAll("[data-badge]");
     if (badge.length && document.body.dataset.badgeUrl) {
       FA.poll(document.body.dataset.badgeUrl, 60000, function (d) {
-        var n = d && d.new ? d.new : 0;
-        badge.forEach(function (el) { el.hidden = !n; el.textContent = n; });
+        badge.forEach(function (el) {
+          var n = (d && d[el.dataset.badge]) || 0; // "urgent" on «النهارده», "new" on «الطلبات»
+          el.hidden = !n;
+          el.textContent = n;
+        });
       });
     }
   });

@@ -33,7 +33,8 @@
 @else
 @if ($f->totals['missing'])
   <div class="mail-health mail-health--off stack" role="status">
-    <p><strong>{{ Fmt::digits(Words::pieces($f->totals['missing'])) }} من غير تكلفة، فمش داخلة في الربح.</strong> {{ $hasCosts ? 'اكتب تكلفة المنتج من صفحته، أو تكلفة البند من صفحة الطلب.' : 'افتح «المنتجات» واكتب «التكلفة» لكل منتج، والأرباح هتتحسب لوحدها من أول طلب بعدها.' }}</p>
+    <p><strong>{{ Fmt::digits(Words::pieces($f->totals['missing'])) }} من غير تكلفة، فمش داخلة في الربح.</strong> {{ $hasCosts ? 'اكتب تكلفة المنتج، أو تكلفة البند من صفحة الطلب.' : 'اكتب تكلفة كل منتج، والأرباح هتتحسب لوحدها من أول طلب بعدها.' }}</p>
+    <a class="btn btn--sm" href="{{ url('/admin/costs') }}">اكتب التكلفة</a>
     @if ($fillable)
       <form method="post" action="{{ url('/admin/profit/costs') }}">@csrf
         <button type="submit" class="btn btn--sm" data-confirm="هتتحط تكلفة المنتج النهارده على القطع القديمة اللي مالهاش تكلفة. القطع اللي ليها تكلفة مش هتتغيّر. تكمّل؟">احسب {{ Fmt::digits(Words::pieces($fillable)) }} قديمة بتكلفة النهارده</button>

@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\MailLog;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\Attention;
 use App\Services\Family\FamilySnapshot;
 use App\Services\StorePages;
 use App\Support\IndexNow;
@@ -68,6 +71,12 @@ class AppServiceProvider extends ServiceProvider
             fn (Limit $l) => $l->response(fn () => response()->json(['message' => 'بعت تجارب كتير ورا بعض. استنى شوية وجرّب تاني.'], 429)),
             [Limit::perMinute(5)->by('mail-test-m:'.$r->user()?->id), Limit::perDay(40)->by('mail-test-d:'.$r->user()?->id)]
         ));
+
+        // «محتاج منك» counts again after anything it looks at is saved
+        foreach ([Order::class, Product::class, Category::class, Setting::class, MailLog::class] as $model) {
+            $model::saved(Attention::forget(...));
+            $model::deleted(Attention::forget(...));
+        }
 
         $this->rebuildStorePagesAfterCatalogChanges();
     }

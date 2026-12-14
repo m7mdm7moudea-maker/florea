@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -60,7 +61,7 @@ class TodayAndCustomersTest extends TestCase
         $this->get('/admin')->assertOk()->assertViewHas('cards', [
             'new_today' => 2,
             'due_week' => 4,           // FL-0001 (overdue), 0002, 0003, 0007 (edge)
-            'awaiting_deposit' => 2,   // status new: FL-0001, FL-0002
+            'ready' => 1,              // FL-0003
             'month_sales' => 1000 + 800 + 600 + 550, // not cancelled, not price_pending, not last month
         ]);
     }
@@ -69,12 +70,13 @@ class TodayAndCustomersTest extends TestCase
     {
         $this->fixtures();
         $html = $this->get('/admin')->getContent();
-        foreach (['created=today', 'due=week', 'status=new', 'created=month'] as $q) {
+        foreach (['created=today', 'due=week', 'status=ready', 'status=new', 'created=month'] as $q) {
             $this->assertStringContainsString('/admin/orders?'.$q, $html);
         }
         // The list behind each link shows exactly what the card counted.
         $this->assertSame(['FL-0001', 'FL-0002'], $this->codesAt('/admin/orders?created=today'));
         $this->assertSame(['FL-0001', 'FL-0002', 'FL-0003', 'FL-0007'], $this->codesAt('/admin/orders?due=week'));
+        $this->assertSame(['FL-0003'], $this->codesAt('/admin/orders?status=ready'));
         $this->assertSame(['FL-0001', 'FL-0002'], $this->codesAt('/admin/orders?status=new'));
         $this->assertSame(['FL-0001', 'FL-0002', 'FL-0003', 'FL-0007'], $this->codesAt('/admin/orders?created=month&sort=due'));
     }
@@ -111,10 +113,13 @@ class TodayAndCustomersTest extends TestCase
         $this->get('/admin')->assertViewHas('upcoming', fn ($u) => $u->count() === 20 && $u->first()->code === 'FL-0001');
     }
 
-    public function test_badge_counts_new_status(): void
+    public function test_badge_counts_new_orders_and_urgent_alerts(): void
     {
+        config(['mail.default' => 'smtp', 'mail.from.address' => 'no-reply@floreahandmade.com']);
+        Setting::current()->update(['whatsapp' => '201012314240']);
         $this->fixtures();
-        $this->getJson('/admin/badge')->assertOk()->assertExactJson(['new' => 2]);
+        // urgent: the new orders, the late one and the one with no price
+        $this->getJson('/admin/badge')->assertOk()->assertExactJson(['new' => 2, 'urgent' => 3]);
     }
 
     public function test_badge_requires_login(): void
