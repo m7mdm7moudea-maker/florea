@@ -221,6 +221,14 @@ class FeedAndSnapshotTest extends TestCase
         $this->getJson('/api/family')->assertJsonPath('redeem', false)->assertJsonPath('bundles.0.offer', null);
         $this->familyOn(['strip' => ['shops_shown_on' => ['rafeeq']] + self::snapshot()['strip']]);
         $this->getJson('/api/family')->assertJsonPath('strip', null);
+
+        // the shared section, hidden from the home page alone: the campaign is still for /family/
+        $this->familyOn();
+        $this->getJson('/api/family')->assertJsonPath('home', true);
+        foreach ([['enabled' => false, 'shops_shown_on' => ['florea']], ['enabled' => true, 'shops_shown_on' => ['sumu']], null] as $home) {
+            $this->familyOn(['home' => $home]);
+            $this->assertNotNull($this->getJson('/api/family')->assertJsonPath('home', false)->assertJsonPath('strip', null)->json('campaign'));
+        }
     }
 
     public function test_nothing_shows_without_the_stores_switch_a_key_or_a_fresh_copy(): void

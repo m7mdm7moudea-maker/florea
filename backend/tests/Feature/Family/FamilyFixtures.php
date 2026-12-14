@@ -71,6 +71,7 @@ trait FamilyFixtures
         return array_replace([
             'version' => 12, 'published_at' => $fresh,
             'shops' => [$shop('rafeeq', 'رفيق', 'Rafeeq', 'https://rafeeqbooks.com'), $shop('sumu', 'سُمو', 'Sumu', 'https://sumuhijab.com'), $shop('florea', 'فلوريا', 'Floréa', 'https://floreahandmade.com')],
+            'home' => ['enabled' => true, 'shops_shown_on' => ['rafeeq', 'sumu', 'florea']],
             'strip' => ['enabled' => true, 'shops_shown_on' => ['rafeeq', 'sumu', 'florea'], 'title' => ['ar' => 'عائلة متاجرنا', 'en' => 'Our family of shops']],
             'matches' => ['enabled' => true, 'items' => [
                 ['id' => 7, 'on_shop' => 'florea', 'on_type' => 'category', 'on_ref' => 'bouquets', 'label' => ['ar' => 'يكمّل اختيارك', 'en' => 'Goes well with it'], 'note' => ['ar' => 'كتاب مع البوكيه', 'en' => 'A book with it'],

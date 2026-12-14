@@ -21,6 +21,7 @@ class FamilyForm
         $items = fn (callable $read) => array_map($read, $this->rows($in['items'] ?? []), array_keys($this->rows($in['items'] ?? [])));
 
         return match ($part) {
+            'home' => ['enabled' => $on, 'shops_shown_on' => $this->shops($in['shops_shown_on'] ?? [])],
             'strip' => ['enabled' => $on, 'shops_shown_on' => $this->shops($in['shops_shown_on'] ?? []), 'title' => $this->text($in, 'title', '', $on ? 'اكتب عنوان الشريط بالعربي.' : null)],
             'matches' => ['enabled' => $on, 'items' => $items($this->match(...))],
             'campaign' => $this->campaign($in, $on),

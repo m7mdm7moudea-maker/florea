@@ -75,7 +75,7 @@ class FamilyController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        $data = $request->validate(['part' => ['required', 'in:'.implode(',', [...FamilyShape::SECTIONS, 'looks'])], 'base_version' => ['required', 'integer', 'min:0'], 'data' => ['required', 'array']]);
+        $data = $request->validate(['part' => ['required', 'in:'.implode(',', [...FamilyShape::SECTIONS, 'looks', 'home'])], 'base_version' => ['required', 'integer', 'min:0'], 'data' => ['required', 'array']]);
         $form = new FamilyForm;
         // read as sent: the names are ours, and true, false and null must stay what they are
         $body = $form->part($data['part'], (array) json_decode($request->getContent(), true)['data']);

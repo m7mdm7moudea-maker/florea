@@ -1,12 +1,12 @@
 # الاستضافة والرفع — فلوريا
 
-آخر تحديث: 2026-12-13 (عائلة المتاجر شغالة: الشريط والمشهدين، ومفاتيحها في `backend/.env`؛ نسخة القاعدة قبله: `~/backups/db/florea-before-family-20261213.sql.gz`. النسخ اليومي `~/bin/db-backup.sh` بقى شامل فلوريا: `~/backups/db/florea-YYYY-MM-DD.sql.gz`، آخر 14 يوم، الساعة 3:30 الفجر؛ الصور المرفوعة مش ضمنه). **الموقع شغّال على `https://florea.rafeeqbooks.com`** لحد ما يتشترى دومين خاص.
+آخر تحديث: 2026-12-14 (المتجر اتنقل على `floreahandmade.com`). عائلة المتاجر: (المشهدين شغالين والسكشن المشترك في الرئيسية مخفي، ومفاتيحها في `backend/.env`؛ نسخة القاعدة قبله: `~/backups/db/florea-before-family-20261213.sql.gz`. النسخ اليومي `~/bin/db-backup.sh` بقى شامل فلوريا: `~/backups/db/florea-YYYY-MM-DD.sql.gz`، آخر 14 يوم، الساعة 3:30 الفجر؛ الصور المرفوعة مش ضمنه). **الموقع شغّال على `https://floreahandmade.com`** لحد ما يتشترى دومين خاص.
 مفيش أي كلمة سر في الملف ده.
 
 | البند | القيمة |
 |---|---|
 | الاستضافة | نفس حساب سمو ورفيق: IT Plus، باقة Business، حساب cPanel `rafeeq63`، السيرفر `server.host-in.net` (95.216.111.103) |
-| الصب دومين | `florea.rafeeqbooks.com`، ومجلده `/home/rafeeq63/florea` (هو نفسه الريبو) |
+| الدومين | `floreahandmade.com` (Spaceship، لحد 2027-12-13، nameservers `ns1/ns2.host-in.net`)، addon domain على نفس المجلد `/home/rafeeq63/florea` (هو نفسه الريبو). العنوان الأول `florea.rafeeqbooks.com` و`www` بيتحولوا 301 من `.htaccess`، **فسيب الصب دومين القديم شغال**. اللوحة فضلت على `florea-admin.rafeeqbooks.com` |
 | الكود | cPanel → Git Version Control، كلون من `https://github.com/m7mdm7moudea-maker/florea.git` (ببلك، فمش محتاج deploy key) على `main` |
 | SSL | Let's Encrypt من AutoSSL، بيتجدد لوحده (الصب دومين كان مستبعد من AutoSSL، واتشال من الاستبعاد) |
 | الحماية | `.htaccess` في الريبو: https بس، ومجلدات `docs` و`scripts` و`tests` و`.git` و`.claude` والملفات المخفية و`README.md` بترجّع 404/403 |
@@ -16,7 +16,7 @@
 1. `git push origin main` من الجهاز (GitHub Pages بيتحدث لوحده كمان).
 2. cPanel → Git Version Control → `florea` → Manage → Pull or Deploy → **Update from Remote**، وبعدها **Deploy HEAD Commit** (لازم مع كل رفع: آخر خطوة فيه بتولّد صفحات المنتجات، شوف «صفحات المنتجات» تحت).
    أو من API الجلسة: `VersionControl/update?repository_root=/home/rafeeq63/florea&branch=main`.
-3. اتأكد: `curl -I https://florea.rafeeqbooks.com/` (200)، و`curl -I https://florea.rafeeqbooks.com/docs/HOSTING.md` (404).
+3. اتأكد: `curl -I https://floreahandmade.com/` (200)، و`curl -I https://floreahandmade.com/docs/HOSTING.md` (404).
 
 ## لما يتشترى دومين
 اعمله addon domain على نفس المجلد، وغيّر `siteUrl` في `assets/js/config.js` والـ canonical/OG في `index.html`، وشغّل `node scripts/build-share-pages.mjs` و`node scripts/build-sitemap.mjs`، وارفع، وحوّل الصب دومين بـ 301.
@@ -44,7 +44,7 @@
 
 ## لوحة التحكم والـ API (اتنشروا ١٢ ديسمبر ٢٠٢٦)
 
-- **العنوان اللي بيتحفظ:** `https://florea.rafeeqbooks.com/admin` (نفس قاعدة رفيق وسمو). قاعدة في `.htaccess` الجذر بتحوّله 302 على اللوحة. لما يتشترى دومين، القاعدة بتفضل شغالة عليه.
+- **العنوان اللي بيتحفظ:** `https://floreahandmade.com/admin` (نفس قاعدة رفيق وسمو). قاعدة في `.htaccess` الجذر بتحوّله 302 على اللوحة.
 - **العنوان الفعلي:** `https://florea-admin.rafeeqbooks.com`. الصب دومين مجلده `~/florea/backend/public`، ونسخة PHP `ea-php83`، وشهادة AutoSSL.
 - **القاعدة:** `rafeeq63_florea`، والمستخدم بنفس الاسم، على نفس نظام `rafeeq63_rafeeq` و`rafeeq63_sumu`. الباسوورد اتولّد عشوائي جوه صفحة cPanel، واتكتب في `~/florea/backend/.env` بس. ومحدش شافه.
 - **`.env`:** على السيرفر بس، ومش في git. `florea:init-env` ولّد `APP_KEY` و`SETUP_TOKEN` في أول deploy.
@@ -73,7 +73,7 @@
 - **اسم رفيق** مسموح في لينك الفوتر و`/about/` و`llms` بس (`no-mixed-brand` في `tests/check-site.mjs`).
 - **IndexNow:** بيبعت الصفحات اللي اتغيّرت لـ Bing وأخواته لوحده، والإنتاج بس (`florea.live_pages`).
 - **الخطوط:** نسخ woff2 مخفّفة من `scripts/build-fonts.py`.
-- **اتأكد بعد الرفع:** `curl -I https://florea.rafeeqbooks.com/sitemap.xml` و`/llms.txt` و`/llms-full.txt` و`/en/` و`/faq/` و`/en/products/bouquet-tulip.html` (200)، وأي `product.html?id=…` (301).
+- **اتأكد بعد الرفع:** `curl -I https://floreahandmade.com/sitemap.xml` و`/llms.txt` و`/llms-full.txt` و`/en/` و`/faq/` و`/en/products/bouquet-tulip.html` (200)، وأي `product.html?id=…` (301).
 
 ### السياسات (Mohamed فوّضنا نكتبها يوم 2026-12-12، **والعميلة لسه ما راجعتهاش**)
 - **التجهيز:** من أيام التجهيز المسجلة لكل منتج في اللوحة (3 لـ 10). صفحة المنتج و`llms` بيقروها لوحدهم، ورقمي «٣ لـ ١٠» في الأسئلة و`/how-to-order/` نص ثابت.

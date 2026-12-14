@@ -40,6 +40,8 @@ class FamilyShape
             'version' => $raw['version'],
             'published_at' => self::date($raw['published_at'] ?? null),
             'shops' => self::each($raw['shops'], self::shop(...)),
+            // so did the switch of the shared section at the end of the home page: without it the section is hidden
+            'home' => ['enabled' => ($raw['home']['enabled'] ?? null) === true, 'shops_shown_on' => array_values(array_filter((array) ($raw['home']['shops_shown_on'] ?? []), FamilyShops::known(...)))],
             'strip' => [
                 'enabled' => $raw['strip']['enabled'],
                 'shops_shown_on' => array_values(array_filter((array) ($raw['strip']['shops_shown_on'] ?? []), FamilyShops::known(...))),

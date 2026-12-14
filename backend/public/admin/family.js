@@ -139,6 +139,11 @@
   /* ---------- the parts: how the hub's shape is opened for the form, and the form itself ---------- */
   var ref = function (p) { return p ? { shop: p.shop, id: p.id, title: p.title, image: p.image, price: p.price, available: p.available } : null; };
   var PARTS = {
+    home: {
+      title: "السكشن المشترك في الرئيسية", lead: "آخر حاجة في الصفحة الرئيسية: المشهد (أو الحملة لو شغّالة) وتحته شريط المتاجر. لو قفلته بيختفي كله من الرئيسية، وصفحات المنتجات وصفحة العائلة زي ما هي.",
+      open: function (s) { return { enabled: !!(s && s.enabled), shops_shown_on: ((s && s.shops_shown_on) || []).slice() }; },
+      form: function (w) { return [shopChecks("home", "shops_shown_on", "يظهر في", w.shops_shown_on)]; }
+    },
     strip: {
       title: "شريط «عائلة متاجرنا»", lead: "سطر في آخر الصفحة الرئيسية فيه لوجو المتجرين التانيين وزرار يزورهم. الزائر يقدر يقفله.",
       open: function (s) { return { enabled: s.enabled, shops_shown_on: (s.shops_shown_on || []).slice(), title: both(s.title) }; },
@@ -200,7 +205,7 @@
       }
     },
     looks: {
-      title: "تسوّق المشهد", lead: "صورة واحدة فيها منتجات من المتاجر التلاتة، والزائر بيضغط على أي قطعة يشوفها ويشتريها. بيظهر في صفحات المنتجات اللي في الصورة، وفي صفحة العائلة، وفي الرئيسية مع الحملة.",
+      title: "تسوّق المشهد", lead: "صورة واحدة فيها منتجات من المتاجر التلاتة، والزائر بيضغط على أي قطعة يشوفها ويشتريها. بيظهر في صفحات المنتجات اللي في الصورة، وفي صفحة العائلة، وفي آخر الرئيسية لو السكشن المشترك مفتوح.",
       open: function (s) { return { enabled: !!(s && s.enabled), items: ((s && s.items) || []).map(function (l) { return { slug: l.slug, enabled: l.enabled === true, title: both(l.title), starts_at: day(l.starts_at), ends_at: day(l.ends_at), layers: (l.layers || []).map(function (x) { return { key: x.key, enabled: x.enabled === true }; }) }; }) }; },
       form: function (w) {
         if (!w.items.length) return [h("p", { class: "hint" }, "لسه مفيش مشاهد جاهزة. الصور بتتجهز برّه اللوحة وبتيجي مع التحديث.")];

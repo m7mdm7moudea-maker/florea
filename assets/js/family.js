@@ -522,9 +522,10 @@
     return box;
   }
 
-  /* ---------- home ---------- */
+  /* ---------- home: the family's section comes after everything else on the page, while the owner shows it (data.home) ---------- */
+  const homeEnd = () => (data.home && $("#shop") && $(".footer")) || null;
   function campaign(look) {
-    const c = data.campaign, at = $("#shop");
+    const c = data.campaign, at = homeEnd();
     if (!c || !at) return;
     const own = c.own.map(FL.prodOf).filter(Boolean);
     const s = make("section", "section fam-campaign", `<div class="wrap"><div class="sec-head row"><div><p class="eyebrow dark">${esc(t().eye)}</p><h2>${esc(tr(c.title))}</h2></div>${c.blurb ? `<p class="muted">${esc(tr(c.blurb))}</p>` : ""}</div>
@@ -537,7 +538,7 @@
   }
   /* the look as its own section while no campaign runs (then it stands inside the campaign); the other looks are on /family/ */
   function homeLook(look) {
-    const at = $("#shop");
+    const at = homeEnd();
     if (!look || data.campaign || !at) return;
     const s = make("section", "section fam-look-sec", `<div class="wrap"><div class="grid-foot"><a class="btn btn-outline" href="${page("family/")}">${esc(t().scenes)}</a></div></div>`);
     s.id = "family";
@@ -545,8 +546,8 @@
     place(s, at);
   }
   function strip() {
-    const at = $(".footer");
-    if (!data.strip || !$("#shop") || !at || Date.now() - (+lsGet(STRIP) || 0) < MONTH) return;
+    const at = homeEnd();
+    if (!data.strip || !at || Date.now() - (+lsGet(STRIP) || 0) < MONTH) return;
     const s = make("aside", "fam-strip", `<div class="wrap"><h2>${esc(tr(data.strip.title))}</h2><ul>${data.shops.map(x => `<li><a href="${esc(out(x.url, "strip"))}" target="_blank" rel="noopener" aria-label="${esc(`${t().visit(tr(x.name))} (${t().newTab})`)}">
         ${x.logo ? `<span class="fam-logo"><img src="${esc(x.logo)}" alt="" loading="lazy" width="56" height="56" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>` : ""}<span><b>${esc(tr(x.name))}</b>${x.tagline ? `<small>${esc(tr(x.tagline))}</small>` : ""}</span><em>${esc(t().visit(tr(x.name)))}</em></a></li>`).join("")}</ul>
       <button class="icon-btn fam-x" type="button" aria-label="${esc(`${t().close}: ${tr(data.strip.title)}`)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`);
@@ -676,7 +677,7 @@
     const r = await FL.api("/family", undefined, 6000);
     if (!r || r.status !== 200 || !r.json || !r.json.on) { const s = $("#fam-slot"); if (s) s.remove(); return; }
     data = r.json;
-    const p = here(), looks = data.looks || [], l = p ? lookFor(looks, p.id, p.cat) : $("#shop") ? looks[0] : null;
+    const p = here(), looks = data.looks || [], l = p ? lookFor(looks, p.id, p.cat) : homeEnd() ? looks[0] : null;
     const look = l ? await makeLook(l, p && p.id, !p && data.campaign ? "h3" : "h2") : null;
     campaign(look); if (!p) homeLook(look); strip(); product(p, look); familyPage();
     if (data.redeem) {

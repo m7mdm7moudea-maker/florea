@@ -106,10 +106,14 @@ class FamilyView
             }
         }
 
+        // a copy kept from before the switch has none: hidden
+        $home = ($s['home']['enabled'] ?? false) && in_array($me, $s['home']['shops_shown_on'], true);
         $out = [
             'on' => true,
             'shops' => $shops,
-            'strip' => $s['strip']['enabled'] && in_array($me, $s['strip']['shops_shown_on'], true) && $shops !== [] ? ['title' => $s['strip']['title']] : null,
+            // the shared section at the end of the home page: the look or the campaign, then the strip
+            'home' => $home,
+            'strip' => $home && $s['strip']['enabled'] && in_array($me, $s['strip']['shops_shown_on'], true) && $shops !== [] ? ['title' => $s['strip']['title']] : null,
             'matches' => $matches,
             'campaign' => $campaign,
             'bundles' => $bundles,
