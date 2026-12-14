@@ -26,7 +26,7 @@
 </tbody></table>
 <table width="100%" style="border-collapse: collapse; page-break-inside: avoid;"><tr>
 <td width="50%" style="vertical-align: top; padding-left: 8mm;">@if ($note ?? null)<div class="muted" style="font-size: 9pt;">{{ $note }}</div>@endif
-@if ($thanks ?? null)<div style="font-family: {{ $brand->headingFont }}; font-size: 13pt; font-weight: bold; color: {{ $c['dark'] }}; margin-top: 4mm;">{{ $thanks }}</div>@endif</td>
+@if ($thanks ?? null)<div style="font-size: 9pt; line-height: 1;">&nbsp;</div><div style="font-family: {{ $brand->headingFont }}; font-size: 13pt; font-weight: bold; color: {{ $c['dark'] }};">{{ $thanks }}</div>@endif</td>
 <td width="50%"><table width="100%" style="border-collapse: collapse;">
 @foreach ($sums as $s)
 @php($strong = $s['strong'] ?? false)

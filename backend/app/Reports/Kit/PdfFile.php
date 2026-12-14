@@ -105,15 +105,19 @@ final class PdfFile
     {
         $columns = array_values(array_filter($section->columns, fn (Column $c) => $c->pdf));
         $totals = [];
-        foreach ($section->columns as $column) {
+        foreach ($columns as $column) {
             if ($column->total) {
                 $totals[$column->key] = 0;
             }
         }
 
+        $known = $section->count !== null && array_diff_key($totals, $section->totals ?? []) === [];
         $count = 0;
         $rows = [];
         foreach ($section->rows as $row) {
+            if ($known && $count === self::MAX_ROWS) {
+                break;
+            }
             $count++;
             foreach ($totals as $key => $_) {
                 $totals[$key] += (float) ($row[$key] ?? 0);
@@ -121,6 +125,11 @@ final class PdfFile
             if ($count <= self::MAX_ROWS) {
                 $rows[] = $row;
             }
+        }
+
+        if ($known) {
+            $count = $section->count;
+            $totals = array_intersect_key($section->totals ?? [], $totals);
         }
 
         // a title alone at the foot of a page reads as an empty table: it goes with its first rows

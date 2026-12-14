@@ -24,6 +24,11 @@ final class Download
         if (PHP_SAPI !== 'cli' && function_exists('set_time_limit')) {
             @set_time_limit(180);
         }
+        // A PDF of a thousand rows needs about 100 MB, close to the 128 MB many hosts give; the server's own limit stays elsewhere.
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        if ($limit > 0 && $limit < 384 * 1024 * 1024) {
+            @ini_set('memory_limit', '384M');
+        }
         $path = $format === 'xlsx' ? (new XlsxFile($report))->save() : (new PdfFile)->report($report);
 
         return self::file($path, $report->filename($format));

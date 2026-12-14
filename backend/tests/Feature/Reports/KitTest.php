@@ -68,6 +68,22 @@ class KitTest extends TestCase
         unlink($xlsx);
     }
 
+    public function test_a_long_list_with_a_known_count_is_read_only_as_far_as_it_is_printed(): void
+    {
+        $read = 0;
+        $rows = (function () use (&$read) {
+            while (true) {
+                yield ['n' => ++$read];
+            }
+        })();
+        $pdf = (new PdfFile)->report(new Report('long', 'طويل', '2026', [], [
+            new Section('صفوف', [new Column('n', 'رقم', Column::INT, total: true)], $rows, count: 90000, totals: ['n' => 5]),
+        ]));
+
+        $this->assertLessThanOrEqual(PdfFile::MAX_ROWS + 1, $read);
+        unlink($pdf);
+    }
+
     public function test_the_download_is_private_and_named_after_the_shop(): void
     {
         $response = Download::make($this->report(), 'pdf');
