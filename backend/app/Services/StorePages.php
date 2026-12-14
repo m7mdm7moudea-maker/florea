@@ -18,6 +18,7 @@ use RuntimeException;
  * - `en/products/{id}.html`: the same page in English, from en/product.html
  * - `collections/{slug}/index.html` and `occasions/{id}/index.html` (and their English twins): the category and occasion
  *   pages, each with its own title and text and the products it lists (StoreCollections decides which pages exist)
+ * - `guides/index.html` and `guides/{slug}/index.html` (and their English twins): the guides (StoreGuides, texts in data/guides/)
  * - `family/index.html` and `family/bundles/{slug}/index.html` (and their English twins): «عائلة المتاجر» (docs/FAMILY.md), only
  *   while there is something to show
  * - `products/sitemap.xml`, `llms.txt` (an index), `llms-full.txt` (the whole catalog) and the IndexNow key, served from the root by .htaccess
@@ -37,17 +38,18 @@ class StorePages
     /** Set in the old demo catalog: not a real number, so it is never published as a contact. */
     private const PLACEHOLDER_WHATSAPP = '201000000000';
 
-    public function __construct(private CatalogExporter $catalog, private StoreCollections $collections, private FamilyView $family) {}
+    public function __construct(private CatalogExporter $catalog, private StoreCollections $collections, private FamilyView $family, private StoreGuides $guides) {}
 
     /**
      * @param  string  $dir  folder that holds product.html
-     * @return array{pages: int, removed: int, collections: int, changed: list<string>} pages and removed count products, collections counts category and occasion pages; changed = public URLs that are new or different
+     * @return array{pages: int, removed: int, collections: int, guides: int, changed: list<string>} pages and removed count products, collections counts category and occasion pages; changed = public URLs that are new or different
      */
     public function build(string $dir): array
     {
         $data = $this->catalog->toArray();
         $keep = array_map(fn ($p) => $p['id'].'.html', $data['products']);
         $listings = $this->collections->all($data);
+        $guides = $this->guides->all($data, $listings);
         $family = $this->family();
         $removed = 0;
         $changed = [];
@@ -80,16 +82,16 @@ class StorePages
                 if (! is_dir($folder) && ! mkdir($folder, 0755, true) && ! is_dir($folder)) {
                     throw new RuntimeException("Cannot create {$folder}");
                 }
-                if ($this->write($folder.'index.html', $this->collectionPage($template, $c, $listings, $data, $lang))) {
+                if ($this->write($folder.'index.html', $this->collectionPage($template, $c, $listings, $guides, $data, $lang))) {
                     $changed[] = $this->pageUrl($c['path'], $lang);
                 }
             }
-            $changed = [...$changed, ...$this->familyPages($dir, $template, $family, $data, $lang)];
-            // a category that was hidden or emptied, an occasion no product names any more
-            foreach ([StoreCollections::COLLECTIONS, StoreCollections::OCCASIONS] as $kind) {
+            $changed = [...$changed, ...$this->guidePages($dir, $template, $guides, $data, $lang), ...$this->familyPages($dir, $template, $family, $data, $lang)];
+            // a category that was hidden or emptied, an occasion no product names any more, a guide that was taken out
+            foreach ([StoreCollections::COLLECTIONS, StoreCollections::OCCASIONS, StoreGuides::GUIDES] as $kind) {
                 foreach (glob($dir.'/'.$this->prefix($lang).$kind.'/*', GLOB_ONLYDIR) ?: [] as $old) {
                     $path = $kind.'/'.basename($old).'/';
-                    if (! in_array($path, array_column($listings, 'path'), true)) {
+                    if (! in_array($path, array_column([...$listings, ...$guides], 'path'), true)) {
                         @unlink($old.'/index.html');
                         @rmdir($old);
                         $changed[] = $this->pageUrl($path, $lang);
@@ -109,7 +111,7 @@ class StorePages
         // read in the <head> of the home page, so the first visit already opens with the chosen look
         $this->write($out.'/theme.js', 'window.flLive='.json_encode($data['settings']['theme']).";\n");
 
-        return ['pages' => count($keep), 'removed' => $removed, 'collections' => count($listings), 'changed' => $changed];
+        return ['pages' => count($keep), 'removed' => $removed, 'collections' => count($listings), 'guides' => count($guides), 'changed' => $changed];
     }
 
     public function url(string $id, string $lang = 'ar'): string
@@ -154,9 +156,17 @@ class StorePages
             $time = @filemtime($dir.'/'.$path.'index.html');
             $xml .= $entry($this->store().'/'.$path, $this->store().'/en/'.$path, $time ? date('Y-m-d', $time) : null);
         }
-        // a listing page changes when one of its products does
-        foreach ($this->collections->all($data) as $c) {
-            $date = collect($c['products'])->map(fn ($p) => $dates[$p['id']]->updated_at ?? null)->filter()->max();
+        // a listing page changes when one of its products does, and so does a guide (or when its text is edited)
+        $listings = $this->collections->all($data);
+        $latest = fn (array $products) => collect($products)->map(fn ($p) => $dates[$p['id']]->updated_at ?? null)->filter()->max();
+        if ($guides = $this->guides->all($data, $listings)) {
+            $xml .= $entry($this->pageUrl('guides/'), $this->pageUrl('guides/', 'en'), max(array_column($guides, 'updated')));
+        }
+        foreach ($guides as $g) {
+            $xml .= $entry($this->pageUrl($g['path']), $this->pageUrl($g['path'], 'en'), max($g['updated'], (string) $latest($g['products'])?->toDateString()), $this->absolute($g['cover']['images'][0]));
+        }
+        foreach ($listings as $c) {
+            $date = $latest($c['products']);
             $xml .= $entry($this->pageUrl($c['path']), $this->pageUrl($c['path'], 'en'), $date?->toDateString(), $this->absolute($c['products'][0]['images'][0]));
         }
         $family = $this->family();
@@ -197,11 +207,20 @@ class StorePages
                 ."{$this->line($category['en'])}. عدد المنتجات ".count($prices)."، والسعر {$range} EGP.";
         }
 
-        $occasions = array_filter($this->collections->all($data), fn ($c) => $c['kind'] === StoreCollections::OCCASIONS);
+        $listings = $this->collections->all($data);
+        $occasions = array_filter($listings, fn ($c) => $c['kind'] === StoreCollections::OCCASIONS);
         if ($occasions !== []) {
             array_push($out, '', '## هدايا حسب المناسبة', '');
             foreach ($occasions as $c) {
                 $out[] = "- [{$this->line($c['name']['ar'])}]({$this->pageUrl($c['path'])}): {$this->line($c['name']['en'])}. عدد المنتجات ".count($c['products']).'.';
+            }
+        }
+
+        if ($guides = $this->guides->all($data, $listings)) {
+            $index = $this->guides->index()['ar'];
+            array_push($out, '', '## الدليل', '', "- [{$index['h1']}]({$this->pageUrl('guides/')}): كل الأدلة في صفحة واحدة.");
+            foreach ($guides as $g) {
+                $out[] = "- [{$this->line($g['ar']['h1'])}]({$this->pageUrl($g['path'])}): {$this->line($g['ar']['description'])}";
             }
         }
 
@@ -429,9 +448,10 @@ class StorePages
      *
      * @param  array<string, mixed>  $c  an entry of StoreCollections::all()
      * @param  list<array<string, mixed>>  $all  every listing page, for the links between them
+     * @param  list<array<string, mixed>>  $guides  StoreGuides::all()
      * @param  array<string, mixed>  $data  catalog
      */
-    private function collectionPage(string $html, array $c, array $all, array $data, string $lang): string
+    private function collectionPage(string $html, array $c, array $all, array $guides, array $data, string $lang): string
     {
         $x = $c[$lang];
         $brand = (string) config("florea.brand_{$lang}");
@@ -464,9 +484,85 @@ class StorePages
             'c' => $c, 'lang' => $lang, 't' => trans('collection', [], $lang), 'crumb' => trans('store.breadcrumb', [], $lang), 'home' => $lang === 'en' ? 'en/' : './', 'self' => $self,
             'categories' => $categories, 'parent' => $parent, 'sections' => $this->sections($c, $categories, $lang), 'facts' => $this->facts($c['products'], $lang),
             'others' => array_values(array_filter($all, fn ($o) => $o['path'] !== $c['path'])),
+            'guides' => array_values(array_filter($guides, fn ($g) => in_array($c['path'], $g['pages'], true))),
         ];
 
         return $this->swap($html, '/<main id="main">.*<\/main>/s', '<main id="main">'."\n".view('store.collection', $view)->render().'</main>');
+    }
+
+    /**
+     * /guides/ and a page for each guide, in product.html's header and footer.
+     *
+     * @param  list<array<string, mixed>>  $guides  StoreGuides::all()
+     * @return list<string> public URLs search engines should look at again
+     */
+    private function guidePages(string $dir, string $template, array $guides, array $data, string $lang): array
+    {
+        $base = $dir.'/'.$this->prefix($lang);
+        if ($guides === []) {
+            return @unlink($base.'guides/index.html') ? [$this->pageUrl('guides/', $lang)] : [];
+        }
+        $brand = (string) config("florea.brand_{$lang}");
+        $index = $this->guides->index()[$lang];
+        $common = [
+            'lang' => $lang, 't' => trans('guide', [], $lang), 'c' => trans('collection', [], $lang), 'crumb' => trans('store.breadcrumb', [], $lang), 'home' => $lang === 'en' ? 'en/' : './',
+            'index' => $index, 'guides' => $guides, 'categories' => array_column($data['categories'], null, 'id'), 'facts' => fn (array $products) => $this->facts($products, $lang),
+        ];
+        $steps = [[$brand, $this->pageUrl('', $lang)], [$index['name'], $this->pageUrl('guides/', $lang)]];
+        $crumbs = fn (array $steps) => ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_map(
+            fn ($step, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $step[0], 'item' => $step[1]], $steps, array_keys($steps),
+        )];
+        $list = fn (string $name, array $items) => ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name, 'numberOfItems' => count($items), 'itemListElement' => array_map(
+            fn ($item, $i) => ['@type' => 'ListItem', 'position' => $i + 1] + $item, $items, array_keys($items),
+        )];
+        $store = ['@id' => $this->store().'/#store']; // the OnlineStore block both templates carry
+
+        $pages = ['guides/' => [$index, $this->absolute($guides[0]['cover']['images'][0]), 'store.guides', ['x' => $index], [
+            ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $index['h1'], 'description' => $index['description'], 'url' => $this->pageUrl('guides/', $lang), 'inLanguage' => $lang,
+                'isPartOf' => ['@type' => 'WebSite', 'name' => $brand, 'url' => $this->store().'/'], 'about' => $store],
+            $crumbs($steps),
+            $list($index['h1'], array_map(fn ($g) => ['name' => $g[$lang]['h1'], 'url' => $this->pageUrl($g['path'], $lang)], $guides)),
+        ], false]];
+        foreach ($guides as $g) {
+            $x = $g[$lang];
+            $url = $this->pageUrl($g['path'], $lang);
+            $image = $this->absolute($g['cover']['images'][0]);
+            $updated = now()->parse($g['updated']);
+            $view = [
+                'x' => $x, 'self' => $this->prefix($lang).$g['path'], 'updated' => str_replace(':date', $lang === 'ar' ? Fmt::day($updated) : $updated->format('j F Y'), $common['t']['updated']),
+                'next' => array_map(fn ($slug) => collect($guides)->firstWhere('slug', $slug), $g['next']),
+            ];
+            $pages[$g['path']] = [$x, $image, 'store.guide', $view, [
+                ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $x['h1'], 'description' => $x['description'], 'image' => $image, 'inLanguage' => $lang,
+                    'datePublished' => $g['published'], 'dateModified' => $g['updated'], 'mainEntityOfPage' => $url, 'author' => $store, 'publisher' => $store],
+                $crumbs([...$steps, [$x['name'], $url]]),
+                $list($x['h1'], array_map(fn ($p) => ['name' => $p[$lang], 'url' => $this->url($p['id'], $lang), 'image' => $this->absolute($p['images'][0])], $g['products'])),
+                ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'inLanguage' => $lang, 'mainEntity' => array_map(
+                    fn ($q) => ['@type' => 'Question', 'name' => $q['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q['a']]], $x['faq'],
+                )],
+            ], collect($x['sections'])->contains(fn ($s) => $s['options'] || $s['messages'])];
+        }
+
+        $changed = [];
+        foreach ($pages as $path => [$x, $image, $view, $more, $ld, $script]) {
+            $html = $this->folderPage($template, $path, $lang, $x['title'], $x['description'], $image, 'index, follow, max-image-preview:large');
+            if ($view === 'store.guide') {
+                $html = $this->swap($html, '/<meta property="og:type" content="website">/', '<meta property="og:type" content="article">');
+            }
+            $html = $this->swap($html, '/<\/head>/', implode("\n", array_map(fn ($block) => '<script type="application/ld+json">'.$this->json($block).'</script>', $ld))."\n</head>");
+            $html = $this->swap($html, '/(<link rel="stylesheet" href="assets\/css\/)style(\.css[^"]*">)/', '$0'."\n".'$1guides$2', true);
+            $html = $this->swap($html, '/(<script defer src="assets\/js\/)product(\.js[^"]*"><\/script>)/', '$1collection$2'.($script ? "\n".'$1guide$2' : ''), true);
+            $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="col-page">');
+            $html = $this->swap($html, '/<main id="main">.*<\/main>/s', '<main id="main">'."\n".view($view, $more + $common)->render().'</main>');
+            if (! is_dir($base.$path) && ! mkdir($base.$path, 0755, true) && ! is_dir($base.$path)) {
+                throw new RuntimeException("Cannot create {$base}{$path}");
+            }
+            if ($this->write($base.$path.'index.html', $html)) {
+                $changed[] = $this->pageUrl($path, $lang);
+            }
+        }
+
+        return $changed;
     }
 
     /** The template's <head> and its language link, for a page that is a folder of its own. The body is the caller's. */

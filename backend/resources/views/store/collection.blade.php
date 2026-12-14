@@ -1,11 +1,7 @@
 {{-- A category or occasion page: everything a reader without JavaScript needs. assets/js/collection.js then redraws the cards
      with the live prices, the heart and the add button. $c: an entry of StoreCollections::all(), $t: lang/{ar,en}/collection.php --}}
 @php
-    use App\Services\StorePages;
     $x = $c[$lang];
-    $small = fn ($src) => preg_replace('/-800\.webp$/', '-400.webp', $src);
-    $srcset = fn ($src) => preg_match('/-800\.webp$/', $src) ? ' srcset="'.e($small($src)).' 400w, '.e($src).' 800w" sizes="(max-width:767px) 46vw, (max-width:1099px) 31vw, 290px"' : '';
-    $link = fn ($p) => $home.StorePages::FOLDER.'/'.$p['id'].'.html';
     $n = 0;
 @endphp
 <div class="wrap col">
@@ -34,11 +30,20 @@
 @endif
 <div class="grid col-grid" data-ids="{{ implode(',', array_column($s['products'], 'id')) }}">
 @foreach ($s['products'] as $p)
-<article class="card"><div class="card-media"><a class="card-img" href="{{ $link($p) }}" tabindex="-1" aria-hidden="true"><img src="{{ $small($p['images'][0]) }}"{!! $srcset($p['images'][0]) !!} alt="{{ StorePages::alt($p, $lang) }}" {!! $n++ < 2 ? 'fetchpriority="high"' : 'loading="lazy"' !!} width="800" height="1000"></a></div>
-<div class="card-body"><span class="card-cat">{{ $categories[$p['cat']][$lang] }}</span><h3><a href="{{ $link($p) }}">{{ $p[$lang] }}</a></h3><div class="card-buy"><span class="price">{!! StorePages::money($p['price'], $lang) !!}@if ($p['old'])<s>{!! StorePages::money($p['old'], $lang) !!}</s>@endif</span></div></div></article>
+@include('store.card', ['first' => $n++ < 2])
 @endforeach
 </div>
 @endforeach
+@if ($guides)
+<nav class="col-more" aria-label="{{ $t['guides'] }}">
+<h2>{{ $t['guides'] }}</h2>
+<ul>
+@foreach ($guides as $g)
+<li><a href="{{ $home.$g['path'] }}">{{ $g[$lang]['name'] }}</a></li>
+@endforeach
+</ul>
+</nav>
+@endif
 <nav class="col-more" aria-label="{{ $t['more'] }}">
 <h2>{{ $t['more'] }}</h2>
 <ul>

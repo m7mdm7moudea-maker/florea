@@ -37,6 +37,10 @@ export const listingPages = () => {
     ...Object.entries(COLLECTIONS.families).map(([slug, f]) => [`collections/${slug}/`, own(f.cats)[0]]),
     ...occasionPages().map(o => [o.path, named(o)[0]])].filter(([, first]) => first).map(([path, first]) => ({ path, first }));
 };
+/** The guides the server writes (backend StoreGuides), with the product that stands for each: data/guides/index.json gives their order. */
+const guideFile = slug => JSON.parse(read(`data/guides/${slug}.json`));
+export const guidePages = () => guideFile("index").order.map(slug => ({ slug, path: `guides/${slug}/`, ...guideFile(slug) }))
+  .map(g => ({ ...g, first: g.cover.map(id => products.find(p => p.id === id)).find(Boolean) || products[0] }));
 const PHONE = `+${settings.whatsapp}`; // the store's WhatsApp and phone; also in the dashboard settings
 
 /** The full name, the same everywhere: it tells this store from others called فلوريا. Also in the footer and StorePages::llms(). */
@@ -98,7 +102,9 @@ const staticGrid = lang => `<div class="static-list">${categories.map(c => {
 /* the home page shows the first three questions (renderFaq() in app.js); all of them, and the FAQPage data, are on /faq/ */
 /* the occasions that have a page of their own, under the occasions rail */
 const occasionLinks = lang => occasionPages().length ? `<p class="occ-links"><span>${lang === "ar" ? "هدايا حسب المناسبة:" : "Gifts by occasion:"}</span> ${occasionPages().map(o => `<a href="${o.path}">${esc(o[lang].h1)}</a>`).join(" ")}</p>` : "";
-const fillHome = (html, lang) => fill(fill(fill(fill(fill(html, "store-data", ld(storeLd(lang), "ld-store")), "home-data", homeLd(lang)), "static-grid", staticGrid(lang)), "occasion-links", occasionLinks(lang)), "static-faq", faqList(UI[lang].faq.slice(0, 3)));
+/* the guides, under the questions */
+const guideLinks = lang => `<nav class="col-more" aria-label="${lang === "ar" ? "الدليل" : "Guides"}"><h3>${lang === "ar" ? "اقرا قبل ما تختار الهدية" : "Read before you choose a gift"}</h3><ul>${guidePages().map(g => `<li><a href="${g.path}">${esc(g[lang].name)}</a></li>`).join("")}</ul></nav>`;
+const fillHome = (html, lang) => fill(fill(fill(fill(fill(fill(html, "store-data", ld(storeLd(lang), "ld-store")), "home-data", homeLd(lang)), "static-grid", staticGrid(lang)), "occasion-links", occasionLinks(lang)), "guide-links", guideLinks(lang)), "static-faq", faqList(UI[lang].faq.slice(0, 3)));
 const fillTemplate = (html, lang) => fill(html, "store-data", ld(storeLd(lang), "ld-store"));
 
 /* ---------- head ---------- */
@@ -134,7 +140,7 @@ function toEnglish(html, path, m) {
   // with a <base>, "#shop" alone would point at the Arabic home page
   html = html.replace(/href="#([\w-]+)"/g, `href="en/${path}#$1"`)
     .replace(/href="\.\/([^"]*)"/g, 'href="en/$1"')
-    .replace(/href="((?:faq|about|how-to-order|products|collections|occasions)\/[^"]*)"/g, 'href="en/$1"')
+    .replace(/href="((?:faq|about|how-to-order|guides|products|collections|occasions)\/[^"]*)"/g, 'href="en/$1"')
     .replaceAll(`href="${RAFEEQ.ar}"`, `href="${RAFEEQ.en}"`);
   return swap(html, /<a class="lang-btn"[^>]*>[^<]*<\/a>/, `<a class="lang-btn" id="lang-btn" href="./${path}" hreflang="ar" lang="ar">عربي</a>`);
 }
@@ -265,7 +271,7 @@ function docPage(shell, home, lang, path) {
 }
 
 const EN_HEAD = {
-  home: { title: "Chenille & Crochet Flower Bouquets in Egypt | Floréa", desc: "Floréa makes chenille and crochet flower bouquets and handmade gifts in Egypt for graduations, engagements, birthdays and new babies. Choose your colours and we make it to order." },
+  home: { title: "Handmade Gifts, Chenille Flowers & Crochet in Egypt | Floréa", desc: "Handmade gifts made to order in Egypt: chenille flower bouquets and crochet for graduations, engagements, birthdays and new babies. Choose your colours." },
   product: { title: "Floréa | Handmade flowers & gifts", desc: "Floréa: handmade flowers and gifts, made to order in Egypt." }
 };
 
@@ -278,7 +284,7 @@ export function buildPages() {
     "index.html": fillHome(home, "ar"),
     "product.html": fillTemplate(template, "ar"),
     "track.html": fillMenu(src("track.html"), "./"),
-    "en/index.html": fillHome(enHome, "en").replace(/(<a href=")(products|collections|occasions)\//g, "$1en/$2/"),
+    "en/index.html": fillHome(enHome, "en").replace(/(<a href=")(products|collections|occasions|guides)\//g, "$1en/$2/"),
     "en/product.html": fillTemplate(toEnglish(template, "product.html", EN_HEAD.product), "en")
   };
   for (const path of PATHS.slice(1)) {

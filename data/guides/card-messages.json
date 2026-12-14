@@ -1,0 +1,325 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["box-mini", "bouquet-mini", "box-open"],
+ "pages": ["occasions/birthday/", "occasions/engagement/", "occasions/graduation/", "occasions/newborn/", "occasions/anniversary/", "occasions/valentine/", "occasions/mothers-day/", "occasions/friendship/", "occasions/thank-you/", "occasions/ramadan-eid/", "collections/custom/", "collections/gift-boxes/"],
+ "next": ["flower-language", "gifts-for", "gifts-by-budget"],
+ "ar": {
+  "name": "كلام يتكتب على الكارت",
+  "title": "كلام يتكتب على كارت الهدية لكل مناسبة | فلوريا",
+  "description": "كلام قصير ودافي يتكتب على كارت الهدية: عيد ميلاد، تخرج، خطوبة، عيد جواز، مولود، لماما، لصاحبتك، شكر واعتذار. اكتب الاسم وانسخ.",
+  "h1": "كلام يتكتب على كارت الهدية",
+  "answer": "أحلى كلام على الكارت هو سطر أو اتنين فيهم الاسم وحاجة محدش غيركم يعرفها. هنا رسايل قصيرة كتبناها لتسع مناسبات: اختار اللي شبهك، حط الاسم، وغيّر فيها براحتك.",
+  "faq": [
+   { "q": "أكتب إيه على كارت هدية لو مش بعرف أعبّر؟", "a": "اكتب الاسم، وبعده حاجة واحدة حصلت بينكم، وبعده أمنية قصيرة. مثلًا: «يا منى، لسه فاكر يوم المطر. كل سنة وإنتي طيبة». الكلام العادي اللي منك أحسن من جملة كبيرة منقولة." },
+   { "q": "الكارت بياخد كلام قد إيه؟", "a": "على الموقع خانة كلام الكارت بتاخد لحد ١٦٠ حرف، يعني سطرين تلاتة. كل الرسايل اللي هنا بتكفّي فيها ومعاها الاسم." },
+   { "q": "أكتب اسمي على الكارت؟", "a": "أيوه، إلا لو عايزها مفاجأة. ولو الهدية من مجموعة، اكتبوا «من الشلة» أو «من فصل كذا» بدل عشر أسامي." },
+   { "q": "إزاي أبعتلكم كلام الكارت؟", "a": "انسخ الرسالة والصقها في خانة «كلام الكارت» في صفحة المنتج، أو ابعتها على واتساب وإحنا بنأكد التفاصيل معاك." }
+  ]
+ },
+ "en": {
+  "name": "What to write on the card",
+  "title": "What to write on a gift card, for every occasion | Floréa",
+  "description": "Short, warm messages for a gift card: birthday, graduation, engagement, anniversary, new baby, mum, a friend, thanks and sorry. Add the name and copy.",
+  "h1": "What to write on a gift card",
+  "answer": "The best card is a line or two with their name and something only the two of you know. Here are short messages we wrote for nine occasions: choose the one that sounds like you, put the name in, and change whatever you like.",
+  "faq": [
+   { "q": "What do I write if I am not good with words?", "a": "Write the name, then one thing that happened between you, then a short wish. For example: “Mona, I still remember the rainy day. Happy birthday.” Plain words of your own beat a big sentence copied from somewhere." },
+   { "q": "How much fits on the card?", "a": "On the site, the card message takes up to 160 characters, about two or three lines. Every message here fits, with the name in it." },
+   { "q": "Should I sign the card?", "a": "Yes, unless you want it to be a surprise. If the gift comes from a group, write “from all of us” or the name of the class instead of ten names." },
+   { "q": "How do I send you the card message?", "a": "Copy the message and paste it in “Card message” on the product page, or send it on WhatsApp, where we confirm the details with you." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "birthday",
+   "ar": {
+    "tab": "عيد ميلاد", "h2": "كلام كارت عيد ميلاد",
+    "messages": [
+     { "text": "كل سنة وإنتي طيبة يا {name}. السنة دي هتبقى أحلى عشان إنتي فيها.", "to": "ليها" },
+     { "text": "كل سنة وإنت طيب يا {name}. عقبال ما نحتفل بكل حاجة نفسك فيها.", "to": "ليه" },
+     { "text": "كبرتي سنة، وضحكتك زي ما هي. ماتغيريهاش يا {name}.", "to": "ليها" },
+     { "text": "سنة جديدة تبدأ بورد، وتكمل بكل حاجة مستنيها." },
+     { "text": "النهارده يومك يا {name}. أول حتة في التورتة ليك، وإحنا على الباقي." },
+     { "text": "مالقيتش هدية على قدّك، فبعت ورد ومعاه حضن كبير." },
+     { "text": "الورد ده هيفضل لحد عيد ميلادك الجاي، وأنا كمان." }
+    ]
+   },
+   "en": {
+    "tab": "Birthday", "h2": "Birthday card messages",
+    "messages": [
+     { "text": "Happy birthday, {name}. This year will be better because you are in it.", "to": "for her" },
+     { "text": "Happy birthday, {name}. May we celebrate everything you are hoping for.", "to": "for him" },
+     { "text": "A year older, and your laugh is the same. Don't change it, {name}.", "to": "for her" },
+     { "text": "A new year that starts with flowers and goes on with everything you are waiting for." },
+     { "text": "Today is yours, {name}. The first slice of cake is for you, and we will handle the rest." },
+     { "text": "I couldn't find a gift as good as you, so I sent flowers and a big hug." },
+     { "text": "These flowers will still be here on your next birthday, and so will I." }
+    ]
+   },
+   "links": ["occasions/birthday/"]
+  },
+  {
+   "id": "graduation",
+   "ar": {
+    "tab": "تخرج", "h2": "كلام كارت تخرج",
+    "messages": [
+     { "text": "مبروك يا {name}! كل ليلة سهر بان تعبها النهارده." },
+     { "text": "من أول محاضرة لحد الكاب ده، وإحنا فخورين بيك." },
+     { "text": "الشهادة على الحيطة، والورد على المكتب، والفرحة في قلبنا كلنا." },
+     { "text": "كنا متأكدين إن اليوم ده جاي يا {name}. تستاهل كل خير." },
+     { "text": "مبروك يا دكتورة {name}! احجزيلنا أول كشف.", "to": "ليها" },
+     { "text": "خلصت المذاكرة وبدأت الحكاية. مبروك التخرج." },
+     { "text": "تعبك ماراحش على الفاضي. مبروك، واللي جاي أحلى." }
+    ]
+   },
+   "en": {
+    "tab": "Graduation", "h2": "Graduation card messages",
+    "messages": [
+     { "text": "Congratulations, {name}! Every late night shows today." },
+     { "text": "From the first lecture to this cap, we have been proud of you." },
+     { "text": "The certificate on the wall, the flowers on the desk, and the joy in all our hearts." },
+     { "text": "We always knew this day was coming, {name}. You deserve all of it." },
+     { "text": "Congratulations, Doctor {name}! Save us your first appointment.", "to": "for her" },
+     { "text": "The studying is over and the story begins. Happy graduation." },
+     { "text": "Your hard work paid off. Congratulations, and the best is still ahead." }
+    ]
+   },
+   "links": ["occasions/graduation/"]
+  },
+  {
+   "id": "engagement",
+   "ar": {
+    "tab": "خطوبة", "h2": "كلام كارت خطوبة",
+    "messages": [
+     { "text": "مبروك يا {name}. ربنا يتمم بخير ويفرّحكم ببعض." },
+     { "text": "لايقين على بعض من زمان، وأخيرًا بقى رسمي. مبروك الخطوبة!" },
+     { "text": "أول وردة في بيتكم الجديد. عقبال ما نشرب الشاي عندكم." },
+     { "text": "يا رب أيامكم سوا تبقى حلوة زي فرحتنا بيكم النهارده." },
+     { "text": "مبروك يا عروسة. النهارده دبلة، وبكرة بيت مليان ضحك.", "to": "ليها" },
+     { "text": "يا {name}، من يوم ما قلتي آه وأنا بضحك لوحدي في الشارع.", "to": "من الخطيب" },
+     { "text": "الفرحة النهارده مقسومة علينا كلنا، والنصيب الأكبر ليكم." }
+    ]
+   },
+   "en": {
+    "tab": "Engagement", "h2": "Engagement card messages",
+    "messages": [
+     { "text": "Congratulations, {name}. May it all go well, and may you make each other happy." },
+     { "text": "You two have suited each other for ages, and now it is official. Happy engagement!" },
+     { "text": "The first flower for your new home. We are waiting for tea at your place." },
+     { "text": "May your days together be as sweet as our joy for you today." },
+     { "text": "Congratulations to the bride. Today a ring, tomorrow a home full of laughter.", "to": "for her" },
+     { "text": "{name}, since the day you said yes, I keep smiling to myself in the street.", "to": "from the groom" },
+     { "text": "We all get a share of today's joy, and the biggest one is yours." }
+    ]
+   },
+   "links": ["occasions/engagement/"]
+  },
+  {
+   "id": "anniversary",
+   "ar": {
+    "tab": "عيد جواز", "h2": "كلام كارت عيد جواز",
+    "messages": [
+     { "text": "سنة كمان سوا، ولسه بفرح لما أسمع مفتاحك في الباب." },
+     { "text": "كل سنة وإحنا مع بعض يا {name}. لو رجع بينا الزمن هختارك تاني." },
+     { "text": "اتغيرت حاجات كتير من يوم فرحنا، إلا إني بطمّن وإنت جنبي.", "to": "ليه" },
+     { "text": "البيت بيبقى بيت لما تدخليه. كل سنة وإنتي حبيبتي يا {name}.", "to": "ليها" },
+     { "text": "ورد مابيدبلش، لعِشرة مابتقدمش. كل سنة وإحنا سوا." },
+     { "text": "شكرًا على كل مرة شلت عني من غير ما أطلب. كل سنة وإنت سندي.", "to": "ليه" },
+     { "text": "لماما وبابا: كل سنة وإنتم سند لبعض ولينا.", "to": "من الولاد" }
+    ]
+   },
+   "en": {
+    "tab": "Anniversary", "h2": "Wedding anniversary card messages",
+    "messages": [
+     { "text": "Another year together, and I am still happy when I hear your key in the door." },
+     { "text": "Happy anniversary, {name}. If we went back in time, I would choose you again." },
+     { "text": "So much has changed since our wedding, except how safe I feel next to you.", "to": "for him" },
+     { "text": "The house is a home when you walk in. Happy anniversary, {name}, my love.", "to": "for her" },
+     { "text": "Flowers that never wilt, for a love that never gets old. Here's to us." },
+     { "text": "Thank you for every time you carried my load without being asked. Happy anniversary.", "to": "for him" },
+     { "text": "To mum and dad: another year of holding each other up, and all of us too.", "to": "from the children" }
+    ]
+   },
+   "links": ["occasions/anniversary/", "occasions/valentine/"]
+  },
+  {
+   "id": "newborn",
+   "ar": {
+    "tab": "مولود جديد", "h2": "كلام كارت مولود جديد",
+    "messages": [
+     { "text": "نوّرت الدنيا يا {name}. البيت كله كان مستنيك." },
+     { "text": "أصغر واحد في البيت، وبقى هو صاحب القرار. مبروك!" },
+     { "text": "يا {name}، نام براحتك، وسيبهم هم يسهروا." },
+     { "text": "مبروك يا أحلى ماما. الورد ده ليكي إنتي، الهدايا التانية للبيبي.", "to": "للأم" },
+     { "text": "يا رب أيامه كلها ضحك، ولياليكم فيها نوم. ألف مبروك." },
+     { "text": "ربنا يحفظه ويكبر وسط ناس بتحبه زينا. مبروك عليكم." },
+     { "text": "للبيبي اللي لسه مايعرفناش: إحنا أول ناس هتدلّعك." }
+    ]
+   },
+   "en": {
+    "tab": "New baby", "h2": "New baby card messages",
+    "messages": [
+     { "text": "You lit up the world, {name}. The whole house was waiting for you." },
+     { "text": "The smallest one in the house, and already the one in charge. Congratulations!" },
+     { "text": "{name}, sleep as much as you like and let them stay up." },
+     { "text": "Congratulations to a lovely mum. These flowers are for you, the other gifts are the baby's.", "to": "for the mother" },
+     { "text": "May the days be full of laughter and the nights have some sleep in them. Congratulations." },
+     { "text": "May this little one grow up among people who love them as we do. Congratulations." },
+     { "text": "To the baby who hasn't met us yet: we will be the first to spoil you." }
+    ]
+   },
+   "links": ["occasions/newborn/"]
+  },
+  {
+   "id": "mother",
+   "ar": {
+    "tab": "لماما", "h2": "كلام كارت لماما",
+    "messages": [
+     { "text": "كل سنة وإنتي طيبة يا ماما. أي حاجة حلوة فيّا أصلها منك." },
+     { "text": "ورد مش محتاج سقي، عشان إنتي طول عمرك بتراعي. دورنا بقى." },
+     { "text": "شكرًا على كل «أكلت؟» وكل «وصلت؟». كنت عارف إن معناها بحبك." },
+     { "text": "لو كل دعوة منك بوردة، كان زماني عايش في جنينة." },
+     { "text": "يا ماما، مهما كبرت، حضنك لسه أحسن مكان." },
+     { "text": "ماما {name}، البيت بيبقى بيت لما صوتك فيه.", "to": "لماما أو حماتك" },
+     { "text": "إنتي اللي علّمتيني أختار بقلبي، فاخترتلك دي." }
+    ]
+   },
+   "en": {
+    "tab": "Mum", "h2": "Card messages for mum",
+    "messages": [
+     { "text": "With love, mum. Anything good in me came from you." },
+     { "text": "Flowers that need no watering, because you have looked after everyone for so long. Our turn now." },
+     { "text": "Thank you for every “did you eat?” and every “did you get there?”. I knew it meant I love you." },
+     { "text": "If each of your prayers were a flower, I would be living in a garden." },
+     { "text": "Mum, however old I get, your hug is still the best place." },
+     { "text": "Mum {name}, the house is a home when your voice is in it.", "to": "for mum or your mother-in-law" },
+     { "text": "You taught me to choose with my heart, so I chose this for you." }
+    ]
+   },
+   "links": ["occasions/mothers-day/"]
+  },
+  {
+   "id": "friend",
+   "ar": {
+    "tab": "لصاحبتك", "h2": "كلام كارت لصاحبتك أو صاحبك",
+    "messages": [
+     { "text": "لأحلى صدفة في حياتي: كل سنة وإحنا صحاب يا {name}." },
+     { "text": "مفيش مناسبة. بس عدّيت على الورد وافتكرتك." },
+     { "text": "إنتي الوحيدة اللي بتضحك على نكتي، ولازم أحافظ عليكي.", "to": "ليها" },
+     { "text": "شكرًا على مكالمات نص الليل يا {name}، وعلى كل مرة قلت «احكي»." },
+     { "text": "صحوبيتنا زي الورد ده: مابتدبلش ومش محتاجة سقي كل يوم." },
+     { "text": "يوم ما الدنيا كانت تقيلة، شلت معايا. مش هنسى." },
+     { "text": "نص صوري إنتي فيها، والنص التاني إنتي اللي مصوّراه.", "to": "ليها" }
+    ]
+   },
+   "en": {
+    "tab": "Friend", "h2": "Card messages for a friend",
+    "messages": [
+     { "text": "To the best coincidence of my life: here's to our friendship, {name}." },
+     { "text": "No occasion. I walked past the flowers and thought of you." },
+     { "text": "You are the only one who laughs at my jokes, so I have to keep you.", "to": "for her" },
+     { "text": "Thank you for the midnight calls, {name}, and for every time you said “tell me”." },
+     { "text": "Our friendship is like these flowers: it doesn't wilt, and it doesn't need daily watering." },
+     { "text": "When life got heavy, you carried it with me. I won't forget." },
+     { "text": "You are in half of my photos, and you took the other half.", "to": "for her" }
+    ]
+   },
+   "links": ["occasions/friendship/"]
+  },
+  {
+   "id": "thanks",
+   "ar": {
+    "tab": "شكر", "h2": "كلام كارت شكر",
+    "messages": [
+     { "text": "كلمة شكرًا طلعت صغيرة على اللي عملته، فبعت معاها ورد." },
+     { "text": "وقفتك جنبي فرقت أكتر ما تتخيل. شكرًا يا {name}." },
+     { "text": "لمدرّسة عمرها ما زهقت من أسئلتنا: شكرًا من القلب.", "to": "للمدرّسة" },
+     { "text": "اللي اتعلمته منك هيفضل معايا. شكرًا على صبرك وتعبك." },
+     { "text": "عملت المعروف ونسيته، وإحنا لسه فاكرين. شكرًا يا {name}." },
+     { "text": "الشغل خلص على خير عشان إنتم فيه. شكرًا ليكم كلكم.", "to": "للفريق" },
+     { "text": "شكرًا على العزومة، وعلى الضحك اللي بعدها. بيتكم دافي زيكم." }
+    ]
+   },
+   "en": {
+    "tab": "Thank you", "h2": "Thank-you card messages",
+    "messages": [
+     { "text": "“Thank you” looked too small for what you did, so I sent flowers with it." },
+     { "text": "You stood by me, and it mattered more than you think. Thank you, {name}." },
+     { "text": "To a teacher who never got tired of our questions: thank you from the heart.", "to": "for a teacher" },
+     { "text": "What I learned from you will stay with me. Thank you for your patience and your work." },
+     { "text": "You did a kindness and forgot about it. We still remember. Thank you, {name}." },
+     { "text": "The work ended well because you were all in it. Thank you, every one of you.", "to": "for the team" },
+     { "text": "Thank you for having us, and for the laughter after dinner. Your home is as warm as you are." }
+    ]
+   },
+   "links": ["occasions/thank-you/"]
+  },
+  {
+   "id": "sorry",
+   "ar": {
+    "tab": "اعتذار", "h2": "كلام كارت اعتذار",
+    "text": ["الاعتذار الحلو قصير ومافيهوش «بس». قول غلطت في إيه، وسيب للشخص وقته."],
+    "messages": [
+     { "text": "أنا آسف يا {name}. غلطت، ومش هقول «بس»." },
+     { "text": "حقك عليّا. الكلام طلع مني غلط، وإنتي آخر حد أحب أزعله.", "to": "ليها" },
+     { "text": "مش بطلب تنسى، بطلب فرصة أصلّح اللي عملته." },
+     { "text": "زعلك تقيل عليّا يا {name}. نتكلم ولو خمس دقايق؟" },
+     { "text": "اتأخرت في الاعتذار، ودي غلطة تانية. سامحني على الاتنين." },
+     { "text": "الورد مش هيصلّح اللي حصل. هو بس بيخبّط على الباب قبلي." },
+     { "text": "وحشني ضحكنا سوا. نبدأ من جديد؟" }
+    ]
+   },
+   "en": {
+    "tab": "Sorry", "h2": "Apology card messages",
+    "text": ["A good apology is short and has no “but” in it. Say what you did wrong, and give the person time."],
+    "messages": [
+     { "text": "I'm sorry, {name}. I was wrong, and I won't add a “but”." },
+     { "text": "It is on me. The words came out wrong, and you are the last person I want to hurt.", "to": "for her" },
+     { "text": "I'm not asking you to forget, only for a chance to put right what I did." },
+     { "text": "It weighs on me that you are upset, {name}. Can we talk, even for five minutes?" },
+     { "text": "I'm late with this apology, and that is a second mistake. Forgive me for both." },
+     { "text": "Flowers won't fix what happened. They are only knocking on the door before me." },
+     { "text": "I miss laughing with you. Can we start again?" }
+    ]
+   },
+   "links": ["guides/flower-language/"]
+  },
+  {
+   "id": "tips",
+   "ar": {
+    "h2": "إزاي تكتب كارت من عندك؟",
+    "list": [
+     "**ابدأ بالاسم،** أو باسم الدلع اللي محدش غيرك بيقوله.",
+     "**حط تفصيلة حقيقية:** مكان، يوم، أو جملة بتضحّككم.",
+     "**خليه قصير.** سطرين بيتقروا كل شوية أحسن من صفحة بتتقري مرة.",
+     "**اقراه بصوتك.** لو مش هتقوله كده في وشه، غيّره.",
+     "**راجع الاسم والتاريخ** قبل ما تبعتهم، لأننا بنكتبهم زي ما هم."
+    ]
+   },
+   "en": {
+    "h2": "How do you write a card of your own?",
+    "list": [
+     "**Start with the name,** or with the nickname only you use.",
+     "**Add one real detail:** a place, a day, or a line that makes you both laugh.",
+     "**Keep it short.** Two lines read many times beat a page read once.",
+     "**Read it aloud.** If you would not say it to their face like that, change it.",
+     "**Check the name and the date** before you send them, because we write them as they are."
+    ]
+   }
+  },
+  {
+   "id": "with-card",
+   "ar": {
+    "h2": "هدايا بييجي معاها كارت",
+    "text": ["في القطع دي الكارت جزء من الهدية. وفي أي قطعة تانية تقدر تكتب كلامك في خانة «كلام الكارت»."]
+   },
+   "en": {
+    "h2": "Gifts that come with a card",
+    "text": ["In these pieces the card is part of the gift. With any other piece, write your words in “Card message”."]
+   },
+   "pick": { "ids": ["box-mini", "box-open", "bouquet-mini", "custom-keepsake", "custom-gift", "bouquet-month"], "max": 4 },
+   "links": ["collections/gift-boxes/", "collections/custom/"]
+  }
+ ]
+}

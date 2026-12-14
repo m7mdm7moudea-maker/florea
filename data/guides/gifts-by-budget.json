@@ -1,0 +1,104 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["rose-bud", "key-letter", "bouquet-mini"],
+ "pages": ["collections/accessories/", "collections/handmade-gifts/", "collections/gift-boxes/", "collections/medals/", "collections/books/", "occasions/thank-you/", "occasions/friendship/"],
+ "next": ["gifts-for", "handmade-gifts-egypt", "card-messages"],
+ "ar": {
+  "name": "هدايا على قد الميزانية",
+  "title": "هدايا هاند ميد بأقل من {brackets} جنيه | فلوريا",
+  "description": "هدايا هاند ميد على قد ميزانيتك: بأقل من {brackets} جنيه. القايمة من أسعار المتجر دلوقتي، ومعاها السعر بيبدأ من كام في كل قسم.",
+  "h1": "هدايا هاند ميد بأقل من {brackets} جنيه",
+  "answer": "أقل قطعة هاند ميد تتهدى لوحدها عندنا دلوقتي بـ{from}. بالمبلغ الصغير هتلاقي بروش أو توكة أو ميدالية بحرف، وكل ما الميزانية تزيد تدخل الوردة الملفوفة وبعدها الفازة والدبدوب وغلاف الكتاب. القايمة دي بتتحدّث مع أسعار المتجر.",
+  "faq": [
+   { "q": "الأسعار دي شاملة الشحن؟", "a": "لأ، دي أسعار القطع نفسها. {shipping}" },
+   { "q": "إيه أقل سعر لهدية هاند ميد عندكم؟", "a": "دلوقتي أقل قطعة بتتطلب لوحدها بـ{from}. فيه توزيعات سعر القطعة فيها أقل، بس ليها أقل عدد مكتوب في صفحتها." },
+   { "q": "لازم أدفع المبلغ كله مقدم؟", "a": "لأ. الطلب بيتأكد بعربون {deposit}، والباقي عند الاستلام." },
+   { "q": "أقدر أطلب هدية على ميزانيتي؟", "a": "أيوه. ابعتلنا على واتساب مين الشخص والمناسبة والمبلغ اللي في بالك، وإحنا نقترح عليك." }
+  ]
+ },
+ "en": {
+  "name": "Gifts by budget",
+  "title": "Handmade gifts under {brackets} pounds | Floréa",
+  "description": "Handmade gifts to fit your budget: under {brackets} Egyptian pounds. The list comes from the shop's prices now, with where each category starts.",
+  "h1": "Handmade gifts under {brackets} Egyptian pounds",
+  "answer": "The lowest price for one handmade gift here is {from} at the moment. A small budget gets you a brooch, a hair clip or a letter keyring. With a little more come a wrapped flower, then a vase, a plushie or a book cover. This list follows the shop's prices.",
+  "faq": [
+   { "q": "Do these prices include shipping?", "a": "No, they are the prices of the pieces themselves. {shipping}" },
+   { "q": "What is your lowest price for a handmade gift?", "a": "At the moment, one piece ordered on its own starts at {from}. Some party favours cost less per piece, but they have a minimum quantity written on their page." },
+   { "q": "Do I have to pay everything in advance?", "a": "No. A {deposit} deposit confirms the order, and the rest is paid on delivery." },
+   { "q": "Can I ask for a gift within my budget?", "a": "Yes. Tell us on WhatsApp who it is for, the occasion and the amount you have in mind, and we will suggest something." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "under",
+   "brackets": [
+    { "max": 150, "ar": "هدية صغيرة لحد بتشوفه كل يوم، أو حاجة تزوّدها على هدية تانية. اختار قطعة واحدة ليها استعمال، واكتب معاها كارت.", "en": "A small gift for someone you see every day, or something to add to another gift. Choose one useful piece and write a card with it." },
+    { "max": 300, "ar": "هنا بتبدأ الهدية اللي تتقدم لوحدها: وردة بلفة كاملة، ميدالية كروشيه، أو طقم فواصل للي بيحب القراية.", "en": "This is where a gift starts to stand on its own: one flower in a full wrap, a crochet keyring, or a set of bookmarks for a reader." },
+    { "max": 500, "ar": "ميزانية مريحة لعيد ميلاد أو شكر كبير: دبدوب كروشيه، ورد في أصيص، سكارف رفيع، أو برواز بصورتكم.", "en": "A comfortable budget for a birthday or a big thank-you: a crochet plushie, flowers in a pot, a skinny scarf, or a frame with your photo." }
+   ],
+   "ar": { "h2": "هدايا هاند ميد بأقل من {max} جنيه" },
+   "en": { "h2": "Handmade gifts under {max} pounds" }
+  },
+  {
+   "id": "by-count",
+   "ar": {
+    "h2": "توزيعات سعرها بالقطعة",
+    "text": ["دي مش محسوبة فوق، لأن السعر المكتوب للقطعة الواحدة وليها أقل عدد في الطلب. اضرب السعر في العدد قبل ما تقرر."]
+   },
+   "en": {
+    "h2": "Favours priced per piece",
+    "text": ["These are not counted above, because the price is for one piece and each has a minimum quantity. Multiply before you decide."]
+   },
+   "pick": { "says": ["أقل عدد"], "max": 4 },
+   "links": ["occasions/newborn/", "collections/medals/"]
+  },
+  {
+   "id": "starts",
+   "ar": {
+    "h2": "السعر بيبدأ من كام في كل قسم؟",
+    "text": ["من أسعار المتجر دلوقتي، للقطعة اللي بتتطلب لوحدها."]
+   },
+   "en": {
+    "h2": "Where does each category start?",
+    "text": ["From the shop's prices now, for a piece ordered on its own."]
+   },
+   "cats": [
+    { "id": "accessories", "ar": "بروشات، توك، وميداليات مفاتيح", "en": "Brooches, hair pieces and keyrings" },
+    { "id": "bouquets", "ar": "من وردة واحدة لحد بوكيه كبير", "en": "From a single flower to a grand bouquet" },
+    { "id": "medals", "ar": "للتخرج والختمة والبطولات", "en": "For graduations, Quran completion and sports days" },
+    { "id": "books", "ar": "فواصل وأغلفة كتب كروشيه", "en": "Crochet bookmarks and book covers" },
+    { "id": "crochet", "ar": "ورد وميداليات كروشيه", "en": "Crochet flowers and charms" },
+    { "id": "bags", "ar": "جرابات، وبعدها الشنط", "en": "Pouches first, then bags" },
+    { "id": "plush", "ar": "دباديب وكوسترات", "en": "Plushies and coasters" },
+    { "id": "pots", "ar": "ورد وصبار من غير سقي", "en": "Flowers and cacti with no watering" },
+    { "id": "gift-boxes", "ar": "هدية جاهزة في علبتها", "en": "A gift ready in its box" },
+    { "id": "frames", "ar": "بصورة أو اسم وتاريخ", "en": "With a photo, or a name and date" }
+   ]
+  },
+  {
+   "id": "tips",
+   "ar": {
+    "h2": "إزاي الهدية الصغيرة تبان كبيرة؟",
+    "list": [
+     "قطعة واحدة معمولة كويس أحسن من تلاتة أي كلام.",
+     "خلي فيها حاجة تخصه: حرف اسمه أو لونه المفضل. ده بيفرق في الإحساس أكتر ما بيفرق في السعر.",
+     "اكتب الكارت بإيدك أو ابعتلنا كلامه. [هنا كلام جاهز لكل مناسبة](guides/card-messages/).",
+     "احسب الشحن من الأول. لو هتجيب أكتر من هدية، اطلبهم مع بعض واسأل عن شحنهم سوا.",
+     "اطلب بدري، عشان ماتضطرش تاخد اللي موجود وخلاص."
+    ]
+   },
+   "en": {
+    "h2": "How does a small gift feel big?",
+    "list": [
+     "One piece made well is better than three that are not.",
+     "Put something of theirs in it: the letter of a name or a favourite colour. It changes the feeling more than the price.",
+     "Write the card yourself, or send us the words. [Here are messages for each occasion](guides/card-messages/).",
+     "Count the shipping from the start. If you need more than one gift, order them together and ask about shipping them as one.",
+     "Order early, so you do not end up taking whatever is left."
+    ]
+   }
+  }
+ ]
+}

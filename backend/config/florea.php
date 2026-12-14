@@ -63,6 +63,8 @@ return [
         'medals' => ['graduation' => 'تخرج', 'quran' => 'حفظ القرآن', 'sports' => 'بطولات رياضية', 'named' => 'بالاسم والتاريخ'],
     ],
     'collections' => is_array($collections) ? $collections : [],
+    // texts of the guides (App\Services\StoreGuides), one file per guide
+    'guides_dir' => base_path('../data/guides'),
     'photo_alts' => is_array($alts) ? $alts : [],
     'theme' => [
         'options' => $options,

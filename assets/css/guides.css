@@ -1,0 +1,84 @@
+/* The guides ([en/]guides/): loaded on their pages only, after style.css (its .col, .grid, .card and .faq-list do the rest) */
+.gd-answer{font-size:18px}
+.gd-jump{margin-top:22px}
+.gd-sec,.gd-panel,.gd-flowers>li{scroll-margin-top:96px}
+.gd-text,.gd-list{max-width:42em;line-height:1.9}
+.gd-text{margin-block:0 14px}
+.gd-text a,.gd-list a,.gd-table a,.gd-pieces a{color:var(--mulberry);text-underline-offset:4px}
+.gd-sec>.col-facts{margin-block:-6px 16px}
+.gd-list{margin:0;padding-inline-start:1.2em;display:grid;gap:10px}
+.gd-list li::marker{color:var(--mauve)}
+.gd-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-block:18px 0;font-size:15px}
+.gd-links span{color:var(--muted)}
+.gd-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--mulberry);font-weight:600;text-underline-offset:5px}
+.gd .faq-list{max-width:46em}
+
+/* tables: rows turn into small cards on a phone, so nothing scrolls sideways */
+.gd-table{max-width:1000px}
+.gd-table table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.75}
+.gd-table :is(th,td){padding:13px 14px;text-align:start;vertical-align:top}
+.gd-table thead :is(th,td){background:var(--blush);font-weight:700}
+.gd-table thead tr>:first-child{border-start-start-radius:var(--r-sm)}
+.gd-table thead tr>:last-child{border-start-end-radius:var(--r-sm)}
+.gd-table tbody tr{border-bottom:1px solid var(--line)}
+.gd-table tbody th{font-weight:700}
+.gd-cats td[data-h]{white-space:nowrap}
+.gd-days{max-width:520px}
+.gd-days tbody th{font-weight:500}
+.gd-days td{white-space:nowrap}
+@media (max-width:699px){
+  .gd-table:not(.gd-days) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gd-table:not(.gd-days) :is(table,tbody){display:grid;gap:12px}
+  .gd-table:not(.gd-days) tbody tr{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--white)}
+  .gd-table:not(.gd-days) tbody :is(th,td){padding:0}
+  .gd-table:not(.gd-days) tbody th{font-size:17px}
+  .gd-table:not(.gd-days) td[data-h]{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:10px}
+  .gd-table:not(.gd-days) td[data-h]::before{content:attr(data-h);color:var(--muted);font-size:14.5px}
+  .gd-cats td[data-h]{white-space:normal}
+}
+
+/* «عايز تقول إيه؟» */
+.gd-say .col-jump{margin-block:4px 22px}
+.gd-say .col-jump a{min-height:48px;padding-inline:20px;font-size:16px;font-weight:600}
+.gd-say .col-jump a[aria-current]{background:var(--plum);border-color:var(--plum);color:var(--ivory)}
+.gd-panel+.gd-panel{margin-top:34px}
+.gd-panel>h3{font-size:clamp(21px,2.4vw,27px);margin-bottom:8px}
+.gd-panel>.gd-links:not(:last-child){margin-block:-6px 16px}
+
+/* colours and flowers */
+.gd-flowers{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.gd-flowers>li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--white)}
+.gd-flowers>li:target{border-color:var(--plum)}
+.gd-pic img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-sm);background:var(--blush)}
+.gd-flowers h3{display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.4}
+.gd-flowers p{margin:4px 0 0;font-size:15px;line-height:1.75}
+.gd-flowers .gd-mean{font-weight:700;color:var(--mauve)}
+.gd-flowers .gd-pieces{color:var(--muted);line-height:2.1}
+.gd-dots{display:inline-flex;gap:5px}
+.gd-dots i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--ctl)}
+
+/* card messages */
+.gd-who{display:grid;gap:8px;max-width:340px;margin-top:26px;font-weight:600;font-size:15px}
+.gd-who[hidden]{display:none}
+.gd-who input{width:100%;min-width:0;min-height:48px;padding:10px 14px;border:1px solid var(--ctl);border-radius:12px;background:var(--white);font-size:16px}
+.gd-msgs{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.gd-msg{display:flex;flex-wrap:wrap;align-items:center;align-content:space-between;gap:10px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--white)}
+.gd-msg p{flex:1 0 100%;margin:0 0 auto;font-size:17px;line-height:1.85}
+.gd-msg small{color:var(--muted);font-size:14px}
+.gd-name{color:var(--mauve);font-weight:700}
+.gd-copy{margin-inline-start:auto;min-height:44px;padding:0 18px;border:1px solid var(--ctl);border-radius:99px;background:var(--paper);font-size:14.5px;font-weight:600;cursor:pointer;transition:border-color .25s}
+.gd-copy:hover{border-color:var(--plum)}
+.gd-copy[hidden]{display:none}
+
+/* /guides/ */
+.gd-index{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.gd-index a{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start;height:100%;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--white);text-decoration:none;transition:border-color .25s}
+.gd-index a:hover{border-color:var(--mauve)}
+.gd-index img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-sm);background:var(--blush)}
+.gd-index h2{margin:2px 0 6px;font-size:20px;line-height:1.4}
+.gd-index p{margin:0;color:var(--muted);font-size:15px;line-height:1.75}
+@media (min-width:700px){
+  .gd-flowers>li{grid-template-columns:128px minmax(0,1fr);gap:18px}
+  .gd-index a{grid-template-columns:136px minmax(0,1fr);gap:20px}
+  .gd-index h2{font-size:22px}
+}

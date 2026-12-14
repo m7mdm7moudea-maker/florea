@@ -1,0 +1,119 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["bouquet-rose", "bouquet-tulip", "crochet-tulips"],
+ "pages": ["collections/bouquets/", "collections/crochet/", "collections/pots/"],
+ "next": ["flower-language", "crochet-works", "card-messages"],
+ "ar": {
+  "name": "شنيل ولا كروشيه ولا ورد طبيعي؟",
+  "title": "ورد شنيل ولا كروشيه ولا طبيعي؟ مقارنة صريحة | فلوريا",
+  "description": "مقارنة صريحة بين ورد الشنيل والكروشيه والورد الطبيعي: بيعيش قد إيه، الريحة، العناية، السعر، والميعاد. ومتى الورد الطبيعي يبقى هو الأحسن.",
+  "h1": "ورد شنيل ولا كروشيه ولا طبيعي؟",
+  "answer": "لو الهدية محتاجة ريحة، أو لازم توصل النهارده، الورد الطبيعي أحسن. لو عايزها تفضل ذكرى وبلون معين، اختار شنيل للشكل المليان القريب من البوكيه، أو كروشيه لو بيحب شكل الخيط والغرز.",
+  "faq": [
+   { "q": "ورد الشنيل شكله طبيعي؟", "a": "من بعيد شكل البوكيه قريب، ومن قريب بيبان إنه وبر ناعم معمول بالإيد. ده جزء من جماله، مش تقليد للورد الطبيعي. لو عايز حاجة محدش يفرّقها عن الحقيقي، يبقى هات ورد حقيقي." },
+   { "q": "الورد الشنيل والكروشيه ليهم ريحة؟", "a": "لأ، مالهمش ريحة. لو الريحة مهمة، ماترشّش عليهم برفان لأنه ممكن يسيب بقع. حط كيس لافندر صغير جوه علبة الهدية جنبهم." },
+   { "q": "إزاي أنضف ورد الشنيل من التراب؟", "a": "بفرشة ناعمة ناشفة، وبالراحة في اتجاه الوبر. من غير مية ولا مناديل مبلولة، وخليه بعيد عن الشمس المباشرة عشان اللون." },
+   { "q": "ينفع أجمع ورد طبيعي مع شنيل؟", "a": "ينفع لو كل نوع لوحده: الطبيعي في مية، والشنيل ناشف جنبه. مية الفازة بتبوّظ الوبر، فماتحطهمش في فازة واحدة." }
+  ]
+ },
+ "en": {
+  "name": "Chenille, crochet or fresh flowers?",
+  "title": "Chenille, crochet or fresh flowers? An honest look | Floréa",
+  "description": "Chenille, crochet and fresh flowers compared honestly: how long they last, scent, care, price and timing. And when fresh flowers are the better choice.",
+  "h1": "Chenille, crochet or fresh flowers?",
+  "answer": "If the gift needs a scent or has to arrive today, fresh flowers are better. If you want it to stay as a keepsake in a certain colour, choose chenille for a full shape close to a bouquet, or crochet if they love the look of yarn and stitches.",
+  "faq": [
+   { "q": "Do chenille flowers look real?", "a": "From a distance the bouquet looks close, and from near you can see it is soft pile shaped by hand. That is part of its charm, and it is not trying to pass for a fresh flower. If nobody should be able to tell, buy real ones." },
+   { "q": "Do chenille and crochet flowers have a scent?", "a": "No, they have none. If scent matters, do not spray perfume on them, because it can leave stains. Put a small lavender sachet inside the gift box next to them." },
+   { "q": "How do I clean dust off chenille flowers?", "a": "With a soft dry brush, gently, in the direction of the pile. Use no water and no wet wipes, and keep them out of direct sun to protect the colour." },
+   { "q": "Can I mix fresh and chenille flowers?", "a": "Yes, if each stands on its own: the fresh ones in water and the chenille dry beside them. Vase water ruins the pile, so do not put them in one vase." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "compare",
+   "ar": {
+    "h2": "الفرق بين ورد الشنيل والكروشيه والطبيعي",
+    "table": {
+     "head": ["", "ورد شنيل", "ورد كروشيه", "ورد طبيعي"],
+     "rows": [
+      ["بيعيش قد إيه", "مابيدبلش، طول ما هو بعيد عن المية والشمس", "مابيدبلش، بنفس الشرط", "أيام في الفازة، حسب النوع والعناية"],
+      ["الريحة", "من غير ريحة", "من غير ريحة", "ريحة حقيقية في أنواع كتير"],
+      ["الشكل والملمس", "وبر ناعم وبتلات مليانة واقفة", "خيط وغرز باينة، قريب من التريكو", "بتلات طرية، ومفيش زيه"],
+      ["اللون", "اللي تختاره، حتى الأزرق", "اللي تختاره", "ألوان الموسم واللي في المحل"],
+      ["العناية", "تنفيض بفرشة ناشفة", "تنفيض بفرشة ناشفة", "مية نضيفة وقص الساق ومكان مش حر"],
+      ["الحساسية", "مافيهوش حبوب لقاح", "مافيهوش حبوب لقاح", "ممكن يضايق اللي عنده حساسية"],
+      ["تستلمه إمتى", "محتاج تجهيز {lead:bouquets}، وبعده التوصيل", "محتاج تجهيز {lead:crochet}، وبعده التوصيل", "ممكن نفس اليوم من محل قريب منك"],
+      ["السعر", "عندنا من {from:bouquets}", "عندنا من {from:crochet}", "بيتغير حسب النوع والموسم، فاسأل المحل"]
+     ]
+    }
+   },
+   "en": {
+    "h2": "How chenille, crochet and fresh flowers differ",
+    "table": {
+     "head": ["", "Chenille", "Crochet", "Fresh"],
+     "rows": [
+      ["How long it lasts", "Does not wilt, away from water and sun", "Does not wilt, on the same terms", "Days in a vase, depending on the flower and the care"],
+      ["Scent", "None", "None", "A real scent in many kinds"],
+      ["Look and feel", "Soft pile and full petals that stand up", "Yarn and visible stitches, close to knitwear", "Tender petals that nothing else matches"],
+      ["Colour", "Any you choose, even blue", "Any you choose", "What the season and the shop have"],
+      ["Care", "Dust with a dry brush", "Dust with a dry brush", "Clean water, trimmed stems and a cool place"],
+      ["Allergies", "No pollen", "No pollen", "Can bother people with allergies"],
+      ["When you get it", "Needs {lead:bouquets} of making, then delivery", "Needs {lead:crochet} of making, then delivery", "Often the same day, from a shop near you"],
+      ["Price", "Ours start at {from:bouquets}", "Ours start at {from:crochet}", "Changes with the flower and the season, so ask the shop"]
+     ]
+    }
+   }
+  },
+  {
+   "id": "fresh",
+   "ar": {
+    "h2": "إمتى الورد الطبيعي يبقى أحسن؟",
+    "text": ["إحنا بنعمل ورد شنيل وكروشيه، ومع ذلك فيه مواقف هنقولك فيها روح لمحل ورد:"],
+    "list": [
+     "محتاج البوكيه النهارده أو بكرة. الشغل اليدوي مش هيلحق.",
+     "اللي هتهديه بيحب ريحة الورد في البيت أكتر من شكله.",
+     "عايز ورد كتير يملا قاعة ليوم واحد.",
+     "هو من الناس اللي بتستمتع إنها تغيّر الورد كل أسبوع."
+    ]
+   },
+   "en": {
+    "h2": "When are fresh flowers the better choice?",
+    "text": ["We make chenille and crochet flowers, and still there are times when we would send you to a florist:"],
+    "list": [
+     "You need the bouquet today or tomorrow. Handwork will not make it.",
+     "They love the scent of flowers at home more than the look.",
+     "You want a room full of flowers for one day.",
+     "They enjoy changing the flowers every week."
+    ]
+   }
+  },
+  {
+   "id": "chenille",
+   "ar": {
+    "h2": "إمتى تختار ورد الشنيل؟",
+    "text": ["لما الهدية ذكرى: خطوبة، تخرج، أو بوكيه عروسة عايزة تحتفظ بيه. ولما اللون مهم، زي لون الكلية أو لون الفستان. وكمان لو هيتحط في مكتب محدش فاضي يسقي فيه."]
+   },
+   "en": {
+    "h2": "When to choose chenille flowers",
+    "text": ["When the gift is a memory: an engagement, a graduation, or a bridal bouquet she wants to keep. When the colour matters, such as a faculty colour or the colour of a dress. And for an office where nobody has time to water anything."]
+   },
+   "pick": { "ids": ["bouquet-rose", "bouquet-tulip", "bouquet-calla", "bouquet-peony", "bouquet-orchid"], "max": 4 },
+   "links": ["collections/bouquets/", "collections/pots/", "occasions/engagement/"]
+  },
+  {
+   "id": "crochet",
+   "ar": {
+    "h2": "وإمتى الكروشيه؟",
+    "text": ["لو بيحب التريكو والحاجات الدافية الشكل، أو عايز وردة صغيرة تتعلق على شنطة أو مفاتيح. الكروشيه كمان أهدى في الديكور: وردة واحدة في فازة على الرف كفاية."]
+   },
+   "en": {
+    "h2": "And when to choose crochet",
+    "text": ["If they love knitwear and warm-looking things, or if you want a small flower to hang on a bag or keys. Crochet is also quieter as decor: one flower in a vase on a shelf is enough."]
+   },
+   "pick": { "ids": ["crochet-tulips", "crochet-daisy", "crochet-sunflower", "crochet-bloom", "crochet-charms"], "max": 4 },
+   "links": ["collections/crochet/", "collections/handmade-crochet/"]
+  }
+ ]
+}

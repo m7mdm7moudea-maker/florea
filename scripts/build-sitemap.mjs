@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PATHS, listingPages, pageUrl } from "./build-pages.mjs";
+import { PATHS, guidePages, listingPages, pageUrl } from "./build-pages.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { products } = JSON.parse(readFileSync(join(root, "data/catalog.json"), "utf8"));
@@ -11,7 +11,7 @@ const { products } = JSON.parse(readFileSync(join(root, "data/catalog.json"), "u
 const links = path => [["ar", "ar"], ["en", "en"], ["x-default", "ar"]].map(([code, lang]) => `<xhtml:link rel="alternate" hreflang="${code}" href="${pageUrl(lang, path)}"/>`).join("");
 const entry = (path, image) => ["ar", "en"].map(lang => `  <url><loc>${pageUrl(lang, path)}</loc>${links(path)}${image ? `<image:image><image:loc>${image}</image:loc></image:image>` : ""}</url>`).join("\n");
 const absolute = src => /^https?:/.test(src) ? src : pageUrl("ar", src);
-const urls = [...PATHS.map(p => entry(p)), ...listingPages().map(c => entry(c.path, absolute(c.first.images[0]))),
+const urls = [...PATHS.map(p => entry(p)), entry("guides/"), ...guidePages().map(g => entry(g.path, absolute(g.first.images[0]))), ...listingPages().map(c => entry(c.path, absolute(c.first.images[0]))),
   ...products.map(p => entry(`products/${encodeURIComponent(p.id)}.html`, absolute(p.images[0])))];
 
 writeFileSync(join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

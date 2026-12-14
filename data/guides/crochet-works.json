@@ -1,0 +1,138 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["shawl-granny", "bag-daisy", "plush-bunny"],
+ "pages": ["collections/handmade-crochet/", "collections/shawls/", "collections/winter/", "collections/bags/", "collections/books/", "collections/plush/", "collections/crochet/"],
+ "next": ["chenille-crochet-or-fresh-flowers", "gifts-for", "gifts-by-budget"],
+ "ar": {
+  "name": "أنواع الكروشيه والعناية بيه",
+  "title": "أعمال كروشيه هاند ميد: الأنواع والاستخدام والعناية | فلوريا",
+  "description": "أنواع أعمال الكروشيه الهاند ميد وكل قطعة تنفع لمين، إزاي تغسل الكروشيه وتحفظه من غير ما يمطّ، وليه القطعة بتاخد أيام.",
+  "h1": "أعمال كروشيه هاند ميد: الأنواع والاستخدام والعناية",
+  "answer": "أعمال الكروشيه الهاند ميد تلات عائلات: حاجة تتلبس زي الشالات والسكارفات، حاجة تتشال زي الشنط وأغلفة الكتب، وحاجة تزيّن المكان زي الورد والدباديب والأباجورات. اللي بيتلبس بيتغسل على الإيد بمية فاترة ويتفرد في الضل، وأي قطعة بتتعمل مخصوص بتاخد أيام لأنها بتطلع غرزة غرزة.",
+  "faq": [
+   { "q": "الكروشيه بيتغسل في الغسالة؟", "a": "الأحسن لأ. الفرك والعصر بيشدّوا الغرز وبيغيّروا المقاس. اغسله على الإيد بمية فاترة وصابون خفيف، واعصره بين إيديك من غير ما تبرمه، وافرده على فوطة لحد ما ينشف." },
+   { "q": "إيه الفرق بين الكروشيه والتريكو؟", "a": "الكروشيه بيتعمل بإبرة واحدة ليها سنّارة، وكل غرزة بتتقفل قبل اللي بعدها. التريكو بإبرتين والغرز كلها مفتوحة على الإبرة. عشان كده الكروشيه بيطلع مجسم أكتر وينفع في الورد والدباديب، والتريكو بيطلع أنعم وأمطّ في البلوفرات." },
+   { "q": "القطعة الكروشيه بتاخد قد إيه؟", "a": "عندنا التجهيز {lead:handmade-crochet} بعد العربون حسب القطعة، والمدة مكتوبة في صفحة كل منتج. الميدالية أو الفاصل أسرع، والشال والشنطة محتاجين وقت أكتر." },
+   { "q": "أقدر أطلب كروشيه بلون معين؟", "a": "أيوه. كل قطعة بتتعمل لما تطلبها، فتقدر تختار لونها وبنأكده معاك على واتساب قبل ما نبدأ." }
+  ]
+ },
+ "en": {
+  "name": "Crochet: kinds and care",
+  "title": "Handmade crochet: kinds, uses and care | Floréa",
+  "description": "The kinds of handmade crochet and who each piece suits, how to wash and store crochet so it keeps its shape, and why a piece takes days.",
+  "h1": "Handmade crochet: kinds, uses and care",
+  "answer": "Handmade crochet comes in three families: pieces to wear such as shawls and scarves, pieces to carry such as bags and book covers, and pieces for the home such as flowers, plushies and lamps. What you wear is washed by hand in lukewarm water and dried flat in the shade, and a piece made for you takes days because it grows stitch by stitch.",
+  "faq": [
+   { "q": "Can crochet go in the washing machine?", "a": "Better not. Rubbing and spinning pull the stitches and change the size. Wash it by hand in lukewarm water with mild soap, press the water out without twisting, and lay it flat on a towel until it dries." },
+   { "q": "What is the difference between crochet and knitting?", "a": "Crochet uses one hooked needle, and each stitch is closed before the next. Knitting uses two needles that hold a whole row of open stitches. So crochet holds its shape better and suits flowers and plushies, while knitting is softer and stretchier and suits jumpers." },
+   { "q": "How long does a crochet piece take?", "a": "Ours take {lead:handmade-crochet} after the deposit, depending on the piece, and each product page gives its own time. A keyring or a bookmark is quicker, a shawl or a bag needs longer." },
+   { "q": "Can I order crochet in a certain colour?", "a": "Yes. Every piece is made when you order it, so you choose the colour and we confirm it with you on WhatsApp before we start." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "kinds",
+   "ar": {
+    "h2": "أنواع الكروشيه، وكل نوع ينفع لمين",
+    "text": ["الجدول ده من المتجر دلوقتي: السعر بيبدأ من كام، والقطعة بتجهز في قد إيه."]
+   },
+   "en": {
+    "h2": "Kinds of crochet, and who each one suits",
+    "text": ["This table comes from the shop as it is now: where the price starts and how long a piece takes."]
+   },
+   "cats": [
+    { "id": "shawls", "ar": "العروسة وماما وتيتة، ولأي فستان سهرة", "en": "A bride, mum or grandma, or to go with an evening dress" },
+    { "id": "winter", "ar": "اللي بيبرد بسرعة، وهدية عيد ميلاد في الشتا", "en": "Someone who feels the cold, or a winter birthday" },
+    { "id": "bags", "ar": "اللي بتحب حاجة تتشال كل يوم", "en": "Someone who likes a gift she carries every day" },
+    { "id": "books", "ar": "اللي بيحب القراية، أو صاحب مصحف غالي عليه", "en": "Someone who loves reading, or owns a Mushaf dear to them" },
+    { "id": "plush", "ar": "أوضة الأطفال، أو حد كبير لسه بيحب الدباديب", "en": "A child's room, or a grown-up who still loves plushies" },
+    { "id": "crochet", "ar": "المكتب والرف، من غير سقي", "en": "A desk or a shelf, with no watering" },
+    { "id": "accessories", "says": ["كروشيه"], "ar": "ميداليات مفاتيح وتوك، هدية خفيفة لصاحبتك", "en": "Crochet keyrings and scrunchies, a light gift for a friend" },
+    { "id": "medals", "says": ["كروشيه"], "ar": "خريج، حافظ قرآن، أو بطل الفريق", "en": "A graduate, a child who finished the Quran, or a team champion" },
+    { "id": "lamps", "says": ["كروشيه"], "ar": "أوضة النوم، أو عروسة بتجهّز بيتها", "en": "A bedroom, or a bride furnishing her home" }
+   ]
+  },
+  {
+   "id": "wear",
+   "ar": {
+    "h2": "كروشيه يتلبس ويتشال",
+    "text": ["لو الهدية هتتستعمل كل يوم، اختار لون سادة يمشي مع لبسها. ولو هي اللي هتختار اللون، ابعتلها صورة القطعة الأول. المقاس مش مشكلة في الشالات والسكارفات والشنط، بس اسأل عنه في أي غطا لكتاب أو مصحف."]
+   },
+   "en": {
+    "h2": "Crochet to wear and carry",
+    "text": ["If the gift will be used every day, choose a plain colour that goes with her clothes. If she would rather choose, send her the photo first. Size is not a worry with shawls, scarves and bags, but do check it for a book cover or a Mushaf cover."]
+   },
+   "pick": { "ids": ["shawl-rose", "scarf-tulip", "bag-phone", "book-tulip", "mitt-shell", "shawl-plum", "bag-net"], "max": 4 },
+   "links": ["collections/shawls/", "collections/winter/", "collections/bags/", "collections/books/"]
+  },
+  {
+   "id": "home",
+   "ar": {
+    "h2": "كروشيه للبيت والهدايا الصغيرة",
+    "text": ["ورد ودباديب وكوسترات: دي اللي تنفع لما تكون مش عارف لبسها ولا مقاسها. القطع اللي فيها أجزاء صغيرة مش لعبة للأطفال الصغيرين، حتى لو شكلها دبدوب."]
+   },
+   "en": {
+    "h2": "Crochet for the home and small gifts",
+    "text": ["Flowers, plushies and coasters are the safe choice when you do not know her size or her taste in clothes. Pieces with small parts are not toys for young children, even when they look like a teddy."]
+   },
+   "pick": { "ids": ["crochet-daisy", "plush-octopus", "acc-coasters", "crochet-charms", "plush-bunny", "pot-cactus"], "max": 4 },
+   "links": ["collections/crochet/", "collections/plush/", "collections/lamps/"]
+  },
+  {
+   "id": "wash",
+   "ar": {
+    "h2": "إزاي تغسل الكروشيه وتحافظ عليه",
+    "text": ["الكلام ده للي بيتلبس أو بيتشال: شال، سكارف، جوانتي، شنطة."],
+    "list": [
+     "اسأل اللي عملها عن نوع الخيط قبل أول غسلة، واعمل اللي يقولك عليه.",
+     "مية فاترة وصابون خفيف، ونقعة قصيرة من غير فرك.",
+     "اضغط عليها تطلّع المية، وماتبرمهاش. لفّها في فوطة ناشفة تاخد الباقي.",
+     "افردها على سطح مستوي في الضل وظبّط شكلها بإيدك. لو اتعلقت مبلولة، وزن المية هيمطّ الغرز.",
+     "وهي ناشفة اطويها في الدرج، وماتعلقهاش على شماعة.",
+     "اللي فيه لولي أو خشب أو فيونكة ستان أو ورد مجسم ماتنقعوش: امسح البقعة بس بفوطة مبلولة حاجة بسيطة."
+    ]
+   },
+   "en": {
+    "h2": "How to wash crochet and keep its shape",
+    "text": ["This is for what you wear or carry: a shawl, a scarf, mitts, a bag."],
+    "list": [
+     "Ask the maker which yarn it is before the first wash, and follow what they say.",
+     "Lukewarm water, mild soap and a short soak, with no rubbing.",
+     "Press the water out and do not twist. Roll it in a dry towel to take the rest.",
+     "Lay it flat in the shade and shape it with your hands. Hung up wet, the weight of the water stretches the stitches.",
+     "Once dry, fold it in a drawer instead of hanging it.",
+     "Do not soak anything with pearls, wood, satin bows or raised flowers. Wipe only the stain, with a slightly damp cloth."
+    ]
+   }
+  },
+  {
+   "id": "home-care",
+   "ar": {
+    "h2": "والورد والدباديب والأباجورات؟",
+    "text": ["دول للفُرجة أكتر ما هم للغسيل. خليهم بعيد عن المية والشمس المباشرة، ونفّض التراب بفرشة ناعمة ناشفة. وأي أباجورة افصلها من الكهربا قبل ما تلمس غطاها."]
+   },
+   "en": {
+    "h2": "What about flowers, plushies and lamps?",
+    "text": ["These are for looking at more than for washing. Keep them away from water and direct sun, and brush the dust off with a soft dry brush. Unplug any lamp before you touch its shade."]
+   }
+  },
+  {
+   "id": "days",
+   "ar": {
+    "h2": "ليه القطعة الهاند ميد بتاخد أيام؟",
+    "text": [
+     "الكروشيه إبرة واحدة وخيط واحد، وكل غرزة بتمسك في اللي قبلها، فالوقت بيزيد مع الحجم. وبعد الغرز فيه تركيب وتشطيب وتغليف. دي مدة التجهيز لقطع من المتجر، بعد العربون وقبل التوصيل:"
+    ]
+   },
+   "en": {
+    "h2": "Why does a handmade piece take days?",
+    "text": [
+     "Crochet is one hook and one thread, and each stitch holds on to the one before it, so the time grows with the size. After the stitches come putting together, finishing and wrapping. These are the making times of some pieces from the shop, after the deposit and before delivery:"
+    ]
+   },
+   "days": { "ids": ["key-tulip", "crochet-heart", "scarf-tulip", "plush-bear", "book-mushaf", "bag-daisy", "bag-bow", "shawl-lilac"] },
+   "links": ["collections/handmade-crochet/"]
+  }
+ ]
+}

@@ -1,0 +1,199 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["bouquet-peony", "rose-tulip-grand", "bouquet-rose"],
+ "pages": ["collections/bouquets/", "collections/photo-bouquets/", "collections/pots/", "collections/crochet/", "occasions/valentine/", "occasions/anniversary/", "occasions/engagement/", "occasions/mothers-day/"],
+ "next": ["card-messages", "chenille-crochet-or-fresh-flowers", "gifts-for"],
+ "ar": {
+  "name": "لغة الورد ومعاني الألوان",
+  "title": "لغة الورد: معنى ألوان الورد وأنواعه | فلوريا",
+  "description": "معنى ألوان الورد وأنواعه ببساطة: الأحمر والوردي والأصفر والأزرق، والتوليب والليليوم والبيوني. واختار عايز تقول إيه ونوريك الورد المناسب.",
+  "h1": "لغة الورد: معنى ألوان الورد وأنواعه",
+  "answer": "الأحمر حب، والوردي حنية وشكر، والأصفر صحوبية وفرحة، والأبيض بداية جديدة، والأزرق هدوء. والنوع كمان بيتكلم: التوليب اعتراف صريح، والقرنفل تقدير لماما، وعباد الشمس إعجاب من غير كلام كتير. المعاني دي متعارف عليها ومش قانون، فلو ليكم وردة بينكم، هي اللي تكسب.",
+  "faq": [
+   { "q": "إيه لون الورد اللي معناه الحب؟", "a": "الأحمر أشهرهم وأوضحهم. ولو عايز تقولها بهدوء، الوردي للإعجاب والحنية، والعنابي لحب بقاله وقت واستقر." },
+   { "q": "إيه الورد المناسب للاعتذار؟", "a": "الأبيض والألوان الهادية أكتر من الأحمر. الهيدرانجيا بتتقدم اعتذار وشكر في اليابان، والتوليب الأبيض معناه عند ناس كتير سماح. والأهم من الوردة الكلمة اللي معاها." },
+   { "q": "الورد الأصفر معناه غيرة؟", "a": "ده معنى قديم عند بعض الناس. دلوقتي أغلب الناس بتشوف الأصفر صحوبية وشمس وفرحة. لو مش متأكد إن اللي هتهديه بيفكر في المعنى القديم، زوّد معاه لون تاني." },
+   { "q": "فيه ورد مايتقدمش هدية؟", "a": "في بلاد في أوروبا وشرق آسيا الكرايزنتم والليليوم الأبيض مرتبطين بالعزا. في مصر المعنى ده مش منتشر، بس خد بالك لو الهدية لحد عاش بره." }
+  ]
+ },
+ "en": {
+  "name": "The language of flowers",
+  "title": "Flower meanings: what each colour and flower says | Floréa",
+  "description": "What flower colours and kinds mean: red, pink, yellow and blue, tulips, lilies and peonies. Choose what you want to say and see flowers that say it.",
+  "h1": "The language of flowers: what each colour and flower means",
+  "answer": "Red is love, pink is tenderness and thanks, yellow is friendship and joy, white is a new start and blue is calm. The flower speaks too: a tulip is an open declaration, a carnation is appreciation for mum, and a sunflower is admiration without many words. These meanings are customs, not laws, so if the two of you have your own flower, that one wins.",
+  "faq": [
+   { "q": "Which flower colour means love?", "a": "Red is the best known and the clearest. To say it more quietly, pink is for admiration and tenderness, and burgundy is for a love that has had time to settle." },
+   { "q": "Which flowers suit an apology?", "a": "White and soft colours more than red. Hydrangeas are given in Japan as an apology and as thanks, and to many people a white tulip means forgiveness. The words that come with the flower matter more." },
+   { "q": "Do yellow flowers mean jealousy?", "a": "That is an old meaning some people still know. Today most people see yellow as friendship, sunshine and joy. If you are not sure they think of the old one, add a second colour." },
+   { "q": "Are there flowers you should not give?", "a": "In parts of Europe and East Asia, chrysanthemums and white lilies are linked to mourning. In Egypt that meaning is not common, but keep it in mind if the gift is for someone who lived abroad." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "say",
+   "ar": {
+    "h2": "عايز تقول إيه؟",
+    "text": ["اختار الكلمة، وشوف الورد اللي بيقولها وقطع حقيقية منه."]
+   },
+   "en": {
+    "h2": "What do you want to say?",
+    "text": ["Choose the word, and see the flowers that say it and real pieces made with them."]
+   },
+   "options": [
+    {
+     "id": "thanks", "flowers": ["carnation", "hydrangea", "pink"],
+     "ar": { "tab": "شكر", "h3": "شكرًا", "text": "القرنفل والهيدرانجيا بيقولوا «حاسس باللي عملته»، والوردي بيقولها بحنية من غير ما يبقى رومانسي زيادة." },
+     "en": { "tab": "Thank you", "h3": "Thank you", "text": "Carnations and hydrangeas say “I noticed what you did”, and pink says it warmly without being too romantic." },
+     "pick": { "ids": ["bouquet-carnation", "rose-tulip", "box-mini", "rose-bud"], "max": 4 },
+     "links": ["occasions/thank-you/"]
+    },
+    {
+     "id": "love", "flowers": ["rose", "tulip", "red", "burgundy"],
+     "ar": { "tab": "حب", "h3": "بحبك", "text": "الورد الأحمر مش محتاج شرح. لو دي أول مرة تقولها، التوليب اعتراف أخف. ولو بقالكم وقت طويل سوا، العنابي أعمق." },
+     "en": { "tab": "Love", "h3": "I love you", "text": "Red roses need no explaining. If this is the first time you say it, a tulip is a lighter way. And if you have been together a long time, burgundy goes deeper." },
+     "pick": { "ids": ["bouquet-dozen", "pot-dome", "photo-love", "box-heart", "bouquet-grand"], "max": 4 },
+     "links": ["occasions/valentine/", "occasions/anniversary/"]
+    },
+    {
+     "id": "sorry", "flowers": ["hydrangea", "valley", "white"],
+     "ar": { "tab": "اعتذار", "h3": "حقك عليّا", "text": "ابعد عن البوكيه الضخم، بيبان كأنك بتسكّت الزعل. وردة هادية أو بوكيه فاتح، ومعاه [كلمة صادقة](guides/card-messages/#sorry)، أحسن." },
+     "en": { "tab": "Sorry", "h3": "I'm sorry", "text": "Avoid the huge bouquet, it can look like you are buying silence. A quiet flower or a pale bouquet with [an honest line](guides/card-messages/#sorry) does better." },
+     "pick": { "ids": ["bouquet-hydrangea", "bouquet-lily", "bouquet-blush", "bouquet-mini"], "max": 4 },
+     "links": ["collections/bouquets/"]
+    },
+    {
+     "id": "congrats", "flowers": ["sunflower", "gerbera", "peony", "orange"],
+     "ar": { "tab": "تهنئة", "h3": "ألف مبروك", "text": "الفرحة عايزة لون عالي: عباد الشمس للنجاح، والجربيرا للبهجة، والبيوني للجواز والبيت الجديد." },
+     "en": { "tab": "Congratulations", "h3": "Congratulations", "text": "Joy wants a bright colour: sunflowers for success, gerberas for cheer, and peonies for a marriage or a new home." },
+     "pick": { "ids": ["bouquet-cap", "bouquet-gerbera", "bouquet-peony", "rose-newborn"], "max": 4 },
+     "links": ["occasions/graduation/", "occasions/engagement/", "occasions/newborn/"]
+    },
+    {
+     "id": "miss", "flowers": ["valley", "lavender", "lilac"],
+     "ar": { "tab": "وحشتني", "h3": "وحشتني", "text": "زنبق الوادي معناه سعادة راجعة، واللافندر وفاء وهدوء. ولو البُعد طويل، صورة ليكم وسط الورد بتقول أكتر من أي لون." },
+     "en": { "tab": "I miss you", "h3": "I miss you", "text": "Lily of the valley stands for happiness coming back, and lavender for devotion and calm. If you have been apart for long, a photo of you both among the flowers says more than any colour." },
+     "pick": { "ids": ["photo-mini", "bouquet-lavender", "bouquet-violet", "photo-lilac"], "max": 4 },
+     "links": ["occasions/friendship/", "collections/photo-bouquets/"]
+    }
+   ]
+  },
+  {
+   "id": "colours",
+   "ar": {
+    "h2": "معنى ألوان الورد",
+    "text": ["كل لون ومعناه المتعارف عليه، وقطع من المتجر لونها منه. ولأن الشغل بالطلب، تقدر تطلب نفس البوكيه بلون تاني."]
+   },
+   "en": {
+    "h2": "What flower colours mean",
+    "text": ["Each colour with its usual meaning, and pieces from the shop in it. Since we make to order, you can ask for the same bouquet in another colour."]
+   },
+   "items": [
+    { "id": "red", "colors": ["#C8323C"], "ids": ["bouquet-dozen", "bouquet-grand", "bouquet-midnight", "photo-love"],
+      "ar": { "name": "أحمر", "meaning": "حب وشغف", "note": "أوضح لون في لغة الورد. خليه للي فاهم قصدك، مش لزميل الشغل." },
+      "en": { "name": "Red", "meaning": "Love and passion", "note": "The clearest colour in the language of flowers. Keep it for someone who knows what you mean, not for a colleague." } },
+    { "id": "pink", "colors": ["#E8A9B5"], "ids": ["rose-tea", "bouquet-blush", "bouquet-sakura", "shawlbq-blush"],
+      "ar": { "name": "وردي", "meaning": "حنية وإعجاب وشكر", "note": "اللون الآمن: ينفع لماما ولصاحبتك ولبداية حكاية." },
+      "en": { "name": "Pink", "meaning": "Tenderness, admiration and thanks", "note": "The safe colour: good for mum, for a friend, and for the start of a story." } },
+    { "id": "burgundy", "colors": ["#7A1F35"], "ids": ["rose-henna", "rose-hatbox", "bouquet-mum"],
+      "ar": { "name": "عنابي", "meaning": "حب عميق وهادي", "note": "أنضج من الأحمر. حلو لعيد الجواز وليلة الحنة." },
+      "en": { "name": "Burgundy", "meaning": "Deep, settled love", "note": "More grown-up than red. Lovely for an anniversary or a henna night." } },
+    { "id": "lilac", "colors": ["#B9A2CF", "#7E5A9B"], "ids": ["rose-crescent", "bouquet-violet", "bouquet-butterfly", "bouquet-mini"],
+      "ar": { "name": "ليلكي وموف", "meaning": "انبهار ورقي", "note": "في الورد الجوري بيتقال عليه لون الإعجاب من أول نظرة." },
+      "en": { "name": "Lilac and purple", "meaning": "Enchantment and grace", "note": "In roses it is known as the colour of love at first sight." } },
+    { "id": "white", "colors": ["#FFFFFF", "#F7EFE5"], "ids": ["bouquet-calla", "bouquet-lily", "shawlbq-ivory"],
+      "ar": { "name": "أبيض وعاجي", "meaning": "نقاء وبداية جديدة", "note": "لون العروسة، وكمان لون الاعتذار الهادي." },
+      "en": { "name": "White and ivory", "meaning": "Purity and a new start", "note": "The bride's colour, and also the colour of a quiet apology." } },
+    { "id": "yellow", "colors": ["#F1D36B"], "ids": ["bouquet-sunflower", "bouquet-sunshine", "rose-ladder"],
+      "ar": { "name": "أصفر", "meaning": "صحوبية وفرحة", "note": "بينوّر المكتب ويضحّك اللي تعبان. مش اللون اللي تعترف بيه." },
+      "en": { "name": "Yellow", "meaning": "Friendship and joy", "note": "It brightens a desk and cheers someone up. Not the colour for a love confession." } },
+    { "id": "orange", "colors": ["#F08A6B", "#F2A65A"], "ids": ["bouquet-gerbera", "rose-tulip", "rose-basket"],
+      "ar": { "name": "برتقالي وكورال", "meaning": "حماس وطاقة", "note": "للنجاح والشغل الجديد ولأي حد محتاج زقة." },
+      "en": { "name": "Orange and coral", "meaning": "Enthusiasm and energy", "note": "For a success, a new job, or anyone who needs a push." } },
+    { "id": "blue", "colors": ["#9FB8D8", "#2F4FA8"], "ids": ["bouquet-royal", "bouquet-sky", "photo-ocean"],
+      "ar": { "name": "أزرق ولبني", "meaning": "هدوء وثقة، وحاجة نادرة", "note": "الأزرق قليل في الورد الطبيعي، فاللي بيحبه بيفرح بيه بجد." },
+      "en": { "name": "Blue", "meaning": "Calm, trust and something rare", "note": "Blue is uncommon in fresh flowers, so people who love it are truly pleased." } }
+   ]
+  },
+  {
+   "id": "flowers",
+   "ar": {
+    "h2": "معنى أنواع الورد",
+    "text": ["دي الأنواع اللي بنعملها فعلًا من الشنيل أو الكروشيه، وكل واحدة ومعناها."]
+   },
+   "en": {
+    "h2": "What each flower means",
+    "text": ["These are the flowers we really make, in chenille or crochet, each with its meaning."]
+   },
+   "items": [
+    { "id": "rose", "colors": ["#C8323C", "#E8A9B5"], "ids": ["rose-tea", "rose-hatbox", "bouquet-rose"], "match": ["جوري"],
+      "ar": { "name": "جوري", "meaning": "حب", "note": "لونه هو اللي بيحدد الكلام: أحمر للحب، وردي للحنية، أصفر للصحاب." },
+      "en": { "name": "Rose", "meaning": "Love", "note": "Its colour sets the message: red for love, pink for tenderness, yellow for friends." } },
+    { "id": "tulip", "colors": ["#E8A9B5", "#B9A2CF"], "ids": ["bouquet-tulip", "bouquet-rainbow", "crochet-tulips"], "match": ["توليب"],
+      "ar": { "name": "توليب", "meaning": "اعتراف صريح بالحب", "note": "شكله بسيط وكلامه واضح. حلو لأول هدية." },
+      "en": { "name": "Tulip", "meaning": "An open declaration of love", "note": "A simple shape with a clear message. Good for a first gift." } },
+    { "id": "lily", "colors": ["#FFFFFF", "#E8A9B5"], "ids": ["bouquet-lily", "bouquet-blush", "bouquet-violet"], "match": ["ليليوم"],
+      "ar": { "name": "ليليوم", "meaning": "نقاء وإخلاص", "note": "وردة كبيرة لوحدها كفاية، فمش محتاج بوكيه ضخم." },
+      "en": { "name": "Lily", "meaning": "Purity and devotion", "note": "One large flower is enough, so there is no need for a huge bouquet." } },
+    { "id": "sunflower", "colors": ["#F1B93B", "#6B4226"], "ids": ["bouquet-sunflower", "pot-sunflower", "crochet-sunflower"], "match": ["عباد شمس", "عباد الشمس"],
+      "ar": { "name": "عباد الشمس", "meaning": "إعجاب ووفاء", "note": "بيلف مع الشمس، فبيتقدم للي وشك بيلف ناحيته لما يدخل." },
+      "en": { "name": "Sunflower", "meaning": "Admiration and loyalty", "note": "It turns with the sun, so give it to the person you turn to when they walk in." } },
+    { "id": "peony", "colors": ["#F3C6CF"], "ids": ["bouquet-peony"], "match": ["بيوني"],
+      "ar": { "name": "بيوني", "meaning": "حظ حلو وجواز سعيد", "note": "عشان كده بيتشاف كتير في الأفراح." },
+      "en": { "name": "Peony", "meaning": "Good fortune and a happy marriage", "note": "That is why you see it at so many weddings." } },
+    { "id": "carnation", "colors": ["#D9578B", "#E8A9B5"], "ids": ["bouquet-carnation", "photo-mama"], "match": ["قرنفل"],
+      "ar": { "name": "قرنفل", "meaning": "حب وتقدير", "note": "وردة عيد الأم في بلاد كتير، ووردة شهر يناير." },
+      "en": { "name": "Carnation", "meaning": "Love and appreciation", "note": "The Mother's Day flower in many countries, and the flower of January." } },
+    { "id": "hydrangea", "colors": ["#9FB8D8", "#B9A2CF"], "ids": ["bouquet-hydrangea", "pot-hydrangea"], "match": ["هيدرانجيا"],
+      "ar": { "name": "هيدرانجيا", "meaning": "امتنان وتفهّم", "note": "في اليابان بتتقدم شكر، وكمان اعتذار." },
+      "en": { "name": "Hydrangea", "meaning": "Gratitude and understanding", "note": "In Japan it is given as thanks, and as an apology too." } },
+    { "id": "orchid", "colors": ["#FFFFFF", "#D9578B"], "ids": ["bouquet-orchid", "pot-orchid"], "match": ["أوركيد"],
+      "ar": { "name": "أوركيد", "meaning": "أناقة وجمال نادر", "note": "للي ذوقه هادي وبيحب القطعة الواحدة المميزة." },
+      "en": { "name": "Orchid", "meaning": "Elegance and rare beauty", "note": "For someone with quiet taste who likes one special piece." } },
+    { "id": "gerbera", "colors": ["#F08A6B", "#F1D36B"], "ids": ["bouquet-gerbera"], "match": ["جربيرا"],
+      "ar": { "name": "جربيرا", "meaning": "بهجة", "note": "لو الهدف إنه يضحك، دي وردتك." },
+      "en": { "name": "Gerbera", "meaning": "Cheerfulness", "note": "If the aim is to make them smile, this is your flower." } },
+    { "id": "lavender", "colors": ["#8E7CC3"], "ids": ["bouquet-lavender", "pot-lavender"], "match": ["لافندر"],
+      "ar": { "name": "لافندر", "meaning": "هدوء ووفاء", "note": "لحد يومه زحمة. بيتحط على المكتب أو جنب السرير." },
+      "en": { "name": "Lavender", "meaning": "Calm and devotion", "note": "For someone with a busy day. It sits on a desk or beside the bed." } },
+    { "id": "calla", "colors": ["#F7EFE5", "#E8C977"], "ids": ["bouquet-calla"], "match": ["كالا"],
+      "ar": { "name": "كالا", "meaning": "جمال ورقي", "note": "وردة العرايس، خطوطها بسيطة وبتليق على أي فستان." },
+      "en": { "name": "Calla", "meaning": "Beauty and grace", "note": "A bridal flower with simple lines that go with any dress." } },
+    { "id": "mum", "colors": ["#7A1F35", "#E8C977"], "ids": ["bouquet-mum"], "match": ["كرايزنتم"],
+      "ar": { "name": "كرايزنتم", "meaning": "صحوبية وفرحة", "note": "وردة شهر نوفمبر. في بلاد بره ليها معنى حزين، فخد بالك لو الهدية مسافرة." },
+      "en": { "name": "Chrysanthemum", "meaning": "Friendship and cheer", "note": "The flower of November. In some countries it has a sad meaning, so take care if the gift is travelling." } },
+    { "id": "sakura", "colors": ["#F6D3DC"], "ids": ["bouquet-sakura", "pot-sakura"], "match": ["زهر كرز"],
+      "ar": { "name": "زهر الكرز", "meaning": "جمال اللحظة وبداية جديدة", "note": "في الطبيعة بيفتّح أيام قليلة كل سنة، فبقى رمز إننا نستمتع باللحظة." },
+      "en": { "name": "Cherry blossom", "meaning": "The beauty of the moment and a new start", "note": "In nature it blooms for a few days a year, so it came to stand for enjoying the moment." } },
+    { "id": "daisy", "colors": ["#FFFFFF", "#F1D36B"], "ids": ["crochet-daisy", "bag-daisy", "bouquet-sunshine"], "match": ["ديزي"],
+      "ar": { "name": "ديزي", "meaning": "براءة وصفا", "note": "وردة شهر أبريل. خفيفة ومالهاش كلام كبير، فتنفع لأي حد." },
+      "en": { "name": "Daisy", "meaning": "Innocence and joy", "note": "The flower of April. Light, with no big statement, so it suits anyone." } },
+    { "id": "valley", "colors": ["#FFFFFF", "#7F9A6A"], "ids": ["bag-mint"], "match": ["زنبق الوادي"],
+      "ar": { "name": "زنبق الوادي", "meaning": "سعادة راجعة", "note": "وردة شهر مايو، وأجراسها الصغيرة حلوة للي كان غايب ورجع." },
+      "en": { "name": "Lily of the valley", "meaning": "Happiness returning", "note": "The flower of May. Its small bells suit someone who was away and came back." } }
+   ]
+  },
+  {
+   "id": "mix",
+   "ar": {
+    "h2": "إزاي تركّب جملة من الورد؟",
+    "list": [
+     "ابدأ بوردة واحدة تقول المعنى الأساسي، وخلي الباقي يكمّلها.",
+     "لونين قريبين من بعض أهدى من خمس ألوان.",
+     "لو المعنى مهم، اكتبه على الكارت. مش كل الناس حافظة لغة الورد.",
+     "عندك فكرة لبوكيه؟ [صمّم هديتك](#custom) من الرئيسية وقولنا المعنى اللي في بالك."
+    ]
+   },
+   "en": {
+    "h2": "How do you build a sentence out of flowers?",
+    "list": [
+     "Start with one flower that carries the main meaning, and let the rest complete it.",
+     "Two close colours are calmer than five.",
+     "If the meaning matters, write it on the card. Not everyone knows the language of flowers.",
+     "Have an idea for a bouquet? [Design yours](#custom) on the home page and tell us the meaning you have in mind."
+    ]
+   }
+  }
+ ]
+}

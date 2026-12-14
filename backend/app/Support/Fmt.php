@@ -31,6 +31,12 @@ class Fmt
         return self::num($n).' ج.م';
     }
 
+    /** "١٤ ديسمبر ٢٠٢٦" */
+    public static function day(CarbonInterface $d): string
+    {
+        return self::digits((string) $d->day).' '.self::MONTHS[$d->month - 1].' '.self::digits((string) $d->year);
+    }
+
     public static function date(CarbonInterface $d): string
     {
         return self::DAYS[$d->dayOfWeek].' '.self::digits((string) $d->day).' '.self::MONTHS[$d->month - 1];

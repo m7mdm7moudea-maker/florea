@@ -605,6 +605,7 @@ body.cart-open .toast{bottom:auto;top:20px}
 .col-jump ul,.col-more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .col-jump a,.col-more a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--ctl);background:var(--paper);font-size:14.5px;text-decoration:none;transition:border-color .25s}
 .col-jump a:hover,.col-more a:hover{border-color:var(--plum)}
+.col-more h3{font-size:clamp(20px,2.2vw,25px);margin-block:clamp(26px,4vw,40px) 14px}
 .col-group{font-size:clamp(19px,2.2vw,24px);margin-block:36px 16px}
 .col-group a{text-decoration:none}
 .col-group a:hover{color:var(--mulberry)}

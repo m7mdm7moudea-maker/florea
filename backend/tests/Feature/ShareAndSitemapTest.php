@@ -87,7 +87,8 @@ class ShareAndSitemapTest extends TestCase
         $visible = Product::where('visible', true)->count();
         $listings = count(app(\App\Services\StoreCollections::class)->all(app(\App\Services\CatalogExporter::class)->toArray()));
         $this->assertGreaterThan(15, $listings);
-        $this->assertCount(2 * ($visible + $listings + count(StorePages::PATHS)), $xml->url);
+        $guides = 1 + count(app(\App\Services\StoreGuides::class)->index()['order']); // and /guides/ itself
+        $this->assertCount(2 * ($visible + $listings + $guides + count(StorePages::PATHS)), $xml->url);
         $res->assertSee('<loc>'.$store.'/collections/bouquets/</loc>', false)
             ->assertSee('<loc>'.$store.'/en/occasions/graduation/</loc>', false);
         $res->assertSee('<loc>'.$store.'/en/products/bouquet-tulip.html</loc>', false)

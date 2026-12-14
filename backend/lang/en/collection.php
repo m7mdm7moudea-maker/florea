@@ -9,6 +9,7 @@ return [
     'made' => 'Every piece is made to order, ready in :days after the deposit',
     'jump' => 'Groups in this category',
     'more' => 'More to see',
+    'guides' => 'Read before you choose',
     'occasions' => 'Gifts by occasion',
     'custom' => 'Design yours',
     'how' => 'How to order',

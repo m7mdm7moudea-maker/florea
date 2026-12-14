@@ -16,7 +16,7 @@ class BuildPages extends Command
     public function handle(StorePages $pages): int
     {
         $result = $pages->build($this->option('dir') ?: config('florea.store_dir'));
-        $this->info("{$result['pages']} product page(s), ".count($result['changed'])." changed, {$result['removed']} removed.");
+        $this->info("{$result['pages']} product page(s), {$result['collections']} category and occasion page(s), {$result['guides']} guide(s), ".count($result['changed'])." changed, {$result['removed']} removed.");
 
         try {
             IndexNow::submit($result['changed']);

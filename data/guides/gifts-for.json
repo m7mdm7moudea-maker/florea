@@ -1,0 +1,155 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["photo-mama", "shawl-ivory", "bouquet-carnation"],
+ "pages": ["occasions/mothers-day/", "occasions/birthday/", "occasions/friendship/", "occasions/thank-you/", "occasions/engagement/", "occasions/graduation/", "occasions/newborn/", "occasions/ramadan-eid/", "collections/photo-bouquets/", "collections/plush/"],
+ "next": ["gifts-by-budget", "card-messages", "flower-language"],
+ "ar": {
+  "name": "هدية لمين؟",
+  "title": "هدية لمين؟ أفكار لماما وخطيبتك وصاحبتك والمدرّسة | فلوريا",
+  "description": "أفكار هدايا هاند ميد حسب الشخص: ماما، خطيبتك أو مراتك، صاحبتك، المدرّسة، الخريج، المولود الجديد، وبابا أو أخوك. وكل واحد ليه نصيحة وقطع.",
+  "h1": "هدية لمين؟ أفكار لماما وخطيبتك وصاحبتك والمدرّسة",
+  "answer": "اختار على حسب يومه مش على حسب المناسبة: ماما غالبًا هتفرح بحاجة فيها العيلة، خطيبتك بحاجة تخصكم إنتم الاتنين، صاحبتك بحاجة تستعملها كل يوم، والمدرّسة بحاجة صغيرة ومعاها كلمة شكر بجد.",
+  "faq": [
+   { "q": "أجيب هدية إيه لحد معرفش ذوقه؟", "a": "ابعد عن اللبس والألوان الصارخة. وردة في أصيص، علبة صغيرة بكارت، أو فاصل كتاب: حاجات ليها مكان عند أي حد. وابعت سؤال لحد قريب منه عن لونه المفضل، دي أسهل معلومة هتفرق." },
+   { "q": "إيه هدية حلوة لحد عنده كل حاجة؟", "a": "حاجة ماتتشريش جاهزة: صورة ليكم في برواز أو بوكيه، اسمه على ميدالية، أو شال بلون هو اللي يختاره. اللي عنده كل حاجة ماعندوش القطعة اللي اتعملت عشانه." },
+   { "q": "هدية المدرّسة تبقى إيه من غير إحراج؟", "a": "خليها بسيطة ومن الفصل كله لو ينفع: فاصل كتاب، وردة ملفوفة، أو فازة عليها اسمها، وكارت كاتبينه الولاد بنفسهم. الهدية الغالية ممكن تحرجها، وفيه مدارس ليها قواعد في الهدايا، فاسأل الأول." },
+   { "q": "هدايا هاند ميد تنفع لراجل؟", "a": "أيوه، لو ليها استعمال أو ليها معنى: صبار للمكتب، جوانتي سادة، ميدالية باسمه وتاريخ إنجازه، أو بوكيه بصور الشلة. قول اللون اللي بيلبسه وإحنا نمشي عليه." }
+  ]
+ },
+ "en": {
+  "name": "Who is the gift for?",
+  "title": "Gift ideas for mum, your fiancée, a friend, a teacher | Floréa",
+  "description": "Handmade gift ideas by person: mum, your fiancée or wife, a friend, a teacher, a graduate, a new baby, dad or brother. Each with a tip and pieces.",
+  "h1": "Who is it for? Gift ideas for mum, your fiancée, a friend and a teacher",
+  "answer": "Choose by their day, not by the occasion. Mum will usually love something with the family in it, your fiancée something that belongs to the two of you, a friend something she uses every day, and a teacher something small with a real word of thanks.",
+  "faq": [
+   { "q": "What do I get someone whose taste I don't know?", "a": "Stay away from clothes and loud colours. Flowers in a pot, a small box with a card or a bookmark all find a place with anyone. And ask someone close to them for their favourite colour: it is the easiest thing to find out, and it helps." },
+   { "q": "What is a good gift for someone who has everything?", "a": "Something that cannot be bought ready-made: a photo of you both in a frame or a bouquet, their name on a medal, or a shawl in a colour they choose. Someone who has everything does not have the piece that was made for them." },
+   { "q": "What can I give a teacher without it being awkward?", "a": "Keep it simple, and from the whole class if you can: a bookmark, a wrapped flower or a vase with her name on it, with a card the children wrote themselves. An expensive gift can embarrass her, and some schools have rules about gifts, so ask first." },
+   { "q": "Do handmade gifts suit a man?", "a": "Yes, if they are useful or mean something: a cactus for the desk, plain mitts, a medal with his name and the date of what he achieved, or a bouquet with photos of his friends. Tell us the colours he wears and we will follow them." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "mum",
+   "ar": {
+    "tab": "لماما",
+    "h2": "هدية لماما",
+    "text": ["هي اللي بتفتكر كل الناس، فافتكر إنت تفصيلة تخصها: لون بتلبسه كتير، أو صورة قديمة للعيلة. الشال بيتلبس في البيت وفي الزيارات، وبوكيه الصور بيتحط في الصالون وبيتحكي عليه."]
+   },
+   "en": {
+    "tab": "Mum",
+    "h2": "A gift for mum",
+    "text": ["She remembers everyone, so remember something of hers: a colour she often wears, or an old family photo. A shawl is worn at home and on visits, and a photo bouquet sits in the living room and gets talked about."]
+   },
+   "pick": { "ids": ["photo-mama", "shawl-ivory", "bouquet-carnation", "frame-plum", "shawlbq-duo"], "says": ["لماما"], "max": 4 },
+   "links": ["occasions/mothers-day/", "collections/shawls/"]
+  },
+  {
+   "id": "fiancee",
+   "ar": {
+    "tab": "خطيبتك أو مراتك",
+    "h2": "هدية لخطيبتك أو مراتك",
+    "text": ["الهدية هنا بتتقاس بالتفصيلة مش بالحجم: أول حرف من اسمها، لون أول خروجة، أو صورة هي بتحبها ليكم. ولو عايز ورد أحمر وبس، خليه يفضل بعد اليوم."]
+   },
+   "en": {
+    "tab": "Fiancée or wife",
+    "h2": "A gift for your fiancée or wife",
+    "text": ["Here the detail counts more than the size: the first letter of her name, the colour of your first date, or a photo of you both that she loves. And if you just want red roses, choose ones that stay after the day."]
+   },
+   "pick": { "ids": ["set-rose-letter", "photo-heart", "box-heart", "bouquet-dozen", "pot-dome"], "max": 4 },
+   "links": ["occasions/engagement/", "occasions/anniversary/", "occasions/valentine/"]
+  },
+  {
+   "id": "friend",
+   "ar": {
+    "tab": "صاحبتك",
+    "h2": "هدية لصاحبتك",
+    "text": ["حاجة تشوفها كل يوم وتفتكرك: على شنطتها، في شعرها، أو ماسكة بيها الموبايل. الهدية الخفيفة اللي جاية من غير مناسبة بتفرّح أكتر من اللي متوقعاها."]
+   },
+   "en": {
+    "tab": "Your friend",
+    "h2": "A gift for a friend",
+    "text": ["Something she sees every day and thinks of you: on her bag, in her hair, or holding her phone. A light gift that comes for no reason makes her happier than one she expected."]
+   },
+   "pick": { "ids": ["key-tulip", "acc-scrunchie", "bag-phone", "bouquet-violet", "key-letter-cherry"], "says": ["لصاحبتك"], "max": 4 },
+   "links": ["occasions/friendship/", "occasions/birthday/", "collections/accessories/"]
+  },
+  {
+   "id": "teacher",
+   "ar": {
+    "tab": "المدرّسة",
+    "h2": "هدية للمدرّسة",
+    "text": ["خليها صغيرة وتنفع على المكتب أو في الكتاب، وخلي الولاد يكتبوا الكارت بخطهم. لو الهدية من الفصل كله، فازة باسمها تبقى أحلى من عشر هدايا صغيرة."]
+   },
+   "en": {
+    "tab": "A teacher",
+    "h2": "A gift for a teacher",
+    "text": ["Keep it small and good for a desk or a book, and let the children write the card themselves. If it comes from the whole class, a vase with her name on it is better than ten little gifts."]
+   },
+   "pick": { "ids": ["mark-set", "custom-initial", "mark-rose", "box-mini", "rose-bud"], "max": 4 },
+   "links": ["occasions/thank-you/", "collections/books/"]
+  },
+  {
+   "id": "graduate",
+   "ar": {
+    "tab": "الخريج",
+    "h2": "هدية للخريج أو الخريجة",
+    "text": ["اسأل عن لون الكلية قبل أي حاجة، لأن أغلب صور اليوم هتبقى بيه. بوكيه يتشال في الصور، وميدالية بالاسم والتاريخ تتعلق في الأوضة بعدها."]
+   },
+   "en": {
+    "tab": "A graduate",
+    "h2": "A gift for a graduate",
+    "text": ["Ask for the faculty colour first, because it will be in most of the day's photos. A bouquet is carried in the pictures, and a medal with the name and date hangs in the room afterwards."]
+   },
+   "pick": { "ids": ["bouquet-cap", "medal-cap", "rose-sheaf", "photo-grad"], "says": ["تخرج"], "max": 4 },
+   "links": ["occasions/graduation/", "collections/medals/"]
+  },
+  {
+   "id": "baby",
+   "ar": {
+    "tab": "المولود الجديد",
+    "h2": "هدية للمولود الجديد ومامته",
+    "text": ["أغلب الناس بتجيب لبس، فالبيبي بيبقى عنده منه كتير. برواز ذكرى أو طقم بيبي في علبته يفضلوا، وافتكر مامته بحاجة ليها هي."]
+   },
+   "en": {
+    "tab": "A new baby",
+    "h2": "A gift for a new baby and the mother",
+    "text": ["Most people bring clothes, so the baby ends up with plenty. A keepsake frame or a baby set in its box stays, and do bring something for the mother herself."]
+   },
+   "pick": { "ids": ["frame-baby", "acc-rattle", "rose-newborn", "photo-baby"], "says": ["مولود"], "max": 4 },
+   "links": ["occasions/newborn/", "collections/frames/"]
+  },
+  {
+   "id": "him",
+   "ar": {
+    "tab": "بابا أو أخوك",
+    "h2": "هدية لبابا أو أخوك أو خطيبك",
+    "text": ["سيب الورد لو مش من عوايده، واختار حاجة للمكتب أو للشتا: صبار مابيحتاجش سقي، لبيسة للكوباية، أو جوانتي لون سادة. ولو حقق حاجة، ميدالية باسمه والتاريخ."]
+   },
+   "en": {
+    "tab": "Dad or brother",
+    "h2": "A gift for your dad, brother or fiancé",
+    "text": ["Skip the flowers if that is not his thing, and choose something for the desk or the winter: a cactus that needs no water, a sleeve for his cup, or mitts in a plain colour. And if he has achieved something, a medal with his name and the date."]
+   },
+   "pick": { "ids": ["pot-cactus", "medal-custom", "cup-cozy", "pot-monstera", "mitt-shell"], "max": 4 },
+   "links": ["collections/pots/", "collections/winter/"]
+  },
+  {
+   "id": "home",
+   "ar": {
+    "tab": "بيت جديد",
+    "h2": "هدية لبيت جديد",
+    "text": ["اسأل عن لون الصالون أو ابعت صورة القطعة الأول. الأمان هنا حاجة تتحط على ترابيزة: ورد في بول، كوسترات، أو أباجورة."]
+   },
+   "en": {
+    "tab": "A new home",
+    "h2": "A gift for a new home",
+    "text": ["Ask about the colour of the living room, or send a photo of the piece first. The safe choice is something for a table: flowers in a bowl, coasters or a lamp."]
+   },
+   "pick": { "ids": ["pot-tulip", "acc-coasters", "clamp-tulip", "rose-basket"], "says": ["بيت جديد"], "max": 4 },
+   "links": ["collections/lamps/", "collections/pots/", "collections/handmade-gifts/"]
+  }
+ ]
+}

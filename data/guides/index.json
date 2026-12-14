@@ -1,0 +1,18 @@
+{
+ "note": "The guides (/guides/ and /guides/<slug>/), written by backend StoreGuides + StorePages. One file per guide next to this one; a new guide is a new file and its name in 'order'. In a file: 'pages' are the category and occasion pages that link to it, 'cover' the products whose photo stands for it (the first one on the shop), 'next' the guides it suggests. A section shows its texts (h2, text, list, table) and what it asks the catalog for: pick (cards), cats (a live table of categories), days (making times), brackets, options, flowers; one that asks and finds nothing is not shown. Live values in the texts: {deposit} {shipping} {delivery} {lead} {lead:<category>} {from} {from:<category>} {brackets} {max}, {name} in a card message. A sentence whose value is missing is left out. Links in a text: [words](collections/shawls/). Never type a price here.",
+ "order": ["handmade-gifts-egypt", "crochet-works", "chenille-crochet-or-fresh-flowers", "gifts-by-budget", "gifts-for", "flower-language", "card-messages"],
+ "ar": {
+  "name": "الدليل",
+  "title": "دليل الهدايا الهاند ميد والورد والكروشيه | فلوريا",
+  "description": "أدلة قصيرة تساعدك تختار: هدية لمين وبكام، الفرق بين ورد الشنيل والكروشيه والطبيعي، العناية بالكروشيه، معاني الورد، وكلام جاهز للكارت.",
+  "h1": "دليل الهدايا الهاند ميد",
+  "answer": "كل دليل هنا بيرد على سؤال واحد بيتسأل قبل الهدية: أجيب إيه، ولمين، وبكام، وأكتب إيه على الكارت. اقرا اللي محتاجه حتى لو مش هتشتري مننا."
+ },
+ "en": {
+  "name": "Guides",
+  "title": "Guides to handmade gifts, flowers and crochet | Floréa",
+  "description": "Guides to help you choose: who the gift is for and what it costs, chenille, crochet or fresh flowers, crochet care, flower meanings and card messages.",
+  "h1": "Guides to handmade gifts",
+  "answer": "Each guide here answers one question people ask before a gift: what to get, for whom, for how much, and what to write on the card. Read the one you need, even if you buy somewhere else."
+ }
+}

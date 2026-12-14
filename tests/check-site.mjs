@@ -30,7 +30,7 @@ check('local-refs-exist', () => {
     ref = ref.trim();
     if (!ref || skip.test(ref) || ref.includes('${')) return;
     const p = ref.split(/[?#]/)[0];
-    if (ids.has(p.replace(/^en\//, '')) || /^(\.\/)?(en\/)?(collections|occasions)\/[a-z0-9-]+\/$/.test(p)) return; // written on the server (backend StorePages)
+    if (ids.has(p.replace(/^en\//, '')) || /^(\.\/)?(en\/)?((collections|occasions|guides)\/[a-z0-9-]+|guides)\/$/.test(p)) return; // written on the server (backend StorePages)
     const target = p.startsWith('/') ? join(ROOT, p) : join(ROOT, dirname(file), base, p);
     if (!existsSync(target)) errors.push(`${file}: ${ref}`);
   };
@@ -326,7 +326,7 @@ check('track-page', () => {
 });
 
 /* what readers without JavaScript get on the home page, and the cache stamp: both written by scripts */
-const { buildPages, listingPages, PATHS } = await import('../scripts/build-pages.mjs');
+const { buildPages, guidePages, listingPages, PATHS } = await import('../scripts/build-pages.mjs');
 const { version, PAGES } = await import('../scripts/stamp-assets.mjs');
 check('written-pages', () => Object.entries(buildPages()).filter(([f, html]) => !existsSync(join(ROOT, f)) || read(f).replace(/\r\n/g, '\n') !== html).map(([f]) => `${f} is behind its sources: run node scripts/build-pages.mjs`));
 
@@ -347,7 +347,7 @@ check('english-twins', () => {
     const text = read(f).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '').replace(/<img class="logo-ar[^>]*>|<span class="logo-ar">[\s\S]*?فلوريا[^<]*<\/span>|<a class="lang-btn"[^>]*>[^<]*<\/a>|<span lang="ar"[^>]*>[^<]*<\/span>/g, '');
     const m = text.match(/.{0,30}[\u0600-\u06FF].{0,30}/);
     if (m) errors.push(`${f}: Arabic text: ${m[0]}`);
-    const bare = text.match(/<a\b[^>]*href="(?:#[\w-]+|\.\/#[^"]*|(?:products|faq|about|how-to-order)\/[^"]*)"/);
+    const bare = text.match(/<a\b[^>]*href="(?:#[\w-]+|\.\/#[^"]*|(?:products|faq|about|how-to-order|guides|collections|occasions)\/[^"]*)"/);
     if (bare) errors.push(`${f}: link leaves the English pages: ${bare[0].slice(0, 80)}`);
   }
   return errors;
@@ -394,7 +394,7 @@ check('asset-stamps', () => {
 check('viewport-before-scripts', () => ['index.html', 'product.html'].filter(f => read(f).indexOf('name="viewport"') > read(f).indexOf('<script>')).map(f => `${f}: the viewport tag must come before the head script (it picks the hero image to preload)`));
 check('not-found-page', () => /ErrorDocument 404 \/404\.html/.test(read('.htaccess')) && /content="noindex"/.test(read('404.html')) ? [] : ['404.html must be the 404 page and carry noindex']);
 check('product-links', () => /(?:href="|= `)product\.html\?id=\$\{/.test(['common.js', 'search.js', 'scenes.js'].map(f => read(`assets/js/${f}`)).join('\n')) ? ['link to a product with FL.productUrl(id)'] : []);
-check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products', 'en/products', 'collections', 'en/collections', 'occasions', 'en/occasions'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ and en/products/ are generated on the server and must not be in git'] : []);
+check('generated-pages-untracked', () => execFileSync('git', ['ls-files', 'products', 'en/products', 'collections', 'en/collections', 'occasions', 'en/occasions', 'guides', 'en/guides'], { cwd: ROOT, encoding: 'utf8' }).trim() ? ['products/ and en/products/ are generated on the server and must not be in git'] : []);
 
 /* the menu, the home page and /about/ link to the category and occasion pages the server writes: every link must be one it will write */
 check('collection-links', () => {
@@ -422,12 +422,27 @@ check('collection-links', () => {
   return errors;
 });
 
+/* the guides (backend StoreGuides): every file is in the order, in both languages, with a title and a description that fit. What they say, and
+   the pages themselves, are tested in backend/tests/Feature/GuidesTest.php */
+check('guides', () => {
+  const errors = [], order = JSON.parse(read('data/guides/index.json')).order, guides = guidePages();
+  for (const f of list('data/guides', ['.json'])) { const slug = f.replace(/^.*[\\/]|\.json$/g, ''); if (slug !== 'index' && !order.includes(slug)) errors.push(`${f}: not in the order of data/guides/index.json`); }
+  for (const g of guides) for (const lang of ['ar', 'en']) {
+    for (const k of ['name', 'title', 'description', 'h1', 'answer', 'faq']) if (!g[lang]?.[k]?.length) errors.push(`data/guides/${g.slug}.json: ${lang}.${k} is missing`);
+    if (g[lang].title.length > 69) errors.push(`data/guides/${g.slug}.json: ${lang}.title is too long`);
+    if (g[lang].description.length > 155) errors.push(`data/guides/${g.slug}.json: ${lang}.description is longer than 155 characters`);
+  }
+  for (const [f, at] of [['index.html', ''], ['en/index.html', 'en/']]) for (const g of guides) if (!read(f).includes(`<a href="${at}${g.path}">`)) errors.push(`${f}: no link to ${g.path}: run node scripts/build-pages.mjs`);
+  for (const f of ['index.html', 'product.html', 'track.html', ...SUBPAGES]) if (!/href="(?:en\/)?guides\/" data-i18n="nav_guides"/.test(read(f))) errors.push(`${f}: the footer must link to the guides`);
+  return errors;
+});
+
 check('sitemap', () => {
   if (!existsSync(join(ROOT, 'sitemap.xml'))) return ['missing sitemap.xml'];
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
   const errors = [];
-  const xml = read('sitemap.xml'), listings = listingPages().map(c => c.path), expected = (catalog().products.length + listings.length + PATHS.length) * 2;
-  if (locs.length !== expected) errors.push(`expected ${expected} URLs (text pages, category and occasion pages and products, in both languages), got ${locs.length}: run node scripts/build-sitemap.mjs`);
+  const xml = read('sitemap.xml'), listings = [...listingPages().map(c => c.path), 'guides/', ...guidePages().map(g => g.path)], expected = (catalog().products.length + listings.length + PATHS.length) * 2;
+  if (locs.length !== expected) errors.push(`expected ${expected} URLs (text pages, category and occasion pages, guides and products, in both languages), got ${locs.length}: run node scripts/build-sitemap.mjs`);
   if (xml.split('hreflang="en"').length - 1 !== expected) errors.push('every entry needs its hreflang links');
   for (const p of [...PATHS, ...listings]) for (const l of ['', 'en/']) if (!locs.includes(`${SITE}/${l}${p}`)) errors.push(`missing /${l}${p}`);
   for (const l of locs) if (!l.startsWith(SITE)) errors.push(`not under siteUrl: ${l}`);

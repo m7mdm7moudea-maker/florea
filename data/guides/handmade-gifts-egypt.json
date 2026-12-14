@@ -1,0 +1,145 @@
+{
+ "published": "2026-12-14",
+ "updated": "2026-12-14",
+ "cover": ["box-open", "gift-classic", "frame-heart"],
+ "pages": ["collections/handmade-gifts/", "collections/gift-boxes/", "collections/frames/", "collections/custom/", "collections/lamps/", "collections/medals/"],
+ "next": ["gifts-by-budget", "gifts-for", "card-messages"],
+ "ar": {
+  "name": "إزاي تختار هدية هاند ميد",
+  "title": "أفضل هدايا هاند ميد في مصر: إزاي تختار هدية تفضل | فلوريا",
+  "description": "إزاي تختار هدية هاند ميد تفضل: خمس علامات للهدية الحلوة، أنهي نوع يناسب مين، وأسئلة تسألها لأي حد بيشتغل هاند ميد قبل ما تدفع.",
+  "h1": "أفضل هدايا هاند ميد في مصر: إزاي تختار هدية تفضل",
+  "answer": "أفضل هدية هاند ميد هي اللي صاحبها هيستعملها أو يحطها قدامه كل يوم، وفيها تفصيلة تخصه: لونه، اسمه، أو صورة ليكم. ابدأ بالشخص مش بالقطعة، وبعدها شوف الميعاد، لأن الشغل اليدوي محتاج أيام مش ساعات.",
+  "faq": [
+   { "q": "إيه أفضل هدية هاند ميد؟", "a": "مفيش قطعة واحدة تنفع لكل الناس. اللي بيقعد على مكتب طول اليوم هيفرح بورد في أصيص، واللي بتحب اللبس هيعجبها شال أو شنطة، واللي بينكم ذكريات كتير يبقى برواز أو بوكيه بصوركم." },
+   { "q": "يعني إيه هدية هاند ميد؟", "a": "يعني قطعة اتعملت بالإيد واحدة واحدة، مش طالعة من خط إنتاج. عشان كده ممكن تلاقي فرق بسيط بين قطعة والتانية، وعشان كده تقدر تطلب لونك واسمك عليها." },
+   { "q": "أطلب الهدية الهاند ميد قبل المناسبة بقد إيه؟", "a": "احسب التجهيز الأول، وهو عندنا {lead} حسب القطعة، وبعده التوصيل {delivery}. زوّد عليهم كام يوم أمان، ولو الميعاد قريب اسأل قبل ما تطلب." },
+   { "q": "الهدية الهاند ميد بترجع؟", "a": "القطعة اللي بتتعمل مخصوص بألوانك واسمك صعب ترجع لو غيّرت رأيك، وده طبيعي عند أغلب اللي بيشتغلوا بالطلب. المهم تتأكد إن الكسر أو العيب ليه حل مكتوب. عندنا بنصلّحها أو نعملها من جديد أو نرجّع الفلوس." }
+  ]
+ },
+ "en": {
+  "name": "How to choose a handmade gift",
+  "title": "Best handmade gifts in Egypt: how to choose one to keep | Floréa",
+  "description": "How to choose a handmade gift that stays: five signs of a good one, which kind suits whom, and questions to ask any maker before you pay.",
+  "h1": "The best handmade gifts in Egypt: how to choose one they will keep",
+  "answer": "The best handmade gift is one they will use or see every day, with a detail that belongs to them: their colour, their name, or a photo of you together. Start with the person, not the piece, and then look at the date, because handwork takes days, not hours.",
+  "faq": [
+   { "q": "What is the best handmade gift?", "a": "No single piece suits everyone. Someone who sits at a desk all day will enjoy flowers in a pot, someone who loves clothes will like a shawl or a bag, and if you share many memories, choose a frame or a bouquet with your photos." },
+   { "q": "What does handmade mean?", "a": "It means the piece was made by hand, one at a time, and not on a production line. That is why two pieces can differ slightly, and why you can ask for your own colour and a name on it." },
+   { "q": "How early should I order a handmade gift?", "a": "Count the making time first, which here is {lead} depending on the piece, and then delivery, {delivery}. Add a few spare days, and if the date is close, ask before you order." },
+   { "q": "Can a handmade gift be returned?", "a": "A piece made in your colours with your name on it can rarely go back for a change of mind, and that is normal with most made-to-order work. What matters is a written answer for damage or faults. Ours is that we repair it, make it again or refund you." }
+  ]
+ },
+ "sections": [
+  {
+   "id": "lasts",
+   "ar": {
+    "h2": "إيه اللي يخلي الهدية تفضل؟",
+    "text": ["قبل ما تبص على الشكل، اسأل الخمس أسئلة دول. لو القطعة عدّت في أربعة منهم، غالبًا مش هتترمي في درج."],
+    "list": [
+     "**ليها مكان؟** حاجة تتلبس، تتحط على المكتب، أو تتعلق على الحيطة. اللي مالوش مكان بيستخبى.",
+     "**فيها حاجة تخصه؟** لونه المفضل، حرف اسمه، تاريخ، أو صورة.",
+     "**بتستحمل الأيام؟** ورد مابيدبلش، خيط مشدود كويس، وبرواز يتعلق.",
+     "**سهلة في العناية؟** اسأل بتتنضف إزاي، عشان ماتبقاش حمل على صاحبها.",
+     "**معاها كلمة منك؟** الكارت أقل حاجة في التكلفة، وأكتر حاجة بتتحفظ. لو محتار تكتب إيه، [ده كلام جاهز](guides/card-messages/)."
+    ]
+   },
+   "en": {
+    "h2": "What makes a gift stay?",
+    "text": ["Before you look at how pretty it is, ask these five questions. A piece that passes four of them will probably not end up in a drawer."],
+    "list": [
+     "**Does it have a place?** Something to wear, to put on a desk or to hang on a wall. A thing without a place gets put away.",
+     "**Is there something of theirs in it?** A favourite colour, the letter of a name, a date or a photo.",
+     "**Does it take the days well?** Flowers that do not wilt, tight stitches, a frame that can hang.",
+     "**Is it easy to look after?** Ask how it is cleaned, so it does not become a chore.",
+     "**Does it come with your words?** The card costs the least and is the part people keep. If you are stuck, [here are messages to copy](guides/card-messages/)."
+    ]
+   }
+  },
+  {
+   "id": "which",
+   "ar": {
+    "h2": "أنهي نوع هدية هاند ميد لمين؟",
+    "text": ["الأسعار ومدة التجهيز في الجدول من المتجر دلوقتي، وبتتغير معاه."]
+   },
+   "en": {
+    "h2": "Which handmade gift for whom?",
+    "text": ["The prices and making times in the table come from the shop as it is now, and change with it."]
+   },
+   "cats": [
+    { "id": "bouquets", "ar": "اللي بيحب الورد ونفسه يفضل", "en": "Someone who loves flowers and wants them to stay" },
+    { "id": "photo-bouquets", "ar": "حد بينكم ذكريات وصور", "en": "Someone you share memories and photos with" },
+    { "id": "frames", "ar": "مولود جديد، خطوبة، أو صورة العيلة", "en": "A new baby, an engagement or the family photo" },
+    { "id": "pots", "ar": "زميل شغل أو بيت جديد", "en": "A colleague or a new home" },
+    { "id": "lamps", "ar": "أوضة نوم، أو أوضة أطفال", "en": "A bedroom or a child's room" },
+    { "id": "shawls", "ar": "ماما، تيتة، أو عروسة", "en": "Mum, grandma or a bride" },
+    { "id": "bags", "ar": "اللي بتستعمل هديتها كل يوم", "en": "Someone who will use the gift every day" },
+    { "id": "gift-boxes", "ar": "لما تحب الهدية جاهزة في علبتها", "en": "When you want the gift ready in its box" },
+    { "id": "accessories", "ar": "هدية صغيرة لصاحبتك أو مع هدية تانية", "en": "A small gift for a friend, or one to add to another gift" }
+   ]
+  },
+  {
+   "id": "ask",
+   "ar": {
+    "h2": "أسئلة تسألها لأي حد بيشتغل هاند ميد قبل ما تدفع",
+    "text": ["الأسئلة دي تنفع مع أي صفحة أو محل، مش عندنا بس. اللي شغله مظبوط هيرد عليها من غير ما يتضايق."],
+    "list": [
+     "السعر ده نهائي ولا عليه شحن وتغليف؟",
+     "الصور دي شغلك إنت ولا صور من النت؟",
+     "القطعة هتخلص إمتى، وهتوصل إمتى؟ خد التاريخين مش تاريخ واحد.",
+     "لو لغيت، العربون بيرجع؟ ولحد إمتى؟",
+     "لو وصلت مكسورة أو مختلفة، مين بيدفع تمن التصليح والشحن؟",
+     "معمولة من إيه، وبتتنضف إزاي؟"
+    ]
+   },
+   "en": {
+    "h2": "Questions to ask any maker before you pay",
+    "text": ["These work with any page or shop, not only ours. Someone who does good work will not mind answering them."],
+    "list": [
+     "Is this the final price, or do shipping and wrapping come on top?",
+     "Are these photos of your own work, or from the internet?",
+     "When will it be finished, and when will it arrive? Get both dates, not one.",
+     "If I cancel, do I get the deposit back, and until when?",
+     "If it arrives broken or different, who pays for the repair and the shipping?",
+     "What is it made of, and how do I clean it?"
+    ]
+   }
+  },
+  {
+   "id": "here",
+   "ar": {
+    "h2": "وإجاباتنا إحنا على نفس الأسئلة",
+    "list": [
+     "**السعر:** مكتوب على كل قطعة، والشحن لوحده. {shipping}",
+     "**الميعاد:** التجهيز {lead} بعد العربون، ومكتوب في صفحة كل منتج. والتوصيل بعده {delivery}.",
+     "**الدفع:** عربون {deposit} لتأكيد الطلب، والباقي عند الاستلام.",
+     "**الإلغاء:** قبل ما نبدأ الشغل العربون بيرجع كامل. بعد ما نبدأ مش بيرجع، لأن القطعة بتتعمل مخصوص ليك.",
+     "**لو فيها عيب:** بنصلّحها أو نعملها من جديد أو نرجّعلك فلوسك، والشحن علينا. التفاصيل في [إزاي تطلب](how-to-order/)."
+    ]
+   },
+   "en": {
+    "h2": "Our own answers to the same questions",
+    "list": [
+     "**Price:** it is written on every piece, and shipping is separate. {shipping}",
+     "**Dates:** making takes {lead} after the deposit, and each product page gives its own time. Delivery then takes {delivery}.",
+     "**Payment:** a {deposit} deposit confirms the order, and the rest is paid on delivery.",
+     "**Cancelling:** before we start, you get the whole deposit back. Once we have started it is not refundable, because the piece is being made just for you.",
+     "**If it is faulty:** we repair it, make it again or refund you, and we pay the shipping. The details are in [How to order](how-to-order/)."
+    ]
+   }
+  },
+  {
+   "id": "start",
+   "ar": {
+    "h2": "قطع تبدأ بيها",
+    "text": ["واحدة من كل نوع تقريبًا، عشان تاخد فكرة. كلها بتتعمل بالطلب، فاللون اللي في الصورة مش آخر كلام."]
+   },
+   "en": {
+    "h2": "Pieces to start from",
+    "text": ["About one of each kind, to give you an idea. All of them are made to order, so the colour in the photo is not the last word."]
+   },
+   "pick": { "ids": ["bouquet-tulip", "photo-heart", "frame-heart", "pot-orchid", "lamp-bud", "shawl-ivory", "bag-daisy", "box-open", "gift-classic", "clamp-tulip"], "max": 8 },
+   "links": ["collections/handmade-gifts/", "collections/handmade-crochet/", "collections/bouquets/", "collections/custom/"]
+  }
+ ]
+}
