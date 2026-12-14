@@ -294,13 +294,14 @@ final class XlsxFile
         $xf = fn (int $num, int $f, int $fi, int $b, string $h, bool $wrap = false, string $order = '') => '<xf numFmtId="'.$num.'" fontId="'.$f.'" fillId="'.$fi.'" borderId="'.$b.'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
             .'<alignment horizontal="'.$h.'" vertical="center" indent="1"'.($wrap ? ' wrapText="1"' : '').$order.'/></xf>';
         $ltr = ' readingOrder="1"';
+        $rtl = ' readingOrder="2"'; // the shop's own words: «26 طلب، بالشحن» starts with a number and still reads from the right
         $rows = fn (int $fill) => [$xf(49, 0, $fill, 1, 'right', true), $xf(49, 0, $fill, 1, 'right', false, $ltr), $xf(164, 0, $fill, 1, 'left', false, $ltr), $xf(164, 0, $fill, 1, 'left', false, $ltr), $xf(167, 0, $fill, 1, 'left', false, $ltr), $xf(166, 0, $fill, 1, 'right', false, $ltr)];
         $xfs = [
-            $xf(0, 0, 0, 0, 'right'), $xf(0, 1, 2, 0, 'right'), $xf(0, 2, 2, 0, 'right'), $xf(0, 3, 3, 1, 'right'),
-            $xf(0, 4, 3, 1, 'right'), $xf(164, 4, 3, 1, 'right', false, $ltr), $xf(165, 4, 3, 1, 'right'), $xf(0, 5, 0, 0, 'right'), $xf(0, 6, 2, 0, 'right', true),
+            $xf(0, 0, 0, 0, 'right', false, $rtl), $xf(0, 1, 2, 0, 'right', false, $rtl), $xf(0, 2, 2, 0, 'right', false, $rtl), $xf(0, 3, 3, 1, 'right', false, $rtl),
+            $xf(0, 4, 3, 1, 'right', false, $rtl), $xf(164, 4, 3, 1, 'right', false, $ltr), $xf(165, 4, 3, 1, 'right', false, $rtl), $xf(0, 5, 0, 0, 'right', false, $rtl), $xf(0, 6, 2, 0, 'right', true, $rtl),
             ...$rows(0), ...$rows(3),
-            $xf(0, 7, 4, 1, 'right'), $xf(164, 7, 4, 1, 'left', false, $ltr), $xf(164, 7, 4, 1, 'left', false, $ltr), $xf(0, 2, 2, 0, 'right'), $xf(167, 4, 3, 1, 'right', false, $ltr),
-            $xf(0, 6, 2, 0, 'left', true),
+            $xf(0, 7, 4, 1, 'right', false, $rtl), $xf(164, 7, 4, 1, 'left', false, $ltr), $xf(164, 7, 4, 1, 'left', false, $ltr), $xf(0, 2, 2, 0, 'right', false, $rtl), $xf(167, 4, 3, 1, 'right', false, $ltr),
+            $xf(0, 6, 2, 0, 'left', true, $rtl),
         ];
 
         return self::HEAD.'<styleSheet xmlns="'.self::NS.'">'.$formats

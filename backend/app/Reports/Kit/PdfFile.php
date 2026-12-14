@@ -123,6 +123,11 @@ final class PdfFile
             }
         }
 
+        // a title alone at the foot of a page reads as an empty table: it goes with its first rows
+        if ($pdf->h - $pdf->bMargin - $pdf->y < ($count === 0 ? 25 : 42)) {
+            $pdf->AddPage();
+        }
+
         $this->html($pdf, view('report.pdf-table', [
             'section' => $section, 'columns' => $columns, 'rows' => $rows, 'totals' => $totals,
             'count' => $count, 'cut' => $count > self::MAX_ROWS, 'max' => self::MAX_ROWS, 'brand' => $this->brand,

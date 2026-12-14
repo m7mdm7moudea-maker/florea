@@ -19,8 +19,9 @@ final class Download
 
     public static function make(Report $report, string $format): BinaryFileResponse
     {
-        // A year of orders takes longer than the usual 30 seconds on shared hosting.
-        if (function_exists('set_time_limit')) {
+        // A year of orders takes longer than the usual 30 seconds on shared hosting. Never on the command line: there it
+        // would put a limit on a whole test run or command that has none.
+        if (PHP_SAPI !== 'cli' && function_exists('set_time_limit')) {
             @set_time_limit(180);
         }
         $path = $format === 'xlsx' ? (new XlsxFile($report))->save() : (new PdfFile)->report($report);
