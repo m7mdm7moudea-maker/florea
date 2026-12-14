@@ -4,7 +4,7 @@
   $iconNames = ['chenille-tulip' => 'توليب شنيل', 'tulip-lamp' => 'أباجورة توليب', 'mini-frame' => 'برواز صغير', 'yarn-ball' => 'كرة خيط', 'crochet-rose' => 'وردة كروشيه', 'open-gift-box' => 'علبة هدية', 'gift-tag' => 'كارت هدية'];
 @endphp
 @section('content')
-<div class="page-head"><div><h1>الفئات</h1><p class="lede">اسم الفئة وترتيبها. الفئة المخفية بتخفي منتجاتها من المتجر.</p></div><div class="actions"><a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
+<div class="page-head"><div><h1>الفئات</h1><p class="lede">اسم الفئة وترتيبها. الفئة المخفية بتخفي منتجاتها من المتجر.</p></div><div class="actions">@if ($categories->isNotEmpty())@include('admin.partials.report-panel', ['action' => '/admin/data/categories', 'title' => 'تقرير الفئات', 'class' => 'btn--sm'])@endif<a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
 
 <div class="list">
 @forelse ($categories as $c)

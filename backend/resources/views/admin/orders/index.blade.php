@@ -5,14 +5,14 @@
     use App\Enums\OrderSource;
     use App\Enums\OrderStatus;
     use App\Support\Fmt;
-    $chip = ['week' => 'لازم يخلصوا الأسبوع ده', 'today' => 'اتعملت النهارده', 'month' => 'مبيعات الشهر'];
-    $keep = array_filter(['due' => $f['due'], 'created' => $f['created']]);
-    $filtered = $f['q'] !== '' || $f['status'] !== '' || $f['source'] !== '' || $f['due'] !== '' || $f['created'] !== '';
+    $chip = \App\Support\OrderFilters::DUE + ['pending' => 'السعر '.\App\Support\OrderFilters::PRICE_PENDING, 'today' => 'اتعملت النهارده', 'month' => 'مبيعات الشهر'];
+    $keep = array_filter(['due' => $f['due'], 'price' => $f['price'], 'created' => $f['created']]);
+    $filtered = $f['q'] !== '' || $f['status'] !== '' || $f['source'] !== '' || $keep;
 @endphp
 <div class="page-head">
   <div><h1>الطلبات</h1><p class="lede">{{ Fmt::num($orders->total()) }} طلب{{ $filtered ? ' بالشروط دي' : '' }}</p></div>
   <div class="actions">@if ($hasAny)@include('admin.partials.report-panel', ['action' => '/admin/reports/orders', 'title' => 'تقرير الطلبات',
-    'filters' => Arr::only($f, ['q', 'status', 'source', 'due']), 'lines' => \App\Reports\OrdersReport::filterLines($f), 'period' => $f['created'] ?: null])@endif<a class="btn btn--primary" href="{{ url('/admin/orders/create') }}">+ سجّل طلب</a></div>
+    'filters' => Arr::only($f, ['q', 'status', 'source', 'due', 'price']), 'lines' => \App\Reports\OrdersReport::filterLines($f), 'period' => $f['created'] ?: null])@endif<a class="btn btn--primary" href="{{ url('/admin/orders/create') }}">+ سجّل طلب</a></div>
 </div>
 
 <form class="card card--plain filters" method="get" action="{{ url('/admin/orders') }}" role="search">

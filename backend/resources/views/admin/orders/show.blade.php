@@ -5,7 +5,7 @@
     use App\Enums\OrderStatus;
     use App\Support\Fmt;
     $next = $order->status->next();
-    $kinds = ['deposit' => 'عربون', 'balance' => 'باقي المبلغ', 'refund' => 'استرجاع'];
+    $kinds = \App\Models\Payment::KINDS;
 @endphp
 <div class="page-head">
   <div>

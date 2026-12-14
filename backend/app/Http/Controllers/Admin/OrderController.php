@@ -32,7 +32,8 @@ class OrderController extends Controller
             'status' => OrderStatus::tryFrom((string) $request->query('status', ''))?->value ?? '',
             'source' => OrderSource::tryFrom((string) $request->query('source', ''))?->value ?? '',
             'sort' => $request->query('sort') === 'new' ? 'new' : 'due',
-            'due' => $request->query('due') === 'week' ? 'week' : '',
+            'due' => in_array($request->query('due'), array_keys(OrderFilters::DUE), true) ? $request->query('due') : '',
+            'price' => $request->query('price') === 'pending' ? 'pending' : '',
             'created' => in_array($request->query('created'), ['today', 'month'], true) ? $request->query('created') : '',
         ];
 
@@ -131,9 +132,9 @@ class OrderController extends Controller
         $request->merge(array_map(Fmt::latin(...), $request->only(['unit_price', 'unit_cost', 'qty'])));
         $data = $request->validate([
             'unit_price' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000'],
-            'unit_cost' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:1000000'],
+            'unit_cost' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000'],
             'qty' => ['sometimes', 'required', 'integer', 'min:1', 'max:20'],
-        ], ['*.integer' => 'اكتب رقم صحيح (من غير كسور).', 'unit_cost.min' => 'التكلفة أكبر من صفر، أو سيبها فاضية.', '*.min' => 'الرقم مايكونش بالسالب.', 'qty.max' => 'الكمية لحد ٢٠ بس.']);
+        ], ['*.integer' => 'اكتب رقم صحيح (من غير كسور).', '*.min' => 'الرقم مايكونش بالسالب.', 'qty.max' => 'الكمية لحد ٢٠ بس.']);
 
         DB::transaction(function () use ($item, $order, $data, $repricer) {
             $old = (int) Order::query()->withMoney()->findOrFail($order->id)->items_total;

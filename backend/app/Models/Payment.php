@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
+    public const KINDS = ['deposit' => 'عربون', 'balance' => 'باقي المبلغ', 'refund' => 'استرجاع'];
+
     public $timestamps = false;
     protected $guarded = [];
 

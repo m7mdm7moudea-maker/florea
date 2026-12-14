@@ -29,7 +29,7 @@ class ReportController extends Controller
 {
     public function orders(Request $request): Response
     {
-        $f = $this->text($request, ['q', 'status', 'source', 'due']);
+        $f = $this->text($request, ['q', 'status', 'source', 'due', 'price']);
         $f['status'] = OrderStatus::tryFrom($f['status'])?->value ?? '';
         $f['source'] = OrderSource::tryFrom($f['source'])?->value ?? '';
 
@@ -45,7 +45,7 @@ class ReportController extends Controller
 
     public function products(Request $request): Response
     {
-        $f = $this->text($request, ['q', 'cat', 'discount']);
+        $f = $this->text($request, ['q', 'cat', 'discount', 'need']);
         $f['discount'] = in_array($f['discount'], ['on', 'off'], true) ? $f['discount'] : '';
 
         return $this->download($request, '/admin/products', fn (Period $p) => ProductsReport::make($p, $f));
@@ -75,7 +75,7 @@ class ReportController extends Controller
 
         return view('admin.profit', [
             'tab' => 'more', 'period' => $period, 'f' => $figures, 'report' => ProfitReport::make($figures), 'error' => $error ?? null,
-            'fillable' => (int) $this->withoutCost()->sum('qty'), 'hasCosts' => Product::query()->whereNotNull('cost')->exists(),
+            'fillable' => (int) OrderItem::query()->costable()->sum('qty'), 'hasCosts' => Product::query()->whereNotNull('cost')->exists(),
         ]);
     }
 
@@ -83,8 +83,8 @@ class ReportController extends Controller
     public function fillCosts(Request $request)
     {
         $pieces = DB::transaction(function () {
-            $pieces = (int) $this->withoutCost()->sum('qty');
-            $ids = $this->withoutCost()->distinct()->pluck('product_id');
+            $pieces = (int) OrderItem::query()->costable()->sum('qty');
+            $ids = OrderItem::query()->costable()->distinct()->pluck('product_id');
             Product::withTrashed()->whereIn('id', $ids)->pluck('cost', 'id')->each(
                 fn (int $cost, string $id) => OrderItem::query()->where('product_id', $id)->whereNull('unit_cost')->update(['unit_cost' => $cost])
             );
@@ -93,11 +93,6 @@ class ReportController extends Controller
         });
 
         return back()->with('status', $pieces ? 'اتحسبت تكلفة '.Words::pieces($pieces).' من الطلبات القديمة.' : 'مفيش قطع قديمة محتاجة تكلفة.');
-    }
-
-    private function withoutCost()
-    {
-        return OrderItem::query()->whereNull('unit_cost')->whereIn('product_id', Product::withTrashed()->whereNotNull('cost')->select('id'));
     }
 
     /** @param Closure(Period): Report $make */

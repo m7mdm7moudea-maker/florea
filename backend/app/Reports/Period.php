@@ -2,7 +2,9 @@
 
 namespace App\Reports;
 
+use App\Models\Customer;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Support\Fmt;
 use App\Support\Today;
 use Carbon\CarbonImmutable;
@@ -20,6 +22,9 @@ final class Period
         'today' => 'النهارده', 'last7' => 'آخر 7 أيام', 'month' => 'الشهر ده', 'last_month' => 'الشهر اللي فات', 'year' => 'السنة دي', 'custom' => 'من – إلى',
     ];
 
+    /** No limit at all, offered only where a page says so («البيانات والتقارير»). */
+    public const ALL = ['all' => 'كل الفترات'];
+
     public const DEFAULT = 'month';
 
     public const MAX_DAYS = 366;
@@ -29,11 +34,11 @@ final class Period
 
     private function __construct(public readonly string $key, public readonly CarbonImmutable $from, public readonly CarbonImmutable $to) {}
 
-    /** ?period=…&from=…&to=…; a period nobody offers is the default one. @throws ValidationException */
-    public static function fromRequest(Request $request): self
+    /** ?period=…&from=…&to=…; a period nobody offers is the default one. $all: «كل الفترات» is offered too. @throws ValidationException */
+    public static function fromRequest(Request $request, bool $all = false): self
     {
         $key = $request->query('period');
-        $key = is_string($key) && isset(self::CHOICES[$key]) ? $key : self::DEFAULT;
+        $key = is_string($key) && isset(self::choices($all)[$key]) ? $key : self::DEFAULT;
         if ($key !== 'custom') {
             return self::of($key);
         }
@@ -52,6 +57,12 @@ final class Period
         return new self('custom', $from, $to);
     }
 
+    /** @return array<string, string> */
+    public static function choices(bool $all = false): array
+    {
+        return $all ? array_diff_key(self::CHOICES, ['custom' => 1]) + self::ALL + self::CHOICES : self::CHOICES; // «من – إلى» stays the last
+    }
+
     public static function of(string $key): self
     {
         $today = Today::date();
@@ -60,22 +71,42 @@ final class Period
             'last7' => [$today->subDays(6), $today],
             'last_month' => [$today->startOfMonth()->subMonth(), $today->startOfMonth()->subDay()],
             'year' => [$today->startOfYear(), $today],
+            'all' => [self::firstDay() ?? $today, $today], // for the days of a chart; apply() sets no limit
             default => [$today->startOfMonth(), $today],
         };
 
         return new self($key, $from, $to);
     }
 
+    public function isAll(): bool
+    {
+        return $this->key === 'all';
+    }
+
     /** @param Builder<Order> $query */
     public function apply(Builder $query, string $column = 'orders.created_at'): void
     {
+        if ($this->isAll()) {
+            return;
+        }
         $query->where($column, '>=', $this->from->startOfDay()->toDateTimeString())
             ->where($column, '<=', $this->to->endOfDay()->toDateTimeString());
+    }
+
+    /** The same for a column that holds a day with no time, whichever way the database keeps it. @param Builder<Payment> $query */
+    public function applyToDay(Builder $query, string $column): void
+    {
+        if (! $this->isAll()) {
+            $query->whereDate($column, '>=', $this->from->toDateString())->whereDate($column, '<=', $this->to->toDateString());
+        }
     }
 
     /** «من 2026/12/01 إلى 2026/12/14», or the one day: written as the kit writes its dates. */
     public function label(): string
     {
+        if ($this->isAll()) {
+            return self::ALL['all'];
+        }
         $day = fn (CarbonImmutable $d) => $d->format('Y/m/d');
 
         return $this->from->equalTo($this->to) ? 'يوم '.$day($this->from) : 'من '.$day($this->from).' إلى '.$day($this->to);
@@ -129,6 +160,14 @@ final class Period
     public function query(): array
     {
         return ['period' => $this->key] + ($this->key === 'custom' ? ['from' => $this->from->toDateString(), 'to' => $this->to->toDateString()] : []);
+    }
+
+    /** The day of the first order or account, so no row of «كل الفترات» falls before its first day. */
+    private static function firstDay(): ?CarbonImmutable
+    {
+        $first = array_filter([Order::query()->min('created_at'), Customer::query()->min('created_at')]);
+
+        return $first === [] ? null : CarbonImmutable::parse(min($first), config('app.timezone'))->startOfDay();
     }
 
     private static function day(mixed $raw): ?CarbonImmutable

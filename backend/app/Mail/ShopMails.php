@@ -81,4 +81,17 @@ final class ShopMails
     {
         return ! in_array(config('mail.default'), ['log', 'array', null], true);
     }
+
+    /** The address it is sent from is still the one that came with the framework, so mail servers refuse it. */
+    public static function fakeSender(): bool
+    {
+        $from = (string) config('mail.from.address');
+
+        return $from === '' || str_ends_with($from, '@example.com');
+    }
+
+    public static function isReady(): bool
+    {
+        return self::isReal() && ! self::fakeSender();
+    }
 }

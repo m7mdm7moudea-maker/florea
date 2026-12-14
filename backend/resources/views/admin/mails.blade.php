@@ -4,19 +4,18 @@
 @php
     use App\Mail\ShopMails;
     use App\Support\Fmt;
-    $fake = str_ends_with($from, '@example.com') || $from === '';
     [$customer, $admin] = collect(ShopMails::MAILS)->partition(fn ($m, $k) => ! ShopMails::forAdmin($k));
     $groups = ['للعميل' => $customer, 'ليك إنت' => $admin];
-    $states = ['sent' => ['success', 'اتبعت'], 'failed' => ['error', 'فشل'], 'logged' => ['cream', 'ماوصلش']];
+    $states = \App\Models\MailLog::STATES;
 @endphp
-<div class="page-head"><div><h1>الميلات</h1><p class="lede">الميلات اللي المتجر بيبعتها لوحده: شغّل اللي عايزه واقفل الباقي.</p></div><div class="actions"><a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
+<div class="page-head"><div><h1>الميلات</h1><p class="lede">الميلات اللي المتجر بيبعتها لوحده: شغّل اللي عايزه واقفل الباقي.</p></div><div class="actions">@include('admin.partials.report-panel', ['action' => '/admin/data/mails', 'title' => 'تقرير الميلات', 'class' => 'btn--sm'])<a class="btn btn--sm" href="{{ url('/admin/more') }}">رجوع</a></div></div>
 
 @if (! $real)
   <div class="mail-health mail-health--off" role="status"><strong>الميل لسه مش متظبط على السيرفر</strong><p>أي ميل هنا بيتكتب في اللوج بس و<b>مابيوصلش لحد</b>. الخطوات في <bdi class="code">docs/REPORTS-AND-MAIL.md</bdi>.</p></div>
 @elseif ($fake)
   <div class="mail-health mail-health--off" role="status"><strong>عنوان المرسل مش مظبوط</strong><p>السيرفر بيبعت، بس <bdi class="code">MAIL_FROM_ADDRESS</bdi> لسه مش عنوان المحل، فالميلات هتترفض أو تروح Spam.</p></div>
 @else
-  <div class="mail-health" role="status"><strong>الميل شغّال</strong><p>بيتبعت باسم «{{ config('brand.name') }}» من <bdi class="code">{{ $from }}</bdi>@if ($failed). <b class="late">فيه {{ $failed }} فشلوا في آخر أسبوع، بص تحت.</b>@else.@endif</p></div>
+  <div class="mail-health" role="status"><strong>الميل شغّال</strong><p>بيتبعت باسم «{{ config('brand.name') }}» من <bdi class="code">{{ $from }}</bdi>@if ($failed). <b class="late">فيه {{ $failed }} ماوصلوش في آخر أسبوع، <a href="{{ url('/admin/mails?log=failed#h-log') }}">شوفهم</a>.</b>@else.@endif</p></div>
 @endif
 
 <form method="post" action="{{ url('/admin/mails') }}" data-ajax class="card">
@@ -48,9 +47,9 @@
 <p class="hint mail-group">«ابعت تجربة» بتروح على إيميلك إنت بس: <bdi class="code">{{ auth()->user()->email }}</bdi>. وكل طلب بياخد كل ميل مرة واحدة حتى لو حالته اتغيّرت كذا مرة.</p>
 
 <section class="section mail-group" aria-labelledby="h-log">
-  <h2 id="h-log">آخر 30 ميل</h2>
+  <div class="between"><h2 id="h-log">{{ $stuck ? 'ميلات ماوصلتش في آخر 7 أيام' : 'آخر 30 ميل' }}</h2>@if ($stuck)<a class="btn btn--sm" href="{{ url('/admin/mails') }}#h-log">كل الميلات</a>@endif</div>
   @if ($logs->isEmpty())
-    <p class="muted">لسه مفيش ميلات اتبعتت.</p>
+    <p class="muted">{{ $stuck ? 'مفيش ميلات واقفة.' : 'لسه مفيش ميلات اتبعتت.' }}</p>
   @else
     <ul class="plain mail-log">
       @foreach ($logs as $l)

@@ -1,13 +1,15 @@
 {{--
   The «تقرير» button of a list page and its window: the period, then PDF or Excel. The page's own filters go with it.
   $action: the report's path · $title · $filters: query key => value, as the page reads them · $lines: the same filters in words
-  ([label, value]) · $period: the period to start on · $live: ids of fields typed on the page after it loaded, query key => id
+  ([label, value]) · $period: the period to start on · $class: for the button · $live: ids of fields typed on the page after it loaded, query key => id
 --}}
 @php
     use App\Reports\Period;
     $period ??= Period::DEFAULT;
+    $filters ??= [];
+    $lines ??= [];
 @endphp
-<button type="button" class="btn" data-report-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>تقرير</button>
+<button type="button" class="btn {{ $class ?? '' }}" data-report-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>تقرير</button>
 @push('dialogs')
 <dialog class="dlg" id="report" aria-labelledby="r-title">
   <form method="get" action="{{ url($action) }}" data-report-form data-live='@json($live ?? (object) [])'>

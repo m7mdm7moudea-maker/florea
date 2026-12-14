@@ -17,9 +17,20 @@ class MailLog extends Model
 
     protected $guarded = [];
 
+    /** status => [badge tone, word] */
+    public const STATES = ['sent' => ['success', 'اتبعت'], 'failed' => ['error', 'فشل'], 'logged' => ['cream', 'ماوصلش']];
+
     protected function casts(): array
     {
         return ['test' => 'bool', 'created_at' => 'datetime'];
+    }
+
+    /** Failed in the last 7 days and never got through since (a test send does not count): what «محتاج منك» counts and «الميلات» lists. */
+    public function scopeStuck(Builder $query): void
+    {
+        $query->where('mail_logs.status', 'failed')->where('mail_logs.test', false)->where('mail_logs.created_at', '>=', now()->subDays(7))
+            ->whereNotExists(fn ($later) => $later->from('mail_logs as later')->whereColumn('later.order_id', 'mail_logs.order_id')
+                ->whereColumn('later.key', 'mail_logs.key')->whereColumn('later.id', '>', 'mail_logs.id')->where('later.status', 'sent'));
     }
 
     /** The host runs no scheduler: OrderMailer prunes as it sends. */

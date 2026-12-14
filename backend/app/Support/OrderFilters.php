@@ -15,7 +15,11 @@ class OrderFilters
     /** Orders still on the "to deliver" side. */
     public const CLOSED = ['delivered', 'cancelled'];
 
-    /** @param array<string, mixed> $f q, status, source, due (week), created (today|month) */
+    public const DUE = ['week' => 'لازم يخلصوا الأسبوع ده', 'late' => 'ميعاد التسليم عدّى'];
+
+    public const PRICE_PENDING = 'لسه ماتحددش';
+
+    /** @param array<string, mixed> $f q, status, source, due (week|late), price (pending), created (today|month) */
     public static function apply(Builder $query, array $f): void
     {
         $q = trim((string) ($f['q'] ?? ''));
@@ -28,8 +32,13 @@ class OrderFilters
         if (OrderSource::tryFrom((string) ($f['source'] ?? '')) !== null) {
             $query->where('orders.source', $f['source']);
         }
-        if (($f['due'] ?? '') === 'week') {
-            self::dueThisWeek($query);
+        match ($f['due'] ?? '') {
+            'week' => self::dueThisWeek($query),
+            'late' => self::late($query),
+            default => null,
+        };
+        if (($f['price'] ?? '') === 'pending') {
+            self::pricePending($query);
         }
         match ($f['created'] ?? '') {
             'today' => self::createdToday($query),
@@ -59,6 +68,18 @@ class OrderFilters
     {
         $query->whereNotIn('orders.status', self::CLOSED)
             ->whereDate('orders.due_date', '<=', Today::date()->addDays(7)->toDateString());
+    }
+
+    /** Not delivered/cancelled and its day has passed: what the dashboard marks «متأخر». */
+    public static function late(Builder $query): void
+    {
+        $query->whereNotIn('orders.status', self::CLOSED)->whereDate('orders.due_date', '<', Today::date()->toDateString());
+    }
+
+    /** Not cancelled and still without a price. */
+    public static function pricePending(Builder $query): void
+    {
+        $query->where('orders.status', '!=', OrderStatus::Cancelled->value)->where('orders.price_pending', true);
     }
 
     /** Created today (Cairo day), not cancelled. */

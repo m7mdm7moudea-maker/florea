@@ -1,6 +1,6 @@
-{{-- The period of a report (App\Reports\Period $period): chips, and two dates that show with «من – إلى» (admin/report.js). --}}
-<div class="periods" role="radiogroup" aria-label="الفترة" data-periods>
-  @foreach (\App\Reports\Period::CHOICES as $key => $label)
+{{-- The period of a report (App\Reports\Period $period): chips, and two dates that show with «من – إلى» (admin/report.js). $all: «كل الفترات» too. --}}
+<div class="periods {{ ($all ?? false) ? 'periods--all' : '' }}" role="radiogroup" aria-label="الفترة" data-periods>
+  @foreach (\App\Reports\Period::choices($all ?? false) as $key => $label)
     <label class="opt"><input type="radio" name="period" value="{{ $key }}" @checked($period->key === $key)><span>{{ $label }}</span></label>
   @endforeach
 </div>

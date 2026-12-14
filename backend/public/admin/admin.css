@@ -458,3 +458,13 @@ section.card+section.card,section.card+details.card{margin-top:14px}
 @media (min-width:760px){.mail-log li{grid-template-columns:86px minmax(0,1fr) minmax(0,1fr) auto}.mail-log__to,.mail-log time{grid-column:auto}}
 .dlg--mail{width:min(680px,100%)}
 .dlg--mail iframe{display:block;width:100%;height:min(66dvh,720px);margin-top:10px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper)}
+
+/* ---------- «البيانات والتقارير» ---------- */
+.data-all{display:grid;gap:6px;justify-items:start}
+@media (max-width:639px){.data-all .btn{width:100%}.periods--all .opt:last-child{grid-column:1/-1}}
+@media (min-width:640px){.periods--all{grid-template-columns:repeat(7,1fr)}}
+.dsets li{align-items:center}
+.dsets b{color:var(--plum);font-size:17px}
+.dsets .dset__n{color:var(--ink);font-weight:600}
+.dset__acts{flex:none;display:flex;gap:8px}
+@media (max-width:559px){.dsets li{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.dset__acts .btn{flex:1}}

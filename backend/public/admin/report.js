@@ -1,4 +1,4 @@
-/* The «تقرير» window (partials/report-panel) and the period chips of «الأرباح». The file is a plain download: the page stays where it is. */
+/* The «تقرير» window (partials/report-panel), the period chips of «الأرباح», and «البيانات والتقارير». The file is a plain download: the page stays where it is. */
 (function () {
   "use strict";
   var DAY = 86400000, MAX_DAYS = 366;
@@ -23,6 +23,14 @@
     };
     form.addEventListener("change", function (e) { if (e.target.name === "period") sync(); });
     sync(); // the browser may have put back another choice
+  }
+
+  /* «البيانات والتقارير» counts the rows of the chosen period: another choice opens the page on it */
+  function reload(form) {
+    form.addEventListener("change", function (e) {
+      if (!/^(period|from|to)$/.test(e.target.name) || (e.target.value === "custom" && e.target.name === "period") || problem(form)) return;
+      location.href = form.getAttribute("action") + "?" + new URLSearchParams(new FormData(form));
+    });
   }
 
   function say(form, text) {
@@ -51,6 +59,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("form").forEach(periods);
+    document.querySelectorAll("[data-period-reload]").forEach(reload);
 
     var dlg = document.getElementById("report"), open = document.querySelector("[data-report-open]");
     if (dlg && open) {
@@ -66,6 +75,7 @@
         var wait = form.querySelector("[data-report-wait]");
         if (!wait || !e.submitter || e.submitter.name !== "format") return;
         wait.hidden = false;
+        if (form.hasAttribute("data-period-reload")) FA.toast(wait.textContent); // a long page: the line is far above the button
         // after the browser has read the form, so the pressed button's format is still sent
         setTimeout(function () { form.querySelectorAll('[name="format"]').forEach(function (b) { b.disabled = true; }); }, 0);
         setTimeout(function () { wait.hidden = true; form.querySelectorAll('[name="format"]').forEach(function (b) { b.disabled = false; }); }, 5000);

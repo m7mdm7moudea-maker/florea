@@ -6,7 +6,9 @@ use App\Http\Controllers\Admin\Concerns\Responds;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Reports\Words;
 use App\Support\Fmt;
+use App\Support\ProductNeeds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -24,8 +26,11 @@ class ProductController extends Controller
     {
         $cat = (string) $request->query('cat', '');
         $discount = in_array($request->query('discount'), ['on', 'off'], true) ? $request->query('discount') : '';
+        $need = ProductNeeds::has($request->query('need')) ? $request->query('need') : '';
         $all = Product::query()->with('category')->orderBy('sort')->orderBy('id')->get();
+        $lacking = $need === '' ? null : tap(Product::query(), fn ($q) => ProductNeeds::apply($q, $need))->pluck('id')->flip();
         $products = $all->when($cat !== '', fn ($list) => $list->where('category_id', $cat))
+            ->when($lacking !== null, fn ($list) => $list->filter(fn (Product $p) => isset($lacking[$p->id])))
             ->when($discount !== '', fn ($list) => $list->filter(fn (Product $p) => ($p->struckPrice() !== null) === ($discount === 'on')));
 
         return view('admin.products.index', [
@@ -34,6 +39,7 @@ class ProductController extends Controller
             'categories' => Category::orderBy('sort')->orderBy('id')->get(),
             'cat' => $cat,
             'discount' => $discount,
+            'need' => $need,
             // «خصم على الكل» works on the whole shop, whatever is filtered: its window counts and previews from these
             'prices' => $all->map(fn (Product $p) => ['id' => $p->id, 'name' => $p->name_ar, 'hidden' => ! $p->visible] + self::prices($p))->values(),
         ]);
@@ -65,11 +71,11 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['ids' => $percent ? 'المنتجات دي مابقتش موجودة. حدّث الصفحة.' : 'مفيش خصم على المنتجات دي.']);
         }
 
-        $count = self::count($products->count());
+        $count = Words::products($products->count());
         $message = $percent ? "خصم {$percent}% بقى شغّال على {$count}." : "اتشال الخصم من {$count}.";
         $typed = $percent ? 0 : $products->filter(fn (Product $p) => $p->struckPrice() !== null)->count();
         if ($typed) {
-            $message .= ' لسه فيه '.self::count($typed).' بسعر قديم متشطّب مكتوب في صفحة التعديل.';
+            $message .= ' لسه فيه '.Words::products($typed).' بسعر قديم متشطّب مكتوب في صفحة التعديل.';
         }
 
         return response()->json(['message' => $message, 'items' => $products->mapWithKeys(fn (Product $p) => [$p->id => self::prices($p)])]);
@@ -79,15 +85,6 @@ class ProductController extends Controller
     private static function prices(Product $p): array
     {
         return ['typed' => (int) $p->price, 'old' => $p->old_price === null ? null : (int) $p->old_price, 'percent' => $p->discount_percent, 'price' => $p->salePrice(), 'struck' => $p->struckPrice()];
-    }
-
-    private static function count(int $n): string
-    {
-        return match (true) {
-            $n === 1 => 'منتج واحد',
-            $n === 2 => 'منتجين',
-            default => number_format($n).($n % 100 >= 3 && $n % 100 <= 10 ? ' منتجات' : ' منتج'),
-        };
     }
 
     /** What the save says: the price a customer sees, so a typed price with a discount on it never looks lost. */
@@ -185,7 +182,7 @@ class ProductController extends Controller
             $request->merge(['discount_percent' => null]);
         }
         $data = $request->validate($this->rules($product), self::PERCENT_MSG + [
-            'cost.*' => 'التكلفة رقم صحيح أكبر من صفر، أو سيبها فاضية.',
+            'cost.*' => 'التكلفة رقم صحيح من غير كسور، أو سيبها فاضية.',
             'id.regex' => 'الكود حروف إنجليزي صغيرة وأرقام وشرطة بينهم بس (مثلًا rose-box).',
         ]);
         unset($data['discount_on']);
@@ -206,7 +203,7 @@ class ProductController extends Controller
             'discount_on' => ['sometimes', 'boolean'],
             'discount_percent' => ['nullable', 'required_if:discount_on,1', 'integer', 'between:1,'.Product::MAX_DISCOUNT],
             // optional, for the profit report only: the store never sees it
-            'cost' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'cost' => ['nullable', 'integer', 'min:0', 'max:'.Product::MAX_COST],
             'lead_days' => ['required', 'integer', 'min:1', 'max:30'],
             'category_id' => ['required', 'string', Rule::exists('categories', 'id')],
             'sub' => ['nullable', 'string', 'max:30'],

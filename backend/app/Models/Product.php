@@ -15,6 +15,8 @@ class Product extends Model
 {
     public const MAX_DISCOUNT = 90;
 
+    public const MAX_COST = 100000;
+
     use HasFactory, SoftDeletes;
 
     public $incrementing = false;
@@ -49,6 +51,14 @@ class Product extends Model
         $old = $this->discount_percent ? max((int) $this->old_price, (int) $this->price) : (int) $this->old_price;
 
         return $old > $this->salePrice() ? $old : null;
+    }
+
+    /** What is left of the price a customer pays after the cost, in percent; null while there is no cost. Same sum as public/admin/costs.js. */
+    public function margin(): ?float
+    {
+        $price = $this->salePrice();
+
+        return $this->cost === null || $price < 1 ? null : round(($price - $this->cost) / $price * 100, 1);
     }
 
     /** @return array<int, string> */

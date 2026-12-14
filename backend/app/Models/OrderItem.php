@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,12 @@ class OrderItem extends Model
     protected function casts(): array
     {
         return ['spec' => 'array', 'unit_price' => 'int', 'unit_cost' => 'int', 'qty' => 'int'];
+    }
+
+    /** Placed before its product had a cost: «الأرباح» can copy today's onto it. */
+    public function scopeCostable(Builder $query): void
+    {
+        $query->whereNull('unit_cost')->whereIn('product_id', Product::withTrashed()->whereNotNull('cost')->select('id'));
     }
 
     public function order(): BelongsTo

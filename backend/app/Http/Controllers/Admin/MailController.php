@@ -16,16 +16,21 @@ class MailController extends Controller
 {
     use Responds;
 
-    public function edit()
+    public function edit(Request $request)
     {
+        $stuck = $request->query('log') === 'failed';
+
         return view('admin.mails', [
             'tab' => 'more',
             'real' => ShopMails::isReal(),
             'from' => (string) config('mail.from.address'),
+            'fake' => ShopMails::fakeSender(),
             'saved' => ShopMails::saved(),
             'owner' => ShopMails::ownerEmail(),
-            'logs' => MailLog::query()->orderByDesc('id')->limit(30)->get(),
-            'failed' => MailLog::query()->where('status', 'failed')->where('created_at', '>=', now()->subDays(7))->count(),
+            // ?log=failed: the ones «محتاج منك» counted, all of them
+            'logs' => MailLog::query()->when($stuck, fn ($q) => $q->stuck(), fn ($q) => $q->limit(30))->orderByDesc('id')->get(),
+            'stuck' => $stuck,
+            'failed' => MailLog::query()->stuck()->count(),
         ]);
     }
 

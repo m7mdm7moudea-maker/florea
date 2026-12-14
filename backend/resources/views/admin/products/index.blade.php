@@ -2,26 +2,32 @@
 @section('title', 'المنتجات')
 @section('content')
 @php
+  $needs = \App\Support\ProductNeeds::LABELS;
   $to = fn (array $q) => url('/admin/products').(($q = http_build_query(array_filter($q))) !== '' ? '?'.$q : '');
 @endphp
 <div class="page-head">
-  <div><h1>المنتجات</h1><p class="lede">{{ $products->count() }} منتج{{ $cat !== '' ? ' في الفئة دي' : '' }}{{ ['on' => ' عليها خصم', 'off' => ' من غير خصم'][$discount] ?? '' }}</p></div>
+  <div><h1>المنتجات</h1><p class="lede">{{ \App\Support\Fmt::digits(\App\Reports\Words::products($products->count())) }}{{ $cat !== '' ? ' في الفئة دي' : '' }}{{ ['on' => ' عليها خصم', 'off' => ' من غير خصم'][$discount] ?? '' }}{{ $need !== '' ? ' '.$needs[$need] : '' }}</p></div>
   <div class="actions actions--tight">
-    @if ($prices->isNotEmpty())@include('admin.partials.report-panel', ['action' => '/admin/reports/products', 'title' => 'تقرير المنتجات', 'filters' => ['cat' => $cat, 'discount' => $discount], 'live' => ['q' => 'p-search'],
-      'lines' => array_filter([$cat !== '' ? ['فئة', $categories->firstWhere('id', $cat)?->name_ar ?? $cat] : null, $discount !== '' ? ['منتجات', $discount === 'on' ? 'عليها خصم' : 'من غير خصم'] : null])])@endif
+    @if ($prices->isNotEmpty())@include('admin.partials.report-panel', ['action' => '/admin/reports/products', 'title' => 'تقرير المنتجات', 'filters' => ['cat' => $cat, 'discount' => $discount, 'need' => $need], 'live' => ['q' => 'p-search'],
+      'lines' => array_filter([$cat !== '' ? ['فئة', $categories->firstWhere('id', $cat)?->name_ar ?? $cat] : null, $discount !== '' ? ['منتجات', $discount === 'on' ? 'عليها خصم' : 'من غير خصم'] : null, $need !== '' ? ['ظاهرة', $needs[$need]] : null])])@endif
     @if ($prices->isNotEmpty())<button type="button" class="btn" data-discount-all><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>خصم على الكل</button>@endif
     <a class="btn btn--primary" href="{{ url('/admin/products/create'.($cat !== '' ? '?cat='.urlencode($cat) : '')) }}">+ زوّد منتج</a>
   </div>
 </div>
 
 <nav class="chips" aria-label="الفئات">
-  <a class="chip" href="{{ $to(['discount' => $discount]) }}" @if ($cat === '') aria-current="true" @endif>الكل</a>
+  <a class="chip" href="{{ $to(['discount' => $discount, 'need' => $need]) }}" @if ($cat === '') aria-current="true" @endif>الكل</a>
   @foreach ($categories as $c)
-    <a class="chip" href="{{ $to(['cat' => $c->id, 'discount' => $discount]) }}" @if ($cat === $c->id) aria-current="true" @endif>{{ $c->name_ar }}@unless ($c->visible) (مخفية)@endunless</a>
+    <a class="chip" href="{{ $to(['cat' => $c->id, 'discount' => $discount, 'need' => $need]) }}" @if ($cat === $c->id) aria-current="true" @endif>{{ $c->name_ar }}@unless ($c->visible) (مخفية)@endunless</a>
   @endforeach
 </nav>
 
-@if ($products->isEmpty() && $discount !== '')
+@if ($need !== '')
+  <p class="active-filters"><span class="badge badge--lilac">الظاهر في المتجر {{ $needs[$need] }}</span><a href="{{ $to(['cat' => $cat, 'discount' => $discount]) }}">شيل الفلتر</a></p>
+@endif
+@if ($products->isEmpty() && $need !== '')
+  @include('admin.partials.empty-state', ['text' => 'تمام، مفيش منتجات '.$needs[$need].' هنا.', 'cta' => 'شوف كل المنتجات', 'href' => url('/admin/products')])
+@elseif ($products->isEmpty() && $discount !== '')
   @include('admin.partials.empty-state', ['text' => $discount === 'on' ? 'مفيش منتجات عليها خصم هنا.' : 'كل المنتجات اللي هنا عليها خصم.', 'cta' => 'شوف كل المنتجات', 'href' => $to(['cat' => $cat])])
 @elseif ($products->isEmpty())
   @include('admin.partials.empty-state', ['text' => 'لسه مفيش منتجات هنا. ابدأ بأول واحد.', 'cta' => 'زوّد منتج', 'href' => url('/admin/products/create'.($cat !== '' ? '?cat='.urlencode($cat) : ''))])
@@ -30,7 +36,7 @@
   <div class="field"><label class="sr" for="p-search">دوّر على منتج</label><input type="search" id="p-search" placeholder="دوّر باسم المنتج أو الكود" autocomplete="off"></div>
   <div class="ptools__row">
     <label class="check"><input type="checkbox" id="pick-all"><span>تحديد الكل (<bdi data-shown>{{ $products->count() }}</bdi>)</span></label>
-    <label class="pfilter">الخصم <select id="p-discount">@foreach (['' => 'الكل', 'on' => 'عليها خصم', 'off' => 'من غير خصم'] as $key => $label)<option value="{{ $to(['cat' => $cat, 'discount' => $key]) }}" @selected($discount === $key)>{{ $label }}</option>@endforeach</select></label>
+    <label class="pfilter">الخصم <select id="p-discount">@foreach (['' => 'الكل', 'on' => 'عليها خصم', 'off' => 'من غير خصم'] as $key => $label)<option value="{{ $to(['cat' => $cat, 'discount' => $key, 'need' => $need]) }}" @selected($discount === $key)>{{ $label }}</option>@endforeach</select></label>
   </div>
 </div>
 <p class="empty" data-no-match hidden>مفيش منتج بالاسم ده.</p>

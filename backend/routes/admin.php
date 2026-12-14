@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DataController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\MailController;
 use App\Http\Controllers\Admin\MoreController;
@@ -67,10 +68,13 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->whereNumber('order')->name('orders.payments.store');
     Route::get('orders/{order}/items/{item}/photo', [OrderPhotoController::class, 'show'])->whereNumber(['order', 'item'])->name('orders.items.photo');
 
-    // «الأرباح» and the files behind the «تقرير» buttons; making one takes a few seconds of work, so they are slowed down
+    // «الأرباح», «البيانات والتقارير» and the files behind the «تقرير» buttons; making one takes a few seconds of work, so they are slowed down
     Route::get('profit', [ReportController::class, 'profitPage'])->name('profit');
     Route::post('profit/costs', [ReportController::class, 'fillCosts'])->name('profit.costs');
+    Route::get('data', [DataController::class, 'index'])->name('data');
     Route::middleware('throttle:reports')->group(function () {
+        Route::get('data/all', [DataController::class, 'all'])->name('data.all');
+        Route::get('data/{dataset}', [DataController::class, 'show'])->name('data.show');
         Route::get('reports/orders', [ReportController::class, 'orders'])->name('reports.orders');
         Route::get('reports/customers', [ReportController::class, 'customers'])->name('reports.customers');
         Route::get('reports/products', [ReportController::class, 'products'])->name('reports.products');

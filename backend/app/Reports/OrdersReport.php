@@ -16,7 +16,7 @@ use Illuminate\Support\LazyCollection;
 /** «تقرير الطلبات»: the orders placed in the period, with the list page's own filters (OrderFilters). */
 final class OrdersReport
 {
-    /** @param array<string, string> $filters q, status, source, due: as the orders list sends them */
+    /** @param array<string, string> $filters q, status, source, due, price: as the orders list sends them */
     public static function make(Period $period, array $filters): Report
     {
         $query = fn (): Builder => tap(Order::query()->withMoney(), function (Builder $q) use ($period, $filters) {
@@ -166,7 +166,8 @@ final class OrdersReport
             ($q = trim($f['q'] ?? '')) !== '' ? ['بحث', '«'.$q.'»'] : null,
             ($s = OrderStatus::tryFrom($f['status'] ?? '')) ? ['الحالة', $s->label()] : null,
             ($s = OrderSource::tryFrom($f['source'] ?? '')) ? ['المصدر', $s->label()] : null,
-            ($f['due'] ?? '') === 'week' ? ['التسليم', 'لازم يخلصوا الأسبوع ده'] : null,
+            isset(OrderFilters::DUE[$f['due'] ?? '']) ? ['التسليم', OrderFilters::DUE[$f['due']]] : null,
+            ($f['price'] ?? '') === 'pending' ? ['السعر', OrderFilters::PRICE_PENDING] : null,
         ]));
     }
 }

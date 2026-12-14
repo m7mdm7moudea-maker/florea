@@ -9,26 +9,30 @@ use App\Reports\Kit\Brand;
 use App\Reports\Kit\Column;
 use App\Reports\Kit\Report;
 use App\Reports\Kit\Section;
-use App\Support\Fmt;
 use App\Support\OrderFilters;
+use App\Support\ProductNeeds;
+use App\Support\ProductSearch;
 use Illuminate\Support\Collection;
 
 /** «تقرير المنتجات»: prices today, and what each piece sold in the period, best sellers first. The shop makes to order, so there is no stock to count. */
 final class ProductsReport
 {
-    /** @param array<string, string> $filters cat, discount (on|off), q: as the products page filters, its search box included */
+    /** @param array<string, string> $filters cat, discount (on|off), need, q: as the products page filters, its search box included */
     public static function make(Period $period, array $filters): Report
     {
         $cat = $filters['cat'] ?? '';
         $discount = $filters['discount'] ?? '';
-        $words = preg_split('/\s+/u', self::plain($filters['q'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+        $words = ProductSearch::words($filters['q'] ?? '');
+        $need = ProductNeeds::has($filters['need'] ?? '') ? $filters['need'] : '';
         $sold = self::sold($period);
 
-        $products = Product::withTrashed()->with('category')->orderBy('sort')->orderBy('id')->get()
+        $products = Product::withTrashed()->with('category')
+            ->when($need !== '', fn ($q) => $q->whereIn('id', tap(Product::query()->select('id'), fn ($w) => ProductNeeds::apply($w, $need))))
+            ->orderBy('sort')->orderBy('id')->get()
             ->filter(fn (Product $p) => (! $p->trashed() || isset($sold[$p->id]))
                 && ($cat === '' || $p->category_id === $cat)
                 && ($discount === '' || ($p->struckPrice() !== null) === ($discount === 'on'))
-                && collect($words)->every(fn ($w) => str_contains(self::plain("{$p->name_ar} {$p->name_en} {$p->id}"), $w)));
+                && ProductSearch::matches($p, $words));
 
         $rows = $products->map(fn (Product $p) => [
             'name' => $p->name_ar.($p->trashed() ? ' (ممسوح)' : ''),
@@ -41,7 +45,7 @@ final class ProductsReport
             'state' => $p->trashed() ? 'ممسوح' : ($p->visible ? 'ظاهر' : 'مخفي'),
         ])->sortBy([['sold', 'desc'], ['revenue', 'desc']])->values();
 
-        $custom = $cat === '' && $discount === '' && $words === [] ? ($sold[''] ?? null) : null;
+        $custom = $cat === '' && $discount === '' && $need === '' && $words === [] ? ($sold[''] ?? null) : null;
         $notes = ['«اتباع» و«الإيراد» من طلبات الفترة اللي مش ملغية وسعرها معروف. الإيراد = سعر القطعة وقت الطلب × الكمية، قبل خصم الطلب ومن غير الشحن.', 'السعر قبل وبعد الخصم هو السعر اللي على الموقع النهارده.'];
         if ($custom) {
             $notes[] = 'الهدايا المخصوصة مش منتج في القايمة، فمش في الجدول: '.Words::pieces((int) $custom->qty).' بـ '.Brand::current()->money((int) $custom->revenue).' في الفترة دي.';
@@ -68,6 +72,7 @@ final class ProductsReport
         ], array_values(array_filter([
             $cat !== '' ? ['الفئة', $categories[$cat] ?? $cat] : null,
             $discount !== '' ? ['الخصم', $discount === 'on' ? 'عليها خصم' : 'من غير خصم'] : null,
+            $need !== '' ? ['ناقصها', ProductNeeds::LABELS[$need]] : null,
             $words !== [] ? ['بحث', '«'.trim($filters['q']).'»'] : null,
         ])), null, $notes);
     }
@@ -82,13 +87,5 @@ final class ProductsReport
         $period->apply($query);
 
         return $query->get()->keyBy('pid');
-    }
-
-    /** Arabic is typed many ways; the same shape as plain() in public/admin/prices.js, so the report finds what the page shows. */
-    private static function plain(string $s): string
-    {
-        $s = preg_replace('/[\x{064B}-\x{0652}\x{0640}]/u', '', mb_strtolower(trim((string) Fmt::latin($s)))) ?? '';
-
-        return strtr($s, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه']);
     }
 }

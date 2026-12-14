@@ -125,7 +125,7 @@ final class ProfitFigures
     }
 
     /** Each item with its share of the order's discounts, in whole pounds that add up to exactly the discount. @return list<array{0: OrderItem, 1: int}> */
-    private static function shares(Order $order): array
+    public static function shares(Order $order): array
     {
         $discount = (int) $order->discount + (int) $order->family_discount;
         $total = (int) $order->items_total;
