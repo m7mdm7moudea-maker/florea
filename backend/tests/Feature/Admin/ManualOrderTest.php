@@ -52,7 +52,7 @@ class ManualOrderTest extends TestCase
         $this->postJson('/admin/orders', $this->payload())->assertOk()->assertJsonStructure(['redirect']);
 
         $o = Order::firstOrFail();
-        $this->assertSame('FL-0001', $o->code);
+        $this->assertSame('FL-'.str_pad((string) $o->id, 4, '0', STR_PAD_LEFT), $o->code); // MariaDB keeps counting after an earlier test is rolled back
         $this->assertSame(OrderSource::Whatsapp, $o->source);
         $this->assertSame(OrderStatus::New, $o->status);
         $this->assertSame('01012345678', $o->phone);
