@@ -5,7 +5,7 @@ DirectoryIndex index.html
 RewriteEngine On
 # one address: the first home of the store (florea.rafeeqbooks.com, until 2026-12) and www move to the same page here in one step.
 # A certificate check (.well-known) is answered on every name; the dashboard's host never gets here (backend/public has its own rules)
-RewriteCond %{HTTP_HOST} ^(?:(?:www\.)?florea\.rafeeqbooks\.com|www\.floreahandmade\.com|floreahandmade\.rafeeqbooks\.com)$ [NC]
+RewriteCond %{HTTP_HOST} ^(?:(?:www\.)?florea\.rafeeqbooks\.com|www\.floreahandmade\.com|(?:www\.)?floreahandmade-com\.rafeeqbooks\.com)$ [NC]
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://floreahandmade.com%{REQUEST_URI} [L,R=301]
 # https only
