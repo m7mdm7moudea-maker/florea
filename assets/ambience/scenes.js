@@ -51,5 +51,6 @@ export function scenes({ looks, parts }) {
 export const HOST = '.hero';
 export const BEHIND = '.hero-shade'; // over the photo, under the words and the buttons
 export const WORDS = ['.hero .eyebrow, .hero-title', '.hero-sub'];
+export const GROUND = { up: 16, deep: 16 }; // a strip of floor that ends behind the crochet edge
 export const DIVIDERS = [{ at: '.cta', words: ['.cta h2, .cta p'], dark: true }];
-export const BUTTON = `.season-btn{bottom:22px;inset-inline-end:16px;background:rgba(255,250,243,.72);color:#4a2c43}html[data-scheme=dark] .season-btn{background:rgba(45,32,44,.62);color:#f7efe7}`;
+export const BUTTON = `.season-btn{bottom:22px;inset-inline-end:16px;background:rgba(255,250,243,.82);color:#4a2c43}html[data-scheme=dark] .season-btn{background:rgba(45,32,44,.62);color:#f7efe7}`;

@@ -49,6 +49,7 @@ final class Ambience
             'clarity' => 100,
             'hero' => true,
             'dividers' => true,
+            'pile' => true,
         ];
     }
 
@@ -79,6 +80,8 @@ final class Ambience
             'clarity' => $number('clarity', 30, 100),
             'hero' => (bool) ($s['hero'] ?? $d['hero']),
             'dividers' => (bool) ($s['dividers'] ?? $d['dividers']),
+            // what falls stays at the foot of the banner until the visitor brushes it away
+            'pile' => (bool) ($s['pile'] ?? $d['pile']),
         ];
     }
 
@@ -100,6 +103,7 @@ final class Ambience
             $at.'clarity' => ['required', 'integer', 'between:30,100'],
             $at.'hero' => ['required', 'boolean'],
             $at.'dividers' => ['required', 'boolean'],
+            $at.'pile' => ['sometimes', 'boolean'],
         ];
         foreach (self::items() as $item) {
             $rules[$at.'looks.'.$item['key']] = ['required', Rule::in(self::looksOf($item))];

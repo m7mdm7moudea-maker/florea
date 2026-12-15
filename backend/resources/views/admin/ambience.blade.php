@@ -37,6 +37,8 @@
     <h2 style="margin-bottom:8px">بتظهر فين</h2>
     <input type="hidden" name="hero" value="0"><label class="check"><input type="checkbox" name="hero" value="1" @checked($s['hero'])> البانر الرئيسي</label>
     <input type="hidden" name="dividers" value="0"><label class="check"><input type="checkbox" name="dividers" value="1" @checked($s['dividers'])> الشريط اللي تحت في الصفحة (مش بيظهر على الموبايلات الضعيفة)</label>
+    <h2 style="margin:16px 0 8px">لما ينزل على الأرض</h2>
+    <input type="hidden" name="pile" value="0"><label class="check"><input type="checkbox" name="pile" value="1" @checked($s['pile'])> التلج والورق يتراكموا تحت البانر، والزائر يهشهم بالماوس أو بصباعه</label>
   </div>
   <div class="card stack">
     <a class="btn btn--block" id="preview" href="{{ $storeUrl }}/" target="_blank" rel="noopener">عاين على الموقع (بيفتح في تاب جديد)</a>
@@ -55,7 +57,7 @@
   function link(key) {
     var look = f.querySelector('[name="looks[' + key + ']"]').value;
     if (look === 'off') look = f.querySelector('[name="looks[' + key + ']"] option').value;
-    return f.dataset.store + '/?ambience=' + key + '.' + look + '&amount=' + val('amount') + '&clarity=' + $('clarity').value + '&play=' + val('play') + '&seconds=' + $('seconds').value + '&banner=' + on('hero') + '&dividers=' + on('dividers');
+    return f.dataset.store + '/?ambience=' + key + '.' + look + '&amount=' + val('amount') + '&clarity=' + $('clarity').value + '&play=' + val('play') + '&seconds=' + $('seconds').value + '&banner=' + on('hero') + '&dividers=' + on('dividers') + '&pile=' + on('pile');
   }
   function upd() {
     $('fixed-box').hidden = val('mode') !== 'fixed';

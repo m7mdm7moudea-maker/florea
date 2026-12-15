@@ -84,4 +84,11 @@ class AmbienceTest extends TestCase
         $this->assertArrayNotHasKey('x', $s['looks']);
         $this->assertArrayNotHasKey('other', $s);
     }
+
+    public function test_what_falls_piles_up_unless_the_owner_says_no(): void
+    {
+        $this->assertTrue(Ambience::normalize(null)['pile']);
+        $this->assertTrue(Ambience::normalize(['mode' => 'auto'])['pile']);
+        $this->assertFalse(Ambience::normalize(['mode' => 'auto', 'pile' => false])['pile']);
+    }
 }

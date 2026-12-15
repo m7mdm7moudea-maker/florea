@@ -49,7 +49,7 @@ class Stage {
     constructor(canvas, init, say) {
         this.canvas = canvas;
         this.say = say;
-        Object.assign(this, { w: init.w, h: init.h, dpr: init.dpr, level: init.level, lite: init.lite, calm: init.calm, scene: init.scene, base: init.base, once: init.once || 0 });
+        Object.assign(this, { w: init.w, h: init.h, dpr: init.dpr, level: init.level, lite: init.lite, calm: init.calm, scene: init.scene, base: init.base, once: init.once || 0, floor: init.floor });
         this.many = AMOUNT[this.level] ?? AMOUNT.calm;
         this.rand = dice(init.seed || (Math.random() * 1e9) | 0);
         this.step = 0; // how many times the quality has been lowered
@@ -223,12 +223,13 @@ class Stage {
         this.many = AMOUNT[this.level] ?? AMOUNT.calm;
         if (!this.part) return;
         if (change.scene || change.level) this.part.dress();
+        if (change.floor) this.part.pile?.size();
         if (!this.running) this.draw(0);
     }
 
     go() {
         this.wanted = true;
-        if (this.running || !this.part || this.closed) return;
+        if (this.running || this.asleep || !this.part || this.closed) return;
         this.running = true;
         this.last = 0;
         this.ask();
@@ -254,6 +255,14 @@ class Stage {
         this.watch(gap, slow > 20 ? 33 : 17);
         this.draw(Math.min(gap, 50) / 1000);
         if (!this.once) return;
+        if (this.part.pile) {
+            // what has fallen stays where it lies, and nothing is drawn again until somebody brushes it away
+            if (!this.part.rested()) return;
+            this.stop();
+            if (this.part.pile.empty()) return this.say('done');
+            this.wanted = this.asleep = true;
+            return;
+        }
         if (!this.ending && this.clock > this.once - FADE) {
             this.ending = true;
             this.say('ending');
@@ -262,6 +271,13 @@ class Stage {
             this.stop();
             this.say('done');
         }
+    }
+
+    /** The visitor's hand, the page's movement or the stop button reached the pile: wake up if anything moved. */
+    stir(how, d) {
+        if (!this.part?.pile?.[how](d) || !this.asleep) return;
+        this.asleep = false;
+        if (this.wanted) this.go();
     }
 
     /** Too many late frames: fewer pixels first, then fewer things and half the frames, then nothing at all. */
@@ -350,6 +366,8 @@ class Fall {
             piece: [PIECE_VS, PIECE_FS],
             light: [LIGHT_VS, LIGHT_FS],
             dust: [DUST_VS, DUST_FS],
+            mound: [FULL, MOUND_FS],
+            dim: [FULL, DIM_FS],
         }, this.uses());
         this.flakes = s.flock([4, 4, 3], 2000);
         this.motes = s.flock([4, 4], 700);
@@ -359,13 +377,20 @@ class Fall {
         const at = (i, j) => m.push((i / n) * 2 - 1, (j / n) * 2 - 1);
         for (let j = 0; j < n; j++)
             for (let i = 0; i < n; i++) [at(i, j), at(i + 1, j), at(i, j + 1), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)];
-        this.leaves = s.flock([4, 4, 4, 2, 3], 96, new Float32Array(m));
+        this.leaves = s.flock([4, 4, 4, 2, 3], 170, new Float32Array(m));
+        if (this.uses().mound) this.pile = new Pile(this);
     }
 
     /** Only what this scene draws is compiled and downloaded. */
     uses() {
         const c = this.s.scene;
-        return { air: c.air, view: c.view, sun: c.sun, shade: c.shade, snow: c.snow, piece: c.pieces, light: c.lights, dust: c.dust };
+        const mound = this.s.floor && (c.snow || c.pieces);
+        return { air: c.air, view: c.view, sun: c.sun, shade: c.shade, snow: c.snow, piece: c.pieces, light: c.lights, dust: c.dust, mound, dim: mound && this.s.once };
+    }
+
+    /** Has everything come down? */
+    rested() {
+        return this.s.clock > this.s.once && this.sets.every(({ list }) => list.every((f) => f.gone)) && this.pile.still;
     }
 
     async fetch() {
@@ -381,6 +406,7 @@ class Fall {
 
     size() {
         this.dress();
+        this.pile?.size();
     }
 
     /** How many, from the size of the banner; what is already in the air stays there. */
@@ -493,6 +519,9 @@ class Fall {
         const px = s.scale;
         const wind = windAt(t, c.wind ?? 14, c.gust ?? 46);
         const tall = s.h;
+        const { pile } = this;
+        // a weather that passes once leaves its pile behind: the light, the mist and the last flakes go by themselves
+        const stay = pile && s.once ? clamp((s.once - t) / FADE, 0, 1) : 1;
         s.onto(null);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -505,6 +534,7 @@ class Fall {
             gl.uniform1f(u.calmTo, c.calmTo ?? 0.35);
             gl.uniform2f(u.fade, c.fadeTop ?? 40, c.fadeBottom ?? 60);
         };
+        const land = (u) => pile && gl.uniform2f(u.fade, c.fadeTop ?? 40, 2); // what lands is seen to the last
 
         const pane = (name) => {
             const { p, u } = this.prog[name];
@@ -574,9 +604,30 @@ class Fall {
             this.bulbs.draw(this.lamps.length);
         }
 
+        if (stay < 1) {
+            gl.useProgram(this.prog.dim.p);
+            gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA);
+            gl.blendColor(0, 0, 0, stay);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        }
+
         const focus = c.focus ?? 2.4;
         let near = 0;
-        if (c.snow && this.snow) {
+        this.up = 0;
+        if (c.snow) {
+            const k = c.snow;
+            this.flakeUse = () => {
+                const { p, u } = this.prog.snow;
+                gl.useProgram(p);
+                common(u);
+                land(u);
+                gl.uniform3fv(u.light, rgb(k.light));
+                gl.uniform3fv(u.shade, rgb(k.shade));
+                gl.bindTexture(gl.TEXTURE_2D, this.tex[k.sheet].t);
+            };
+        }
+        if (c.snow && this.snow && stay) {
             const k = c.snow;
             const cell = this.tex[k.sheet].w / 4;
             const d = this.flakes.data;
@@ -599,7 +650,7 @@ class Fall {
                 f.y += (vy * dt * 1.9) / tall;
                 f.spin += f.turn * dt;
                 f.tip += f.turn * 0.7 * dt;
-                if (f.y > 1.06) {
+                if (f.y > 1.06 || (pile && f.y * tall > pile.top(f.x * s.w) + 3)) {
                     if (s.once) f.gone = true;
                     else Object.assign(f, { y: -0.06, x: s.rand() });
                 }
@@ -615,26 +666,19 @@ class Fall {
                 d[i++] = f.spin;
                 d[i++] = f.kind;
                 d[i++] = clamp(Math.log2(Math.max((out / grown) * cell * 0.36, cell / (2.4 * grown * px))), 0, 4.2); // which smaller copy to read
-                d[i++] = clamp(Math.pow(size / grown, 1.15) * mix(0.62, 1, clamp(2.2 / f.z, 0, 1)) * Math.min(1, size * px * 0.8), 0, 1) * k.strength;
+                d[i++] = clamp(Math.pow(size / grown, 1.15) * mix(0.62, 1, clamp(2.2 / f.z, 0, 1)) * Math.min(1, size * px * 0.8), 0, 1) * k.strength * stay;
                 d[i++] = 0.8 + 0.2 * Math.abs(Math.cos(f.tip));
                 d[i++] = (vx / speed) * Math.min(speed * 0.0011, 0.2);
                 d[i++] = (vy / speed) * Math.min(speed * 0.0011, 0.2);
                 d[i++] = clamp(out / grown, 0, 1);
             }
             this.up = i / 11;
-            this.flakeUse = () => {
-                const { p, u } = this.prog.snow;
-                gl.useProgram(p);
-                common(u);
-                gl.uniform3fv(u.light, rgb(k.light));
-                gl.uniform3fv(u.shade, rgb(k.shade));
-                gl.bindTexture(gl.TEXTURE_2D, this.tex[k.sheet].t);
-            };
             this.flakeUse();
             this.flakes.draw(near);
         }
 
-        for (const { p: k, list, tints } of this.sets) {
+        const tail = pile && s.once ? clamp((s.once + 11 - t) / 2, 0, 1) : 1; // the last leaf is not waited for longer than this
+        this.sets.forEach(({ p: k, list, tints }, set) => {
             const d = this.leaves.data;
             let i = 0;
             for (const f of list) {
@@ -653,52 +697,50 @@ class Fall {
                 const vy = (k.speed * f.heavy * (0.62 + 0.55 * sw * sw) - Math.max(0, Math.abs(wind) - 30) * 0.5) / f.z;
                 f.x += (vx * dt * 1.9) / s.w;
                 f.y += (vy * dt * 1.9) / tall;
-                if (f.y > 1.15) {
+                const size = (k.size * f.size) / f.z;
+                const out = Math.abs(1 / f.z - 1 / (c.pieceFocus ?? 1.5)) * k.size * 0.16;
+                const blur = clamp(Math.log2(1 + out * px * 0.8), 0, 2.2); // on top of what its size already asks for
+                // rocking, or over and over; seldom edge on, as a flat thing rides the air
+                const lean = [sw * 0.62 + f.over + 0.18, Math.sin(f.roll) * 0.8 + (f.over % Math.PI) * 0.3, f.spin];
+                const landed = pile && vy > 0 && f.y * tall > pile.bed(f.x * s.w, size);
+                if (landed) pile.land({ set, size, blur, lean, x: f.x * s.w, y: f.y * tall, z: f.z, kind: f.kind, tint: f.tint, curl: f.curl });
+                if (landed || f.y > 1.15 || !tail) {
                     if (s.once) f.gone = true;
                     else Object.assign(f, this.leaf(k, true), { z: f.z, kind: f.kind });
                 }
                 const wide = 90 / s.w;
                 if (f.x < -wide) f.x += 1 + 2 * wide;
                 else if (f.x > 1 + wide) f.x -= 1 + 2 * wide;
-                const size = (k.size * f.size) / f.z;
-                const out = Math.abs(1 / f.z - 1 / (c.pieceFocus ?? 1.5)) * k.size * 0.16;
+                if (landed) continue; // the pile draws it from now on
                 const [tint, turned = tint] = tints[f.tint] || tints[0];
                 d[i++] = f.x * s.w;
                 d[i++] = f.y * tall;
                 d[i++] = size;
-                d[i++] = clamp(Math.log2(1 + out * px * 0.8), 0, 2.2); // blur on top of what its size already asks for
-                d[i++] = sw * 0.62 + f.over + 0.18; // rocking, or over and over
-                d[i++] = Math.sin(f.roll) * 0.8 + (f.over % Math.PI) * 0.3; // seldom edge on, as a flat thing rides the air
-                d[i++] = f.spin;
+                d[i++] = blur;
+                for (const v of lean) d[i++] = v;
                 d[i++] = f.curl + 0.12 * Math.sin(f.swing * 2);
                 d[i++] = tint[0];
                 d[i++] = tint[1];
                 d[i++] = tint[2];
                 d[i++] = f.kind;
-                d[i++] = mix(1, 0.8, clamp((f.z - 1.6) / 2, 0, 1));
+                d[i++] = mix(1, 0.8, clamp((f.z - 1.6) / 2, 0, 1)) * tail;
                 d[i++] = clamp((f.z - 1) / 2.6, 0, 1);
                 d[i++] = turned[0];
                 d[i++] = turned[1];
                 d[i++] = turned[2];
             }
-            const { p, u } = this.prog.piece;
-            gl.useProgram(p);
-            common(u);
-            gl.uniform2f(u.grid, k.cols || 4, k.rows || 2);
-            gl.uniform1f(u.mode, { leaf: 1, foil: 2 }[k.kind] || 0);
-            gl.uniform3fv(u.pale, rgb(k.pale || '#fff3ea'));
-            gl.uniform3fv(u.key, rgb(k.key || '#fff6ee'));
-            gl.uniform3fv(u.room, rgb(k.room || '#b9a5b4'));
-            if (k.sheet) gl.bindTexture(gl.TEXTURE_2D, this.tex[k.sheet].t);
+            this.leafUse(k, common, land);
             this.leaves.draw(i / 17);
-        }
+        });
 
         if (c.snow && this.snow && near < this.up) {
             this.flakeUse();
             this.flakes.draw(this.up - near, near);
         }
 
-        if (c.dust && this.dust) {
+        pile?.draw(dt, t, wind * stay, common);
+
+        if (c.dust && this.dust && stay) {
             const k = c.dust;
             const d = this.motes.data;
             let i = 0;
@@ -716,7 +758,7 @@ class Fall {
                 d[i++] = Math.max(size, 0.9);
                 d[i++] = f.shape;
                 // a speck shines for a moment when one of its sides faces the light
-                d[i++] = (k.by ?? 0.8) * clamp(1.5 / size, 0.1, 1) * mix(1, 0.25 + 1.5 * Math.pow(Math.abs(Math.sin(f.a * f.beat)), 6), k.glint ?? 0.5);
+                d[i++] = stay * (k.by ?? 0.8) * clamp(1.5 / size, 0.1, 1) * mix(1, 0.25 + 1.5 * Math.pow(Math.abs(Math.sin(f.a * f.beat)), 6), k.glint ?? 0.5);
                 d[i++] = clamp(out / size, 0, 1);
                 d[i++] = 0;
                 d[i++] = 0;
@@ -727,7 +769,447 @@ class Fall {
             this.motes.draw(this.dust.length);
         }
     }
+
+    /** Petals, leaves or foil, in the air or on the ground. */
+    leafUse(k, common, land) {
+        const { gl } = this.s;
+        const { p, u } = this.prog.piece;
+        gl.useProgram(p);
+        common(u);
+        land(u);
+        gl.uniform2f(u.grid, k.cols || 4, k.rows || 2);
+        gl.uniform1f(u.mode, { leaf: 1, foil: 2 }[k.kind] || 0);
+        gl.uniform3fv(u.pale, rgb(k.pale || '#fff3ea'));
+        gl.uniform3fv(u.key, rgb(k.key || '#fff6ee'));
+        gl.uniform3fv(u.room, rgb(k.room || '#b9a5b4'));
+        if (k.sheet) gl.bindTexture(gl.TEXTURE_2D, this.tex[k.sheet].t);
+    }
 }
+
+/* ───────────────────────────────── what has fallen ───────────────────────────────── */
+
+const COL = 5; // css px to a column of the pile
+const NONE = 1e5; // no ground under this column: things fall past it
+
+/**
+ * What comes down stays on the ground the page gives (`floor`: [left, right, y] of each ledge, css px): snow as a soft drift,
+ * petals and leaves as a heap of real ones. A hand that comes near sends them flying; most do not come back.
+ */
+class Pile {
+    constructor(fall) {
+        this.fall = fall;
+        this.s = fall.s;
+        this.list = [];
+        this.puffs = [];
+        this.still = true;
+        this.n = 0;
+        const { gl } = this.s;
+        this.map = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, this.map);
+        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+        this.air = this.s.flock([4, 4, 3], 420);
+    }
+
+    /** The ground in columns: its height on the page, the snow on it, the leaves on that, and where the wind heaps them. */
+    size() {
+        const { s } = this;
+        const n = Math.max(24, Math.ceil(s.w / COL));
+        const old = this.n && { n: this.n, snow: this.snow, w: this.w };
+        this.n = n;
+        this.ground = new Float32Array(n).fill(NONE);
+        this.under = new Float32Array(n); // how far the floor goes on below that line: towards whoever is looking
+        this.drift = new Float32Array(n);
+        this.snow = new Float32Array(n);
+        this.heap = new Float32Array(n);
+        const r = dice(7);
+        const waves = [0, 1, 2].map((i) => [TAU / (mix(150, 420, r()) / (1 + i * 0.9)), r() * TAU, 1 / (1 + i)]);
+        for (const [a, b, y, under = 0] of s.floor || [])
+            for (let i = Math.max(0, Math.floor(a / COL)); i < Math.min(n, b / COL); i++) {
+                const x = (i + 0.5) * COL;
+                // the rounded end of a ledge holds less, and the edge of the screen is no end
+                const end = Math.min(a > 4 ? x - a : 99, b < s.w - 4 ? b - x : 99);
+                if (end < 0) continue;
+                const q = clamp(1 - end / 14, 0, 1);
+                this.ground[i] = y + 14 * (1 - Math.sqrt(1 - q * q));
+                this.under[i] = under;
+                const wave = waves.reduce((sum, [f, p, k]) => sum + Math.sin(x * f + p) * k, 0) / 1.83;
+                this.drift[i] = mix(0.42, 1, wave * 0.5 + 0.5) * clamp(end / 46, 0.08, 1);
+            }
+        if (old) {
+            for (let i = 0; i < n; i++) this.snow[i] = this.ground[i] < NONE ? old.snow[Math.min(old.n - 1, ((i / n) * old.n) | 0)] : 0;
+            if (old.w !== s.w) this.list.forEach((f) => (f.x *= s.w / old.w));
+        }
+        this.w = s.w;
+        this.deep = (s.w < 600 ? 22 : 34) * mix(0.8, 1.15, clamp(s.many - 0.6, 0, 1)); // the deepest the snow gets
+        this.heapUp();
+    }
+
+    at(x) {
+        return clamp((x / COL) | 0, 0, this.n - 1);
+    }
+
+    /** The top of the snow. */
+    top(x) {
+        const i = this.at(x);
+        return this.ground[i] - this.snow[i];
+    }
+
+    /** Where the middle of a leaf comes to lie: on the snow and on the leaves before it. */
+    bed(x, size) {
+        const i = this.at(x);
+        return this.ground[i] - this.snow[i] * 0.9 - this.lie(x, size) - size * 0.16;
+    }
+
+    lie(x, size) {
+        const reach = Math.max(1, Math.round((size * 0.5) / COL));
+        const i = this.at(x);
+        let sum = 0;
+        for (let k = -reach; k <= reach; k++) sum += this.heap[clamp(i + k, 0, this.n - 1)];
+        return sum / (2 * reach + 1);
+    }
+
+    put(f) {
+        f.up = Math.min(this.lie(f.x, f.size), f.most);
+        const reach = Math.ceil((f.size * 0.85) / COL);
+        const i = this.at(f.x);
+        for (let k = -reach; k <= reach; k++) {
+            const c = i + k;
+            if (c < 0 || c >= this.n) continue;
+            const q = k / (reach + 0.5);
+            this.heap[c] = Math.max(this.heap[c], f.up + f.size * 0.24 * (1 - q * q));
+        }
+    }
+
+    /** The heap again from the first leaf to the last: when one is taken from under the others they sink. */
+    heapUp() {
+        this.heap.fill(0);
+        for (const f of this.list) if (!f.fly) this.put(f);
+        this.still = false;
+    }
+
+    land(f) {
+        const r = this.s.rand;
+        const t = this.fall.sets[f.set].tints;
+        f.tint = t[f.tint] || t[0];
+        // on a phone the buttons are close to the floor: a lower heap of smaller leaves
+        const small = clamp(this.s.w / 900, 0.4, 1);
+        f.most = mix(34, 62, r()) * small * (this.s.scene.snow ? 0.5 : 1);
+        f.fit = Math.min(f.size, mix(40, 50, r()) * Math.sqrt(small)); // the ones that fell close to the eye come to lie with the rest
+        f.alpha = 1;
+        this.settle(f);
+        this.add(f);
+        // and a few that came down before anybody looked: a heap is more than what was seen to fall
+        for (let n = this.list.length < 70 ? 1 + ((r() * 2.4) | 0) : 0; n > 0; n--) {
+            const x = f.x + (r() - 0.5) * f.size * 3.4;
+            if (this.ground[this.at(x)] === NONE) continue;
+            const g = { ...f, x, size: f.fit * mix(0.5, 0.95, r()), tint: t[(r() * t.length) | 0], lean: [r() * 3, (r() - 0.5) * 2, r() * TAU], curl: f.curl * mix(0.6, 1.2, r()), alpha: 0.01, up: 0, fit: 0 };
+            this.settle(g);
+            g.lean = [...g.to];
+            g.y = this.rest(g) + 4;
+            this.add(g);
+        }
+        const full = clamp(this.s.w / 9, 46, 150) * (this.s.lite ? 0.6 : 1);
+        if (this.list.length > full) {
+            const first = this.list.find((g) => !g.fly && !g.old);
+            if (first) first.old = true; // the bottom one goes without being missed
+        }
+    }
+
+    /** The nearer ones over the ones behind them. */
+    add(f) {
+        const i = this.list.findIndex((g) => g.in > f.in + 5);
+        if (i < 0) this.list.push(f);
+        else this.list.splice(i, 0, f);
+    }
+
+    rest(f) {
+        const i = this.at(f.x);
+        return this.ground[i] - this.snow[i] * 0.9 - f.up - f.size * 0.16 + f.in - 3;
+    }
+
+    /** It lies down the way it was already turning: flat on the ground as seen from a little above, any way round. */
+    settle(f) {
+        const r = this.s.rand;
+        const lean = f.lean;
+        const near = (a, to) => to + Math.round((a - to) / Math.PI) * Math.PI;
+        f.fly = false;
+        f.in ??= r() * Math.max(5, this.under[this.at(f.x)]); // further back or nearer on the floor
+        lean[1] = Math.atan2(Math.sin(lean[1]), Math.cos(lean[1]));
+        f.to = [near(lean[0], -0.98 + (r() - 0.5) * 0.5), clamp(lean[1], -0.75, 0.75), near(lean[2], (r() - 0.5) * 0.5)];
+        this.put(f);
+        this.still = false;
+    }
+
+    launch(f, vx, vy, back) {
+        const r = this.s.rand;
+        Object.assign(f, { fly: true, back: r() < back, vx, vy, age: 0, turn: [(r() - 0.5) * 16, (r() - 0.5) * 9, (r() - 0.5) * 9], beat: r() * TAU });
+    }
+
+    /** A hand at x, y moving at vx, vy (css px a second). Returns whether anything moved. */
+    poke({ x, y, vx = 0, vy = 0, r: far = 74 }) {
+        const r = this.s.rand;
+        let hit = false;
+        for (const f of this.list) {
+            const dx = f.x - x;
+            const dy = (f.y - y) * 0.9;
+            const d = Math.hypot(dx, dy) || 1;
+            const reach = far + f.size * 0.35;
+            if (d > reach || (f.fly && f.age < 0.25)) continue;
+            const k = 1 - (d / reach) * 0.7;
+            this.launch(f, ((dx / d) * 230 + vx * 0.5 + (r() - 0.5) * 120) * k, -(150 + r() * 230) * k + Math.min(0, vy) * 0.25, 0.22);
+            hit = true;
+        }
+        if (this.brush(x, y, vx, vy, far, 0.85)) hit = true;
+        if (hit) this.heapUp();
+        return hit;
+    }
+
+    /** Snow off the drift around x, and up into the air. */
+    brush(x, y, vx, vy, far, by) {
+        const r = this.s.rand;
+        let hit = false;
+        for (let i = this.at(x - far); i <= this.at(x + far); i++) {
+            const dx = (i + 0.5) * COL - x;
+            const top = this.ground[i] - this.snow[i];
+            if (this.snow[i] < 0.8 || y < top - far * 0.55 || y > this.ground[i] + 26) continue;
+            const q = dx / far;
+            const take = this.snow[i] * by * Math.max(0, 1 - q * q);
+            this.snow[i] -= take;
+            this.soft = 0.7;
+            hit = true;
+            for (let n = (take * COL) / 26 + r(); n > 1 && this.puffs.length < 400; n--)
+                this.puffs.push({
+                    x: x + dx + (r() - 0.5) * COL,
+                    y: top + r() * take,
+                    vx: (dx / far) * 170 + vx * 0.42 * r() + (r() - 0.5) * 130,
+                    vy: -(60 + r() * 260) + Math.min(0, vy) * 0.2,
+                    size: mix(1.6, 6.5, Math.pow(r(), 2.2)),
+                    kind: 4 + ((r() * 12) | 0),
+                    spin: r() * TAU,
+                    age: 0,
+                    live: mix(0.7, 1.9, r()),
+                });
+        }
+        return hit;
+    }
+
+    /** The page moves under a thumb, so a thumb can not sweep: the air of a quick scroll lifts some of it instead. */
+    breeze({ v }) {
+        const r = this.s.rand;
+        const much = clamp((Math.abs(v) - 300) / 2000, 0, 1);
+        if (!much) return false;
+        let hit = false;
+        for (const f of this.list) {
+            if (f.fly || r() > much * 0.22) continue;
+            this.launch(f, (r() - 0.5) * 260, -(90 + r() * 170) * (0.6 + much), 0.45);
+            hit = true;
+        }
+        for (let k = 0; k < 3; k++) {
+            const x = r() * this.s.w;
+            if (r() < much && this.brush(x, this.top(x), 0, -v * 0.1, 46, 0.3 * much)) hit = true;
+        }
+        if (hit) this.heapUp();
+        return hit;
+    }
+
+    /** The stop button: one gust takes all of it. */
+    sweep() {
+        const r = this.s.rand;
+        const to = r() < 0.5 ? -1 : 1;
+        for (const f of this.list) this.launch(f, to * (260 + r() * 420), -(120 + r() * 300), 0);
+        for (let x = 30; x < this.s.w + 30; x += 60) this.brush(x, this.top(x), to * 700, -200, 60, 1);
+        this.snow.fill(0);
+        this.over = true;
+        this.heapUp();
+        return true;
+    }
+
+    empty() {
+        return !this.list.length && !this.puffs.length && !this.snow.some((h) => h > 0.6);
+    }
+
+    /** It snows on it: the drift grows where the wind lays it down, and slides where it is too steep. */
+    grow(dt, t) {
+        const { s, snow, drift, ground, deep, n } = this;
+        const until = s.once ? s.once - FADE * 0.6 : Infinity;
+        if (s.scene.snow && t > 2.2 && t < until && !this.over) {
+            const by = (dt / (s.once ? Math.max(4, until - 2.2) * 0.62 : 26)) * deep;
+            for (let i = 0; i < n; i++) if (drift[i]) snow[i] += drift[i] * by * Math.max(0, 1 - snow[i] / (deep * drift[i]));
+        }
+        let moved = false;
+        for (let i = 0; i < n - 1; i++) {
+            if (Math.abs(ground[i] - ground[i + 1]) > 20) continue;
+            const d = snow[i + 1] - snow[i];
+            const over = Math.abs(d) - COL * 0.75;
+            if (over < 0.05) continue;
+            const go = Math.sign(d) * over * 0.3;
+            snow[i] += go;
+            snow[i + 1] -= go;
+            moved = true;
+        }
+        if (this.soft > 0) {
+            this.soft -= dt;
+            moved = true;
+            const k = Math.min(0.24, dt * 9);
+            let last = snow[0];
+            for (let i = 1; i < n - 1; i++) {
+                const now = snow[i];
+                if (ground[i - 1] < NONE && ground[i + 1] < NONE) snow[i] += (last + snow[i + 1] - 2 * now) * k;
+                last = now;
+            }
+        }
+        return moved;
+    }
+
+    /** Where every leaf is now. Returns whether any of them still moves. */
+    move(dt, wind) {
+        const { s } = this;
+        const ease = dt ? 1 - Math.exp(-dt * 8) : 1;
+        let busy = false;
+        let taken = false;
+        for (const f of this.list) {
+            if (f.old) {
+                f.alpha -= dt * 0.8;
+                busy = true;
+            }
+            if (f.fly) {
+                busy = true;
+                f.age += dt;
+                f.beat += dt * 7;
+                const drag = Math.exp(-dt * 1.9);
+                f.vx = f.vx * drag + (wind * 2.2 + Math.cos(f.beat) * 60) * dt * 1.6;
+                f.vy = Math.min(f.vy * drag + 330 * dt, 120);
+                f.x += f.vx * dt;
+                f.y += f.vy * dt;
+                f.turn = f.turn.map((v) => v * Math.exp(-dt * 1.1));
+                f.lean = f.lean.map((v, i) => v + f.turn[i] * dt);
+                if (!f.back) f.alpha = Math.min(f.alpha, clamp((1.9 - f.age) / 0.9, 0, 1));
+                if (f.x < -60 || f.x > s.w + 60 || f.y > s.h + 40) f.alpha = 0;
+                else if (f.back && f.vy > 0 && f.y > this.bed(f.x, f.size)) this.settle(f);
+            } else {
+                const y = this.rest(f);
+                if (f.alpha < 1 && !f.old) f.alpha = Math.min(1, f.alpha + dt * 1.6);
+                if (f.alpha < 1 || Math.abs(y - f.y) > 0.2 || Math.abs(f.to[0] - f.lean[0]) > 0.01 || Math.abs(f.to[2] - f.lean[2]) > 0.01) busy = true;
+                f.y = mix(f.y, y, ease);
+                if (f.fit && Math.abs(f.size - f.fit) > 0.3) f.size = mix(f.size, f.fit, ease * 0.5);
+                f.lean = f.lean.map((v, k) => mix(v, f.to[k], ease));
+            }
+            if (f.alpha <= 0) taken = true;
+        }
+        if (taken) {
+            this.list = this.list.filter((f) => f.alpha > 0);
+            this.heapUp();
+        }
+        return busy || taken;
+    }
+
+    draw(dt, t, wind, common) {
+        const { s, fall } = this;
+        const { gl } = s;
+        const k = s.scene.snow;
+        const slid = this.grow(dt, t);
+        const busy = this.move(dt, wind) || slid || this.puffs.length > 0;
+
+        // ── the snow, and the shade of what lies on the ground
+        const { n } = this;
+        const shadow = (i) => {
+            let sum = 0;
+            for (let k = -3; k <= 3; k++) sum += this.heap[clamp(i + k, 0, n - 1)] * (4 - Math.abs(k));
+            return sum / 16;
+        };
+        const d = (this.data = this.data?.length === n * 4 ? this.data : new Float32Array(n * 4));
+        for (let i = 0; i < n; i++) d.set([this.ground[i], this.snow[i], shadow(i), this.under[i]], i * 4);
+        const { p, u } = fall.prog.mound;
+        gl.useProgram(p);
+        gl.bindTexture(gl.TEXTURE_2D, this.map);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, d);
+        gl.uniform2f(u.res, s.w, s.h);
+        gl.uniform1i(u.n, n);
+        gl.uniform3fv(u.light, rgb(k?.light || '#ffffff'));
+        gl.uniform3fv(u.shade, rgb(k?.shade || '#b9a5b4'));
+        gl.uniform4f(u.dark, ...rgb(s.scene.under || '#3a2a30'), 0.2);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(0, 0, s.canvas.width, Math.ceil(clamp((s.h - Math.min(...this.ground) + 140) * s.scale, 1, s.canvas.height)));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disable(gl.SCISSOR_TEST);
+
+        // ── the leaves, the first to land under the rest
+        const clear = [...NOWHERE, ...NOWHERE];
+        const open = (v) => {
+            gl.uniform4fv(v.calm, clear);
+            gl.uniform2f(v.fade, s.scene.fadeTop ?? 40, 2);
+        };
+        fall.sets.forEach(({ p: what }, set) => {
+            const a = fall.leaves.data;
+            let i = 0;
+            for (const f of this.list) {
+                if (f.set !== set || i >= a.length) continue;
+                const [tint, turned = tint] = f.tint;
+                a.set([f.x, f.y, f.size, f.blur * 0.6, ...f.lean, f.curl, ...tint, f.kind, clamp(f.alpha, 0, 1), clamp((f.z - 1) / 2.6, 0, 1), ...turned], i);
+                i += 17;
+            }
+            if (!i) return;
+            fall.leafUse(what, common, open);
+            fall.leaves.draw(i / 17);
+        });
+
+        // ── snow in the air after a hand went through it
+        if (this.puffs.length && k) {
+            const a = this.air.data;
+            const cell = fall.tex[k.sheet].w / 4;
+            let i = 0;
+            for (const f of this.puffs) {
+                f.age += dt;
+                f.vx *= Math.exp(-dt * 2.4);
+                f.vy = Math.min(f.vy * Math.exp(-dt * 1.6) + 420 * dt, 190);
+                f.x += (f.vx + wind * 0.8) * dt;
+                f.y += f.vy * dt;
+                if (f.vy > 0 && f.y > this.top(f.x)) f.age = 9;
+                if (f.age > f.live) continue;
+                const sharp = clamp(Math.log2(cell / (2.4 * f.size * s.scale)), 0, 4.2);
+                a.set([f.x, f.y, f.size, f.spin + f.age * 2, f.kind, sharp, clamp((f.live - f.age) / 0.45, 0, 1) * 0.95, 1, 0, 0, 0.1], i);
+                i += 11;
+            }
+            this.puffs = this.puffs.filter((f) => f.age <= f.live);
+            if (i) {
+                fall.flakeUse();
+                open(fall.prog.snow.u);
+                this.air.draw(i / 11);
+            }
+        }
+        if (dt) this.still = !busy;
+    }
+}
+
+const DIM_FS = `${HEAD}out vec4 o; void main(){ o=vec4(0.); }`;
+
+/* The drift: soft pillows of snow over the ground, white on top and cooler below, with the shade of the leaves beside it. */
+const MOUND_FS = `${HEAD}in vec2 uv; out vec4 o; uniform sampler2D map; uniform int n; uniform vec2 res; uniform vec3 light, shade; uniform vec4 dark;
+float h1(float p){ return fract(sin(p*127.1)*43758.5453); }
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n1(float p){ float i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
+float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y); }
+vec4 at(int i){ return texelFetch(map,ivec2(clamp(i,0,n-1),0),0); }
+void main(){
+  vec2 px=vec2(uv.x,1.-uv.y)*res; float c=px.x/${COL}.-.5; int i=int(floor(c)); float f=fract(c);
+  // a smooth curve through the columns (and its slope), that stops at the end of a ledge
+  vec4 m=at(f<.5?i:i+1), s4=vec4(0.); float w=0., slope=0.;
+  if(m.x>9e4) discard;
+  for(int k=-3;k<=4;k++){ vec4 q=at(i+k); if(abs(q.x-m.x)>20.) continue; float d=float(k)-f, g=exp(-d*d*.42); s4+=q*g; w+=g; slope+=q.y*d*g; }
+  m=s4/w; slope=slope/w*.42/${COL}.*2.;
+  float up=m.x-px.y, low=m.w>0.?m.w:2.+3.5*n1(px.x/13.);          // over a lip it hangs a little
+  if(up>m.y+m.z+14.||up<-low-1.) discard;
+  float some=min(m.y/8.,1.);
+  float h=m.y+((n1(px.x/34.)-.5)*5.+(n1(px.x/9.)-.5)*1.6)*some;
+  float s=smoothstep(-.7,.8,h-up)*smoothstep(-low-.6,-low+(m.w>0.?.6:1.2),up)*smoothstep(.3,2.5,m.y);
+  float deep=max(h-up,0.), far=clamp(deep/max(h+low,8.),0.,1.);
+  float lump=n2(vec2(px.x/24.,(up+slope*20.)/10.))-.5;
+  float lit=clamp(.98-.5*far*far-.16*far+slope*.5*(1.-far)+lump*.3*smoothstep(1.,9.,deep)+(h2(floor(px*1.5))-.5)*.05,0.,1.);
+  vec3 snow=mix(mix(shade,light,.3),light,lit);
+  float under=dark.a*smoothstep(1.,9.,m.z)*exp(-abs(up-m.y+m.w*.25)/(3.+m.z*.25+m.w*.18))*(1.-some);
+  o=vec4(snow*s+dark.rgb*under*(1.-s),s+under*(1.-s));
+}`;
 
 const HAZE = `// the same picture out of focus: a smooth curve through the small copy's pixels (B-spline), so no squares show
 vec3 haze(vec2 p,float l){
@@ -804,8 +1286,8 @@ void main(){
     float s=mod(k.w,3.); vec2 cut=s<.5?vec2(.62,.6):s<1.5?vec2(.9,.3):vec2(.78,.5);
     vec2 e=(abs(lo+vec2(lo.y*.12,0.))-cut)/fwidth(lo); a=1.-smoothstep(-.5,.9,max(e.x,e.y)/(1.+k.x));
   }else{ t=texture(tex,uv,k.x); a=smoothstep(.12,.72,t.a); }
-  if(a<.01) discard;
-  vec3 n=normalize(nor); float back=step(n.z,0.); n*=1.-2.*back;
+  vec3 n=normalize(nor); a*=smoothstep(.03,.2,abs(n.z));           // edge on it is only a ragged line
+  if(a<.01) discard; float back=step(n.z,0.); n*=1.-2.*back;
   float ink=mix(.38,1.,smoothstep(.0,.62,t.g));
   // in its own shade a petal grows deeper in colour, not greyer
   vec3 base=mode<.5?pow(mix(pale,tint,ink),vec3(mix(2.6,.9,t.r))):mix(tint,tint2,t.g)*(t.r/.74);
@@ -1239,6 +1721,9 @@ const ACT = {
     stop: (s) => s.stop(),
     size: (s, d) => s.size(d.w, d.h, d.dpr),
     set: (s, d) => s.set(d.change),
+    poke: (s, d) => s.stir('poke', d),
+    breeze: (s, d) => s.stir('breeze', d),
+    sweep: (s, d) => s.stir('sweep', d),
     close: (s) => s.close(),
 };
 
@@ -1257,8 +1742,10 @@ const settled = (go) => {
 /**
  * Puts the ambience in `host`, as a canvas that takes no touches and no focus. Returns { pause, play, set, close }.
  * `before`: the child the canvas goes in front of. `calm`: up to two selectors for the words it must leave readable.
+ * `ground`: what falls stays and piles up, on every element that matches `at` (`into` of its height down from its top), or
+ * `up` px over the bottom of the host; `deep`: how far the floor goes on below that line, counted the same way. A hand, a tap or a quick scroll brushes it away; leave() sweeps it and goes.
  */
-export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm, before = null, className = 'ambience', seed, force, now, onstate = () => {} }) {
+export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm, ground, before = null, className = 'ambience', seed, force, now, onstate = () => {} }) {
     let canvas;
     let tell;
     let seen = false;
@@ -1285,6 +1772,17 @@ export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm
             return [Math.min(...r.map((b) => b.left)) - box.left, Math.min(...r.map((b) => b.top)) - box.top, Math.max(...r.map((b) => b.right)) - box.left, Math.max(...r.map((b) => b.bottom)) - box.top];
         });
     };
+    const floor = () => {
+        if (!ground) return undefined;
+        const box = host.getBoundingClientRect();
+        if (!ground.at) return [[0, box.width, box.height - ground.up, ground.deep]];
+        return [...document.querySelectorAll(ground.at)]
+            .map((e) => e.getBoundingClientRect())
+            .filter((b) => b.width && b.height && b.top - box.bottom < 120)
+            .map((b) => [b.left - box.left, b.right - box.left, b.top - box.top + b.height * (ground.into ?? 0), b.height * (ground.deep ?? 0)].map(Math.round));
+    };
+    /** The ground may lie a little under the host: the canvas reaches down to it. */
+    const tall = (on) => Math.max(host.clientHeight, ...(ground?.at ? on : []).map(([, , y]) => y + 8));
     const mind = () => tell?.({ act: seen && !held && !document.hidden ? 'go' : 'stop' });
 
     const end = (why) => {
@@ -1307,15 +1805,51 @@ export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm
         } else end(why || m);
     };
 
+    /** The mouse, a finger and the scroll, as the pile feels them. Nothing is taken from the page: every listener is passive. */
+    const hand = () => {
+        let last = null;
+        let next = null;
+        const listen = (type, fn) => {
+            addEventListener(type, fn, { passive: true });
+            watchers.push(() => removeEventListener(type, fn));
+        };
+        const feel = (x, y, at, r) => {
+            if (!seen || held || (last && at - last.at < 24)) return;
+            const box = host.getBoundingClientRect();
+            const p = { x: x - box.left, y: y - box.top, at };
+            const gap = last && at - last.at < 160 ? (at - last.at) / 1000 : 0;
+            const [vx, vy] = gap ? [(p.x - last.x) / gap, (p.y - last.y) / gap].map((n) => clamp(n, -1600, 1600)) : [0, 0];
+            const same = last && Math.hypot(p.x - last.x, p.y - last.y) < 2;
+            last = p;
+            if (!same && p.y > box.height * 0.5 && p.y < box.height + 120) tell({ act: 'poke', x: p.x, y: p.y, vx, vy, r });
+        };
+        listen('pointermove', (e) => e.pointerType !== 'touch' && feel(e.clientX, e.clientY, e.timeStamp, 70));
+        for (const type of ['touchstart', 'touchmove']) listen(type, (e) => feel(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp, 92));
+        if (!matchMedia('(pointer: coarse)').matches) return;
+        listen('scroll', () => {
+            const now = { y: scrollY, at: performance.now() };
+            if (next && now.at - next.at < 90) return;
+            const v = next && now.at - next.at < 300 ? ((now.y - next.y) / (now.at - next.at)) * 1000 : 0;
+            next = now;
+            const low = host.getBoundingClientRect().bottom;
+            if (seen && !held && v && low > 60 && low < innerHeight - 20) tell({ act: 'breeze', v });
+        });
+    };
+
     const open = () => {
         if (closed || !host.isConnected) return;
         canvas = document.createElement('canvas');
         canvas.className = className;
         canvas.setAttribute('aria-hidden', 'true');
         canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.6s ease';
+        const under = before?.previousElementSibling;
+        if (under && getComputedStyle(under).position !== 'static') canvas.style.zIndex = getComputedStyle(under).zIndex; // really over the child it comes after
+        let lies = floor();
+        const fit = () => ground && (canvas.style.height = `${tall(lies)}px`);
+        fit();
         host.insertBefore(canvas, before);
-        const box = { w: host.clientWidth, h: host.clientHeight, dpr: devicePixelRatio || 1 };
-        const init = { ...box, level, once, scene, seed, force, base, lite: weak(), calm: words() };
+        const box = { w: host.clientWidth, h: tall(lies), dpr: devicePixelRatio || 1 };
+        const init = { ...box, level, once, scene, seed, force, base, lite: weak(), calm: words(), floor: lies };
 
         const here = () => {
             try {
@@ -1351,10 +1885,14 @@ export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm
         const look = () => {
             clearTimeout(due);
             due = setTimeout(() => {
-                const [w, h] = [host.clientWidth, host.clientHeight];
+                const now = floor();
+                const moved = JSON.stringify(now) !== JSON.stringify(lies);
+                lies = now;
+                fit();
+                const [w, h] = [host.clientWidth, tall(lies)];
                 // a phone's address bar comes and goes: that is not a new size
                 if (w && h && (w !== box.w || Math.abs(h - box.h) > 1)) tell({ act: 'size', ...Object.assign(box, { w, h }) });
-                tell({ act: 'set', change: { calm: words() } });
+                tell({ act: 'set', change: { calm: words(), ...(moved && { floor: lies }) } });
             }, 160);
         };
         const grown = new ResizeObserver(look);
@@ -1364,6 +1902,7 @@ export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm
         watchers.push(() => eye.disconnect(), () => grown.disconnect(), () => said.disconnect(), () => clearTimeout(due));
         on(document, 'visibilitychange', mind);
         on(matchMedia('(prefers-reduced-motion: reduce)'), 'change', (e) => e.matches && end('motion'));
+        if (ground) hand();
     };
 
     if (now) open();
@@ -1382,6 +1921,14 @@ export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm
             if (change.scene) scene = change.scene;
             if (change.level) level = change.level;
             tell?.({ act: 'set', change });
+        },
+        /** The visitor stopped it: one gust takes it away, and then it is gone. */
+        leave() {
+            if (!canvas || !ground) return end('closed');
+            tell?.({ act: 'sweep' });
+            canvas.style.transition = 'opacity .7s ease-in .5s';
+            canvas.style.opacity = '0';
+            setTimeout(() => end('closed'), 1250);
         },
         close: () => end('closed'),
     };

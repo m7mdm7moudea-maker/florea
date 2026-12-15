@@ -10,6 +10,7 @@
  *   play    once | loop, and `seconds` for once
  *   amount  calm | medium | full        clarity  30…100
  *   hero, dividers   where it shows
+ *   pile    what falls stays at the foot of the banner until the visitor brushes it away
  */
 
 const VERSION = new URL(import.meta.url).search;
@@ -82,7 +83,7 @@ export function preview(search = location.search) {
     if (!WHEN[key]) return null;
     const pick = (name, list) => (list.includes(q.get(name)) ? q.get(name) : undefined);
     const on = (name) => (q.has(name) ? q.get(name) !== '0' : true);
-    return { mode: 'fixed', fixed: key, looks: { [key]: look }, amount: pick('amount', ['calm', 'medium', 'full']), play: pick('play', ['once', 'loop']), seconds: +q.get('seconds') || undefined, clarity: +q.get('clarity') || undefined, hero: on('banner'), dividers: on('dividers') };
+    return { mode: 'fixed', fixed: key, looks: { [key]: look }, amount: pick('amount', ['calm', 'medium', 'full']), play: pick('play', ['once', 'loop']), seconds: +q.get('seconds') || undefined, clarity: +q.get('clarity') || undefined, hero: on('banner'), dividers: on('dividers'), pile: on('pile') };
 }
 
 /* ───────────────────────────────── the visitor ───────────────────────────────── */
@@ -164,7 +165,7 @@ export function covered() {
  */
 export async function start({ settings, dark = () => false, onDark, words, date }) {
     const trial = preview();
-    const set = { amount: 'calm', clarity: 100, play: 'once', seconds: 14, hero: true, dividers: true };
+    const set = { amount: 'calm', clarity: 100, play: 'once', seconds: 14, hero: true, dividers: true, pile: true };
     for (const [k, v] of Object.entries(trial || settings || {})) if (v !== undefined && v !== null) set[k] = v;
     const pick = choose(set, date);
     if (!pick || !allowed() || (!set.hero && !set.dividers)) return null;
@@ -183,6 +184,7 @@ export async function start({ settings, dark = () => false, onDark, words, date 
     const once = set.play === 'loop' ? 0 : Math.min(60, Math.max(8, +set.seconds || 14));
     const same = { level: set.amount, once, clarity: Math.min(100, Math.max(30, +set.clarity || 100)) / 100, now: true };
     let live = new Map(); // host element → what runs there
+    const left = new Set(); // what the stop button is still blowing away
     let eye;
     let closed = false;
     let on = false; // as the visitor sees it: playing, or waiting further down the page
@@ -208,6 +210,7 @@ export async function start({ settings, dark = () => false, onDark, words, date 
                 ...same,
                 ...more,
                 onstate: (s) => {
+                    if (left.has(scene)) return; // the visitor stopped this one: the next may have begun already
                     if (s === 'off') {
                         live.delete(el);
                         if (el === host) on = false; // passed once, or could not run: the button offers it again
@@ -222,11 +225,12 @@ export async function start({ settings, dark = () => false, onDark, words, date 
     };
     const go = async () => {
         on = true;
+        later?.();
         tell();
         const { build, thin, mount, weak } = await need();
         if (closed || !on) return;
         if (set.hero) {
-            put(host, mount, () => build({ dark: dark() }), { calm: shop.WORDS, before: over(host, shop.BEHIND) });
+            put(host, mount, () => build({ dark: dark() }), { calm: shop.WORDS, before: over(host, shop.BEHIND), ground: set.pile ? shop.GROUND : undefined });
         }
         if (!set.dividers || weak()) return; // a weak phone gets the banner only
         eye?.disconnect();
@@ -243,15 +247,20 @@ export async function start({ settings, dark = () => false, onDark, words, date 
         );
         for (const d of shop.DIVIDERS) document.querySelectorAll(d.at).forEach((el) => eye.observe(el));
     };
-    const halt = () => {
+    const halt = (gently) => {
         eye?.disconnect();
-        [...live.values()].forEach((v) => v.close());
+        [...live.values()].forEach((v) => {
+            if (gently) left.add(v.scene);
+            gently ? v.leave() : v.close();
+        });
         live = new Map();
         on = false;
         tell();
     };
 
     let button = null;
+    let later = null;
+    let hush;
     let b;
     if (words) {
         b = document.createElement('button');
@@ -259,22 +268,35 @@ export async function start({ settings, dark = () => false, onDark, words, date 
         b.className = 'season-btn';
         b.style.cssText = `position:absolute;z-index:6;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer`;
         const css = document.createElement('style');
-        css.textContent = shop.BUTTON;
-        b.append(css);
+        css.textContent = `.season-btn span{position:absolute;inset-inline-end:0;bottom:calc(100% + 8px);padding:5px 12px;border-radius:99px;background:#fffaf3;color:#3a2430;box-shadow:0 2px 12px rgba(40,24,32,.18);font-size:13px;line-height:1.6;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.season-btn.say span{opacity:1;visibility:visible}@media(hover:hover){.season-btn:hover span{opacity:1;visibility:visible}}${shop.BUTTON}`;
+        const label = document.createElement('span');
+        label.setAttribute('aria-hidden', 'true'); // the button has the same words as its name
+        b.append(css, label);
         b.addEventListener('click', () => {
             if (!trial) choice.set(on);
-            if (on) halt();
+            if (on) halt(true);
             else go();
         });
+        let quiet = false;
         button = () => {
             const say = on ? words.stop : words.play;
             b.setAttribute('aria-label', say);
-            b.title = say;
+            label.textContent = say;
+            b.classList.toggle('say', on && !quiet);
             b.querySelector('svg')?.remove();
             b.insertAdjacentHTML('beforeend', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[on ? 'on' : 'off']}</svg>`);
         };
         host.append(b);
         button();
+        // it says what it is for a moment, then only the leaf stays
+        later = () => {
+            clearTimeout(hush);
+            quiet = false;
+            hush = setTimeout(() => {
+                quiet = true;
+                button();
+            }, 7000);
+        };
     }
 
     const what = `${pick.key}.${pick.look}`;
@@ -289,6 +311,7 @@ export async function start({ settings, dark = () => false, onDark, words, date 
         close() {
             closed = true;
             clearInterval(watch);
+            clearTimeout(hush);
             halt();
             undo?.();
             b?.remove();

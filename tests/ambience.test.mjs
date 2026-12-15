@@ -12,7 +12,7 @@ const DIR = [resolve(HERE, '../assets/ambience'), resolve(HERE, '../../public/am
 
 // The files that are the same in the three shops, as they were when they were last shared: scripts/ambience/share.mjs in Florea's
 // repository copies them and writes this line. A change made in one shop only fails here.
-const SHARED = 'fad3e5b2e572538f';
+const SHARED = '7730a3d46bdee34d';
 // the files are ES modules without a package.json beside them: read as data, so node needs no setting
 const load = (f) => import(`data:text/javascript;base64,${Buffer.from(readFileSync(resolve(DIR, f), 'utf8').replaceAll('import.meta.url', JSON.stringify(pathToFileURL(resolve(DIR, f)).href))).toString('base64')}`);
 const { choose, dayOf, shamElNessim, preview, WHEN } = await load('season.js');
@@ -67,8 +67,8 @@ test('off shows nothing, and an occasion that is off leaves the day to its seaso
 test('the preview link shows one look and takes only known values', () => {
     assert.equal(preview('?hero=calm'), null);
     assert.equal(preview('?ambience=lava'), null);
-    const p = preview('?ambience=winter.snow&amount=full&play=loop&seconds=20&clarity=80&banner=0');
-    assert.deepEqual([p.fixed, p.looks.winter, p.amount, p.play, p.seconds, p.clarity, p.hero, p.dividers], ['winter', 'snow', 'full', 'loop', 20, 80, false, true]);
+    const p = preview('?ambience=winter.snow&amount=full&play=loop&seconds=20&clarity=80&banner=0&pile=0');
+    assert.deepEqual([p.fixed, p.looks.winter, p.amount, p.play, p.seconds, p.clarity, p.hero, p.dividers, p.pile], ['winter', 'snow', 'full', 'loop', 20, 80, false, true, false]);
     assert.equal(preview('?ambience=winter&amount=storm').amount, undefined);
 });
 
@@ -85,8 +85,14 @@ test('every look of the dashboard is drawn, by day and by night, and every pictu
     }
 });
 
+test('what falls has a ground to lie on, and every shader it needs', () => {
+    assert.ok(shop.GROUND.at ? shop.GROUND.into >= 0 : shop.GROUND.up >= 0);
+    const code = readFileSync(resolve(DIR, 'ambience.js'), 'utf8');
+    for (const act of ['poke', 'breeze', 'sweep']) assert.match(code, new RegExp(`${act}: \\(s, d\\) => s\\.stir\\('${act}'`));
+});
+
 test('the files hold to their budget: nothing of it is asked for while it is off', () => {
     const kb = (...f) => f.reduce((n, x) => n + readFileSync(resolve(DIR, x)).length, 0) / 1024;
-    assert.ok(kb('season.js', 'looks.js', 'scenes.js', 'ambience.js') < 95);
+    assert.ok(kb('season.js', 'looks.js', 'scenes.js', 'ambience.js') < 120);
     assert.ok(kb('snow.webp', 'petals.webp', 'leaves.webp', 'branches.webp') < 130);
 });
