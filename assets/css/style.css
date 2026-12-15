@@ -479,6 +479,8 @@ html[dir="rtl"] .gallery-track{animation-name:marquee-rtl}
 .footer a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .footer a:hover{color:var(--ivory);text-decoration:underline;text-decoration-color:var(--rose);text-underline-offset:6px}
 .legal{border-top:1px solid rgba(247,239,231,.14);padding-block:18px calc(18px + env(safe-area-inset-bottom,0px));font-size:13px}
+.made{margin:4px 0 0;font-size:12px;color:rgba(247,239,231,.62)}
+.made a{margin-inline:-4px;padding-inline:4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 @media (max-width:860px){.legal{padding-inline-end:calc(var(--pad) + 64px)}}
 @media (min-width:861px){
   .footer{padding-top:64px}

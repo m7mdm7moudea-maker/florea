@@ -95,7 +95,7 @@
     st_cta: "See our work on Instagram",
     faq_eyebrow: "Before you ask", faq_title: "Questions about chenille and crochet flowers", faq_sub: "Can't find your question? Message us on WhatsApp.", faq_more: "All questions and answers",
     cta_title: "Someone on your mind right now?", cta_sub: "Tell us who and what for, and we'll suggest a gift that feels like them.", cta_wa: "Chat on WhatsApp", cta_ig: "Instagram",
-    f_about: "Forever in Bloom. Handmade flowers & personalized gifts in Egypt, made to order.", f_sister: "Our sister bookshop: Rafeeq",
+    f_about: "Forever in Bloom. Handmade flowers & personalized gifts in Egypt, made to order.", f_sister: "Our sister bookshop: Rafeeq", f_made: "Designed & developed by", f_maker: "Mohamed Mahmoud",
     m_colors: "Colours you'd like (optional)", m_colors_ph: "e.g. pink and white", m_card: "Card message (optional)",
     add: "Add to bag", order_now: "Order it now on WhatsApp",
     cart_title: "Gift bag", subtotal: "Total", ship_note: "Shipping depends on the governorate and is confirmed with you.",
