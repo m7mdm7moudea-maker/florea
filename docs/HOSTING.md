@@ -81,7 +81,7 @@
 - **في GA4 نفسه:** Admin ← Data streams ← Enhanced measurement ← Page views، واقفل «Page changes based on browser history events».
 - **اتأكد بعد النشر:** `curl -I https://floreahandmade.com/feeds/products.xml` (200)، و`/api/catalog` مافيهوش `tracking` طول ما الخانتين فاضيين.
 
-## أجواء الموسم (2026-12-15، لسه ما اتنشرش)
+## أجواء الموسم (اتنشر 2026-12-15 ومقفولة لحد ما محمد يفتحها، نسخة القاعدة قبله: `~/backups/db/florea-before-season-20261215-1349.sql.gz`)
 الشرح كله في `docs/SEASONS.md`. اللي يخص السيرفر:
 - **أول Deploy:** `migrate --force` بيزوّد عمود فاضي (`settings.ambience`). مقفولة لحد ما تتفتح من «المزيد ← أجواء الموسم».
 - **اتأكد بعد النشر:** `/api/catalog` مافيهوش `ambience` طول ما هي مقفولة، و`https://floreahandmade.com/?ambience=autumn.petals` بيوريها من غير ما تتفتح لحد.
