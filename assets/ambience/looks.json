@@ -1,0 +1,196 @@
+{
+  "items": [
+    {
+      "key": "winter",
+      "type": "season",
+      "name": "الشتا",
+      "when": "من 1 ديسمبر لآخر فبراير",
+      "looks": [
+        {
+          "key": "petals",
+          "name": "تلج وبتلات"
+        },
+        {
+          "key": "snow",
+          "name": "تلج بس"
+        }
+      ]
+    },
+    {
+      "key": "spring",
+      "type": "season",
+      "name": "الربيع",
+      "when": "من 1 مارس لـ31 مايو",
+      "looks": [
+        {
+          "key": "blossom",
+          "name": "بتلات وورق أخضر"
+        },
+        {
+          "key": "leaves",
+          "name": "ورق أخضر"
+        }
+      ]
+    },
+    {
+      "key": "summer",
+      "type": "season",
+      "name": "الصيف",
+      "when": "من 1 يونيو لـ15 سبتمبر",
+      "looks": [
+        {
+          "key": "sun",
+          "name": "شعاع شمس وغبار ضوء"
+        },
+        {
+          "key": "shade",
+          "name": "ضل شجر"
+        }
+      ]
+    },
+    {
+      "key": "autumn",
+      "type": "season",
+      "name": "الخريف",
+      "when": "من 16 سبتمبر لـ30 نوفمبر",
+      "looks": [
+        {
+          "key": "petals",
+          "name": "بتلات وورق ناشف"
+        },
+        {
+          "key": "maple",
+          "name": "ورق قيقب"
+        }
+      ]
+    },
+    {
+      "key": "new-year",
+      "type": "occasion",
+      "name": "رأس السنة",
+      "when": "من 26 ديسمبر لـ3 يناير",
+      "looks": [
+        {
+          "key": "foil",
+          "name": "ورق دهبي"
+        },
+        {
+          "key": "snow",
+          "name": "أنوار وتلج"
+        }
+      ]
+    },
+    {
+      "key": "valentine",
+      "type": "occasion",
+      "name": "عيد الحب",
+      "when": "من 9 لـ14 فبراير، ومن 2 لـ4 نوفمبر",
+      "looks": [
+        {
+          "key": "petals",
+          "name": "بتلات حمرا"
+        },
+        {
+          "key": "lights",
+          "name": "بتلات وأنوار"
+        }
+      ]
+    },
+    {
+      "key": "mothers-day",
+      "type": "occasion",
+      "name": "عيد الأم",
+      "when": "من 14 لـ21 مارس",
+      "looks": [
+        {
+          "key": "petals",
+          "name": "بتلات وردي"
+        },
+        {
+          "key": "sun",
+          "name": "بتلات وشمس"
+        }
+      ]
+    },
+    {
+      "key": "sham-el-nessim",
+      "type": "occasion",
+      "name": "شم النسيم وعيد الربيع",
+      "when": "اليوم نفسه و4 أيام قبله",
+      "looks": [
+        {
+          "key": "blossom",
+          "name": "شمس وبتلات وورق أخضر"
+        },
+        {
+          "key": "shade",
+          "name": "ضل شجر وبتلات"
+        }
+      ]
+    },
+    {
+      "key": "ramadan",
+      "type": "occasion",
+      "name": "رمضان",
+      "when": "طول الشهر",
+      "looks": [
+        {
+          "key": "lights",
+          "name": "أنوار دافية"
+        },
+        {
+          "key": "gold",
+          "name": "غبار دهبي"
+        }
+      ]
+    },
+    {
+      "key": "eid-fitr",
+      "type": "occasion",
+      "name": "عيد الفطر",
+      "when": "من 1 لـ4 شوال",
+      "looks": [
+        {
+          "key": "foil",
+          "name": "ورق دهبي"
+        },
+        {
+          "key": "lights",
+          "name": "أنوار وورق دهبي"
+        }
+      ]
+    },
+    {
+      "key": "eid-adha",
+      "type": "occasion",
+      "name": "عيد الأضحى",
+      "when": "من 8 لـ13 ذي الحجة",
+      "looks": [
+        {
+          "key": "foil",
+          "name": "ورق دهبي"
+        },
+        {
+          "key": "lights",
+          "name": "أنوار وورق دهبي"
+        }
+      ]
+    },
+    {
+      "key": "mawlid",
+      "type": "occasion",
+      "name": "المولد النبوي",
+      "when": "من 10 لـ12 ربيع الأول",
+      "looks": [
+        {
+          "key": "lights",
+          "name": "أنوار دافية"
+        },
+        {
+          "key": "gold",
+          "name": "غبار دهبي"
+        }
+      ]
+    }
+  ]
+}

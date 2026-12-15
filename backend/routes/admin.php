@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AlertController;
+use App\Http\Controllers\Admin\AmbienceController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BadgeController;
@@ -49,6 +50,8 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('theme', [ThemeController::class, 'edit'])->name('theme');
     Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
+    Route::get('ambience', [AmbienceController::class, 'edit'])->name('ambience');
+    Route::put('ambience', [AmbienceController::class, 'update'])->name('ambience.update');
     Route::get('popup', [PopupController::class, 'edit'])->name('popup');
     Route::put('popup', [PopupController::class, 'update'])->name('popup.update');
     Route::get('family', [FamilyController::class, 'edit'])->name('family');

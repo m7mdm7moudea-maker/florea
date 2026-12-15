@@ -6,7 +6,7 @@
  * allows it, so the page's own thread stays free; the same file is the worker.
  *
  *   import { mount } from '/ambience/ambience.js'
- *   const stop = mount(host, { scene, level: 'calm' | 'medium', calm: '.hero-copy' })
+ *   const stop = mount(host, { scene, level: 'calm' | 'medium' | 'full', once: 14, calm: '.hero-copy' })
  *
  * Page side: when it may start, when it must rest, where the words are. Stage side: the two scenes, `fall` and `glass`.
  */
@@ -28,6 +28,11 @@ function dice(seed) {
     };
 }
 
+/** How many of everything, from what the owner chose. */
+const AMOUNT = { calm: 0.62, medium: 1, full: 1.5 };
+/** The last seconds of a weather that passes once: it thins out and the canvas fades (the page's end does the fading). */
+const FADE = 3;
+
 /** The wind: a slow drift that turns, and gusts that come and go. Never the same twice, never a jump. */
 function windAt(t, base, gust) {
     const turn = Math.sin(t * 0.071) * 0.6 + Math.sin(t * 0.0313 + 1.7) * 0.4;
@@ -44,7 +49,8 @@ class Stage {
     constructor(canvas, init, say) {
         this.canvas = canvas;
         this.say = say;
-        Object.assign(this, { w: init.w, h: init.h, dpr: init.dpr, level: init.level, lite: init.lite, calm: init.calm, scene: init.scene, base: init.base });
+        Object.assign(this, { w: init.w, h: init.h, dpr: init.dpr, level: init.level, lite: init.lite, calm: init.calm, scene: init.scene, base: init.base, once: init.once || 0 });
+        this.many = AMOUNT[this.level] ?? AMOUNT.calm;
         this.rand = dice(init.seed || (Math.random() * 1e9) | 0);
         this.step = 0; // how many times the quality has been lowered
         this.running = false;
@@ -82,7 +88,7 @@ class Stage {
     }
 
     async picture(name) {
-        const res = await fetch(new URL(name, this.base));
+        const res = await fetch(new URL(name, this.base).href + this.base.slice(this.base.split('?')[0].length));
         if (!res.ok) throw new Error(`picture ${name}`);
         return createImageBitmap(await res.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
     }
@@ -128,10 +134,10 @@ class Stage {
     }
 
     /** Programs are compiled together and only then waited for, off the thread where the browser can. */
-    async programs(list) {
+    async programs(list, used = list) {
         const gl = this.gl;
         const ext = gl.getExtension('KHR_parallel_shader_compile');
-        const made = Object.entries(list).map(([name, [vs, fs]]) => {
+        const made = Object.entries(list).filter(([name]) => used[name]).map(([name, [vs, fs]]) => {
             const p = gl.createProgram();
             for (const [type, src] of [
                 [gl.VERTEX_SHADER, vs],
@@ -214,6 +220,7 @@ class Stage {
 
     set(change) {
         Object.assign(this, change);
+        this.many = AMOUNT[this.level] ?? AMOUNT.calm;
         if (!this.part) return;
         if (change.scene || change.level) this.part.dress();
         if (!this.running) this.draw(0);
@@ -246,6 +253,15 @@ class Stage {
         this.last = now;
         this.watch(gap, slow > 20 ? 33 : 17);
         this.draw(Math.min(gap, 50) / 1000);
+        if (!this.once) return;
+        if (!this.ending && this.clock > this.once - FADE) {
+            this.ending = true;
+            this.say('ending');
+        }
+        if (this.clock > this.once) {
+            this.stop();
+            this.say('done');
+        }
     }
 
     /** Too many late frames: fewer pixels first, then fewer things and half the frames, then nothing at all. */
@@ -303,34 +319,64 @@ float away(vec2 px,vec4 b){ vec2 c=(b.xy+b.zw)*.5, r=max((b.zw-b.xy)*.5,1.); ret
 float quiet(vec2 px){ return mix(calmTo,1.,smoothstep(0.,70.,min(away(px,calm[0]),away(px,calm[1])))); }
 `;
 
+/** A part of the scene as it should be on an upright banner, when the scene says so (`tall`): there the words are at the top. */
+const fit = (s, k) => (k && k.tall && s.h > s.w * 1.05 ? { ...k, ...k.tall } : k);
+
+/** A 3:2 picture over the whole banner. */
+function cover(s, c) {
+    const ar = s.w / s.h / 1.5;
+    return [Math.min(1, ar), Math.min(1, 1 / ar), ar < 1 ? (1 - ar) * (c.from ?? 0.12) : 0, ar > 1 ? (1 - 1 / ar) * 0.45 : 0];
+}
+
 /* ───────────────────────────────── snow, petals, leaves ───────────────────────────────── */
 
 class Fall {
     constructor(stage) {
         this.s = stage;
-        this.sharp = 1.6;
+        this.sharp = stage.scene.snow || stage.scene.pieces || stage.scene.dust ? 1.6 : 1; // light and shade alone are soft: fewer pixels do
+        this.tex = {};
+        this.sets = [];
     }
 
     async load() {
         const { s } = this;
-        const { snow, pieces } = s.scene;
-        const [a, b] = await Promise.all([snow && s.picture(snow.sheet), pieces && s.picture(pieces.sheet)]);
-        this.snowTex = a && s.texture(a);
-        this.pieceTex = b && s.texture(b);
-        this.px = { snow: a && a.width / 4, piece: b && b.width / (pieces.cols || 4) };
-        const list = { air: [FULL, AIR] };
-        if (a) list.snow = [SNOW_VS, SNOW_FS];
-        if (b) list.piece = [PIECE_VS, PIECE_FS];
-        this.prog = await s.programs(list);
-        if (a) this.flakes = s.flock([4, 4, 3], 1400);
-        if (b) {
-            const n = 7;
-            const m = [];
-            const at = (i, j) => m.push((i / n) * 2 - 1, (j / n) * 2 - 1);
-            for (let j = 0; j < n; j++)
-                for (let i = 0; i < n; i++) [at(i, j), at(i + 1, j), at(i, j + 1), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)];
-            this.leaves = s.flock([4, 4, 4, 2], 64, new Float32Array(m));
-        }
+        await this.fetch();
+        this.prog = await s.programs({
+            air: [FULL, AIR],
+            view: [FULL, VIEW_FS],
+            sun: [FULL, SUN_FS],
+            shade: [FULL, SHADE_FS],
+            snow: [SNOW_VS, SNOW_FS],
+            piece: [PIECE_VS, PIECE_FS],
+            light: [LIGHT_VS, LIGHT_FS],
+            dust: [DUST_VS, DUST_FS],
+        }, this.uses());
+        this.flakes = s.flock([4, 4, 3], 2000);
+        this.motes = s.flock([4, 4], 700);
+        this.bulbs = s.flock([4, 4], 90);
+        const n = 7;
+        const m = [];
+        const at = (i, j) => m.push((i / n) * 2 - 1, (j / n) * 2 - 1);
+        for (let j = 0; j < n; j++)
+            for (let i = 0; i < n; i++) [at(i, j), at(i + 1, j), at(i, j + 1), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)];
+        this.leaves = s.flock([4, 4, 4, 2, 3], 96, new Float32Array(m));
+    }
+
+    /** Only what this scene draws is compiled and downloaded. */
+    uses() {
+        const c = this.s.scene;
+        return { air: c.air, view: c.view, sun: c.sun, shade: c.shade, snow: c.snow, piece: c.pieces, light: c.lights, dust: c.dust };
+    }
+
+    async fetch() {
+        const c = this.s.scene;
+        const names = [c.view, c.snow?.sheet, c.shade?.sheet, ...[c.pieces || []].flat().map((p) => p.sheet)].filter((n) => n && !this.tex[n]);
+        await Promise.all(
+            [...new Set(names)].map(async (n) => {
+                const bmp = await this.s.picture(n);
+                this.tex[n] = { t: this.s.texture(bmp, { wrap: n === c.view }), w: bmp.width };
+            }),
+        );
     }
 
     size() {
@@ -340,17 +386,31 @@ class Fall {
     /** How many, from the size of the banner; what is already in the air stays there. */
     dress() {
         const { s } = this;
-        const { snow, pieces } = s.scene;
-        const less = (s.lite ? 0.6 : 1) * (s.step > 1 ? 0.6 : 1) * (s.level === 'medium' ? 1 : 0.62);
+        const { snow, pieces, dust } = s.scene;
+        const lights = fit(s, s.scene.lights);
+        const less = (s.lite ? 0.6 : 1) * (s.step > 1 ? 0.6 : 1) * s.many;
         const area = s.w * s.h;
         const want = (list, n, make) => {
             while (list.length < n) list.push(make());
             list.length = n;
             return list.sort((p, q) => q.z - p.z); // the far ones first
         };
-        if (snow) this.snow = want(this.snow || [], Math.round(clamp((area / 1000) * snow.density * less, 40, 1300)), () => this.flake());
-        if (pieces) this.piece = want(this.piece || [], Math.round(clamp(Math.sqrt(area) / 1000 * pieces.count * less, (pieces.least ?? 4) * less, 60)), () => this.leaf());
-        this.tints = pieces && pieces.colours.map(rgb);
+        if (snow) this.snow = want(this.snow || [], Math.round(clamp((area / 1000) * snow.density * less, snow.least ?? 40, 1900)), () => this.flake(s.once));
+        this.sets = [pieces || []].flat().map((p, i) => {
+            const had = this.sets[i]?.list || [];
+            const n = clamp((Math.sqrt(area) / 1000) * p.count * less, (p.least ?? 4) * Math.min(1, less), 90);
+            return { p, list: want(had, Math.round(n), () => this.leaf(p, s.once)), tints: p.colours.map((c) => [c].flat().map(rgb)) };
+        });
+        if (dust) this.dust = want(this.dust || [], Math.round(clamp((area / 1000) * dust.density * less, 12, 700)), () => this.mote());
+        if (lights) this.hang(lights);
+        // a scene for the evening may ask for another view
+        if (this.prog) this.fetch().then(() => !s.running && !s.closed && s.draw(0)).catch(() => {});
+    }
+
+    /** In a weather that passes once everything starts above the banner, each in its own time, and nothing comes twice. */
+    later() {
+        const { s } = this;
+        return s.once ? s.rand() * Math.max(0, (s.once - FADE) * 0.62 - s.clock) : 0;
     }
 
     flake(top) {
@@ -361,6 +421,7 @@ class Fall {
             z,
             x: r(),
             y: top ? -0.06 : r(),
+            wait: this.later(),
             size: mix(0.75, 1.35, r()),
             // a lone crystal only where it is sharp and small; close up it would look like an icon
             kind: r() < 0.05 && z > 1.9 && z < 4 ? (r() * 4) | 0 : 4 + ((r() * 12) | 0),
@@ -374,27 +435,55 @@ class Fall {
         };
     }
 
-    leaf(top) {
+    leaf(p, top) {
         const r = this.s.rand;
-        const p = this.s.scene.pieces;
+        const foil = p.kind === 'foil';
+        const cells = p.cells || [...Array((p.cols || 4) * (p.rows || 2)).keys()];
         return {
-            z: mix(0.8, 2.9, Math.pow(r(), 0.85)),
+            z: mix(p.near ?? 0.8, 2.9, Math.pow(r(), 0.85)),
             x: r() * 1.2 - 0.1,
-            y: top ? -0.12 - r() * 0.2 : r() * 1.2 - 0.15,
+            y: top ? -0.12 - r() * 0.1 : r() * 1.2 - 0.15,
+            wait: this.later(),
             size: mix(0.75, 1.2, r()),
-            kind: (r() * (p.cols || 4) * (p.rows || 2)) | 0,
+            kind: cells[(r() * cells.length) | 0],
             tint: (r() * p.colours.length) | 0,
             swing: r() * TAU,
-            beat: mix(0.75, 1.25, r()),
+            beat: mix(0.75, 1.25, r()) * (foil ? 1.7 : 1),
             roll: r() * TAU,
-            rollBy: (r() - 0.5) * 1.1,
+            rollBy: (r() - 0.5) * (foil ? 3 : 1.1),
             spin: r() * TAU,
             spinBy: (r() - 0.5) * 0.9,
-            tumble: r() < 0.22 ? mix(1.2, 2.6, r()) * (r() < 0.5 ? -1 : 1) : 0, // some turn over and over, most rock like a boat
+            tumble: r() < (foil ? 0.9 : 0.22) ? mix(1.2, foil ? 5 : 2.6, r()) * (r() < 0.5 ? -1 : 1) : 0, // some turn over and over, most rock like a boat
             over: r() < 0.35 ? Math.PI : 0, // and some show their back
-            curl: mix(0.22, 0.62, r()),
+            curl: foil ? mix(0.05, 0.3, r()) : mix(0.22, 0.62, r()),
             heavy: mix(0.8, 1.2, r()),
         };
+    }
+
+    /** A speck of dust in the light, or of gold. A few are close to the eye, large and faint. */
+    mote() {
+        const r = this.s.rand;
+        const z = 1 / mix(0.35, 1.1, Math.pow(r(), 3));
+        return { z, x: r(), y: r(), a: r() * TAU, b: r() * TAU, sway: mix(0.4, 1.3, r()), size: mix(0.6, 1.4, r()), shape: r() * 99, beat: mix(0.5, 2.4, r()) };
+    }
+
+    /** Strings of small lamps, far out of focus, hung across the top of the banner on slack lines. */
+    hang(k) {
+        const { s } = this;
+        const r = dice(41);
+        this.lamps = [];
+        const gap = k.gap ?? 92;
+        (k.lines || [0.06, 0.2, 0.3]).forEach((top, line) => {
+            const z = [1.5, 1, 2.1][line % 3];
+            const lean = (r() - 0.5) * 0.1;
+            const sag = mix(0.08, 0.17, r());
+            for (let x = -0.04 + r() * 0.05; x < 1.05; x += ((gap / z) * mix(0.8, 1.25, r()) + 14) / s.w) {
+                const part = (x * (s.w / 620) + line * 0.37) % 1;
+                this.lamps.push({ z, x, y: top + lean * x + sag * 4 * part * (1 - part), r: ((k.size ?? 19) * mix(0.85, 1.15, r())) / z, tint: (r() * k.colours.length) | 0, a: r() * TAU, beat: mix(0.6, 1.7, r()) });
+            }
+        });
+        this.lamps = this.lamps.slice(0, 90).sort((p, q) => q.z - p.z);
+        this.glow = k.colours.map(rgb);
     }
 
     draw(dt, t) {
@@ -417,6 +506,22 @@ class Fall {
             gl.uniform2f(u.fade, c.fadeTop ?? 40, c.fadeBottom ?? 60);
         };
 
+        const pane = (name) => {
+            const { p, u } = this.prog[name];
+            gl.useProgram(p);
+            common(u);
+            gl.uniform1f(u.t, t);
+            return u;
+        };
+
+        if (c.view && this.tex[c.view]) {
+            const u = pane('view');
+            gl.bindTexture(gl.TEXTURE_2D, this.tex[c.view].t);
+            gl.uniform4fv(u.cover, cover(s, c));
+            gl.uniform4f(u.milk, ...rgb(c.mist), c.fog ?? 0.3);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
         if (c.air) {
             const { p, u } = this.prog.air;
             gl.useProgram(p);
@@ -428,15 +533,62 @@ class Fall {
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
 
+        const sun = fit(s, c.sun);
+        const shade = fit(s, c.shade);
+        if (shade && this.tex[shade.sheet]) {
+            const u = pane('shade');
+            gl.bindTexture(gl.TEXTURE_2D, this.tex[shade.sheet].t);
+            gl.uniform4f(u.dim, ...rgb(shade.colour), shade.by);
+            gl.uniform4f(u.warm, ...rgb(shade.warm || '#ffe7b8'), shade.warmBy ?? 0.14);
+            gl.uniform2f(u.sway, wind * 0.0016, clamp(tall * 0.86, 300, 760) * (shade.size ?? 1));
+            gl.uniform2f(u.from, ...(shade.from || [0, 0]));
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        const ray = (u) => {
+            gl.uniform2f(u.from, ...(sun?.from || [0, 0]));
+            gl.uniform1f(u.beams, sun ? 1 : 0);
+        };
+        if (sun) {
+            const u = pane('sun');
+            ray(u);
+            gl.uniform4f(u.warm, ...rgb(sun.colour), sun.by);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        if (c.lights) {
+            const d = this.bulbs.data;
+            let i = 0;
+            for (const f of this.lamps) {
+                const g = this.glow[f.tint];
+                d[i++] = f.x * s.w + (Math.sin(t * 0.7 + f.x * 5) * 3 + wind * 0.12) / f.z;
+                d[i++] = f.y * tall + Math.sin(t * 0.9 + f.x * 7) * 2;
+                d[i++] = f.r;
+                d[i++] = (c.lights.by ?? 0.8) * (0.8 + 0.2 * Math.sin(t * f.beat + f.a) * Math.sin(t * f.beat * 0.37 + f.a * 3)); // a lamp in the wind is never quite steady
+                d[i++] = g[0];
+                d[i++] = g[1];
+                d[i++] = g[2];
+                d[i++] = f.a;
+            }
+            pane('light');
+            this.bulbs.draw(this.lamps.length);
+        }
+
         const focus = c.focus ?? 2.4;
         let near = 0;
-        if (this.snow) {
+        if (c.snow && this.snow) {
             const k = c.snow;
+            const cell = this.tex[k.sheet].w / 4;
             const d = this.flakes.data;
             let i = 0;
-            near = this.snow.findIndex((f) => f.z < 1.5);
-            if (near < 0) near = this.snow.length;
+            near = 0;
             for (const f of this.snow) {
+                if (f.wait > 0) {
+                    f.wait -= dt;
+                    continue;
+                }
+                if (f.gone) continue;
+                if (f.z >= 1.5) near++; // the far ones come first in the list
                 f.a += dt * f.sway;
                 f.b += dt * f.sway * 0.37;
                 // a flake falls at about its own speed whatever its size; the air carries it sideways more than down
@@ -447,7 +599,10 @@ class Fall {
                 f.y += (vy * dt * 1.9) / tall;
                 f.spin += f.turn * dt;
                 f.tip += f.turn * 0.7 * dt;
-                if (f.y > 1.06) Object.assign(f, { y: -0.06, x: s.rand() });
+                if (f.y > 1.06) {
+                    if (s.once) f.gone = true;
+                    else Object.assign(f, { y: -0.06, x: s.rand() });
+                }
                 if (f.x < -0.08) f.x += 1.16;
                 else if (f.x > 1.08) f.x -= 1.16;
                 const size = (k.size * f.size) / f.z;
@@ -459,30 +614,35 @@ class Fall {
                 d[i++] = grown;
                 d[i++] = f.spin;
                 d[i++] = f.kind;
-                d[i++] = clamp(Math.log2(Math.max((out / grown) * this.px.snow * 0.36, this.px.snow / (2.4 * grown * px))), 0, 4.2); // which smaller copy to read
+                d[i++] = clamp(Math.log2(Math.max((out / grown) * cell * 0.36, cell / (2.4 * grown * px))), 0, 4.2); // which smaller copy to read
                 d[i++] = clamp(Math.pow(size / grown, 1.15) * mix(0.62, 1, clamp(2.2 / f.z, 0, 1)) * Math.min(1, size * px * 0.8), 0, 1) * k.strength;
                 d[i++] = 0.8 + 0.2 * Math.abs(Math.cos(f.tip));
                 d[i++] = (vx / speed) * Math.min(speed * 0.0011, 0.2);
                 d[i++] = (vy / speed) * Math.min(speed * 0.0011, 0.2);
                 d[i++] = clamp(out / grown, 0, 1);
             }
+            this.up = i / 11;
             this.flakeUse = () => {
                 const { p, u } = this.prog.snow;
                 gl.useProgram(p);
                 common(u);
                 gl.uniform3fv(u.light, rgb(k.light));
                 gl.uniform3fv(u.shade, rgb(k.shade));
-                gl.bindTexture(gl.TEXTURE_2D, this.snowTex);
+                gl.bindTexture(gl.TEXTURE_2D, this.tex[k.sheet].t);
             };
             this.flakeUse();
             this.flakes.draw(near);
         }
 
-        if (this.piece) {
-            const k = c.pieces;
+        for (const { p: k, list, tints } of this.sets) {
             const d = this.leaves.data;
             let i = 0;
-            for (const f of this.piece) {
+            for (const f of list) {
+                if (f.wait > 0) {
+                    f.wait -= dt;
+                    continue;
+                }
+                if (f.gone) continue;
                 // a falling petal rocks: it slides to one side, stalls at the end of the swing, then slides back
                 f.swing += dt * 1.9 * f.beat;
                 const sw = Math.sin(f.swing);
@@ -493,13 +653,16 @@ class Fall {
                 const vy = (k.speed * f.heavy * (0.62 + 0.55 * sw * sw) - Math.max(0, Math.abs(wind) - 30) * 0.5) / f.z;
                 f.x += (vx * dt * 1.9) / s.w;
                 f.y += (vy * dt * 1.9) / tall;
-                if (f.y > 1.15) Object.assign(f, this.leaf(true), { z: f.z, kind: f.kind });
+                if (f.y > 1.15) {
+                    if (s.once) f.gone = true;
+                    else Object.assign(f, this.leaf(k, true), { z: f.z, kind: f.kind });
+                }
                 const wide = 90 / s.w;
                 if (f.x < -wide) f.x += 1 + 2 * wide;
                 else if (f.x > 1 + wide) f.x -= 1 + 2 * wide;
                 const size = (k.size * f.size) / f.z;
                 const out = Math.abs(1 / f.z - 1 / (c.pieceFocus ?? 1.5)) * k.size * 0.16;
-                const tint = this.tints[f.tint];
+                const [tint, turned = tint] = tints[f.tint] || tints[0];
                 d[i++] = f.x * s.w;
                 d[i++] = f.y * tall;
                 d[i++] = size;
@@ -514,25 +677,67 @@ class Fall {
                 d[i++] = f.kind;
                 d[i++] = mix(1, 0.8, clamp((f.z - 1.6) / 2, 0, 1));
                 d[i++] = clamp((f.z - 1) / 2.6, 0, 1);
+                d[i++] = turned[0];
+                d[i++] = turned[1];
+                d[i++] = turned[2];
             }
             const { p, u } = this.prog.piece;
             gl.useProgram(p);
             common(u);
             gl.uniform2f(u.grid, k.cols || 4, k.rows || 2);
-            gl.uniform1f(u.real, k.real ? 1 : 0);
+            gl.uniform1f(u.mode, { leaf: 1, foil: 2 }[k.kind] || 0);
             gl.uniform3fv(u.pale, rgb(k.pale || '#fff3ea'));
             gl.uniform3fv(u.key, rgb(k.key || '#fff6ee'));
             gl.uniform3fv(u.room, rgb(k.room || '#b9a5b4'));
-            gl.bindTexture(gl.TEXTURE_2D, this.pieceTex);
-            this.leaves.draw(this.piece.length);
+            if (k.sheet) gl.bindTexture(gl.TEXTURE_2D, this.tex[k.sheet].t);
+            this.leaves.draw(i / 17);
         }
 
-        if (this.snow && near < this.snow.length) {
+        if (c.snow && this.snow && near < this.up) {
             this.flakeUse();
-            this.flakes.draw(this.snow.length - near, near);
+            this.flakes.draw(this.up - near, near);
+        }
+
+        if (c.dust && this.dust) {
+            const k = c.dust;
+            const d = this.motes.data;
+            let i = 0;
+            for (const f of this.dust) {
+                f.a += dt * f.sway;
+                f.b += dt * f.sway * 0.43;
+                f.x += ((wind * 0.5 + Math.sin(f.a) * 7 + Math.sin(f.b * 1.7 + f.y * 6) * 9) * dt) / f.z / s.w;
+                f.y += (((k.fall ?? -5) + Math.cos(f.b) * 6) * dt) / f.z / tall;
+                f.x = (f.x + 1.04) % 1.04;
+                f.y = (f.y + 1.04) % 1.04;
+                const out = Math.abs(1 / f.z - 0.55) * (k.size ?? 2) * 3.4;
+                const size = (k.size ?? 2) * f.size * 0.6 + out;
+                d[i++] = f.x * 1.02 * s.w;
+                d[i++] = f.y * 1.02 * tall;
+                d[i++] = Math.max(size, 0.9);
+                d[i++] = f.shape;
+                // a speck shines for a moment when one of its sides faces the light
+                d[i++] = (k.by ?? 0.8) * clamp(1.5 / size, 0.1, 1) * mix(1, 0.25 + 1.5 * Math.pow(Math.abs(Math.sin(f.a * f.beat)), 6), k.glint ?? 0.5);
+                d[i++] = clamp(out / size, 0, 1);
+                d[i++] = 0;
+                d[i++] = 0;
+            }
+            const u = pane('dust');
+            ray(u);
+            gl.uniform3fv(u.light, rgb(k.colour));
+            this.motes.draw(this.dust.length);
         }
     }
 }
+
+const HAZE = `// the same picture out of focus: a smooth curve through the small copy's pixels (B-spline), so no squares show
+vec3 haze(vec2 p,float l){
+  vec2 c=p*cover.xy+cover.zw; c.y=1.-c.y;
+  vec2 sz=vec2(textureSize(view,int(l))), x=c*sz-.5, f=fract(x); x-=f;
+  vec2 a=1.-f, w0=a*a*a/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., w2=1.-w0-w1-w3;
+  vec2 g0=w0+w1, g1=w2+w3, h0=(x-.5+w1/g0)/sz, h1=(x+1.5+w3/g1)/sz;
+  return (textureLod(view,h0,l).rgb*g0.x+textureLod(view,vec2(h1.x,h0.y),l).rgb*g1.x)*g0.y+(textureLod(view,vec2(h0.x,h1.y),l).rgb*g0.x+textureLod(view,h1,l).rgb*g1.x)*g1.y;
+}
+`;
 
 const AIR = `${HEAD}in vec2 uv; out vec4 o; uniform vec4 top, bottom; uniform float t, mist; uniform vec2 res; ${GRAIN}
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -571,8 +776,8 @@ void main(){
   o=vec4(c*a,a);
 }`;
 
-const PIECE_VS = `${HEAD}layout(location=0) in vec2 m; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; layout(location=4) in vec2 d;
-uniform vec2 res; uniform vec2 grid; out vec2 uv; out vec3 nor; out vec2 px; flat out vec3 tint; flat out vec3 k;
+const PIECE_VS = `${HEAD}layout(location=0) in vec2 m; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; layout(location=4) in vec2 d; layout(location=5) in vec3 f;
+uniform vec2 res; uniform vec2 grid; out vec2 uv; out vec3 nor; out vec2 px; out vec2 lo; flat out vec3 tint; flat out vec3 tint2; flat out vec4 k;
 mat3 turn(vec3 r){ vec3 s=sin(r), c=cos(r);
   mat3 X=mat3(1,0,0, 0,c.x,s.x, 0,-s.x,c.x), Y=mat3(c.y,0,-s.y, 0,1,0, s.y,0,c.y), Z=mat3(c.z,s.z,0, -s.z,c.z,0, 0,0,1);
   return Z*Y*X; }
@@ -588,29 +793,117 @@ void main(){
   px=a.xy+vec2(p.x,-p.y)*a.z*(1./(1.-p.z*.28));
   float i=c.w; vec2 cell=vec2(mod(i,grid.x),floor(i/grid.x));
   uv=(cell+clamp(vec2(m.x,-m.y)*.5+.5,.01,.99))/grid;
-  tint=c.rgb; k=vec3(a.w,d);
+  tint=c.rgb; tint2=f; lo=m; k=vec4(a.w,d,c.w);
   gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,0.,1.);
 }`;
-const PIECE_FS = `${HEAD}in vec2 uv; in vec3 nor; in vec2 px; flat in vec3 tint; flat in vec3 k; out vec4 o;
-uniform sampler2D tex; uniform vec3 pale, key, room; uniform float real; uniform vec2 res, fade; ${CALM}
+const PIECE_FS = `${HEAD}in vec2 uv; in vec3 nor; in vec2 px; in vec2 lo; flat in vec3 tint; flat in vec3 tint2; flat in vec4 k; out vec4 o;
+uniform sampler2D tex; uniform vec3 pale, key, room; uniform float mode; uniform vec2 res, fade; ${CALM}
 void main(){
-  vec4 t=texture(tex,uv,k.x);
-  float a=smoothstep(.12,.72,t.a);
+  vec4 t=vec4(1.); float a;
+  if(mode>1.5){                                                    // gold paper, cut by hand: squares, strips and slivers
+    float s=mod(k.w,3.); vec2 cut=s<.5?vec2(.62,.6):s<1.5?vec2(.9,.3):vec2(.78,.5);
+    vec2 e=(abs(lo+vec2(lo.y*.12,0.))-cut)/fwidth(lo); a=1.-smoothstep(-.5,.9,max(e.x,e.y)/(1.+k.x));
+  }else{ t=texture(tex,uv,k.x); a=smoothstep(.12,.72,t.a); }
   if(a<.01) discard;
   vec3 n=normalize(nor); float back=step(n.z,0.); n*=1.-2.*back;
   float ink=mix(.38,1.,smoothstep(.0,.62,t.g));
   // in its own shade a petal grows deeper in colour, not greyer
-  vec3 base=mix(pow(mix(pale,tint,ink),vec3(mix(2.6,.9,t.r))),t.rgb*tint*1.15,real);
-  base=mix(base,mix(base,pale,.22),back*(1.-real));               // the outside of a petal is paler
+  vec3 base=mode<.5?pow(mix(pale,tint,ink),vec3(mix(2.6,.9,t.r))):mix(tint,tint2,t.g)*(t.r/.74);
+  if(mode<.5) base=mix(base,mix(base,pale,.22),back);              // the outside of a petal is paler
+  else if(mode<1.5) base=mix(base,vec3(dot(base,vec3(.3,.59,.11)))*1.2+base*.12,back*.3); // the underside of a leaf is duller
   vec3 L=normalize(vec3(-.45,.72,.55));
   float dif=max(dot(n,L)*.62+.38,0.);
   float thru=pow(max(dot(-n,L)*.5+.5,0.),2.);                     // light coming through it
   vec3 c=base*(room*.52+key*dif*.7)+base*base*key*thru*.42;
   float rim=pow(1.-abs(n.z),3.);
   c+=key*rim*.1+key*pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),26.)*.12*(1.-back);
+  if(mode>1.5){
+    // what a sheet of metal shows is the room around it: bright where it faces the light, dark where it does not
+    vec2 w=n.xy+vec2(sin(lo.y*5.+k.w),cos(lo.x*4.+k.w*2.))*.07;
+    float e=smoothstep(-.35,.8,sin(w.x*3.1+w.y*4.3+1.1)*.6+w.y*.5);
+    c=mix(tint2,tint,.25+.75*e)*mix(.82,1.12,e)+key*smoothstep(.55,1.,sin(w.x*5.-w.y*3.7+k.w))*.6;
+  }
   c=mix(c,room,k.z*.16);                                  // the far ones sink into the air
   a*=k.y*quiet(px)*smoothstep(0.,fade.x,px.y)*smoothstep(0.,fade.y,res.y-px.y);
   o=vec4(min(c,1.)*a,a);
+}`;
+
+/* A view through the window, out of focus, under the falling things. */
+const VIEW_FS = `${HEAD}in vec2 uv; out vec4 o; uniform sampler2D view; uniform vec2 res, fade; uniform vec4 cover, milk; uniform float t; ${CALM}${GRAIN}${HAZE}
+void main(){
+  vec2 px=vec2(uv.x,1.-uv.y)*res; float q=quiet(px);
+  vec3 c=mix(haze(uv,1.),milk.rgb,clamp(milk.a+(1.-q)*.8,0.,.94))+grain()/255.;
+  float e=smoothstep(0.,fade.x,px.y)*smoothstep(0.,fade.y,res.y-px.y);
+  o=vec4(c*e,e);
+}`;
+
+const NOISE = `float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
+`;
+/* Shafts of light from a corner, cut by leaves that move a little. The dust shines where they pass. */
+const BEAM = `uniform vec2 from; uniform float t;
+float beam(vec2 px){
+  vec2 d=px/res.y-from*vec2(res.x/res.y,1.); float an=atan(d.x,d.y), r=length(d);
+  float s=n2(vec2(an*9.+t*.035,t*.06))*.6+n2(vec2(an*23.-t*.05,t*.09+7.))*.3+n2(vec2(an*51.,t*.05+3.))*.1;
+  return smoothstep(.36,.78,s)*exp(-r*.62)*1.25;
+}
+`;
+const SUN_FS = `${HEAD}in vec2 uv; out vec4 o; uniform vec2 res, fade; uniform vec4 warm; ${CALM}${GRAIN}${NOISE}${BEAM}
+void main(){
+  vec2 px=vec2(uv.x,1.-uv.y)*res; vec2 d=px/res.y-from*vec2(res.x/res.y,1.);
+  float a=(beam(px)+exp(-length(d)*1.9)*.75)*warm.a*quiet(px);
+  a=1.-exp(-a*1.4)+grain()/255.;
+  a*=smoothstep(0.,fade.y,res.y-px.y);
+  o=vec4(mix(warm.rgb,vec3(1.),a*.35)*a,a*.62);                    // light is added to what it falls on, it does not cover it
+}`;
+
+/* The shade of a tree on the wall: four branches, each at its own distance, so each has its own softness, in a slow wind. */
+const SHADE_FS = `${HEAD}in vec2 uv; out vec4 o; uniform sampler2D tex; uniform vec2 res, fade, sway, from; uniform vec4 dim, warm; uniform float t; ${CALM}${GRAIN}${NOISE}
+float bough(vec2 d,float lean,float which,float l,float own){
+  float far=length(d);
+  float an=lean+(sway.x+sin(t*.43+own)*.035+sin(t*1.1+own*3.+far*2.)*.012)*(.35+far);   // the tip moves more than the root
+  vec2 q=vec2(dot(d,vec2(cos(an),-sin(an)))+.5,dot(d,vec2(sin(an),cos(an))));
+  if(q.x<.01||q.x>.99||q.y<.002||q.y>.99) return 0.;
+  q.x=(q.x+which)*.5; float s=exp2(l)/512.*.8, c=0.;
+  c+=textureLod(tex,q,l).r*2.; c+=textureLod(tex,q+vec2(s*.5,s*.4),l).r; c+=textureLod(tex,q+vec2(-s*.5,s*.4),l).r;
+  c+=textureLod(tex,q+vec2(s*.3,-s),l).r; c+=textureLod(tex,q+vec2(-s*.3,-s),l).r;
+  float m=min(fract(q.x*2.),1.-fract(q.x*2.));
+  return c/6.*smoothstep(0.,.06,m)*smoothstep(.99,.88,q.y);
+}
+void main(){
+  vec2 px=vec2(uv.x,1.-uv.y)*res; if(from.x>.5) px.x=res.x-px.x;
+  vec2 d=(px-vec2(0.,from.y*res.y))/sway.y;
+  float a=bough(d-vec2(.16,-.2),.62,1.,2.2,0.), b=bough(d-vec2(-.1,-.02),1.02,0.,3.1,2.1);
+  float c=bough((d-vec2(.62,-.3))*.82,.34,0.,3.6,4.4), e=bough((d-vec2(-.22,.2))*.9,.8,1.,3.9,1.2);
+  float s=1.-(1.-a*.8)*(1.-b*.72)*(1.-c*.55)*(1.-e*.5);
+  float near=smoothstep(1.75,.2,length(d*vec2(.8,1.)));
+  float q=quiet(vec2(uv.x,1.-uv.y)*res)*smoothstep(0.,fade.y,res.y-px.y);
+  float sh=s*dim.a*q*smoothstep(2.1,.9,length(d)), li=(1.-s)*near*(.7+.5*n2(d*2.2+t*.05))*warm.a*q;
+  o=vec4(dim.rgb*sh+warm.rgb*li*(1.-sh),sh+li*(1.-sh)*.6)+grain()/255.;
+}`;
+
+/* A small lamp far out of focus: an even disc with a brighter rim, seven faint corners from the lens, a halo around it. */
+const LIGHT_VS = `${HEAD}layout(location=1) in vec4 a; layout(location=2) in vec4 b; uniform vec2 res; out vec2 q; out vec2 px; flat out vec4 k; flat out float by;
+void main(){ q=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*3.4; px=a.xy+q*a.z; k=b; by=a.w; gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,0.,1.); }`;
+const LIGHT_FS = `${HEAD}in vec2 q; in vec2 px; flat in vec4 k; flat in float by; out vec4 o; uniform vec2 res, fade; uniform float t; ${CALM}${GRAIN}
+void main(){
+  float r=length(q), an=atan(q.y,q.x)+k.w;
+  float seven=r*(1.+.014*cos(an*7.)*smoothstep(.4,1.,r));
+  float disc=smoothstep(1.04,.84,seven), rim=smoothstep(.5,.95,seven)*disc;
+  float halo=exp(-r*1.25)*.75*smoothstep(3.4,1.6,r);
+  float a=(disc*(.5+.2*rim+.16*smoothstep(.9,0.,r))+halo*(1.-disc*.5))*by*quiet(px)*smoothstep(0.,fade.x*.4,px.y);
+  o=vec4(mix(k.rgb,vec3(1.,.95,.82),disc*(.2*smoothstep(1.,0.,r)+.08*rim))*a,a*.74);
+}`;
+
+const DUST_VS = `${HEAD}layout(location=1) in vec4 a; layout(location=2) in vec4 b; uniform vec2 res; out vec2 q; out vec2 px; flat out vec3 k;
+void main(){ q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; px=a.xy+q*a.z*1.6; k=vec3(a.w,b.xy); gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,0.,1.); }`;
+const DUST_FS = `${HEAD}in vec2 q; in vec2 px; flat in vec3 k; out vec4 o; uniform vec2 res, fade; uniform vec3 light; uniform float beams; ${CALM}${NOISE}${BEAM}
+void main(){
+  float an=atan(q.y,q.x), s=k.x;
+  float r=length(q*vec2(1.,1.+.5*fract(s*1.7)))*1.25/(1.+.16*sin(an*2.+s)+.1*sin(an*3.+s*2.3));
+  float a=mix(exp(-r*r*4.5),smoothstep(1.,.72,r)*.6,smoothstep(.55,.95,k.z))*k.y;
+  a*=quiet(px)*smoothstep(0.,fade.x,px.y)*smoothstep(0.,fade.y,res.y-px.y)*mix(1.,.12+1.5*beam(px),beams);
+  o=vec4(mix(light,vec3(1.),a*.3)*a,a);
 }`;
 
 /* ───────────────────────────────── rain on a window ───────────────────────────────── */
@@ -676,7 +969,7 @@ class Glass {
     /** Drops grow from the rain that keeps hitting them, hang on until they are too heavy, run, and leave a wet path. */
     move(dt, quiet) {
         const { s, todo } = this;
-        const heavy = s.level === 'medium' ? 1 : 0.62;
+        const heavy = Math.min(1.2, s.many);
         const area = (s.w * s.h) / 1000;
         const most = Math.min(640, area * 0.4 * (s.lite ? 0.7 : 1));
         this.owe = (this.owe || 0) + dt * area * 0.042 * heavy;
@@ -829,8 +1122,7 @@ class Glass {
         gl.uniform2f(u.res, s.w, s.h);
         gl.uniform1f(u.t, t);
         // the picture always covers the banner; on a tall phone its left third is what shows, with the lamps
-        const ar = s.w / s.h / 1.5;
-        gl.uniform4f(u.cover, Math.min(1, ar), Math.min(1, 1 / ar), ar < 1 ? (1 - ar) * (c.from ?? 0.12) : 0, ar > 1 ? (1 - 1 / ar) * 0.45 : 0);
+        gl.uniform4fv(u.cover, cover(s, c));
         gl.uniform3fv(u.milk, rgb(c.mist));
         gl.uniform4f(u.mood, c.fog ?? 0.5, c.dark ?? 0, c.glint ?? 0.8, c.streaks ?? 0.2);
         gl.uniform3fv(u.lamp, rgb(c.lamp || '#ffd9a0'));
@@ -876,15 +1168,7 @@ const PANE_FS = `${HEAD}in vec2 uv; out vec4 o;
 uniform sampler2D water, beads, clear, view; uniform vec2 res, fade; uniform float t, layers; uniform vec4 cover, mood; uniform vec3 milk, lamp; ${CALM}${GRAIN}
 float h1(float n){ return fract(sin(n*91.345)*47453.5453); }
 vec3 see(vec2 p,float l){ vec2 c=p*cover.xy+cover.zw; return textureLod(view,vec2(c.x,1.-c.y),l).rgb; }
-// the same picture out of focus: a smooth curve through the small copy's pixels (B-spline), so no squares show
-vec3 haze(vec2 p,float l){
-  vec2 c=p*cover.xy+cover.zw; c.y=1.-c.y;
-  vec2 sz=vec2(textureSize(view,int(l))), x=c*sz-.5, f=fract(x); x-=f;
-  vec2 a=1.-f, w0=a*a*a/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., w2=1.-w0-w1-w3;
-  vec2 g0=w0+w1, g1=w2+w3, h0=(x-.5+w1/g0)/sz, h1=(x+1.5+w3/g1)/sz;
-  return (textureLod(view,h0,l).rgb*g0.x+textureLod(view,vec2(h1.x,h0.y),l).rgb*g1.x)*g0.y+(textureLod(view,vec2(h0.x,h1.y),l).rgb*g0.x+textureLod(view,h1,l).rgb*g1.x)*g1.y;
-}
-// rain falling outside, long thin lines in three depths
+${HAZE}// rain falling outside, long thin lines in three depths
 float rain(vec2 px,float size,float speed,float seed){
   px.x+=px.y*.07;
   float col=floor(px.x/size), id=h1(col+seed);
@@ -960,35 +1244,7 @@ const ACT = {
 
 /* ───────────────────────────────── the page's end ───────────────────────────────── */
 
-const KEY = 'season-ambience';
-
-/** What the visitor chose, kept on this device. */
-export const choice = {
-    off() {
-        try {
-            return localStorage.getItem(KEY) === 'off';
-        } catch {
-            return false;
-        }
-    },
-    set(off) {
-        try {
-            if (off) localStorage.setItem(KEY, 'off');
-            else localStorage.removeItem(KEY);
-        } catch {
-            /* private window: the choice lasts as long as the page */
-        }
-    },
-};
-
-/** May it run on this device at all? Less motion, less data, or a browser without WebGL2: the page stays as it is. */
-export function allowed() {
-    const c = navigator.connection;
-    if (c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ''))) return false;
-    return !matchMedia('(prefers-reduced-motion: reduce)').matches && typeof WebGL2RenderingContext !== 'undefined' && typeof createImageBitmap === 'function';
-}
-
-const weak = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+export const weak = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
 
 /** After the page has loaded and its first picture is up, at a quiet moment. */
 const settled = (go) => {
@@ -1002,14 +1258,14 @@ const settled = (go) => {
  * Puts the ambience in `host`, as a canvas that takes no touches and no focus. Returns { pause, play, set, close }.
  * `before`: the child the canvas goes in front of. `calm`: up to two selectors for the words it must leave readable.
  */
-export function mount(host, { scene, level = 'calm', calm, before = null, className = 'ambience', seed, force, now, onstate = () => {} }) {
+export function mount(host, { scene, level = 'calm', once = 0, clarity = 1, calm, before = null, className = 'ambience', seed, force, now, onstate = () => {} }) {
     let canvas;
     let tell;
     let seen = false;
     let held = false;
     let closed = false;
     let watchers = [];
-    const base = new URL('.', import.meta.url).href;
+    const base = new URL('.', import.meta.url).href + new URL(import.meta.url).search; // the files' ?v= goes on to the pictures
     const on = (target, type, fn) => {
         target.addEventListener(type, fn);
         watchers.push(() => target.removeEventListener(type, fn));
@@ -1043,8 +1299,11 @@ export function mount(host, { scene, level = 'calm', calm, before = null, classN
 
     const hear = (m, why) => {
         if (m === 'ready') {
-            canvas.style.opacity = '1';
+            canvas.style.opacity = String(clarity);
             onstate('on');
+        } else if (m === 'ending') {
+            canvas.style.transition = `opacity ${FADE}s ease-in`;
+            canvas.style.opacity = '0';
         } else end(why || m);
     };
 
@@ -1056,7 +1315,7 @@ export function mount(host, { scene, level = 'calm', calm, before = null, classN
         canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.6s ease';
         host.insertBefore(canvas, before);
         const box = { w: host.clientWidth, h: host.clientHeight, dpr: devicePixelRatio || 1 };
-        const init = { ...box, level, scene, seed, force, base, lite: weak(), calm: words() };
+        const init = { ...box, level, once, scene, seed, force, base, lite: weak(), calm: words() };
 
         const here = () => {
             try {

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Ambience;
 use App\Support\Popup;
 
 class CatalogExporter
@@ -67,7 +68,7 @@ class CatalogExporter
     }
 
     /**
-     * The catalog as the store reads it: with the numbers of «قياس الزيارات والمبيعات», only those that are set (assets/js/measure.js).
+     * The catalog as the store reads it: with the numbers of «قياس الزيارات والمبيعات», only those that are set (assets/js/measure.js), and «أجواء الموسم» when it is on.
      * The backup file of the repo (toJson) never has them, so a copy of the store somewhere else measures nothing.
      *
      * @param  array<string, mixed>|null  $data  toArray(), when it is at hand
@@ -79,6 +80,10 @@ class CatalogExporter
         $s = Setting::current();
         if ($ids = array_filter(['pixel' => $s->pixel_id, 'ga4' => $s->ga4_id])) {
             $data['settings']['tracking'] = $ids;
+        }
+        // «أجواء الموسم» (assets/ambience/season.js), only when it is on
+        if ($ambience = Ambience::forStore($s->ambience)) {
+            $data['settings']['ambience'] = $ambience;
         }
 
         return $data;

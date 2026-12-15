@@ -331,6 +331,21 @@
     $$(".reveal:not(.in)").forEach(e => io.observe(e));
   }
 
+  /* ---------- «أجواء الموسم» (docs/SEASONS.md) ----------
+     asked for only when the dashboard has it on (catalog settings.ambience) or a preview link asks, after the page has loaded and is quiet */
+  const AMBIENCE = (document.currentScript || {}).src || "";
+  function startAmbience() {
+    const settings = FL.catalog.settings.ambience, d = document.documentElement;
+    if (!AMBIENCE || (!settings && !/[?&]ambience=/.test(location.search))) return;
+    const dark = () => d.dataset.scheme === "dark";
+    const go = () => import(new URL(`../ambience/season.js${new URL(AMBIENCE).search}`, AMBIENCE).href).then(m => m.start({
+      settings, dark, words: { stop: u().stopAmbience, play: u().playAmbience },
+      onDark: run => { let was = dark(); const mo = new MutationObserver(() => { if (dark() !== was) { was = dark(); run(); } }); mo.observe(d, { attributes: true, attributeFilter: ["data-scheme"] }); return () => mo.disconnect(); },
+    })).catch(() => { /* the page is whole without it */ });
+    const quiet = () => setTimeout(() => "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2000 }) : go(), 700);
+    if (document.readyState === "complete") quiet(); else addEventListener("load", quiet, { once: true });
+  }
+
   /* ---------- init ---------- */
   function start() {
     initCommon(applyLang);
@@ -362,6 +377,7 @@
     /* cross-page anchors (#custom, #shop, ?cat=..#shop): the browser scrolled before the async content rendered, so scroll again now */
     const hashEl = state.filter !== "all" && location.hash === "#shop" ? $(".grid-head") : location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (hashEl) requestAnimationFrame(() => requestAnimationFrame(() => hashEl.scrollIntoView({ block: "start", behavior: "instant" })));
+    startAmbience();
     setTimeout(addMoreSlides, 6000); /* three seconds before the first turn; a tap on a dot brings them at once */
   }
 
