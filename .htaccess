@@ -23,6 +23,9 @@ RewriteRule ^README\.md$ - [R=404,L]
 # the sitemap, the summaries for AI assistants and the IndexNow key. en/products/ is the same in English
 RewriteCond %{DOCUMENT_ROOT}/products/$1 -f
 RewriteRule ^(sitemap\.xml|llms(?:-full)?\.txt|indexnow\.txt)$ /products/$1 [L]
+# the products file of Google Merchant Center and Meta's catalogue, the same address in all three stores
+RewriteCond %{DOCUMENT_ROOT}/products/feed.xml -f
+RewriteRule ^feeds/products\.xml$ /products/feed.xml [L]
 # older addresses of a product move to its page
 RewriteCond %{QUERY_STRING} ^id=([a-z0-9-]+)(?:&(.*))?$
 RewriteCond %{DOCUMENT_ROOT}/$1products/%1.html -f

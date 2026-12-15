@@ -14,21 +14,25 @@ class SettingsController extends Controller
 
     public function edit()
     {
-        return view('admin.settings', ['tab' => 'more', 's' => Setting::current()]);
+        return view('admin.settings', ['tab' => 'more', 's' => Setting::current(), 'feed' => rtrim((string) config('florea.store_url'), '/').'/feeds/products.xml']);
     }
 
     public function update(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        $validator = Validator::make(['pixel_id' => trim((string) $request->input('pixel_id')) ?: null, 'ga4_id' => strtoupper(trim((string) $request->input('ga4_id'))) ?: null] + $request->all(), [
             'whatsapp' => ['required', 'regex:/^\d{10,15}$/'],
             'instagram' => ['nullable', 'regex:/^@?[A-Za-z0-9._]{0,30}$/'],
             'deposit_percent' => ['required', 'integer', 'min:0', 'max:100'],
             'governorates' => ['required', 'string', 'max:4000'],
             'promo_ar' => ['nullable', 'string', 'max:200'],
             'promo_en' => ['nullable', 'string', 'max:200'],
+            'pixel_id' => ['nullable', 'regex:/^\d{10,20}$/'],
+            'ga4_id' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
         ], [
             'whatsapp.regex' => 'رقم الواتساب أرقام بس (من 10 لـ 15 رقم) من غير + ولا مسافات.',
             'instagram.regex' => 'اسم الحساب حروف إنجليزي وأرقام ونقطة وشرطة سفلية بس.',
+            'pixel_id.regex' => 'رقم البيكسل أرقام بس، من 10 لـ 20 رقم.',
+            'ga4_id.regex' => 'الكود بيبدأ بـ G- وبعده حروف إنجليزي وأرقام.',
             'governorates.required' => 'اكتب محافظة واحدة على الأقل.',
         ]);
 
@@ -52,6 +56,8 @@ class SettingsController extends Controller
             'governorates' => $govs,
             'promo_ar' => (string) ($data['promo_ar'] ?? ''),
             'promo_en' => (string) ($data['promo_en'] ?? ''),
+            'pixel_id' => $data['pixel_id'] ?? null,
+            'ga4_id' => $data['ga4_id'] ?? null,
         ]);
 
         return $this->saved($request, 'اتحفظت الإعدادات', url('/admin/settings'));

@@ -75,6 +75,7 @@
         if (r && (r.status === 200 || r.status === 201) && r.json && typeof r.json.code === "string") code = r.json.code;
         answer = r;
       } catch { code = null; }
+      if (code) FL.tellOrder(code, answer.json);
       if (made && FL.accountOrderNote) FL.accountOrderNote(made, code);
       if (benefit && !code) {
         if (w) { try { w.close(); } catch { /* nothing to close */ } }

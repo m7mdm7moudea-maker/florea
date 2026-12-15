@@ -34,6 +34,24 @@
     if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
   };
 
+  /* ---------- visits and sales (docs/HOSTING.md) ----------
+     measure.js is asked for only when the dashboard has a Meta or a Google number (catalog settings.tracking), after the page has
+     loaded, and never on track.html, whose address carries an order's code. What happens before it arrives waits in FL.told */
+  FL.told = [];
+  const measured = () => !!(FL.catalog && FL.catalog.settings.tracking) && !document.body.classList.contains("track-page");
+  const tell = (...e) => { if (measured()) FL.told.push(e); };
+  const startMeasure = () => {
+    if (!measured()) return;
+    tell("page");
+    const go = () => setTimeout(() => { const js = document.createElement("script"); js.async = true; js.src = "assets/js/measure.js" + VER; document.head.append(js); }, 0);
+    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+  };
+  /* the bag and the order form are one drawer: the checkout begins when the form is first touched, once a page until that bag is ordered */
+  let checkingOut = false;
+  const tellCheckout = () => { if (checkingOut || !state.cart.length) return; checkingOut = true; tell("checkout", state.cart.map(l => ({ id: l.id, qty: l.qty }))); };
+  /* order.js: the server has registered it. Called before the bag is emptied and before the page may leave for WhatsApp */
+  const tellOrder = (code, json) => { checkingOut = false; tell("bought", code, state.cart.map(l => ({ id: l.id, qty: l.qty })), (json.items_total || 0) - (json.family_discount || 0)); };
+
   /* ---------- i18n ---------- */
   const BRAND = window.FLOREA.brand;
   const SLOGAN = { ar: "ورد يزهر للأبد", en: "Forever in Bloom" };
@@ -351,7 +369,7 @@
     const ex = state.cart.find(l => l.kind !== "custom" && l.id === id && l.colors === colors && l.card === card && l.photo === extra.photo && !!l.photoLater === !!extra.photoLater);
     state.done = null;
     if (ex) ex.qty += qty; else state.cart.push(Object.assign({ id, qty, colors, card }, extra.photo ? { photo: extra.photo } : {}, extra.photoLater ? { photoLater: true } : {}));
-    save(); renderCart(); toast(u().added);
+    save(); renderCart(); toast(u().added); tell("added", id, qty);
     const c = $("#cart-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
   }
   /* a custom design joins the bag as one line with no price (it is quoted on WhatsApp) */
@@ -559,10 +577,12 @@
     $$("[data-close-cart]").forEach(b => b.onclick = closeCart);
     document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#cart").classList.contains("open")) closeCart(); else { closeMenu(true); document.activeElement?.closest?.(".nav") && document.activeElement.blur(); } } trapTab(e); });
     /* every order goes through FL.submitOrder (order.js): it opens the WhatsApp window on this click, registers the order, then fills the window in */
-    $("#cart-form").addEventListener("submit", e => { e.preventDefault(); if (validCart()) FL.submitOrder("wa"); });
+    $("#cart-form").addEventListener("focusin", tellCheckout);
+    $("#cart-form").addEventListener("submit", e => { e.preventDefault(); tellCheckout(); if (validCart()) FL.submitOrder("wa"); });
     $("#copy-order").onclick = () => { if (validCart()) FL.submitOrder("ig"); };
     $$("#cart-form input, #cart-form select").forEach(i => i.addEventListener("input", () => { i.closest(".field")?.classList.remove("invalid"); i.removeAttribute("aria-invalid"); }));
     startFamily();
+    startMeasure();
     const hdr = $("#header");
     /* the WhatsApp bubble waits until the first screen (which has its own CTA) is scrolled away */
     const onScroll = () => { hdr.classList.toggle("scrolled", scrollY > 10); document.body.classList.toggle("past-top", scrollY > 360); };
@@ -591,6 +611,6 @@
     render();
   }
 
-  Object.assign(window.FL, { loadFamily, FAMILY_CODE, sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, phoneOk, lsGet, lsSet, BEHIND, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
+  Object.assign(window.FL, { loadFamily, tell, tellOrder, FAMILY_CODE, sanitizeCart, itemsTotal, isCustom, addCustom, showCopyFallback, normPhone, phoneOk, lsGet, lsSet, BEHIND, num, $, $$, IMG, small, srcset, esc, EN, AR, UI, COLORS, state, L, u, tx, pName, catOf, prodOf, money, moneyText, priceBoth, brandName, BRAND, SLOGAN, GROUPS, FAMILIES, waLink, igLink, save, toast,
     MONTHS, productUrl, home, altOf, imgsOf, heartHTML, quickHTML, cardHTML, bindCards, catUrl, addAlt, applyI18n, addToCart, renderCart, orderText, validCart, openCart, closeCart, renderPromo, renderGov, myOrders, rememberOrder, initCommon, imgFallback, showLoadError });
 })();

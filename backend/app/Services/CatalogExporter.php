@@ -66,6 +66,24 @@ class CatalogExporter
         ];
     }
 
+    /**
+     * The catalog as the store reads it: with the numbers of «قياس الزيارات والمبيعات», only those that are set (assets/js/measure.js).
+     * The backup file of the repo (toJson) never has them, so a copy of the store somewhere else measures nothing.
+     *
+     * @param  array<string, mixed>|null  $data  toArray(), when it is at hand
+     * @return array<string, mixed>
+     */
+    public function forStore(?array $data = null): array
+    {
+        $data ??= $this->toArray();
+        $s = Setting::current();
+        if ($ids = array_filter(['pixel' => $s->pixel_id, 'ga4' => $s->ga4_id])) {
+            $data['settings']['tracking'] = $ids;
+        }
+
+        return $data;
+    }
+
     public function toJson(): string
     {
         return $this->encode($this->toArray());

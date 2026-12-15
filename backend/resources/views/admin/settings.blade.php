@@ -13,6 +13,15 @@
   <div class="field"><label for="governorates">المحافظات اللي بتوصّل لها</label><textarea id="governorates" name="governorates" rows="8" required>{{ old('governorates', implode("\n", $s->governorates ?? [])) }}</textarea><p class="hint">محافظة في كل سطر، من غير تكرار.</p>@error('governorates')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
   <div class="field"><label for="promo_ar">الشريط الترويجي بالعربي</label><input type="text" id="promo_ar" name="promo_ar" value="{{ $v('promo_ar') }}" maxlength="200">@error('promo_ar')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
   <div class="field"><label for="promo_en">الشريط الترويجي بالإنجليزي</label><input type="text" id="promo_en" name="promo_en" value="{{ $v('promo_en') }}" dir="ltr" maxlength="200">@error('promo_en')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+  <div>
+    <h2>قياس الزيارات والمبيعات</h2>
+    <p class="hint">أرقام حساباتك عند ميتا وجوجل. الخانة الفاضية معناها إن المتجر مابيحمّلش أي حاجة منهم.</p>
+  </div>
+  <div class="row row--2">
+    <div class="field"><label for="pixel_id">رقم بيكسل ميتا</label><input type="text" id="pixel_id" name="pixel_id" value="{{ $v('pixel_id') }}" dir="ltr" inputmode="numeric" maxlength="20" autocomplete="off"><p class="hint">أرقام بس. هتلاقيه في Events Manager.</p>@error('pixel_id')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+    <div class="field"><label for="ga4_id">كود جوجل أناليتكس (Measurement ID)</label><input type="text" id="ga4_id" name="ga4_id" value="{{ $v('ga4_id') }}" dir="ltr" autocapitalize="characters" maxlength="24" autocomplete="off" placeholder="G-"><p class="hint">بيبدأ بـ G-. هتلاقيه في إعدادات حسابك في جوجل أناليتكس.</p>@error('ga4_id')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+  </div>
+  <p class="hint">ملف المنتجات لجوجل وميتا: <a href="{{ $feed }}" target="_blank" rel="noopener" dir="ltr">{{ $feed }}</a><br>حط اللينك ده في Google Merchant Center وفي كتالوج ميتا. أسعاره هي أسعار المتجر.</p>
   <button type="submit" class="btn btn--primary btn--block">احفظ الإعدادات</button>
   <p class="hint muted">التغييرات بتظهر في المتجر خلال دقيقة.</p>
 </form>
