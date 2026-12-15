@@ -1,12 +1,18 @@
-// «أجواء الموسم»: the right one on the right day, every look there is, and the preview link. node --test tests/
+// «أجواء الموسم»: the right one on the right day, every look there is, and the preview link. The same file in the three shops.
+// node --test tests/ (Florea) · node --test tests/js/ (Rafeeq and Sumu)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DIR = [resolve(HERE, '../assets/ambience'), resolve(HERE, '../public/ambience')].find(existsSync);
+const DIR = [resolve(HERE, '../assets/ambience'), resolve(HERE, '../../public/ambience')].find(existsSync);
+
+// The files that are the same in the three shops, as they were when they were last shared: scripts/ambience/share.mjs in Florea's
+// repository copies them and writes this line. A change made in one shop only fails here.
+const SHARED = '7d09dfac5caeaba7';
 // the files are ES modules without a package.json beside them: read as data, so node needs no setting
 const load = (f) => import(`data:text/javascript;base64,${Buffer.from(readFileSync(resolve(DIR, f), 'utf8').replaceAll('import.meta.url', JSON.stringify(pathToFileURL(resolve(DIR, f)).href))).toString('base64')}`);
 const { choose, dayOf, shamElNessim, preview, WHEN } = await load('season.js');
@@ -16,6 +22,12 @@ const { items } = JSON.parse(readFileSync(resolve(DIR, 'looks.json'), 'utf8'));
 
 const auto = { mode: 'auto', looks: Object.fromEntries(items.map((i) => [i.key, i.looks[0].key])) };
 const on = (day, s = auto) => choose(s, new Date(`${day}T12:00:00+02:00`))?.key;
+
+test('the shared files are the ones the other two shops have', () => {
+    const h = createHash('sha256');
+    for (const f of ['ambience.js', 'season.js', 'looks.js']) h.update(readFileSync(resolve(DIR, f), 'utf8').replaceAll('\r\n', '\n'));
+    assert.equal(h.digest('hex').slice(0, 16), SHARED, 'run scripts/ambience/share.mjs in the Florea repository');
+});
 
 test('the seasons follow each other through the year', () => {
     assert.deepEqual(['2027-01-20', '2027-04-10', '2027-07-10', '2027-10-10', '2026-12-15'].map((d) => on(d)), ['winter', 'spring', 'summer', 'autumn', 'winter']);

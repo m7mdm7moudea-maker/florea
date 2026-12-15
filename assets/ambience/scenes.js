@@ -21,7 +21,7 @@ const palette = ({ dark }) => ({
     warmBy: 0.2,
     fadeTop: 24,
     fadeBottom: 40,
-    calmTo: 0.5,
+    calmTo: 0.3,
     // on a phone the words are above and the flowers below: the light goes down to the flowers
     tall: { lights: { lines: [0.5, 0.56, 0.62] }, shade: { from: [0, 0.42] }, sun: { from: [-0.2, 0.1] } },
 });

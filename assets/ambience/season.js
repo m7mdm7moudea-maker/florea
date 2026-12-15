@@ -106,6 +106,29 @@ export const choice = {
     },
 };
 
+/**
+ * A weather that passes once passes once a visit: not again at every return to the home page from a product. Opening the
+ * page anew (or refreshing it) plays it, and so does the button.
+ */
+let played = '';
+const passed = {
+    is(what) {
+        try {
+            return played === what || (sessionStorage.getItem(KEY) === what && performance.getEntriesByType('navigation')[0]?.type !== 'reload');
+        } catch {
+            return false;
+        }
+    },
+    set(what) {
+        played = what;
+        try {
+            sessionStorage.setItem(KEY, what);
+        } catch {
+            /* private window */
+        }
+    },
+};
+
 /** May it run on this device at all? Less motion, less data, or a browser without WebGL2: the page stays as it is. */
 export function allowed() {
     const c = navigator.connection;
@@ -235,8 +258,11 @@ export async function start({ settings, dark = () => false, onDark, words, date 
         button();
     }
 
-    if (trial || !choice.off()) await go();
-    else tell();
+    const what = `${pick.key}.${pick.look}`;
+    if (trial || (!choice.off() && !(once && passed.is(what)))) {
+        if (!trial && once) passed.set(what);
+        await go();
+    } else tell();
     const undo = onDark?.(() => live.forEach((v) => v.set({ scene: v.scene() })));
 
     return {

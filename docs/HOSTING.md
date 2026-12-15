@@ -81,6 +81,11 @@
 - **في GA4 نفسه:** Admin ← Data streams ← Enhanced measurement ← Page views، واقفل «Page changes based on browser history events».
 - **اتأكد بعد النشر:** `curl -I https://floreahandmade.com/feeds/products.xml` (200)، و`/api/catalog` مافيهوش `tracking` طول ما الخانتين فاضيين.
 
+## أجواء الموسم (2026-12-15، لسه ما اتنشرش)
+الشرح كله في `docs/SEASONS.md`. اللي يخص السيرفر:
+- **أول Deploy:** `migrate --force` بيزوّد عمود فاضي (`settings.ambience`). مقفولة لحد ما تتفتح من «المزيد ← أجواء الموسم».
+- **اتأكد بعد النشر:** `/api/catalog` مافيهوش `ambience` طول ما هي مقفولة، و`https://floreahandmade.com/?ambience=autumn.petals` بيوريها من غير ما تتفتح لحد.
+
 ## صفحات المنتجات ومحركات البحث (ديسمبر ٢٠٢٦)
 - **`products/` و`en/products/`** صفحة HTML كاملة لكل منتج بالعربي وتوأمها بالإنجليزي، ومعاهم `sitemap.xml` و`llms.txt` و`llms-full.txt` وملف مفتاح IndexNow. بيولّدهم `php artisan florea:build-pages` من قاعدة اللوحة: مع كل Deploy، وبعد أي تعديل في المنتجات أو الشكل من اللوحة. المجلدين متجاهلين في git، فماتعدّلش فيهم بإيدك.
 - **`guides/` و`en/guides/`** (الدليل): `/guides/` وصفحة لكل دليل، بيكتبهم نفس الأمر `florea:build-pages` والمجلدين متجاهلين في git. الكلام في `data/guides/<slug>.json` بالعربي والإنجليزي، والترتيب في `data/guides/index.json` وفيه شرح الملف. الأسعار ومدة التجهيز والعربون والقطع بييجوا من اللوحة، فماتكتبش سعر في الكلام. عشان تزوّد دليل: ملف جديد واسمه في `order`، وبعدها `stamp-assets` و`build-pages.mjs` و`build-sitemap.mjs`. لو عدّلت كلام دليل غيّر `updated` بتاعه.
