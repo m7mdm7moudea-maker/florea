@@ -8,6 +8,8 @@ use App\Services\Family\FamilyShops;
 use App\Services\Family\FamilyView;
 use App\Support\Fmt;
 use App\Support\IndexNow;
+use App\Support\Merchant\FeedPhoto;
+use App\Support\Merchant\MerchantFeed;
 use RuntimeException;
 
 /**
@@ -22,6 +24,8 @@ use RuntimeException;
  * - `family/index.html` and `family/bundles/{slug}/index.html` (and their English twins): «عائلة المتاجر» (docs/FAMILY.md), only
  *   while there is something to show
  * - `products/sitemap.xml`, `llms.txt` (an index), `llms-full.txt` (the whole catalog) and the IndexNow key, served from the root by .htaccess
+ * - `products/feed.xml`: the products file of Google Merchant Center and Meta's catalogue, served as /feeds/products.xml, and
+ *   `products/photos/`: its pictures as JPEG
  * - `products/catalog.json`: the same JSON as /api/catalog, read by the store when the API does not answer
  *
  * All these folders are generated, so they are not in git. They are rebuilt on every deploy (`florea:build-pages`) and after
@@ -107,11 +111,45 @@ class StorePages
         $this->write($out.'/indexnow.txt', IndexNow::key());
         // the store's fallback when the API is down (assets/js/data.js): the live catalog, so it is never older than the
         // last dashboard change. data/catalog.json in the repo stays the last resort (refreshed by «حدّث النسخة الاحتياطية»)
-        $this->write($out.'/catalog.json', $this->catalog->encode($data));
+        $this->write($out.'/catalog.json', $this->catalog->encode($this->catalog->forStore($data)));
+        $this->write($out.'/feed.xml', $this->feed($data, $dir));
         // read in the <head> of the home page, so the first visit already opens with the chosen look
         $this->write($out.'/theme.js', 'window.flLive='.json_encode($data['settings']['theme']).";\n");
 
         return ['pages' => count($keep), 'removed' => $removed, 'collections' => count($listings), 'guides' => count($guides), 'changed' => $changed];
+    }
+
+    /**
+     * The products file. Its pictures are JPEG copies beside it (Meta asks for JPEG or PNG), made once per photo.
+     *
+     * @param  array<string, mixed>  $data  catalog
+     */
+    private function feed(array $data, string $dir): string
+    {
+        $folder = $dir.'/'.self::FOLDER.'/photos';
+        $kept = [];
+        $photo = function (string $image) use ($dir, $folder, &$kept): string {
+            // the store's own photo, or one uploaded from the dashboard
+            $file = preg_match('#^https?://[^/]+/storage/(products/[\w/-]+\.webp)$#', $image, $m) ? storage_path('app/public/'.$m[1]) : $dir.'/'.$image;
+            if (! str_ends_with($image, '.webp') || ! is_file($file)) {
+                return $this->absolute($image);
+            }
+            $name = basename($image, '.webp').'-'.substr(sha1($image.'|'.filesize($file)), 0, 8).'.jpg';
+            if (! is_file($folder.'/'.$name) && ! FeedPhoto::convert($file, $folder.'/'.$name)) {
+                return $this->absolute($image);
+            }
+            $kept[] = $name;
+
+            return $this->store().'/'.self::FOLDER.'/photos/'.$name;
+        };
+        $xml = MerchantFeed::xml($data, $this->store().'/', 'متجر مصري لورد الشنيل والهدايا الهاند ميد.', fn (string $id) => $this->url($id), $photo);
+        foreach (glob($folder.'/*.jpg') ?: [] as $old) {
+            if (! in_array(basename($old), $kept, true)) {
+                @unlink($old);
+            }
+        }
+
+        return $xml;
     }
 
     public function url(string $id, string $lang = 'ar'): string

@@ -257,6 +257,7 @@
     product = FL.prodOf(id);
     if (document.body.dataset.product) given = { lang: document.documentElement.lang, alts: Object.fromEntries($$("#pdp .g-slide img").map(x => [x.getAttribute("src"), x.alt])) };
     initCommon(render);
+    if (product) FL.tell("product", product.id);
     FL.initSearch(); FL.initAccount();
     render();
   }
