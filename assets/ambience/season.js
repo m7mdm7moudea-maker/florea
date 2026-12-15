@@ -148,6 +148,14 @@ const over = (el, behind) => {
     return under ? under.nextSibling : el.firstChild;
 };
 
+/** Is a window open over the page: an offer, the bag, a photo? Panels that wait outside the screen do not count. */
+export function covered() {
+    return [...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].some((d) => {
+        const b = d.getBoundingClientRect();
+        return b.width && b.height && b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight && getComputedStyle(d).visibility !== 'hidden';
+    });
+}
+
 /* ───────────────────────────────── on the page ───────────────────────────────── */
 
 /**
@@ -183,6 +191,15 @@ export async function start({ settings, dark = () => false, onDark, words, date 
         host.dataset.ambience = on ? 'on' : 'off';
         button?.();
     };
+    // it waits behind an open window and goes on from where it was: the visitor misses none of it
+    let held = false;
+    const mind = () => {
+        const now = live.size > 0 && covered();
+        if (now === held) return;
+        held = now;
+        live.forEach((v) => (held ? v.pause() : v.play()));
+    };
+    const watch = setInterval(mind, 250);
     const put = (el, mount, scene, more) => {
         if (closed || live.has(el)) return;
         live.set(el, {
@@ -200,6 +217,8 @@ export async function start({ settings, dark = () => false, onDark, words, date 
             }),
             scene,
         });
+        if (held) live.get(el).pause();
+        else mind();
     };
     const go = async () => {
         on = true;
@@ -269,6 +288,7 @@ export async function start({ settings, dark = () => false, onDark, words, date 
         pick,
         close() {
             closed = true;
+            clearInterval(watch);
             halt();
             undo?.();
             b?.remove();
