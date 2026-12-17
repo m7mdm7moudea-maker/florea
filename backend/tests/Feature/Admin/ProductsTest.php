@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\CatalogExporter;
@@ -62,7 +63,7 @@ class ProductsTest extends TestCase
 
     public function test_empty_category_shows_empty_state_with_add_button(): void
     {
-        \App\Models\Category::create(['id' => 'empty-cat', 'icon' => 'gift-tag', 'name_ar' => 'فاضية', 'name_en' => 'Empty', 'sort' => 99, 'visible' => true]);
+        Category::create(['id' => 'empty-cat', 'icon' => 'gift-tag', 'name_ar' => 'فاضية', 'name_en' => 'Empty', 'sort' => 99, 'visible' => true]);
         $this->get('/admin/products?cat=empty-cat')->assertOk()->assertSee('لسه مفيش منتجات', false)->assertSee('زوّد منتج');
     }
 
@@ -313,5 +314,23 @@ class ProductsTest extends TestCase
             $this->postJson('/admin/products', $this->payload(['id' => $bad, 'category_id' => $cat]))->assertJsonValidationErrors('id');
         }
         $this->postJson('/admin/products', $this->payload(['id' => 'a-b-2', 'category_id' => $cat]))->assertOk();
+    }
+
+    public function test_the_form_shows_what_a_good_photo_is_and_how_the_shared_link_looks(): void
+    {
+        $this->get('/admin/products/bouquet-tulip/edit')->assertOk()
+            ->assertSee('admin/photo-example.webp', false)->assertSee('admin/photo-fit.js', false)->assertSee('1200×1500')
+            ->assertSee(url('/admin/products/bouquet-tulip/share.jpg'), false);
+        foreach (['photo-example.webp', 'photo-fit.js'] as $file) {
+            $this->assertFileExists(public_path('admin/'.$file));
+        }
+
+        $jpeg = $this->get('/admin/products/bouquet-tulip/share.jpg')->assertOk()->assertHeader('Content-Type', 'image/jpeg')->getContent();
+        $this->assertSame([1200, 630], array_slice(getimagesizefromstring($jpeg), 0, 2));
+
+        Product::find('bouquet-tulip')->update(['images' => []]);
+        $this->get('/admin/products/bouquet-tulip/share.jpg')->assertNotFound();
+        auth()->logout();
+        $this->get('/admin/products/bouquet-tulip/share.jpg')->assertRedirect();
     }
 }

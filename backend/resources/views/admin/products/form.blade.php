@@ -98,12 +98,30 @@
   <div><h2>الصور</h2><p class="lede">الصورة الأولى هي اللي بتظهر في الكارت. الصور بتتصغّر على موبايلك قبل الرفع.</p></div>
   <p class="form-error" data-no-image @if ($product->images) hidden @endif role="status">المنتج من غير صورة. المتجر محتاج صورة واحدة على الأقل.</p>
   <ul class="gal" data-gallery></ul>
+  <details class="guide" @if (! $product->images) open @endif>
+    <summary>الصورة المناسبة شكلها إيه؟</summary>
+    <div class="guide__ex">
+      <figure><div class="guide__pic"><img src="{{ url('admin/photo-example.webp') }}" alt="" width="400" height="500" loading="lazy"></div><figcaption><b class="ok">كده تمام</b> المنتج كامل في النص، وحواليه مسافة</figcaption></figure>
+      <figure><div class="guide__pic guide__pic--cut"><img src="{{ url('admin/photo-example.webp') }}" alt="" width="400" height="500" loading="lazy"></div><figcaption><b class="no">مقصوصة</b> جزء من المنتج بره الصورة</figcaption></figure>
+      <figure><div class="guide__pic guide__pic--dark"><img src="{{ url('admin/photo-example.webp') }}" alt="" width="400" height="500" loading="lazy"></div><figcaption><b class="no">ضلمة</b> صوّر جنب شباك بالنهار ومن غير فلاش</figcaption></figure>
+    </div>
+    <ul>
+      <li>بالطول بنسبة 4:5، والأفضل <bdi>1200×1500</bdi> بكسل أو أكبر.</li>
+      <li>خلفية سادة لونها هادي، ومن غير كلام أو لوجو على الصورة.</li>
+      <li>لو مقاسها مختلف، هنكمّل خلفيتها لوحدها وتشوفها قبل ما تترفع.</li>
+    </ul>
+  </details>
   <div class="upload">
     <label class="btn btn--sm" for="img-input">+ ضيف صورة</label>
     <input class="sr" type="file" id="img-input" accept="image/jpeg,image/png,image/webp" multiple>
+    <div class="fits" data-review hidden></div>
     <div class="progress" data-progress hidden><i></i></div>
     <p class="hint muted" data-status role="status"></p>
   </div>
+  <figure class="share" data-share data-src="{{ url('/admin/products/'.$product->id.'/share.jpg') }}" hidden>
+    <figcaption><b>كده اللينك هيظهر لما يتبعت</b><span class="muted">على واتساب وفيسبوك. بتتعمل لوحدها من الصورة الأساسية.</span></figcaption>
+    <div class="share__card"><img alt="صورة المشاركة" width="1200" height="630"><p>{{ \App\Services\StorePages::title($product->name_ar, 'ar') }}</p></div>
+  </figure>
   <hr class="stitch">
   <form method="post" action="{{ url('/admin/products/'.$product->id) }}">@csrf @method('DELETE')
     <button type="submit" class="btn btn--danger btn--sm" data-confirm="تشيل المنتج ده من المتجر؟ (ممكن يتسترجع من القاعدة)">امسح المنتج</button>
@@ -116,6 +134,7 @@
 @endpush
 @unless ($isNew)
 @push('scripts')
+<script src="{{ url('admin/photo-fit.js') }}?v={{ filemtime(public_path('admin/photo-fit.js')) }}" defer></script>
 <script src="{{ url('admin/images.js') }}?v={{ filemtime(public_path('admin/images.js')) }}" defer></script>
 @endpush
 @endunless

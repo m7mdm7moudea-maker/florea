@@ -60,6 +60,7 @@ Route::middleware(['auth', NoIndex::class, RefreshFamily::class])->group(functio
     Route::get('family/products', [FamilyController::class, 'products'])->name('family.products');
     Route::get('catalog-backup', BackupController::class)->name('backup');
     Route::post('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+    Route::get('products/{product}/share.jpg', [ProductImageController::class, 'share'])->name('products.images.share');
     Route::post('products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');
     Route::put('products/{product}/images', [ProductImageController::class, 'reorder'])->name('products.images.reorder');
     Route::delete('products/{product}/images/{index}', [ProductImageController::class, 'destroy'])->whereNumber('index')->name('products.images.destroy');

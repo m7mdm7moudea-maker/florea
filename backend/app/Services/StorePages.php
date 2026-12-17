@@ -183,7 +183,7 @@ class StorePages
         $name = substr(sha1(implode('|', [ShareCard::VERSION, ...array_map(fn (string $file) => basename($file).filesize($file), $files)])), 0, 16).'.jpg';
         $folder = $dir.'/'.self::FOLDER.'/share';
         if (! is_file($folder.'/'.$name)) {
-            $jpeg = ShareCard::photos($files, [247, 239, 231], $dir.'/assets/icons/app-regular-512.png');
+            $jpeg = self::draw($files, $dir);
             if ($jpeg === null) {
                 return null;
             }
@@ -195,6 +195,22 @@ class StorePages
         $this->cards[] = $name;
 
         return $this->store().'/'.self::FOLDER.'/share/'.$name;
+    }
+
+    /** @param  list<string>  $files */
+    private static function draw(array $files, string $dir): ?string
+    {
+        return ShareCard::photos($files, [247, 239, 231], $dir.'/assets/icons/app-regular-512.png');
+    }
+
+    /**
+     * The share card of a product, drawn from its first photo: what its page gives, before the page is written again.
+     *
+     * @param  list<string>  $images
+     */
+    public function productCard(string $dir, array $images): ?string
+    {
+        return $images === [] ? null : self::draw([self::photoFile($dir, $images[0])], $dir);
     }
 
     /** A page's share picture in its <head>: a card has a known size, any other photo has its own proportions. */
@@ -417,7 +433,7 @@ class StorePages
         $drawn = "{$dir}/assets/img/og/{$p['id']}.jpg";
         $card = is_file($drawn) && ! preg_match('#^https?://#i', $p['images'][0])
             ? $this->store().'/assets/img/og/'.rawurlencode($p['id']).'.jpg?v='.substr((string) md5_file($drawn), 0, 8)
-            : $this->card($dir, $p['images']);
+            : $this->card($dir, [$p['images'][0]]);
 
         $meta = [
             'name="robots"' => 'index, follow, max-image-preview:large',

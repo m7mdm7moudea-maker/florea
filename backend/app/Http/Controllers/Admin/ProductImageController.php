@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\StorePages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -11,6 +12,7 @@ use Illuminate\Support\Str;
 class ProductImageController extends Controller
 {
     private const MAX_IMAGES = 10;
+
     private const SIZES = [1200, 800, 400];
 
     public function store(Request $request, Product $product)
@@ -50,6 +52,15 @@ class ProductImageController extends Controller
         $product->update(['images' => $images]);
 
         return response()->json(['images' => $product->imageUrls()]);
+    }
+
+    /** The picture a shared link of the product shows, for the dashboard: the same drawing as on its page. */
+    public function share(Product $product, StorePages $pages)
+    {
+        $jpeg = $pages->productCard((string) config('florea.store_dir'), array_values($product->images ?? []));
+        abort_if($jpeg === null, 404);
+
+        return response($jpeg, 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=86400']);
     }
 
     public function reorder(Request $request, Product $product)

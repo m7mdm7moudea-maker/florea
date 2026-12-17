@@ -31,9 +31,9 @@
     });
   }
 
-  /* File -> { w1200, w800, w400 } WebP blobs, width = min(original width, size). */
+  /* A File, or a photo already read (a bitmap or a canvas) -> { w1200, w800, w400 } WebP blobs, width = min(original width, size). */
   FA.resizeToWebp = function (file) {
-    return load(file).then(function (src) {
+    return (file instanceof Blob ? load(file) : Promise.resolve(file)).then(function (src) {
       var sw = src.width || src.naturalWidth, sh = src.height || src.naturalHeight;
       return Promise.all(SIZES.map(function (size) {
         var w = Math.min(sw, size), h = Math.round(sh * (w / sw));
@@ -55,7 +55,7 @@
   if (!root) return;
   var list = root.querySelector("[data-gallery]"), input = document.getElementById("img-input");
   var status = root.querySelector("[data-status]"), prog = root.querySelector("[data-progress]");
-  var noImg = root.querySelector("[data-no-image]");
+  var noImg = root.querySelector("[data-no-image]"), review = root.querySelector("[data-review]"), share = root.querySelector("[data-share]");
   var base = root.dataset.url, images = JSON.parse(root.dataset.images || "[]");
 
   function loginRedirect() { location.href = "/admin/login?next=" + encodeURIComponent(location.pathname + location.search); }
@@ -69,6 +69,8 @@
   function render() {
     list.textContent = "";
     noImg.hidden = images.length > 0;
+    share.hidden = images.length === 0;
+    if (images.length && share.dataset.of !== images[0]) { share.dataset.of = images[0]; share.querySelector("img").src = share.dataset.src + "?v=" + encodeURIComponent(images[0].slice(-60)); }
     images.forEach(function (url, i) {
       var li = document.createElement("li"), img = document.createElement("img");
       img.src = url; img.alt = "صورة " + (i + 1); img.loading = "lazy"; img.width = 160; img.height = 200;
@@ -109,8 +111,30 @@
     }).catch(function () { FA.toast(OFFLINE, "error"); });
   }
 
+  /* photos that fit go up at once; the others wait for a look (photo-fit.js) */
+  function take(files) {
+    var good = [], look = [];
+    input.disabled = true; say("بنراجع الصور…");
+    Array.prototype.slice.call(files).reduce(function (before, file) {
+      return before.then(function () { return load(file); }).then(function (src) {
+        var check = FA.photoNotes(src);
+        if (check.notes.length) look.push({ src: src, check: check }); else good.push(src);
+      });
+    }, Promise.resolve()).then(function () {
+      say("");
+      if (!look.length) return good;
+      return FA.reviewPhotos(review, look).then(function (list) {
+        return good.concat(list.map(function (p) { return FA.fitPhoto(p.src, p.mode); }));
+      });
+    }).then(function (list) {
+      if (list.length) upload(list); else { input.disabled = false; input.value = ""; }
+    }).catch(function () {
+      FA.toast("الصورة دي مش مدعومة. جرّب صورة JPG أو PNG.", "error"); say(""); input.disabled = false; input.value = "";
+    });
+  }
+
   function upload(files) {
-    var todo = Array.prototype.slice.call(files), n = todo.length, done = 0;
+    var todo = files.slice(), n = todo.length, done = 0;
     input.disabled = true; prog.hidden = false;
     function bar() { prog.firstElementChild.style.width = Math.round((done / n) * 100) + "%"; }
     bar();
@@ -136,6 +160,6 @@
       .then(function () { input.disabled = false; input.value = ""; prog.hidden = true; });
   }
 
-  input.addEventListener("change", function () { if (input.files && input.files.length) upload(input.files); });
+  input.addEventListener("change", function () { if (input.files && input.files.length) take(input.files); });
   render();
 })();
