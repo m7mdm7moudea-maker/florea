@@ -74,7 +74,7 @@ class StorePagesTest extends TestCase
         $this->assertStringContainsString("<h1>{$p->name_ar}</h1>", $html);
         $this->assertStringContainsString("<title>{$p->name_ar} هاند ميد | فلوريا</title>", $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.$url.'">', $html);
-        $this->assertStringContainsString('<meta property="og:image" content="'.config('florea.store_url').'/assets/img/og/bouquet-tulip.jpg">', $html);
+        $this->assertStringContainsString('<meta property="og:image" content="'.config('florea.store_url').'/assets/img/og/bouquet-tulip.jpg?v='.substr(md5('x'), 0, 8).'">', $html);
         $this->assertStringContainsString($p->desc_ar, $html);
         $this->assertStringContainsString('<base href="../">', $html);
         $this->assertStringContainsString('<meta name="robots" content="index, follow, max-image-preview:large">', $html);

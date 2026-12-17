@@ -413,8 +413,10 @@ class StorePages
         $url = $this->url($p['id'], $lang);
         $path = self::FOLDER.'/'.$p['id'].'.html';
         // the card made with the store's first photos, unless the product now opens with one from the dashboard
-        $card = is_file("{$dir}/assets/img/og/{$p['id']}.jpg") && ! preg_match('#^https?://#i', $p['images'][0])
-            ? $this->store().'/assets/img/og/'.rawurlencode($p['id']).'.jpg'
+        // (its address changes with the picture: Facebook and WhatsApp keep what they have seen under the old one)
+        $drawn = "{$dir}/assets/img/og/{$p['id']}.jpg";
+        $card = is_file($drawn) && ! preg_match('#^https?://#i', $p['images'][0])
+            ? $this->store().'/assets/img/og/'.rawurlencode($p['id']).'.jpg?v='.substr((string) md5_file($drawn), 0, 8)
             : $this->card($dir, $p['images']);
 
         $meta = [

@@ -1,5 +1,5 @@
 // Generates p/<id>.html share pages (static OG meta for WhatsApp/Facebook/Telegram previews)
-// Run: node scripts/build-share-pages.mjs   (after scripts/build-og-images.py if you want JPEG previews)
+// Run: node scripts/build-share-pages.mjs   (after scripts/build-og-images.php if you want JPEG previews)
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

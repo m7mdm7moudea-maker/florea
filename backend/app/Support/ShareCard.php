@@ -17,7 +17,7 @@ final class ShareCard
     public const HEIGHT = 630;
 
     /** Change it when the layout changes: every address changes with it. */
-    public const VERSION = '1';
+    public const VERSION = '2';
 
     private const GAP = 8;
 
@@ -125,23 +125,43 @@ final class ShareCard
         imagecopyresampled($canvas, $photo, $x, 0, intdiv($w - $sw, 2), intdiv($h - $sh, 2), $width, self::HEIGHT, $sw, $sh);
     }
 
-    /** The strip beside a photo: the photo's own edge, mirrored and blurred until only its colours are left. */
+    /** The strip beside a photo: the photo's own edge, mirrored and blurred until only its colours are left, and calmed by the photo's middle colour. */
     private static function runOn(GdImage $canvas, GdImage $photo, int $x, int $width, bool $right): void
     {
         [$w, $h] = [imagesx($photo), imagesy($photo)];
         $take = max(1, (int) min($w / 14, $width * $h / self::HEIGHT));
-        $small = imagecreatetruecolor(6, 12);
-        imagecopyresampled($small, $photo, 0, 0, $right ? $w - $take : 0, 0, 6, 12, $take, $h);
+        $small = imagecreatetruecolor(4, 6);
+        imagecopyresampled($small, $photo, 0, 0, $right ? $w - $take : 0, 0, 4, 6, $take, $h);
         imageflip($small, IMG_FLIP_HORIZONTAL);
-        for ($i = 0; $i < 2; $i++) {
-            imagefilter($small, IMG_FILTER_GAUSSIAN_BLUR);
+        $middle = imagecreatetruecolor(4, 6);
+        imagecopyresampled($middle, $photo, 0, 0, 0, 0, 1, 1, $w, $h);
+        imagefill($middle, 1, 1, (int) imagecolorat($middle, 0, 0));
+        // strongest at the far side, so the strip still meets the photo in the photo's own colours
+        foreach ([8, 18, 30, 40] as $step => $calm) {
+            $column = $right ? $step : 3 - $step;
+            imagecopymerge($small, $middle, $column, 0, 1, 1, 1, 5, $calm);
+            imagecopymerge($small, $middle, $column, 5, 1, 1, 1, 1, $calm);
         }
-        // one step at a time: a single jump from 6 pixels would show them
-        foreach ([[24, 48], [96, 190], [$width, self::HEIGHT]] as [$tw, $th]) {
-            $next = imagescale($small, $tw, $th, IMG_BICUBIC);
-            $small = $next ?: $small;
+        // eased between the few colours by hand: the built-in scaling leaves bands
+        $at = fn (int $i, int $j): array => [($c = (int) imagecolorat($small, $i, $j)) >> 16 & 255, $c >> 8 & 255, $c & 255];
+        $soft = imagecreatetruecolor(100, 105);
+        for ($i = 0; $i < 100; $i++) {
+            $u = $i / 99 * 3;
+            $i0 = min(2, (int) $u);
+            $fu = ($u - $i0) ** 2 * (3 - 2 * ($u - $i0));
+            for ($j = 0; $j < 105; $j++) {
+                $v = $j / 104 * 5;
+                $j0 = min(4, (int) $v);
+                $fv = ($v - $j0) ** 2 * (3 - 2 * ($v - $j0));
+                [$a, $b, $c, $d] = [$at($i0, $j0), $at($i0 + 1, $j0), $at($i0, $j0 + 1), $at($i0 + 1, $j0 + 1)];
+                $rgb = array_map(fn (int $k) => (int) round(($a[$k] * (1 - $fu) + $b[$k] * $fu) * (1 - $fv) + ($c[$k] * (1 - $fu) + $d[$k] * $fu) * $fv), [0, 1, 2]);
+                imagesetpixel($soft, $i, $j, $rgb[0] << 16 | $rgb[1] << 8 | $rgb[2]);
+            }
         }
-        imagecopy($canvas, $small, $x, 0, 0, 0, $width, self::HEIGHT);
+        for ($i = 0; $i < 3; $i++) {
+            imagefilter($soft, IMG_FILTER_GAUSSIAN_BLUR);
+        }
+        imagecopyresampled($canvas, $soft, $x, 0, 0, 0, $width, self::HEIGHT, 100, 105);
     }
 
     private static function stand(GdImage $canvas, GdImage $cover, int $centre, int $height): void
