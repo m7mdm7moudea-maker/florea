@@ -346,6 +346,9 @@ function cover(s, c) {
 
 /* ───────────────────────────────── snow, petals, leaves ───────────────────────────────── */
 
+/** Cells of snow.webp: twelve crystals, and from here on four soft flakes. */
+const SOFT = 12;
+
 class Fall {
     constructor(stage) {
         this.s = stage;
@@ -441,16 +444,16 @@ class Fall {
 
     flake(top) {
         const r = this.s.rand;
-        // the room in front of the eye is a cone: most snow is far away and tiny, very little of it comes close
-        const z = 1 / mix(0.1, 1.12, Math.pow(r(), 2.7));
+        // near the eye, crystals big enough for their six arms to be seen; behind them soft flakes, smaller the further they are
+        const crystal = r() < 0.3;
+        const z = crystal ? mix(0.72, 1.5, Math.pow(r(), 0.75)) : 1 / mix(0.1, 0.5, Math.pow(r(), 1.5));
         return {
             z,
             x: r(),
             y: top ? -0.06 : r(),
             wait: this.later(),
             size: mix(0.75, 1.35, r()),
-            // a lone crystal only where it is sharp and small; close up it would look like an icon
-            kind: r() < 0.05 && z > 1.9 && z < 4 ? (r() * 4) | 0 : 4 + ((r() * 12) | 0),
+            kind: crystal ? (r() * SOFT) | 0 : SOFT + ((r() * 4) | 0),
             spin: r() * TAU,
             turn: (r() - 0.5) * 1.6,
             heavy: mix(0.72, 1.3, r()),
@@ -612,7 +615,6 @@ class Fall {
             gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         }
 
-        const focus = c.focus ?? 2.4;
         let near = 0;
         this.up = 0;
         if (c.snow) {
@@ -645,7 +647,7 @@ class Fall {
                 // a flake falls at about its own speed whatever its size; the air carries it sideways more than down
                 const eddy = Math.sin(f.a + f.y * 5) * 9 + Math.sin(f.b * 2.3 + f.x * 7) * 13;
                 const vx = (wind * (1.5 - f.heavy * 0.5) + eddy) / f.z;
-                const vy = ((k.speed * f.heavy + Math.cos(f.a * 0.9) * 5) * (1 - 0.12 * Math.min(1, Math.abs(wind) / 60))) / f.z;
+                const vy = ((k.speed * f.heavy * (f.kind < SOFT ? 1.25 : 1) + Math.cos(f.a * 0.9) * 5) * (1 - 0.12 * Math.min(1, Math.abs(wind) / 60))) / f.z;
                 f.x += (vx * dt * 1.9) / s.w;
                 f.y += (vy * dt * 1.9) / tall;
                 f.spin += f.turn * dt;
@@ -657,7 +659,8 @@ class Fall {
                 if (f.x < -0.08) f.x += 1.16;
                 else if (f.x > 1.08) f.x -= 1.16;
                 const size = (k.size * f.size) / f.z;
-                const out = Math.abs(1 / f.z - 1 / focus) * k.size * (f.z < focus ? 0.85 : 0.18); // how far out of focus, css px
+                const crystal = f.kind < SOFT;
+                const out = crystal ? Math.max(0, 1 / f.z - 1.12) * k.size * 0.45 : 0; // how far out of focus, css px: only what comes very close
                 const grown = size + out;
                 const speed = Math.hypot(vx, vy) || 1;
                 d[i++] = f.x * s.w;
@@ -665,9 +668,9 @@ class Fall {
                 d[i++] = grown;
                 d[i++] = f.spin;
                 d[i++] = f.kind;
-                d[i++] = clamp(Math.log2(Math.max((out / grown) * cell * 0.36, cell / (2.4 * grown * px))), 0, 4.2); // which smaller copy to read
+                d[i++] = clamp(Math.log2(Math.max((out / grown) * cell * 0.36, cell / ((crystal ? 3.6 : 2.4) * grown * px))), 0, 4.2); // which smaller copy to read
                 d[i++] = clamp(Math.pow(size / grown, 1.15) * mix(0.62, 1, clamp(2.2 / f.z, 0, 1)) * Math.min(1, size * px * 0.8), 0, 1) * k.strength * stay;
-                d[i++] = 0.8 + 0.2 * Math.abs(Math.cos(f.tip));
+                d[i++] = crystal ? mix(0.5, 1, Math.abs(Math.cos(f.tip))) : 1; // a crystal turns over as it comes down
                 d[i++] = (vx / speed) * Math.min(speed * 0.0011, 0.2);
                 d[i++] = (vy / speed) * Math.min(speed * 0.0011, 0.2);
                 d[i++] = clamp(out / grown, 0, 1);
@@ -984,8 +987,7 @@ class Pile {
                     y: top + r() * take,
                     vx: (dx / far) * 170 + vx * 0.42 * r() + (r() - 0.5) * 130,
                     vy: -(60 + r() * 260) + Math.min(0, vy) * 0.2,
-                    size: mix(1.6, 6.5, Math.pow(r(), 2.2)),
-                    kind: 4 + ((r() * 12) | 0),
+                    ...(r() < 0.3 ? { size: mix(4, 7.5, r()), kind: (r() * SOFT) | 0 } : { size: mix(1.6, 6, Math.pow(r(), 2.2)), kind: SOFT + ((r() * 4) | 0) }),
                     spin: r() * TAU,
                     age: 0,
                     live: mix(0.7, 1.9, r()),
@@ -1250,12 +1252,15 @@ void main(){
   vec2 uv=(k.xy+clamp(q*.5+.5,.04,.96))/4.;
   vec4 t=textureLod(tex,uv,k.z);
   float d=length(q);
-  // far out of focus, the lens turns the clump into a soft patch that still keeps some of its shape
+  // far out of focus, the lens turns a flake into a soft patch that still keeps some of its shape
   float patchy=smoothstep(.95,.25,d)*.55;
-  float a=mix(t.a,mix(t.a*1.25,patchy,.45),smoothstep(.25,.9,soft))*smoothstep(1.,.8,d);
-  a*=k.w*quiet(px)*smoothstep(0.,fade.x,px.y)*smoothstep(0.,fade.y,res.y-px.y);
+  float a=mix(t.a,mix(t.a*1.25,patchy,.45),smoothstep(.25,.9,soft));
+  float edge=smoothstep(1.,.8,d)*quiet(px)*smoothstep(0.,fade.x,px.y)*smoothstep(0.,fade.y,res.y-px.y);
+  a*=k.w*edge;
   vec3 c=mix(shade,light,smoothstep(.45,.95,t.r));
-  o=vec4(c*a,a);
+  // a breath of shade around a crystal, so that white shows on a pale banner too
+  float dim=k.y<3.?textureLod(tex,uv,k.z+1.8).a*.5*k.w*edge*(1.-a):0.;
+  o=vec4(c*a+shade*.72*dim,a+dim);
 }`;
 
 const PIECE_VS = `${HEAD}layout(location=0) in vec2 m; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; layout(location=4) in vec2 d; layout(location=5) in vec3 f;

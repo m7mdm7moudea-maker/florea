@@ -1,108 +1,103 @@
-"""The snow sheet of the season ambience: 16 flakes, none drawn by hand and none a disc.
+"""The snow sheet of the season ambience: 12 snow crystals that read as snowflakes at 16 to 30 px, and 4 soft flakes.
 
-The crystals are stellar dendrites: six arms, side branches at 60 degrees, every length its own. A falling flake is mostly a
-clump, so 12 cells are clumps of several crystals turned in space and caught on one another, and 4 are single crystals.
+A crystal is one arm, its side branches at 60 degrees, turned six times: perfectly even, as people picture a snowflake. The
+lines are thick on purpose: what is fine on the sheet is gone at the size it falls at. The soft flakes are for the distance
+and for the snow a hand stirs up.
     python scripts/ambience/build-snow.py <out.webp>
-RGB = light on the flake, alpha = how much of it there is. Our own work, no licence needed.
+RGB = light on the flake (a ridge along every arm, a cooler edge), alpha = how much of it there is. Our own work.
 """
 import sys
 import cv2
 import numpy as np
 from PIL import Image
 
-CELL, GRID = 128, 4
-rng = np.random.default_rng(20261215)
+CELL, GRID, BIG = 128, 4, 1024
+rng = np.random.default_rng(20261217)
+
+# Every crystal: the arm (how thick at the root and at the tip), its branches (where, how long, how thick), the plate in the
+# middle (radius, and whether it is open), and what sits at the end of the arm.
+CRYSTALS = [
+    dict(arm=(.075, .05), twigs=[(.42, .30, .05), (.66, .22, .045)], plate=(.15, True)),
+    dict(arm=(.07, .05), twigs=[(.30, .20, .05), (.52, .30, .05), (.74, .20, .045)], plate=(.10, False)),
+    dict(arm=(.08, .06), twigs=[(.58, .30, .055)], plate=(.24, True), end='fork'),
+    dict(arm=(.07, .05), twigs=[(.48, .26, .05)], plate=(.17, False), end='hex'),
+    dict(arm=(.06, .04), twigs=[(.26, .16, .042), (.42, .25, .042), (.58, .27, .042), (.74, .20, .04), (.88, .10, .035)], plate=(.08, False)),
+    dict(arm=(.10, .05), twigs=[(.36, .34, .06)], plate=(.14, False), end='dot'),
+    dict(arm=(.07, .05), twigs=[(.40, .18, .05), (.68, .30, .05)], plate=(.22, True), end='fork'),
+    dict(arm=(.085, .05), twigs=[(.46, .38, .055), (.72, .17, .045)], plate=(.12, False)),
+    dict(arm=(.07, .055), twigs=[(.34, .24, .05), (.60, .16, .045)], plate=(.16, True), end='hex'),
+    dict(arm=(.065, .045), twigs=[(.50, .20, .045), (.64, .24, .045), (.78, .18, .04)], plate=(.28, True)),
+    dict(arm=(.09, .06), twigs=[(.52, .28, .06)], plate=(.18, False), end='dot'),
+    dict(arm=(.07, .05), twigs=[(.32, .32, .05), (.56, .20, .05), (.78, .13, .045)], plate=(.11, True)),
+]
 
 
-def crystal(n=512):
-    """A stellar dendrite: one arm with paired side branches at 60 degrees, repeated six times, as the ice lattice does.
-    Every crystal draws its own lengths, so no two are alike; the six arms differ a little, as they do in nature."""
-    img = np.zeros((n, n), np.float32)
-    c, R = n / 2, n * 0.46
-    joints = np.sort(rng.uniform(0.12, 0.95, int(rng.integers(7, 12))))
-    reach = np.sin(np.pi * np.clip(joints, 0, 1) ** rng.uniform(0.6, 1.5)) * rng.uniform(0.22, 0.42) + 0.04
-    plate = rng.uniform(0.05, 0.2)
+def crystal(spec):
+    n, c, R = BIG, BIG / 2, BIG * 0.455
+    img = np.zeros((n, n), np.uint8)
 
-    def line(p, q, w, v):
-        one = np.zeros_like(img)
-        cv2.line(one, tuple(int(x * 16) for x in p), tuple(int(x * 16) for x in q), v, max(1, int(round(w))), cv2.LINE_AA, 4)
-        np.maximum(img, one, out=img)
+    def line(p, q, w0, w1):
+        """A line that tapers, with round ends."""
+        for f in np.linspace(0, 1, 60):
+            x = p + (q - p) * f
+            cv2.circle(img, (int(x[0] * 16), int(x[1] * 16)), int((w0 + (w1 - w0) * f) * R / 2 * 16), 255, -1, cv2.LINE_AA, 4)
 
-    for arm in range(6):
-        t = np.pi / 3 * arm
-        grow = rng.uniform(0.86, 1.0)
-        at = lambda r, o=0.0, s=0.0: (c + R * grow * (r * np.cos(t) + s * np.cos(t + o)), c + R * grow * (r * np.sin(t) + s * np.sin(t + o)))
-        line(at(0), at(1), 6, 1.0)
-        for r, l in zip(joints, reach):
-            l = min(l, 1.05 - r * 0.6) * rng.uniform(0.75, 1.1)
+    def hexagon(at, r, turn, thick=None):
+        pts = np.array([at + r * np.array([np.cos(turn + np.pi / 3 * k), np.sin(turn + np.pi / 3 * k)]) for k in range(6)])
+        if thick is None:
+            cv2.fillConvexPoly(img, (pts * 16).astype(np.int32), 255, cv2.LINE_AA, 4)
+        else:
+            for k in range(6):
+                line(pts[k], pts[(k + 1) % 6], thick, thick)
+
+    for k in range(6):
+        t = np.pi / 3 * k + np.pi / 6
+        way = lambda a: np.array([np.cos(a), np.sin(a)])
+        at = lambda r: np.array([c, c]) + way(t) * R * r
+        end = spec.get('end')
+        reach = {'hex': .86, 'dot': .9}.get(end, .97)
+        line(at(0), at(reach), *spec['arm'])
+        for r, l, w in spec['twigs']:
             for side in (1, -1):
-                o = side * np.pi / 3
-                line(at(r), at(r, o, l), 4, 0.85)
-                for f in np.arange(0.25, 0.95, 0.2):  # the finest needles run along the arm
-                    tip = l * (1 - f) * 0.5
-                    a = at(r, o, l * f)
-                    line(a, (a[0] + R * grow * tip * np.cos(t), a[1] + R * grow * tip * np.sin(t)), 2.4, 0.65)
-    hexagon = np.array([[c + R * plate * np.cos(np.pi / 3 * k), c + R * plate * np.sin(np.pi / 3 * k)] for k in range(6)])
-    cv2.fillConvexPoly(img, hexagon.astype(np.int32), 0.9, cv2.LINE_AA)
-    return cv2.GaussianBlur(img, (0, 0), 1.2)
+                line(at(r), at(r) + way(t + side * np.pi / 3) * R * l, w, w * .8)
+        if end == 'fork':
+            for side in (1, -1):
+                line(at(.82), at(.82) + way(t + side * np.pi / 3) * R * .13, .05, .045)
+        elif end == 'hex':
+            hexagon(at(.88), R * .09, t)
+        elif end == 'dot':
+            cv2.circle(img, tuple(int(v * 16) for v in at(.91)), int(R * .062 * 16), 255, -1, cv2.LINE_AA, 4)
+    r, hollow = spec['plate']
+    hexagon(np.array([c, c]), R * r, np.pi / 6, .055 if hollow else None)
+
+    # ice: a bright ridge along the middle of every arm, and a little less light on its edges and underneath
+    deep = cv2.distanceTransform((img > 127).astype(np.uint8), cv2.DIST_L2, 5)
+    ridge = np.clip(deep / (R * .026), 0, 1)
+    soft = cv2.GaussianBlur(img.astype(np.float32) / 255, (0, 0), n / 130)
+    up = cv2.Sobel(soft, cv2.CV_32F, 0, 1, ksize=5)
+    light = np.clip(.66 + .34 * ridge + .2 * up / (np.abs(up).max() + 1e-6), .4, 1)
+    return light, img.astype(np.float32) / 255
 
 
-CRYSTALS = [crystal() for _ in range(14)]
-
-
-def put(canvas, depth, img, at, size, spin, tilt, axis):
-    """One crystal turned in space: spun in its own plane, then leant back around `axis`."""
-    h = img.shape[0] / 2
-    c, s = np.cos(spin), np.sin(spin)
-    lean = np.array([[np.cos(axis), -np.sin(axis)], [np.sin(axis), np.cos(axis)]]) @ np.diag([1, np.cos(tilt)]) @ np.array([[np.cos(axis), np.sin(axis)], [-np.sin(axis), np.cos(axis)]])
-    a = lean @ np.array([[c, -s], [s, c]]) * (size / h)
-    m = np.hstack([a, (np.array(at) - a @ [h, h]).reshape(2, 1)])
-    w = cv2.warpAffine(img, m, canvas.shape[::-1], flags=cv2.INTER_AREA)
-    light = 0.72 + 0.28 * np.cos(tilt) + rng.uniform(-0.1, 0.06)
-    depth[:] = np.where(w > 0.05, depth * (1 - np.clip(w, 0, 1) * 0.75) + light * np.clip(w, 0, 1) * 0.75, depth)
-    canvas[:] = canvas + w * (1 - 0.35 * np.clip(canvas, 0, 1))
-
-
-def flake(i):
-    S = CELL * 4
-    cov, light = np.zeros((S, S), np.float32), np.full((S, S), 0.8, np.float32)
-    if i < 4:  # a single crystal, a little off the flat
-        put(cov, light, CRYSTALS[i], (S / 2, S / 2), S * 0.4, rng.uniform(0, 1), rng.uniform(0.2, 0.9), rng.uniform(0, 3))
-        cov = np.clip(cov, 0, 1)
-        soft = 1.6
-    else:  # a clump: small crystals land around earlier ones, so the outline is a chance one, ragged and open
-        pts = [np.zeros(2)]
-        lean, squash = rng.uniform(0, np.pi), rng.uniform(0.78, 1)
-        for k in range(int(rng.integers(38, 74))):
-            t = rng.uniform(0, 2 * np.pi)
-            step = rng.uniform(0.03, 0.085) * S
-            pts.append(pts[int(rng.integers(len(pts)))] + step * np.array([np.cos(t), squash * np.sin(t)]))
-        pts = np.array(pts) - np.mean(pts, 0)
-        far = np.hypot(*pts.T)
-        pts = pts * min(1.4, S * 0.33 / np.percentile(far, 92))
-        c, s = np.cos(lean), np.sin(lean)
-        pts = pts @ np.array([[c, s], [-s, c]]) + S / 2
-        for p in pts:
-            if np.hypot(*(p - S / 2)) < S * 0.38:
-                put(cov, light, CRYSTALS[int(rng.integers(len(CRYSTALS)))], p, S * rng.uniform(0.05, 0.115), rng.uniform(0, 6), rng.uniform(0, 1.35), rng.uniform(0, 3))
-        # dense in the middle, thinning to a fluffy rim
-        rim = np.hypot(*np.meshgrid(np.arange(S) - S / 2, np.arange(S) - S / 2)) / (S * 0.36)
-        cov = 1 - np.exp(-(1.9 - 1.3 * np.clip(rim, 0, 1)) * cov)
-        cov = (0.7 * cov + 0.5 * cv2.GaussianBlur(cov, (0, 0), S / 40)).astype(np.float32)
-        soft = 2.6
-    # light comes from above: the underside of the clump keeps a little shade
-    body = cv2.GaussianBlur(cov, (0, 0), S / 22)
-    gy = cv2.Sobel(body, cv2.CV_32F, 0, 1, ksize=5)
-    light = np.clip(light + gy / (np.abs(gy).max() + 1e-6) * 0.22, 0.4, 1)
-    cov = cv2.GaussianBlur(cov, (0, 0), soft)
-    light = cv2.GaussianBlur(light, (0, 0), soft)
-    return cv2.resize(light, (CELL, CELL), interpolation=cv2.INTER_AREA), cv2.resize(np.clip(cov, 0, 1), (CELL, CELL), interpolation=cv2.INTER_AREA)
+def fluff():
+    """A soft flake: a few round tufts close together, so it is round from afar and still not a disc."""
+    n = BIG
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    a = np.zeros((n, n), np.float32)
+    for k in range(9):
+        t, far = rng.uniform(0, 2 * np.pi), (0 if k == 0 else rng.uniform(.06, .17) * n)
+        r = rng.uniform(.11, .17) * n
+        d = np.hypot(x - n / 2 - far * np.cos(t), y - n / 2 - far * np.sin(t)) / r
+        a = 1 - (1 - a) * (1 - .8 * np.exp(-d * d * 1.1))
+    light = np.clip(1.02 - .22 * np.clip((y - n / 2) / (n * .3), 0, 1), 0, 1)
+    return light, np.clip(a * 1.15, 0, 1)
 
 
 sheet = np.zeros((CELL * GRID, CELL * GRID, 4), np.uint8)
 for i in range(GRID * GRID):
-    l, a = flake(i)
+    light, a = crystal(CRYSTALS[i]) if i < len(CRYSTALS) else fluff()
+    light, a = (cv2.resize(m.astype(np.float32), (CELL, CELL), interpolation=cv2.INTER_AREA) for m in (light, a))
     y, x = (i // GRID) * CELL, (i % GRID) * CELL
-    sheet[y:y + CELL, x:x + CELL, :3] = (l * 255).astype(np.uint8)[..., None]
-    sheet[y:y + CELL, x:x + CELL, 3] = (a * 255).astype(np.uint8)
-Image.fromarray(sheet).save(sys.argv[1], quality=70, alpha_quality=80, method=6)
+    sheet[y:y + CELL, x:x + CELL, :3] = (np.clip(light, 0, 1) * 255).astype(np.uint8)[..., None]
+    sheet[y:y + CELL, x:x + CELL, 3] = (np.clip(a, 0, 1) * 255).astype(np.uint8)
+Image.fromarray(sheet).save(sys.argv[1], quality=60, alpha_quality=70, method=6)

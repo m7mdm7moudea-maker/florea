@@ -45,6 +45,7 @@
 
 ## للمبرمج
 
+- **شكل التلج (2026-12-17، بطلب محمد «شكل معبر أكتر»):** القريب بلورات سداسية واضحة (12 شكل، 30% من الندف) بتلف وليها ظل خفيف يبيّنها على الخلفية الفاتحة، والبعيد ندف ناعمة. الصورة من `scripts/ambience/build-snow.py`، والنسبة والحجم في `flake()` جوه `ambience.js`. الكتل القديمة كانت بتبان فتافيت ورق.
 - **نفس الملفات في المتاجر التلاتة:** `assets/ambience/{ambience,season,looks}.js` والصور `snow/petals/leaves/branches.webp`، و`backend/app/Support/Ambience.php`، و`tests/ambience.test.mjs`. **بتتعدّل هنا بس**، وبعدها: `node scripts/ambience/share.mjs <رفيق>/web <سمو>/web`، و`node scripts/stamp-assets.mjs` وبناء الصفحات زي أي تعديل في `assets`. تعديل في متجر واحد بيوقّع الاختبار.
 - **بتاع فلوريا لوحده:** `scenes.js` (الألوان وأماكن الظهور) و`looks.json` (الأسماء في اللوحة).
 - **الصور بتتعمل بـ** `scripts/ambience/build-*.py` (المصادر والتراخيص في `MEDIA_CREDITS.md`).

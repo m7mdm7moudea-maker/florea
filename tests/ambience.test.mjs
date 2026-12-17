@@ -12,7 +12,7 @@ const DIR = [resolve(HERE, '../assets/ambience'), resolve(HERE, '../../public/am
 
 // The files that are the same in the three shops, as they were when they were last shared: scripts/ambience/share.mjs in Florea's
 // repository copies them and writes this line. A change made in one shop only fails here.
-const SHARED = '7730a3d46bdee34d';
+const SHARED = 'ff773ec0e6b4add6';
 // the files are ES modules without a package.json beside them: read as data, so node needs no setting
 const load = (f) => import(`data:text/javascript;base64,${Buffer.from(readFileSync(resolve(DIR, f), 'utf8').replaceAll('import.meta.url', JSON.stringify(pathToFileURL(resolve(DIR, f)).href))).toString('base64')}`);
 const { choose, dayOf, shamElNessim, preview, WHEN } = await load('season.js');
