@@ -189,6 +189,51 @@ class StorePagesTest extends TestCase
         $this->assertStringNotContainsString('<script>alert', File::get($this->dir.'/index.html'));
     }
 
+    public function test_a_listing_and_an_uploaded_photo_are_shared_as_a_full_size_card(): void
+    {
+        File::ensureDirectoryExists($this->dir.'/assets/img/products');
+        $uploaded = storage_path('app/public/products/share-test-800.webp');
+        File::ensureDirectoryExists(dirname($uploaded));
+        $photo = imagecreatetruecolor(80, 100);
+        imagewebp($photo, $uploaded);
+        foreach (Product::all()->flatMap(fn (Product $p) => $p->images)->unique() as $image) {
+            File::ensureDirectoryExists(dirname($this->dir.'/'.$image));
+            File::copy($uploaded, $this->dir.'/'.$image);
+        }
+        Product::factory()->create(['id' => 'rose-box', 'category_id' => Category::first()->id, 'images' => ['https://admin.floreahandmade.com/storage/products/share-test-800.webp']]);
+        $this->build();
+
+        $used = [];
+        foreach (['products/rose-box.html', 'en/products/rose-box.html', 'collections/bouquets/index.html', 'guides/index.html'] as $page) {
+            $html = File::get($this->dir.'/'.$page);
+            $this->assertSame(1, preg_match('#<meta property="og:image" content="'.preg_quote(config('florea.store_url')).'/(products/share/(\w+\.jpg))">#', $html, $m), $page);
+            $this->assertStringContainsString('<meta property="og:image:width" content="1200">', $html);
+            $this->assertStringContainsString('<meta property="og:image:type" content="image/jpeg">', $html);
+            $this->assertStringContainsString('/'.$m[1].'">', $html);
+            $this->assertSame([1200, 630], array_slice(getimagesize($this->dir.'/'.$m[1]), 0, 2));
+            $used[] = $m[2];
+        }
+        preg_match('/<title>(.*?)<\/title>/', $this->page('rose-box'), $title);
+        $this->assertStringContainsString('<meta property="og:image:alt" content="'.$title[1].'">', $this->page('rose-box'));
+
+        // a card nobody shows any more is removed, the others stay
+        File::put($this->dir.'/products/share/old.jpg', 'x');
+        $this->build();
+        File::delete($uploaded);
+        $this->assertFileDoesNotExist($this->dir.'/products/share/old.jpg');
+        $this->assertFileExists($this->dir.'/products/share/'.$used[2]);
+    }
+
+    public function test_a_long_description_is_cut_on_a_sentence_for_search_results(): void
+    {
+        $first = 'وردة شنيل كبيرة بلون هادي، ملفوفة في ورق كريمي وشريطة ستان، ومعاها كارت بكلامك تكتبه زي ما تحب.';
+        $this->assertSame($first, StorePages::summary($first.' '.str_repeat('كلام زيادة ', 12).'.'));
+        $this->assertSame('جملة قصيرة.', StorePages::summary('جملة قصيرة.'));
+        $long = StorePages::summary(str_repeat('كلمة ', 60));
+        $this->assertLessThanOrEqual(160, mb_strlen($long));
+        $this->assertStringEndsWith('كلمة…', $long);
+    }
+
     public function test_an_uploaded_photo_is_the_share_image_without_wrong_dimensions(): void
     {
         $photo = 'https://admin.floreahandmade.com/storage/products/x-800.webp';

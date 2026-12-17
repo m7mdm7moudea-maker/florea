@@ -10,6 +10,7 @@ use App\Support\Fmt;
 use App\Support\IndexNow;
 use App\Support\Merchant\FeedPhoto;
 use App\Support\Merchant\MerchantFeed;
+use App\Support\ShareCard;
 use RuntimeException;
 
 /**
@@ -42,6 +43,9 @@ class StorePages
     /** Set in the old demo catalog: not a real number, so it is never published as a contact. */
     private const PLACEHOLDER_WHATSAPP = '201000000000';
 
+    /** @var list<string> share cards the pages of this build use */
+    private array $cards = [];
+
     public function __construct(private CatalogExporter $catalog, private StoreCollections $collections, private FamilyView $family, private StoreGuides $guides) {}
 
     /**
@@ -50,6 +54,7 @@ class StorePages
      */
     public function build(string $dir): array
     {
+        $this->cards = [];
         $data = $this->catalog->toArray();
         $keep = array_map(fn ($p) => $p['id'].'.html', $data['products']);
         $listings = $this->collections->all($data);
@@ -86,7 +91,7 @@ class StorePages
                 if (! is_dir($folder) && ! mkdir($folder, 0755, true) && ! is_dir($folder)) {
                     throw new RuntimeException("Cannot create {$folder}");
                 }
-                if ($this->write($folder.'index.html', $this->collectionPage($template, $c, $listings, $guides, $data, $lang))) {
+                if ($this->write($folder.'index.html', $this->collectionPage($template, $c, $dir, $listings, $guides, $data, $lang))) {
                     $changed[] = $this->pageUrl($c['path'], $lang);
                 }
             }
@@ -113,6 +118,11 @@ class StorePages
         // last dashboard change. data/catalog.json in the repo stays the last resort (refreshed by «حدّث النسخة الاحتياطية»)
         $this->write($out.'/catalog.json', $this->catalog->encode($this->catalog->forStore($data)));
         $this->write($out.'/feed.xml', $this->feed($data, $dir));
+        foreach (glob($out.'/share/*.jpg') ?: [] as $old) {
+            if (! in_array(basename($old), $this->cards, true)) {
+                @unlink($old);
+            }
+        }
         // read in the <head> of the home page, so the first visit already opens with the chosen look
         $this->write($out.'/theme.js', 'window.flLive='.json_encode($data['settings']['theme']).";\n");
 
@@ -129,8 +139,7 @@ class StorePages
         $folder = $dir.'/'.self::FOLDER.'/photos';
         $kept = [];
         $photo = function (string $image) use ($dir, $folder, &$kept): string {
-            // the store's own photo, or one uploaded from the dashboard
-            $file = preg_match('#^https?://[^/]+/storage/(products/[\w/-]+\.webp)$#', $image, $m) ? storage_path('app/public/'.$m[1]) : $dir.'/'.$image;
+            $file = self::photoFile($dir, $image);
             if (! str_ends_with($image, '.webp') || ! is_file($file)) {
                 return $this->absolute($image);
             }
@@ -150,6 +159,53 @@ class StorePages
         }
 
         return $xml;
+    }
+
+    /** The store's own photo, or one uploaded from the dashboard. */
+    private static function photoFile(string $dir, string $image): string
+    {
+        return preg_match('#^https?://[^/]+/storage/(products/[\w/-]+\.webp)$#', $image, $m) ? storage_path('app/public/'.$m[1]) : $dir.'/'.$image;
+    }
+
+    /**
+     * The picture a shared link of a page shows (ShareCard), made once per set of photos, beside the product pages: the first
+     * photo whole in the middle and the next two at its sides. Null when the first one is not a photo kept here.
+     *
+     * @param  list<string>  $images
+     */
+    private function card(string $dir, array $images): ?string
+    {
+        $files = array_map(fn (string $image) => self::photoFile($dir, $image), array_slice(array_values(array_unique($images)), 0, 3));
+        if ($files === [] || ! is_file($files[0])) {
+            return null;
+        }
+        $files = array_values(array_filter($files, is_file(...)));
+        $name = substr(sha1(implode('|', [ShareCard::VERSION, ...array_map(fn (string $file) => basename($file).filesize($file), $files)])), 0, 16).'.jpg';
+        $folder = $dir.'/'.self::FOLDER.'/share';
+        if (! is_file($folder.'/'.$name)) {
+            $jpeg = ShareCard::photos($files, [247, 239, 231], $dir.'/assets/icons/app-regular-512.png');
+            if ($jpeg === null) {
+                return null;
+            }
+            if (! is_dir($folder) && ! mkdir($folder, 0755, true) && ! is_dir($folder)) {
+                throw new RuntimeException("Cannot create {$folder}");
+            }
+            $this->write($folder.'/'.$name, $jpeg);
+        }
+        $this->cards[] = $name;
+
+        return $this->store().'/'.self::FOLDER.'/share/'.$name;
+    }
+
+    /** A page's share picture in its <head>: a card has a known size, any other photo has its own proportions. */
+    private function sharePicture(string $html, ?string $card, string $photo, string $title): string
+    {
+        $tags = ['property="og:image"' => $card ?? $photo, 'name="twitter:image"' => $card ?? $photo, 'property="og:image:alt"' => $title];
+        foreach ($tags as $attribute => $value) {
+            $html = $this->swap($html, '/<meta '.preg_quote($attribute, '/').' content="[^"]*">/', "<meta {$attribute} content=\"".e($value).'">');
+        }
+
+        return $card !== null ? $html : $this->swap($html, '/(?:<meta property="og:image:(?:width|height|type)" content="[^"]*">\s*){3}/', '');
     }
 
     public function url(string $id, string $lang = 'ar'): string
@@ -356,26 +412,24 @@ class StorePages
         $description = self::description($p, $lang);
         $url = $this->url($p['id'], $lang);
         $path = self::FOLDER.'/'.$p['id'].'.html';
-        $og = is_file("{$dir}/assets/img/og/{$p['id']}.jpg");
-        $image = $og ? $this->store().'/assets/img/og/'.rawurlencode($p['id']).'.jpg' : $this->absolute($p['images'][0]);
+        // the card made with the store's first photos, unless the product now opens with one from the dashboard
+        $card = is_file("{$dir}/assets/img/og/{$p['id']}.jpg") && ! preg_match('#^https?://#i', $p['images'][0])
+            ? $this->store().'/assets/img/og/'.rawurlencode($p['id']).'.jpg'
+            : $this->card($dir, $p['images']);
 
         $meta = [
             'name="robots"' => 'index, follow, max-image-preview:large',
-            'name="description"' => $description,
+            'name="description"' => self::summary($description),
             'property="og:title"' => $title,
-            'property="og:description"' => $description,
+            'property="og:description"' => self::summary($description),
             'property="og:url"' => $url,
-            'property="og:image"' => $image,
             'name="twitter:title"' => $title,
-            'name="twitter:description"' => $description,
-            'name="twitter:image"' => $image,
+            'name="twitter:description"' => self::summary($description),
         ];
         foreach ($meta as $attribute => $value) {
             $html = $this->swap($html, '/<meta '.preg_quote($attribute, '/').' content="[^"]*">/', "<meta {$attribute} content=\"".e($value).'">');
         }
-        if (! $og) { // an uploaded photo has its own proportions
-            $html = $this->swap($html, '/<meta property="og:image:width" content="[^"]*">\s*<meta property="og:image:height" content="[^"]*">\s*/', '');
-        }
+        $html = $this->sharePicture($html, $card, $this->absolute($p['images'][0]), $title);
 
         $first = $p['images'][0];
         $html = $this->swap($html, '/<title>[^<]*<\/title>/', '<title>'.e($title).'</title>');
@@ -454,7 +508,7 @@ class StorePages
             ];
             foreach ($pages as $path => [$name, $title, $lead, $photo, $more]) {
                 $index = $path === 'family/' && $c !== null;
-                $html = $this->folderPage($template, $path, $lang, $title.' | '.config("florea.brand_{$lang}"), $lead, $this->absolute($photo), $index ? 'index, follow, max-image-preview:large' : 'noindex, follow');
+                $html = $this->folderPage($template, $path, $lang, $title.' | '.config("florea.brand_{$lang}"), $lead, $this->absolute($photo), $this->card($dir, [$photo]), $index ? 'index, follow, max-image-preview:large' : 'noindex, follow');
                 $html = $this->swap($html, '/(<link rel="stylesheet" href="assets\/css\/)style(\.css[^"]*">)/', '$0'."\n".'$1family$2', true);
                 $html = $this->swap($html, '/<body class="pdp-page">/', '<body class="col-page fam-page">');
                 $html = $this->swap($html, '/assets\/js\/product\.js/', 'assets/js/collection.js');
@@ -489,7 +543,7 @@ class StorePages
      * @param  list<array<string, mixed>>  $guides  StoreGuides::all()
      * @param  array<string, mixed>  $data  catalog
      */
-    private function collectionPage(string $html, array $c, array $all, array $guides, array $data, string $lang): string
+    private function collectionPage(string $html, array $c, string $dir, array $all, array $guides, array $data, string $lang): string
     {
         $x = $c[$lang];
         $brand = (string) config("florea.brand_{$lang}");
@@ -498,7 +552,9 @@ class StorePages
         $categories = array_column($data['categories'], null, 'id');
         $image = $this->absolute($c['products'][0]['images'][0]);
 
-        $html = $this->folderPage($html, $c['path'], $lang, $x['title'], $x['description'], $image, 'index, follow, max-image-preview:large');
+        $card = $this->card($dir, array_map(fn (array $p) => $p['images'][0], $c['products']));
+
+        $html = $this->folderPage($html, $c['path'], $lang, $x['title'], $x['description'], $image, $card, 'index, follow, max-image-preview:large');
 
         $home = $this->pageUrl('', $lang);
         $parent = $this->parentOf($c, $all);
@@ -582,8 +638,11 @@ class StorePages
         }
 
         $changed = [];
+        $own = array_column($guides, null, 'path');
         foreach ($pages as $path => [$x, $image, $view, $more, $ld, $script]) {
-            $html = $this->folderPage($template, $path, $lang, $x['title'], $x['description'], $image, 'index, follow, max-image-preview:large');
+            $covers = $path === 'guides/' ? array_column($guides, 'cover') : [$own[$path]['cover'], ...$own[$path]['products']];
+            $card = $this->card($dir, array_map(fn (array $p) => $p['images'][0], $covers));
+            $html = $this->folderPage($template, $path, $lang, $x['title'], $x['description'], $image, $card, 'index, follow, max-image-preview:large');
             if ($view === 'store.guide') {
                 $html = $this->swap($html, '/<meta property="og:type" content="website">/', '<meta property="og:type" content="article">');
             }
@@ -604,26 +663,23 @@ class StorePages
     }
 
     /** The template's <head> and its language link, for a page that is a folder of its own. The body is the caller's. */
-    private function folderPage(string $html, string $path, string $lang, string $title, string $description, string $image, string $robots): string
+    private function folderPage(string $html, string $path, string $lang, string $title, string $description, string $image, ?string $card, string $robots): string
     {
         $url = $this->pageUrl($path, $lang);
         $meta = [
             'name="robots"' => $robots,
-            'name="description"' => $description,
+            'name="description"' => self::summary($description),
             'property="og:type"' => 'website',
             'property="og:title"' => $title,
-            'property="og:description"' => $description,
+            'property="og:description"' => self::summary($description),
             'property="og:url"' => $url,
-            'property="og:image"' => $image,
             'name="twitter:title"' => $title,
-            'name="twitter:description"' => $description,
-            'name="twitter:image"' => $image,
+            'name="twitter:description"' => self::summary($description),
         ];
         foreach ($meta as $attribute => $value) {
             $html = $this->swap($html, '/<meta '.preg_quote($attribute, '/').' content="[^"]*">/', "<meta {$attribute} content=\"".e($value).'">');
         }
-        // a product photo, not the 1200x630 share card
-        $html = $this->swap($html, '/<meta property="og:image:width" content="[^"]*">\s*<meta property="og:image:height" content="[^"]*">\s*/', '');
+        $html = $this->sharePicture($html, $card, $image, $title);
         $html = $this->swap($html, '/<title>[^<]*<\/title>/', '<title>'.e($title).'</title>');
         $alternates = '';
         foreach (['ar' => 'ar', 'en' => 'en', 'x-default' => 'ar'] as $code => $twin) {
@@ -813,6 +869,27 @@ class StorePages
         }
 
         return true;
+    }
+
+    /**
+     * A description for search results and shared links, which cut it near 160 letters: the whole sentences that fit, or the
+     * first words when the opening sentence is longer. The page itself shows all of it. Same rule as summary in assets/js/product.js.
+     */
+    public static function summary(string $text): string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text) <= 165) {
+            return $text;
+        }
+        $fits = '';
+        foreach (preg_split('/(?<=[.!?؟])\s/u', $text) ?: [] as $sentence) {
+            if (mb_strlen($fits.' '.$sentence) > 161) {
+                break;
+            }
+            $fits = trim($fits.' '.$sentence);
+        }
+
+        return mb_strlen($fits) >= 70 ? $fits : rtrim((string) preg_replace('/\s\S*$/u', '', mb_substr($text, 0, 159)), ' ،,;:').'…';
     }
 
     public static function description(array $p, string $lang): string

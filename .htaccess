@@ -23,6 +23,8 @@ RewriteRule ^README\.md$ - [R=404,L]
 # the sitemap, the summaries for AI assistants and the IndexNow key. en/products/ is the same in English
 RewriteCond %{DOCUMENT_ROOT}/products/$1 -f
 RewriteRule ^(sitemap\.xml|llms(?:-full)?\.txt|indexnow\.txt)$ /products/$1 [L]
+# the tab icon some apps and search engines ask for at the root
+RewriteRule ^favicon\.ico$ /assets/icons/favicon.ico [L]
 # the products file of Google Merchant Center and Meta's catalogue, the same address in all three stores
 RewriteCond %{DOCUMENT_ROOT}/products/feed.xml -f
 RewriteRule ^feeds/products\.xml$ /products/feed.xml [L]
