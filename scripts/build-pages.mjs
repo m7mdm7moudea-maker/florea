@@ -117,7 +117,7 @@ const alternates = path => [["ar", "ar"], ["en", "en"], ["x-default", "ar"]].map
 /** m: title, desc (the same two for search results and for shares) */
 function setHead(html, lang, path, m) {
   const url = pageUrl(lang, path);
-  const meta = { 'name="description"': m.desc, 'property="og:site_name"': brand[lang], 'property="og:title"': m.title, 'property="og:description"': m.desc, 'property="og:url"': url,
+  const meta = { 'name="description"': m.desc, 'property="og:site_name"': brand[lang], 'property="og:title"': m.title, 'property="og:image:alt"': m.title, 'property="og:description"': m.desc, 'property="og:url"': url,
     'property="og:locale"': lang === "ar" ? "ar_EG" : "en_US", 'property="og:locale:alternate"': lang === "ar" ? "en_US" : "ar_EG", 'name="twitter:title"': m.title, 'name="twitter:description"': m.desc };
   for (const [k, v] of Object.entries(meta)) html = swap(html, new RegExp(`<meta ${k} content="[^"]*">`), `<meta ${k} content="${esc(v)}">`);
   html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`);

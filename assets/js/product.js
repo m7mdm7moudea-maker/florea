@@ -57,23 +57,38 @@
 
   const pageUrl = p => absUrl(`${L() === "en" ? "en/" : ""}products/${encodeURIComponent(p.id)}.html`);
 
+  /* what search results and shared links show of a long description: same rule as StorePages::summary() */
+  function summary(text) {
+    text = text.trim().replace(/\s+/g, " ");
+    if (text.length <= 165) return text;
+    let fits = "";
+    for (const s of text.match(/.+?(?:[.!?؟](?=\s)|$)/g) || []) {
+      if (`${fits} ${s.trim()}`.length > 161) break;
+      fits = `${fits} ${s.trim()}`.trim();
+    }
+    return fits.length >= 70 ? fits : `${text.slice(0, 159).replace(/\s\S*$/, "").replace(/[ ،,;:]+$/, "")}…`;
+  }
+
   function setSeo(p, name, desc, imgs) {
     setMeta('meta[name="robots"]', "index, follow, max-image-preview:large"); /* product.html itself is noindex */
     const ar = L() === "ar", title = t().pageTitle(name);
     const url = pageUrl(p);
-    const image = /^https?:/.test(imgs[0]) ? imgs[0] : absUrl(`assets/img/og/${p.id}.jpg`); /* 1200x630 share image, matches the static og:image:width/height */
+    const written = document.querySelector('link[rel="canonical"]')?.getAttribute("href") === url; /* the product's own page: its share image is already right */
+    const image = written ? document.querySelector('meta[property="og:image"]').content : /^https?:/.test(imgs[0]) ? imgs[0] : absUrl(`assets/img/og/${p.id}.jpg`);
+    const short = summary(desc);
     document.title = title;
-    setMeta('meta[name="description"]', desc);
+    setMeta('meta[name="description"]', short);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
     setMeta('meta[property="og:site_name"]', window.FLOREA.brand[L()]);
     setMeta('meta[property="og:title"]', title);
-    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:description"]', short);
+    setMeta('meta[property="og:image:alt"]', title);
     setMeta('meta[property="og:url"]', url);
     setMeta('meta[property="og:image"]', image);
     setMeta('meta[property="og:locale"]', ar ? "ar_EG" : "en_US");
     setMeta('meta[property="og:locale:alternate"]', ar ? "en_US" : "ar_EG");
     setMeta('meta[name="twitter:title"]', title);
-    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[name="twitter:description"]', short);
     setMeta('meta[name="twitter:image"]', image);
     const ld = {
       "@context": "https://schema.org", "@type": "Product",
